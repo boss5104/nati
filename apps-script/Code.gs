@@ -8,7 +8,7 @@
  * หน้าเว็บที่เปิดค้างไว้จะตรวจพบเวอร์ชันใหม่และถูกบังคับให้รีเฟรช
  */
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
 const ANTHROPIC_VERSION = '2026-10-21';
