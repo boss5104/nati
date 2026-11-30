@@ -1,5 +1,7 @@
 name: Deploy to GitHub Pages
 
+# ทุกครั้งที่ merge เข้า main หน้าเว็บ (index.html) จะขึ้น GitHub Pages ให้เอง
+# และต่อท้ายเลขเวอร์ชันด้วยรหัส commit เพื่อให้ทุกเครื่องที่เปิดค้างไว้รีเฟรชเป็นเวอร์ชันล่าสุด
 on:
   push:
     branches: [main]
@@ -25,7 +27,9 @@ jobs:
       - name: Prepare site
         run: |
           mkdir _site
-          cp apps-script/Index.html _site/index.html
+          SHORT_SHA="${GITHUB_SHA::7}"
+          sed "s/const STATIC_VERSION = '\([^'+]*\)[^']*';/const STATIC_VERSION = '\1+${SHORT_SHA}';/" index.html > _site/index.html
+          grep -q "const STATIC_VERSION = '[^']*+${SHORT_SHA}';" _site/index.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

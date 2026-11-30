@@ -4,11 +4,17 @@
  * เก็บข้อมูลทั้งหมดใน Google Sheet (แท็บ Config / Subjects / Files / Summaries)
  * เก็บไฟล์คำบรรยายใน Google Drive และเรียก Claude API เพื่อทำสรุป
  *
- * เมื่อแก้โค้ดแล้ว Deploy ใหม่ ให้เพิ่มเลข APP_VERSION ทุกครั้ง
- * หน้าเว็บที่เปิดค้างไว้จะตรวจพบเวอร์ชันใหม่และถูกบังคับให้รีเฟรช
+ * หน้าเว็บ (index.html) อยู่บน GitHub Pages และอัปเดตเองเมื่อ merge เข้า main
+ * ไฟล์นี้เป็นแค่ API ให้หน้าเว็บเรียกใช้ ต้องคัดลอกมาวางใหม่เฉพาะเมื่อแก้ไฟล์นี้เท่านั้น
+ *
+ * การ Deploy: ทำให้ใช้งานได้ → เว็บแอป → ดำเนินการในฐานะ "ฉัน" · ผู้ที่มีสิทธิ์เข้าถึง "ทุกคน"
+ * และตั้ง Script Property ACCESS_KEY เป็นรหัสลับ (กันคนอื่นที่รู้ URL เข้าถึงข้อมูล)
  */
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
+const API_VERSION = 1;            // เพิ่มเลขเฉพาะเมื่อเปลี่ยนรูปแบบ API ที่หน้าเว็บเรียกใช้
+// ที่อยู่หน้าเว็บ — เปลี่ยนได้ด้วย Script Property WEB_URL
+const WEB_URL_DEFAULT = 'https://boss5104.github.io/nati/';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
 const ANTHROPIC_VERSION = '2026-10-21';
@@ -74,16 +80,27 @@ const DEFAULT_SUBJECTS = [
 // Web entry points
 // ==================================================================
 
-function doGet() {
-  const t = HtmlService.createTemplateFromFile('Index');
-  t.appVersion = APP_VERSION;
-  return t.evaluate()
-    .setTitle('สรุปเนติบัณฑิต')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+/** ที่อยู่หน้าเว็บบน GitHub Pages พร้อมบอกที่อยู่ API นี้ให้หน้าเว็บเชื่อมต่อเอง (ไม่รวม ACCESS_KEY) */
+function connectUrl_() {
+  const web = (PropertiesService.getScriptProperties().getProperty('WEB_URL') || WEB_URL_DEFAULT).trim().replace(/#.*$/, '');
+  return web + '#connect?api=' + encodeURIComponent(ScriptApp.getService().getUrl());
 }
 
-/** สำหรับเปิด Index.html จากที่อื่น (เช่น GitHub Pages) แล้วเรียก API ด้วย fetch */
+/** เปิดลิงก์ Apps Script → พาไปหน้าเว็บบน GitHub Pages */
+function doGet() {
+  const url = connectUrl_();
+  const href = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_top"></head>' +
+    '<body style="margin:0;font-family:system-ui,sans-serif;background:#f6f4ef;color:#161c2a;display:grid;place-items:center;min-height:100vh">' +
+    '<div style="text-align:center;padding:24px"><p style="font-size:18px;margin:0 0 16px">กำลังเปิดสรุปเนติบัณฑิต…</p>' +
+    '<a href="' + href + '" target="_top" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#1d3260;color:#fff;text-decoration:none">เปิดหน้าเว็บ</a></div>' +
+    '<script>try{window.top.location.replace(' + JSON.stringify(url).replace(/</g, '\\u003c') + ');}catch(e){}</script></body></html>';
+  return HtmlService.createHtmlOutput(html)
+    .setTitle('สรุปเนติบัณฑิต')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** API สำหรับหน้าเว็บ (GitHub Pages) เรียกด้วย fetch */
 function doPost(e) {
   let out;
   try {
@@ -241,6 +258,7 @@ function meta_() {
   const props = PropertiesService.getScriptProperties();
   return {
     appVersion: APP_VERSION,
+    apiVersion: API_VERSION,
     forceToken: getConfig_('forceToken'),
     dataRev: getConfig_('dataRev'),
     serverTime: Date.now(),
@@ -274,6 +292,7 @@ function ping_() {
   ensureSetup_();
   return {
     appVersion: APP_VERSION,
+    apiVersion: API_VERSION,
     forceToken: getConfig_('forceToken'),
     dataRev: getConfig_('dataRev'),
     serverTime: Date.now()
@@ -530,9 +549,18 @@ function getSummary_(args) {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('สรุปเนติบัณฑิต')
+    .addItem('เปิดหน้าเว็บ', 'openWebApp')
     .addItem('ตั้งค่าแท็บและวิชาเริ่มต้น', 'setup')
     .addItem('บังคับรีเฟรชหน้าเว็บทุกเครื่อง', 'forceRefreshAllClients')
     .addToUi();
+}
+
+/** เปิดหน้าเว็บจากเมนูใน Google Sheet (ต้อง Deploy เป็นเว็บแอปก่อน) */
+function openWebApp() {
+  const ui = SpreadsheetApp.getUi();
+  if (!ScriptApp.getService().getUrl()) { ui.alert('ยังไม่ได้ Deploy เป็นเว็บแอป — ไปที่ ทำให้ใช้งานได้ → การทำให้ใช้งานได้รายการใหม่ → เว็บแอป'); return; }
+  const href = connectUrl_().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  ui.showModalDialog(HtmlService.createHtmlOutput('<p style="font-family:sans-serif"><a href="' + href + '" target="_blank" onclick="setTimeout(google.script.host.close,300)">คลิกเพื่อเปิดสรุปเนติบัณฑิต</a></p>').setWidth(320).setHeight(90), 'เปิดหน้าเว็บ');
 }
 
 /** ทุกหน้าเว็บที่เปิดอยู่จะถูกบังคับรีเฟรชภายใน ~30 วินาที */
