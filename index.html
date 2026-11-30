@@ -1919,7 +1919,7 @@ VIEWS.settings = () => {
     <div class="card">
       <div class="card-head"><span class="card-ic">${ic('link')}</span><h3>การเชื่อมต่อ</h3></div>
       <p style="margin:0 0 6px">โหมด: <b>${modeName}</b></p>
-      ${m.sheetUrl ? `<p style="margin:0 0 6px"><a href="${esc(m.sheetUrl)}" target="_blank" rel="noopener">${ic('sheet', '')} เปิด Google Sheet</a></p>` : ''}
+      ${m.sheetUrl ? `<p style="margin:0 0 6px"><a href="${esc(m.sheetUrl)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px">${ic('sheet')} เปิด Google Sheet</a></p>` : ''}
       <p class="small muted" style="margin:0 0 14px">AI สรุป: ${m.hasApiKey ? '<span class="badge ok">ตั้งค่า API key แล้ว</span> ' + esc(m.model) : '<span class="badge warn">ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY</span> — จะใช้สรุปแบบดึงประเด็นแทน'}</p>
       <div class="form-row"><label for="setApiUrl">Web App URL</label><input type="url" id="setApiUrl" value="${esc(settings.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
       <div class="form-row"><label for="setKey">ACCESS_KEY</label><input type="password" id="setKey" value="${esc(settings.accessKey)}" placeholder="รหัสที่ตั้งไว้ใน Script Properties"></div>
