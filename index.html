@@ -378,6 +378,21 @@ tbody tr{transition:background .12s}
 tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
 tr.click{cursor:pointer}
 .table-wrap{overflow-x:auto}
+/* ผังข้อสอบ */
+.ex-strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:0 0 14px}
+.ex-strip span{height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--c) calc(var(--a) * 1%),var(--surface));color:var(--text);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.ex-no{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;width:88px}
+.ex-no small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.ex-subs{display:flex;flex-direction:column;gap:8px}
+.ex-sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text)}
+.ex-sub b{font-weight:600}
+.ex-sub .progress{width:90px;flex:none}
+.ex-head{align-items:center}
+.ex-head h2{white-space:nowrap}
+@media (max-width:640px){.ex-full{display:none}.ex-no{width:64px}}
+.ex-edit td{vertical-align:top}
+.ex-edit input[type=text]{width:100%}
+.ex-edit .ex-checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
 .card.flush{padding:6px}
 .card.flush table th:first-child,.card.flush table td:first-child{padding-left:16px}
 
@@ -595,6 +610,7 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
   .reader{display:block}
   .card,.paper{box-shadow:none;border:0;padding:0}
   .md{font-size:12.5pt}
+  .ex-strip span{border-color:#999}
 }
 </style>
 </head>
@@ -680,7 +696,7 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '1.3.0';
+const STATIC_VERSION = '1.4.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -739,6 +755,61 @@ const DEFAULT_SUBJECTS = [
   ['xpro-03', 'crimpro', 'กฎหมายลักษณะพยาน', 6, 'พยานหลักฐาน,พยานบุคคล,พยานเอกสาร,พยานวัตถุ,พยานผู้เชี่ยวชาญ,พยานบอกเล่า,ภาระการพิสูจน์,ข้อสันนิษฐาน,สืบพยาน,ต้นฉบับเอกสาร', ''],
   ['xpro-04', 'crimpro', 'พระธรรมนูญศาลยุติธรรม', 3, 'พระธรรมนูญศาลยุติธรรม,องค์คณะ,ผู้พิพากษาคนเดียว,ศาลแขวง,ศาลจังหวัด,ความเห็นแย้ง', '']
 ];
+
+// ผังข้อสอบความรู้ชั้นเนติบัณฑิต: ขาละ 10 ข้อ แต่ละข้อออกจากวิชาไหน
+// t = เรื่องที่ออก, s = รหัสวิชา (id ในแท็บ Subjects) ที่ใช้อ่านเตรียมข้อนั้น
+// เป็นค่าเริ่มต้นตามแนวที่ผ่านมา สำนักอบรมฯ อาจปรับแต่ละสมัย ผู้ใช้แก้ได้ในหน้า "ผังข้อสอบ" (เก็บในเครื่อง)
+const EXAM_QUESTIONS = 10;
+const DEFAULT_BLUEPRINT = {
+  civil: [
+    ['นิติกรรม-สัญญา', ['civil-01']],
+    ['หนี้', ['civil-02']],
+    ['ละเมิด จัดการงานนอกสั่ง ลาภมิควรได้', ['civil-03']],
+    ['ซื้อขาย แลกเปลี่ยน ให้ เช่าทรัพย์ เช่าซื้อ', ['civil-04', 'civil-05']],
+    ['จ้างแรงงาน จ้างทำของ รับขน ตัวแทน นายหน้า', ['civil-06']],
+    ['ยืม ฝากทรัพย์ ค้ำประกัน จำนอง จำนำ', ['civil-07']],
+    ['บัญชีเดินสะพัด ประกันภัย ตั๋วเงิน', ['civil-08']],
+    ['หุ้นส่วน บริษัท', ['civil-09']],
+    ['ทรัพย์สิน ที่ดิน', ['civil-10']],
+    ['ครอบครัว มรดก', ['civil-11', 'civil-12']]
+  ],
+  criminal: [
+    ['กฎหมายอาญา ภาคทั่วไป', ['crim-01']],
+    ['กฎหมายอาญา ภาคทั่วไป', ['crim-01']],
+    ['กฎหมายอาญา ภาคทั่วไป', ['crim-01']],
+    ['กฎหมายอาญา ภาคทั่วไป', ['crim-01']],
+    ['กฎหมายอาญา ภาคความผิด', ['crim-02']],
+    ['กฎหมายอาญา ภาคความผิด', ['crim-02']],
+    ['กฎหมายอาญา ภาคความผิด', ['crim-02']],
+    ['กฎหมายอาญา ภาคความผิด', ['crim-02']],
+    ['กฎหมายแรงงาน', ['crim-03']],
+    ['กฎหมายภาษีอากร', ['crim-04']]
+  ],
+  civpro: [
+    ['วิ.แพ่ง ภาค 1 บททั่วไป', ['cpro-01']],
+    ['วิ.แพ่ง ภาค 1 บททั่วไป', ['cpro-01']],
+    ['วิ.แพ่ง ภาค 1 บททั่วไป', ['cpro-01']],
+    ['วิ.แพ่ง ภาค 2 วิธีพิจารณาในศาลชั้นต้น', ['cpro-02']],
+    ['วิ.แพ่ง ภาค 2 วิธีพิจารณาในศาลชั้นต้น', ['cpro-02']],
+    ['วิ.แพ่ง ภาค 2 วิธีพิจารณาในศาลชั้นต้น', ['cpro-02']],
+    ['วิ.แพ่ง ภาค 3-4 อุทธรณ์ ฎีกา บังคับคดี', ['cpro-03']],
+    ['วิ.แพ่ง ภาค 3-4 อุทธรณ์ ฎีกา บังคับคดี', ['cpro-03']],
+    ['กฎหมายล้มละลาย (รวมฟื้นฟูกิจการ)', ['cpro-04']],
+    ['กฎหมายล้มละลาย (รวมฟื้นฟูกิจการ)', ['cpro-04']]
+  ],
+  crimpro: [
+    ['วิ.อาญา หลักทั่วไป สืบสวน สอบสวน', ['xpro-01']],
+    ['วิ.อาญา หลักทั่วไป สืบสวน สอบสวน', ['xpro-01']],
+    ['วิ.อาญา หลักทั่วไป สืบสวน สอบสวน', ['xpro-01']],
+    ['วิ.อาญา ฟ้องคดี พิจารณา พิพากษา อุทธรณ์ ฎีกา', ['xpro-02']],
+    ['วิ.อาญา ฟ้องคดี พิจารณา พิพากษา อุทธรณ์ ฎีกา', ['xpro-02']],
+    ['วิ.อาญา ฟ้องคดี พิจารณา พิพากษา อุทธรณ์ ฎีกา', ['xpro-02']],
+    ['พระธรรมนูญศาลยุติธรรม', ['xpro-04']],
+    ['กฎหมายลักษณะพยาน', ['xpro-03']],
+    ['กฎหมายลักษณะพยาน', ['xpro-03']],
+    ['กฎหมายลักษณะพยาน', ['xpro-03']]
+  ]
+};
 
 // ฟิลด์ที่ส่งไปรวม (merge) กับ Sheet ได้ — ต้องตรงกับ EDITABLE ใน Code.gs
 const EDITABLE = {
@@ -1265,6 +1336,7 @@ function extractiveSummary(texts, subject, style, extra) {
  * Router
  * ===================================================================== */
 function go(name, a, b) {
+  if (name !== 'exam') EX.edit = '';
   S.route = { name, a: a || '', b: b || '' };
   const hash = '#' + [name, a, b].filter(Boolean).map(encodeURIComponent).join('/');
   if (location.hash !== hash) { try { history.pushState(null, '', hash); } catch (e) { /* ignore */ } }
@@ -1323,7 +1395,8 @@ const ICONS = {
   sheet: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
-  layers: '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'
+  layers: '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  exam: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v2h6V3M8 10h.01M11 10h5M8 14h.01M11 14h5M8 18h.01M11 18h3"/>'
 };
 function ic(name, cls) {
   return `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -1354,6 +1427,51 @@ function examInfo() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   return { label: e.label || 'วันสอบ', date: d, days: Math.round((d - today) / 86400000) };
 }
+/** ผังข้อสอบ: ค่าที่ผู้ใช้แก้ (เก็บในเครื่อง) ทับค่าเริ่มต้นทีละขา */
+const Blueprint = {
+  custom: LS.get('nati.blueprint', {}) || {},
+  isCustom(leg) { return Array.isArray(this.custom[leg]); },
+  get(leg) {
+    const raw = this.isCustom(leg) ? this.custom[leg] : (DEFAULT_BLUEPRINT[leg] || []);
+    const out = [];
+    for (let i = 0; i < EXAM_QUESTIONS; i++) {
+      const q = raw[i] || [];
+      out.push({ no: i + 1, t: String(q[0] || ''), s: Array.isArray(q[1]) ? q[1].filter(Boolean) : [] });
+    }
+    return out;
+  },
+  set(leg, qs) { this.custom[leg] = qs.map(q => [q.t, q.s]); LS.set('nati.blueprint', this.custom); },
+  reset(leg) { delete this.custom[leg]; LS.set('nati.blueprint', this.custom); },
+  /** รวมข้อที่ติดกันและออกเรื่องเดียวกันเป็นช่วง เช่น ข้อ 1–4 */
+  groups(leg) {
+    const out = [];
+    this.get(leg).forEach(q => {
+      const last = out[out.length - 1];
+      if (last && last.t === q.t && last.s.join() === q.s.join()) last.to = q.no;
+      else out.push({ from: q.no, to: q.no, t: q.t, s: q.s });
+    });
+    return out;
+  },
+  /** ข้อที่วิชานี้ออกสอบ */
+  questionsOf(subjectId) {
+    const s = subj(subjectId);
+    return s ? this.get(s.leg).filter(q => q.s.includes(subjectId)).map(q => q.no) : [];
+  }
+};
+const qRange = (a, b) => a === b ? `ข้อ ${a}` : `ข้อ ${a}–${b}`;
+/** [1,2,3,5] → "ข้อ 1–3, 5" */
+function qList(nums) {
+  if (!nums.length) return '';
+  const parts = [];
+  let a = nums[0], b = nums[0];
+  nums.slice(1).concat([null]).forEach(n => {
+    if (n === b + 1) { b = n; return; }
+    parts.push(a === b ? String(a) : `${a}–${b}`);
+    a = b = n;
+  });
+  return 'ข้อ ' + parts.join(', ');
+}
+
 let readerSize = Number(LS.get('nati.readerSize', 17)) || 17;
 function applyReaderSize() { document.documentElement.style.setProperty('--reader-size', readerSize + 'px'); }
 applyReaderSize();
@@ -1368,7 +1486,7 @@ function render(opts) {
   renderSyncBar();
   const soft = opts && opts.soft;
   // ข้อมูลจากการซิงค์เบื้องหลังจะไม่วาดหน้าที่มีฟอร์มใหม่ เพื่อไม่ให้สิ่งที่พิมพ์ค้างหาย
-  if (soft && FORM_VIEWS.includes(S.route.name)) return;
+  if (soft && (FORM_VIEWS.includes(S.route.name) || (S.route.name === 'exam' && EX.edit))) return;
   if (soft && S.route.name === 'summaries' && $('#slList')) { renderSummaryList(); return; }
   if (soft && S.route.name === 'summary' && $('#sumBody') && S.summaries.some(x => x.id === S.route.a && !Number(x.deleted))) return;
   const v = VIEWS[S.route.name] || VIEWS.home;
@@ -1396,6 +1514,7 @@ function renderSidebar() {
   let html = nav('home', 'home', 'ภาพรวม') +
     nav('upload', 'upload', 'อัปโหลดคำบรรยาย') +
     nav('checklist', 'checklist', 'เช็คลิสต์', missing ? 'ขาด ' + missing : '✓', missing ? 'warn' : 'ok') +
+    nav('exam', 'exam', 'ผังข้อสอบ 10 ข้อ') +
     nav('summarize', 'pen', 'ทำสรุปคำบรรยาย') +
     nav('summaries', 'library', 'คลังสรุป', summariesOf().length) +
     nav('settings', 'sliders', 'ตั้งค่า');
@@ -1527,12 +1646,13 @@ VIEWS.leg = (legId, subjectId) => {
     <h1>${l.name}</h1><p class="sub-title">${l.full}</p></div>
     <div style="color:${l.color}">${ring(lpct, 84, l.color, 8)}</div></div>`;
   if (!subjectId || !subj(subjectId)) {
-    return head + pills + `<div class="card flush table-wrap"><table><thead><tr><th>วิชา</th><th>อัปโหลด</th><th style="min-width:150px">ความคืบหน้า</th><th>ครั้งที่ยังขาด</th><th>สรุป</th></tr></thead><tbody>
+    return head + pills + `<div class="card flush table-wrap"><table><thead><tr><th>วิชา</th><th>ออกสอบ</th><th>อัปโหลด</th><th style="min-width:150px">ความคืบหน้า</th><th>ครั้งที่ยังขาด</th><th>สรุป</th></tr></thead><tbody>
     ${subs.map(s => { const p = progress(s); return `<tr class="click" data-act="go" data-r="leg" data-a="${l.id}" data-b="${s.id}">
-      <td><b>${esc(s.name)}</b></td><td class="num">${p.done}/${p.n}</td><td><div class="row" style="flex-wrap:nowrap"><div style="flex:1">${bar(p.pct, l.color)}</div><span class="small muted num">${p.pct}%</span></div></td>
+      <td><b>${esc(s.name)}</b></td><td>${(qs => qs.length ? `<span class="badge gold">${qList(qs)}</span>` : '<span class="muted small">—</span>')(Blueprint.questionsOf(s.id))}</td><td class="num">${p.done}/${p.n}</td><td><div class="row" style="flex-wrap:nowrap"><div style="flex:1">${bar(p.pct, l.color)}</div><span class="small muted num">${p.pct}%</span></div></td>
       <td>${p.missing.length ? `<span class="badge warn">${p.missing.join(', ')}</span>` : `<span class="badge ok">${ic('check')}ครบ</span>`}</td>
-      <td class="num">${summariesOf(s.id).length}</td></tr>`; }).join('') || `<tr><td colspan="5">${emptyBox('book', 'ยังไม่มีวิชาในขานี้ — เพิ่มได้ที่หน้าตั้งค่า')}</td></tr>`}
-    </tbody></table></div>`;
+      <td class="num">${summariesOf(s.id).length}</td></tr>`; }).join('') || `<tr><td colspan="6">${emptyBox('book', 'ยังไม่มีวิชาในขานี้ — เพิ่มได้ที่หน้าตั้งค่า')}</td></tr>`}
+    </tbody></table></div>
+    <div class="row mt"><a class="btn" href="${href('exam')}" data-act="go" data-r="exam">${ic('exam')} ดูผังข้อสอบ 10 ข้อของ${l.name}</a></div>`;
   }
   const s = subj(subjectId);
   const p = progress(s);
@@ -1548,7 +1668,8 @@ VIEWS.leg = (legId, subjectId) => {
     <div class="row" style="gap:18px;align-items:center">
       <div style="color:${l.color}">${ring(p.pct, 76, l.color, 7)}</div>
       <div style="flex:1;min-width:200px"><h2 style="margin:0">${esc(s.name)}</h2>
-        <div class="muted small">อัปโหลดแล้ว ${p.done}/${p.n} ครั้ง${p.unnumbered ? ` · ไม่ระบุครั้ง ${p.unnumbered} ไฟล์` : ''} · สรุป ${sums.length} เรื่อง</div></div>
+        <div class="muted small">อัปโหลดแล้ว ${p.done}/${p.n} ครั้ง${p.unnumbered ? ` · ไม่ระบุครั้ง ${p.unnumbered} ไฟล์` : ''} · สรุป ${sums.length} เรื่อง</div>
+        ${(qs => qs.length ? `<div style="margin-top:6px"><a class="badge gold" href="${href('exam')}" data-act="go" data-r="exam" title="ดูผังข้อสอบ">${ic('exam')} ออกสอบ${l.name} ${qList(qs)}</a></div>` : '')(Blueprint.questionsOf(s.id))}</div>
       <div class="row">
         <button class="btn" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลดวิชานี้</button>
         <button class="btn primary" data-act="summarize-for" data-a="${s.id}">${ic('pen')} ทำสรุปวิชานี้</button></div>
@@ -1593,6 +1714,80 @@ VIEWS.checklist = () => {
     <button class="btn" data-act="copy-missing">${ic('copy')} คัดลอกรายการที่ขาด</button>
   </div>${sections}`;
 };
+
+/* ---------- ผังข้อสอบ 10 ข้อ ---------- */
+const EX = { leg: '', edit: '' };
+function examSubjectLine(s, l) {
+  const p = progress(s);
+  const nSum = summariesOf(s.id).length;
+  return `<a class="ex-sub" href="${href('leg', l.id, s.id)}" data-act="go" data-r="leg" data-a="${l.id}" data-b="${s.id}">
+    <b>${esc(s.name)}</b>${bar(p.pct, l.color)}<span class="small muted num">คำบรรยาย ${p.done}/${p.n}</span>
+    ${nSum ? `<span class="badge ok">${ic('library')}สรุป ${nSum}</span>` : `<span class="badge outline">ยังไม่มีสรุป</span>`}</a>`;
+}
+function examLegSection(l) {
+  if (EX.edit === l.id) return examLegEditor(l);
+  const groups = Blueprint.groups(l.id);
+  // ข้อในกลุ่มเดียวกันใช้สีเดียวกัน สลับเข้ม/อ่อนระหว่างกลุ่ม
+  const strip = groups.map((g, gi) => { let h = ''; for (let n = g.from; n <= g.to; n++) h += `<span style="--c:${l.color};--a:${gi % 2 ? 14 : 38}" title="ข้อ ${n}: ${esc(g.t || '-')}">${n}</span>`; return h; }).join('');
+  const used = new Set(groups.flatMap(g => g.s));
+  const unassigned = subjects(l.id).filter(s => !used.has(s.id));
+  const rows = groups.map(g => {
+    const subs = g.s.map(subj).filter(s => s && !Number(s.deleted));
+    const n = g.to - g.from + 1;
+    return `<tr><td class="ex-no">${qRange(g.from, g.to)}${n > 1 ? `<small>${n} ข้อ</small>` : ''}</td>
+      <td>${subs.length === 1 && subs[0].name === g.t ? '' : `<div style="font-weight:600;margin-bottom:${subs.length ? 8 : 0}px">${esc(g.t || '—')}</div>`}
+      <div class="ex-subs">${subs.map(s => examSubjectLine(s, l)).join('') || '<span class="muted small">ยังไม่ได้ผูกกับวิชาในเว็บ — กด "แก้ไขผัง" เพื่อเลือกวิชา</span>'}</div></td></tr>`;
+  }).join('');
+  return `<div class="section-head ex-head"><h2><span class="leg-dot" style="background:${l.color}"></span>${l.name}</h2><span class="muted ex-full">${l.full}</span>
+      ${Blueprint.isCustom(l.id) ? '<span class="badge info">แก้ไขเอง</span>' : ''}
+      <span class="spacer" style="flex:1"></span><button class="btn sm no-print" data-act="ex-edit" data-a="${l.id}">${ic('edit')} แก้ไขผัง</button></div>
+    <div class="ex-strip">${strip}</div>
+    <div class="card flush table-wrap"><table><tbody>${rows}</tbody></table></div>
+    ${unassigned.length ? `<p class="small muted" style="margin-top:8px">วิชาในเว็บที่ยังไม่ได้จัดเข้าข้อใด: ${unassigned.map(s => esc(s.name)).join(', ')}</p>` : ''}`;
+}
+function examLegEditor(l) {
+  const subs = subjects(l.id);
+  const rows = Blueprint.get(l.id).map(q => {
+    const extra = q.s.filter(id => !subs.some(s => s.id === id));
+    return `<tr data-q="${q.no}"><td class="ex-no">ข้อ ${q.no}</td><td>
+      <input type="text" class="ex-t" value="${esc(q.t)}" placeholder="เรื่องที่ออก เช่น นิติกรรม-สัญญา">
+      <div class="ex-checks">${subs.map(s => `<label class="check"><input type="checkbox" class="ex-s" value="${esc(s.id)}" ${q.s.includes(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('')}
+      ${extra.map(id => `<input type="hidden" class="ex-keep" value="${esc(id)}">`).join('')}</div></td></tr>`;
+  }).join('');
+  return `<div class="section-head"><h2><span class="leg-dot" style="background:${l.color}"></span>แก้ไขผังข้อสอบ${l.name}</h2></div>
+    <div class="notice info">${ic('info')}<div class="n-body">พิมพ์เรื่องที่ออกในแต่ละข้อ แล้วติ๊กวิชาที่ใช้อ่านเตรียม (เลือกได้หลายวิชา) · ข้อที่ติดกันและเหมือนกันจะรวมเป็นช่วงให้เอง เช่น ข้อ 1–4 · ผังนี้เก็บในเบราว์เซอร์เครื่องนี้</div></div>
+    <div class="card flush table-wrap ex-edit" id="exEditor"><table><tbody>${rows}</tbody></table></div>
+    <div class="row mt">
+      <button class="btn primary" data-act="ex-save" data-a="${l.id}">${ic('save')} บันทึกผัง</button>
+      <button class="btn" data-act="ex-cancel">ยกเลิก</button>
+      <span class="spacer" style="flex:1"></span>
+      ${Blueprint.isCustom(l.id) ? `<button class="btn danger" data-act="ex-reset" data-a="${l.id}">${ic('refresh')} คืนค่าเริ่มต้น</button>` : ''}
+    </div>`;
+}
+VIEWS.exam = () => {
+  const legs = EX.edit ? [LEG[EX.edit]] : EX.leg ? [LEG[EX.leg]] : LEGS;
+  return `<div class="page-head"><div class="ph-main"><div class="eyebrow">สอบความรู้ชั้นเนติบัณฑิต · 4 ขา × 10 ข้อ</div><h1>ผังข้อสอบ 10 ข้อ</h1>
+    <p class="sub-title">แต่ละขามี 10 ข้อ — ดูว่าแต่ละข้อออกจากวิชาอะไร แล้วคลิกวิชาเพื่อเปิดคำบรรยายและสรุปของวิชานั้น</p></div></div>
+  ${EX.edit ? '' : `<div class="notice gold">${ic('info')}<div class="n-body">ผังนี้จัดตามแนวการออกข้อสอบที่ผ่านมา สำนักอบรมฯ อาจปรับเปลี่ยนได้ในแต่ละสมัย ควรตรวจกับประกาศของสมัยปัจจุบัน แล้วกด <b>แก้ไขผัง</b> ให้ตรงได้</div></div>
+  <div class="toolbar no-print">
+    <select data-act="ex-leg"><option value="">ทุกขา</option>${LEGS.map(l => `<option value="${l.id}" ${EX.leg === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn" data-act="print">${ic('printer')} พิมพ์</button>
+    <button class="btn" data-act="ex-copy">${ic('copy')} คัดลอกผัง</button>
+  </div>`}
+  ${legs.map(examLegSection).join('')}`;
+};
+function examText() {
+  let out = 'ผังข้อสอบความรู้ชั้นเนติบัณฑิต (ขาละ 10 ข้อ)\n';
+  LEGS.forEach(l => {
+    out += `\n${l.name}\n`;
+    Blueprint.groups(l.id).forEach(g => {
+      const names = g.s.map(subj).filter(Boolean).map(s => s.name);
+      out += `  ${qRange(g.from, g.to)}: ${g.t || '-'}${names.length && names.join(' / ') !== g.t ? ` (วิชา: ${names.join(', ')})` : ''}\n`;
+    });
+  });
+  return out;
+}
 
 function missingText() {
   let out = `คำบรรยายที่ยังไม่ได้อัปโหลด (${selLabel()})\n`;
@@ -2045,6 +2240,7 @@ function showShortcuts() {
       <span>ไปหน้าภาพรวม</span>${k('H')}
       <span>อัปโหลดคำบรรยาย</span>${k('U')}
       <span>เช็คลิสต์</span>${k('C')}
+      <span>ผังข้อสอบ 10 ข้อ</span>${k('E')}
       <span>ทำสรุป</span>${k('S')}
       <span>คลังสรุป</span>${k('L')}
       <span>เปิดขาแพ่ง / อาญา / วิแพ่ง / วิอาญา</span>${k('1', '2', '3', '4')}
@@ -2060,7 +2256,7 @@ function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ตั้งค่า', 'settings', 'sliders']]
+  [['ภาพรวม', 'home', 'home'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ตั้งค่า', 'settings', 'sliders']]
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
   LEGS.forEach(l => all.push({ g: 'ขา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
   subjects().forEach(s => { const l = LEG[s.leg] || {}; all.push({ g: 'วิชา', t: s.name, s: l.name, hay: s.keywords, i: 'book', c: l.color, r: 'leg', a: s.leg, b: s.id }); });
@@ -2153,6 +2349,20 @@ document.addEventListener('click', async e => {
     case 'modal-close': closeModal(); break;
     case 'ask-ok': closeModal(true); break;
     case 'copy-missing': copyText(missingText()); break;
+    case 'ex-copy': copyText(examText()); break;
+    case 'ex-edit': EX.edit = a; render(); window.scrollTo(0, 0); break;
+    case 'ex-cancel': EX.edit = ''; render(); break;
+    case 'ex-save': {
+      const qs = [...document.querySelectorAll('#exEditor tr[data-q]')].map(tr => ({
+        t: tr.querySelector('.ex-t').value.trim(),
+        s: [...tr.querySelectorAll('.ex-s:checked'), ...tr.querySelectorAll('.ex-keep')].map(x => x.value)
+      }));
+      Blueprint.set(a, qs); EX.edit = ''; toast('บันทึกผังข้อสอบแล้ว', 'ok'); render(); break;
+    }
+    case 'ex-reset': {
+      if (!(await ask('คืนค่าผังข้อสอบเริ่มต้น?', `ผังที่แก้ไว้ของ${(LEG[a] || {}).name || ''}จะหายไป`, { danger: true, ok: 'คืนค่าเริ่มต้น' }))) break;
+      Blueprint.reset(a); EX.edit = ''; toast('คืนค่าเริ่มต้นแล้ว'); render(); break;
+    }
     case 'sm-leg': SM.leg = a; SM.subjectId = ''; SM.selected = new Set(); render(); break;
     case 'sm-subj': SM.subjectId = a; SM.selected = new Set(filesOf(a, SM.allTerms).map(f => f.id)); render(); break;
     case 'sm-style': SM.extra = ($('#smExtra') || {}).value || ''; SM.style = a; render(); break;
@@ -2210,7 +2420,7 @@ document.addEventListener('click', async e => {
     }
     case 'clear-cache': {
       if (!await ask('ล้างแคชในเครื่อง?', Sync.pendingCount() ? 'ยังมีการแก้ไขที่ไม่ได้ซิงค์ ล้างแคชจะทำให้การแก้ไขนั้นหาย' : 'ข้อมูลจะถูกดึงจาก Google Sheet ใหม่ทั้งหมด', { danger: true, ok: 'ล้างแคช' })) return;
-      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb', 'nati.marks', 'nati.exam', 'nati.readerSize'].includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
+      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb', 'nati.marks', 'nati.exam', 'nati.readerSize', 'nati.blueprint'].includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
       location.reload();
       break;
     }
@@ -2234,6 +2444,7 @@ document.addEventListener('change', e => {
   }
   switch (el.dataset.act) {
     case 'cl-leg': CL.leg = el.value; render(); break;
+    case 'ex-leg': EX.leg = el.value; render(); break;
     case 'cl-only': CL.onlyMissing = el.checked; render(); break;
     case 'sl-leg': SL.leg = el.value; renderSummaryList(); break;
     case 'sl-style': SL.style = el.value; renderSummaryList(); break;
@@ -2352,7 +2563,7 @@ window.addEventListener('offline', () => setSync('offline'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
 
 // คีย์ลัด
-const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', s: 'summarize', l: 'summaries' };
+const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries' };
 document.addEventListener('keydown', e => {
   const t = e.target;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
