@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="app-version" content="<?= appVersion ?>">
+<title>สรุปเนติบัณฑิต</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --surface-2:#f0f2f5; --border:#e1e4ea; --text:#1c2230; --muted:#5f6b7d;
+  --primary:#1f4e8c; --primary-ink:#ffffff; --primary-soft:#e5edf8;
+  --ok:#1e7b4b; --ok-soft:#e3f4ea; --warn:#9a6400; --warn-soft:#fbf1db; --err:#b3261e; --err-soft:#fbe7e5;
+  --civil:#1f5fae; --criminal:#b3392f; --civpro:#1d7a5a; --crimpro:#7a4bb0;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151c; --surface:#181d26; --surface-2:#202733; --border:#2c3442; --text:#e6e9ef; --muted:#9aa5b5;
+    --primary:#7fb0ef; --primary-ink:#0d1624; --primary-soft:#1b2a40;
+    --ok:#5fcf93; --ok-soft:#163626; --warn:#e8b75a; --warn-soft:#3a2e14; --err:#f08a80; --err-soft:#3d1c19;
+    --civil:#6ea6ec; --criminal:#ec7f74; --civpro:#5cc59c; --crimpro:#b99ae6;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151c; --surface:#181d26; --surface-2:#202733; --border:#2c3442; --text:#e6e9ef; --muted:#9aa5b5;
+  --primary:#7fb0ef; --primary-ink:#0d1624; --primary-soft:#1b2a40;
+  --ok:#5fcf93; --ok-soft:#163626; --warn:#e8b75a; --warn-soft:#3a2e14; --err:#f08a80; --err-soft:#3d1c19;
+  --civil:#6ea6ec; --criminal:#ec7f74; --civpro:#5cc59c; --crimpro:#b99ae6;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary)}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;white-space:nowrap;margin-right:auto}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted);line-height:1.2}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer}
+.icon-btn:hover{background:var(--surface-2)}
+.icon-btn svg{width:18px;height:18px}
+.term-picker{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.term-picker label{font-size:13px;color:var(--muted)}
+select,input[type=text],input[type=number],input[type=url],input[type=password],textarea{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 8px;min-height:36px}
+textarea{width:100%;resize:vertical}
+.refresh-wrap{position:relative}
+.menu{position:absolute;right:0;top:44px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);min-width:240px;padding:6px;z-index:40}
+.menu button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:8px;cursor:pointer}
+.menu button:hover{background:var(--surface-2)}
+.menu small{color:var(--muted);display:block}
+
+/* ---------- sync bar ---------- */
+.syncbar{position:sticky;top:55px;z-index:25;display:flex;align-items:center;gap:8px;padding:5px 16px;font-size:13px;background:var(--surface-2);border-bottom:1px solid var(--border);overflow:hidden}
+.syncbar .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.syncbar[data-s=synced] .dot{background:var(--ok)}
+.syncbar[data-s=syncing] .dot,.syncbar[data-s=busy] .dot{background:var(--primary);animation:pulse 1s infinite}
+.syncbar[data-s=pending] .dot{background:var(--warn)}
+.syncbar[data-s=error] .dot,.syncbar[data-s=offline] .dot{background:var(--err)}
+.syncbar[data-s=error]{background:var(--err-soft)}
+.syncbar[data-s=offline]{background:var(--warn-soft)}
+.syncbar .detail{color:var(--muted);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.syncbar .bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:transparent}
+.syncbar[data-s=syncing] .bar,.syncbar[data-s=busy] .bar{background:linear-gradient(90deg,transparent,var(--primary),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:slide 1.1s linear infinite}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
+
+/* ---------- leg bar ---------- */
+.legbar{display:flex;gap:6px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+.legtab{flex:1 0 auto;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;white-space:nowrap;font-weight:600}
+.legtab .sw{width:10px;height:10px;border-radius:3px}
+.legtab .cnt{font-weight:400;font-size:12px;color:var(--muted)}
+.legtab.active{border-color:currentColor;background:var(--surface-2)}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:260px 1fr;gap:0;min-height:calc(100vh - 150px)}
+aside{border-right:1px solid var(--border);background:var(--surface);padding:12px 10px;overflow-y:auto;max-height:calc(100vh - 150px);position:sticky;top:150px}
+aside .nav-item{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
+aside .nav-item:hover{background:var(--surface-2)}
+aside .nav-item.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+aside .nav-item .badge{margin-left:auto}
+aside h4{margin:14px 10px 4px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+aside .sub{padding-left:24px;font-size:14px}
+main{padding:20px 24px 60px;min-width:0}
+@media (max-width: 860px){
+  .layout{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;bottom:0;width:280px;max-height:none;z-index:50;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
+  aside.open{transform:none}
+  main{padding:16px 16px 60px}
+  .syncbar{top:auto;position:relative}
+  .brand small{display:none}
+}
+@media (min-width: 861px){ .only-mobile{display:none!important} }
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}
+
+/* ---------- components ---------- */
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:22px 0 10px}
+h3{font-size:16px;margin:16px 0 8px}
+.sub-title{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+.grid.c4{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.grid.c2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:500;text-decoration:none;color:var(--text)}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--err)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.err{background:var(--err-soft);color:var(--err)}
+.badge.info{background:var(--primary-soft);color:var(--primary)}
+.progress{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.leg-card{border-top:4px solid var(--c);cursor:pointer}
+.leg-card:hover{box-shadow:0 2px 10px rgba(16,24,40,.12)}
+.leg-card .big{font-size:26px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.pill{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;white-space:nowrap}
+.pill.active{background:var(--c,var(--primary));border-color:var(--c,var(--primary));color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:34px;height:30px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border:1px dashed var(--border);color:var(--muted);background:var(--surface);cursor:pointer}
+.chip.done{border:1px solid transparent;background:var(--ok-soft);color:var(--ok);font-weight:600}
+.chip.extra{border-style:solid;background:var(--primary-soft);color:var(--primary)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.table-wrap{overflow-x:auto}
+.list-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:0}
+.list-item .grow{flex:1;min-width:0}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dropzone{border:2px dashed var(--border);border-radius:var(--radius);padding:30px 16px;text-align:center;background:var(--surface);cursor:pointer}
+.dropzone.over{border-color:var(--primary);background:var(--primary-soft)}
+.notice{padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);margin-bottom:14px}
+.notice.info{background:var(--primary-soft);color:var(--primary)}
+.notice.err{background:var(--err-soft);color:var(--err)}
+.style-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.style-opt{border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--surface)}
+.style-opt.active{border-color:var(--primary);background:var(--primary-soft)}
+.style-opt b{display:block}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.md{line-height:1.75}
+.md table{margin:10px 0}
+.md th,.md td{border:1px solid var(--border)}
+.md blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid var(--warn);background:var(--warn-soft)}
+.md code{background:var(--surface-2);padding:1px 4px;border-radius:4px}
+.md h2{border-bottom:1px solid var(--border);padding-bottom:4px}
+.leg-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,14,22,.55);padding:16px}
+.modal .box{background:var(--surface);border-radius:14px;max-width:520px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.modal h3{margin-top:0}
+.form-row{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.form-row > *{min-width:0}
+@media (max-width:500px){.form-row{grid-template-columns:1fr}}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:480px}
+#toast div{background:#1c2230;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;box-shadow:var(--shadow)}
+#toast div.err{background:#b3261e}
+#toast div.ok{background:#1e7b4b}
+.countdown{font-size:42px;font-weight:700;text-align:center;margin:10px 0}
+
+@media print{
+  .topbar,.syncbar,.legbar,aside,.no-print,#toast{display:none!important}
+  .layout{display:block}
+  main{padding:0}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:0}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="btnHome" title="หน้าแรก" aria-label="หน้าแรก">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+    <span>หน้าแรก</span>
+  </button>
+  <button class="icon-btn only-mobile" id="btnMenu" aria-label="เมนู">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="brand">สรุปเนติบัณฑิต<small>คลังคำบรรยายและสรุป 4 ขา</small></div>
+  <div class="term-picker">
+    <label for="selYear">ปีการศึกษา</label>
+    <select id="selYear"></select>
+    <label for="selTerm">สมัยที่</label>
+    <select id="selTerm"></select>
+  </div>
+  <div class="refresh-wrap">
+    <button class="icon-btn" id="btnRefresh" title="รีเฟรช">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      <span>รีเฟรช</span>
+    </button>
+    <div class="menu hidden" id="refreshMenu">
+      <button data-act="sync-now">ซิงค์ข้อมูลตอนนี้<small>ส่งการแก้ไขและดึงข้อมูลล่าสุดจาก Google Sheet</small></button>
+      <button data-act="reload-data">โหลดข้อมูลใหม่ทั้งหมด<small>ล้างแคชในเครื่องแล้วดึงจาก Sheet ใหม่</small></button>
+      <button data-act="reload-page">รีโหลดหน้าเว็บ<small>โหลดหน้าเว็บเวอร์ชันล่าสุด</small></button>
+    </div>
+  </div>
+</header>
+
+<div class="syncbar" id="syncbar" data-s="syncing" role="status" aria-live="polite">
+  <span class="dot"></span><span id="syncText">กำลังเริ่มต้น…</span><span class="detail" id="syncDetail"></span><span class="bar"></span>
+</div>
+
+<nav class="legbar" id="legbar"></nav>
+
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <main id="view"></main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="box" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+<script>
+'use strict';
+
+/* =====================================================================
+ * ค่าคงที่
+ * ===================================================================== */
+// เวอร์ชันของไฟล์นี้เมื่อเปิดแบบไม่ผ่าน Apps Script (ให้ตรงกับ APP_VERSION ใน Code.gs)
+const STATIC_VERSION = '1.0.0';
+const injectedVersion = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+const CLIENT_VERSION = /^\d/.test(injectedVersion) ? injectedVersion : STATIC_VERSION;
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const PING_MS = 30000;
+const MAX_UPLOAD_BYTES = 45 * 1024 * 1024;
+
+const LEGS = [
+  { id: 'civil', name: 'ขาแพ่ง', full: 'กฎหมายแพ่งและพาณิชย์', color: 'var(--civil)' },
+  { id: 'criminal', name: 'ขาอาญา', full: 'กฎหมายอาญาและกฎหมายพิเศษ', color: 'var(--criminal)' },
+  { id: 'civpro', name: 'ขาวิแพ่ง', full: 'วิธีพิจารณาความแพ่งและล้มละลาย', color: 'var(--civpro)' },
+  { id: 'crimpro', name: 'ขาวิอาญา', full: 'วิธีพิจารณาความอาญา พยาน และพระธรรมนูญศาล', color: 'var(--crimpro)' }
+];
+const LEG = Object.fromEntries(LEGS.map(l => [l.id, l]));
+
+// คำที่บ่งบอกว่าเอกสารอยู่ขาไหน (ใช้จัดหมวดหมู่อัตโนมัติ)
+const LEG_KEYWORDS = {
+  civil: ['ป.พ.พ', 'แพ่งและพาณิชย์', 'ขาแพ่ง', 'กฎหมายแพ่ง'],
+  criminal: ['ป.อ.', 'ประมวลกฎหมายอาญา', 'ขาอาญา', 'กฎหมายอาญา'],
+  civpro: ['ป.วิ.พ', 'วิ.แพ่ง', 'วิแพ่ง', 'วิธีพิจารณาความแพ่ง', 'ขาวิแพ่ง', 'ล้มละลาย'],
+  crimpro: ['ป.วิ.อ', 'วิ.อาญา', 'วิอาญา', 'วิธีพิจารณาความอาญา', 'ขาวิอาญา', 'ลักษณะพยาน', 'พระธรรมนูญศาล']
+};
+
+const STYLES = [
+  { id: 'full', name: 'สรุปละเอียด', desc: 'หลักกฎหมาย มาตรา ฎีกา ข้อสังเกต และประเด็นออกสอบ' },
+  { id: 'short', name: 'สรุปย่อก่อนสอบ', desc: 'หัวข้อ + บูลเล็ต กระชับ 2-3 หน้า' },
+  { id: 'qa', name: 'แนวข้อสอบ + ธงคำตอบ', desc: 'โจทย์อัตนัยแบบเนติ พร้อมธงคำตอบ' },
+  { id: 'cases', name: 'รวมฎีกา', desc: 'ตารางฎีกาที่ผู้บรรยายยกมา จัดกลุ่มตามประเด็น' }
+];
+const STYLE = Object.fromEntries(STYLES.map(s => [s.id, s]));
+
+// วิชาเริ่มต้นสำหรับโหมดออฟไลน์ (ตอนเชื่อม Google Sheet จะใช้รายการจากแท็บ Subjects แทน)
+const DEFAULT_SUBJECTS = [
+  ['civil-01', 'civil', 'นิติกรรม-สัญญา', 8, 'นิติกรรม,สัญญา,โมฆะ,โมฆียะ,คำเสนอ,คำสนอง,มัดจำ,เบี้ยปรับ,อายุความ,แสดงเจตนา', '149-193,354-394'],
+  ['civil-02', 'civil', 'หนี้', 10, 'หนี้,ลูกหนี้,เจ้าหนี้,ผิดนัด,ชำระหนี้,เพิกถอนการฉ้อฉล,รับช่วงสิทธิ,โอนสิทธิเรียกร้อง,หักกลบลบหนี้,แปลงหนี้ใหม่,ลูกหนี้ร่วม', '194-353'],
+  ['civil-03', 'civil', 'ละเมิด จัดการงานนอกสั่ง ลาภมิควรได้', 8, 'ละเมิด,ค่าสินไหมทดแทน,จัดการงานนอกสั่ง,ลาภมิควรได้,ประมาทเลินเล่อ', '395-452'],
+  ['civil-04', 'civil', 'ซื้อขาย แลกเปลี่ยน ให้', 6, 'ซื้อขาย,ขายฝาก,ขายทอดตลาด,ชำรุดบกพร่อง,รอนสิทธิ,แลกเปลี่ยน,การให้,จะซื้อจะขาย', '453-536'],
+  ['civil-05', 'civil', 'เช่าทรัพย์ เช่าซื้อ', 5, 'เช่าทรัพย์,เช่าซื้อ,ผู้เช่า,ผู้ให้เช่า,ค่าเช่า,ต่างตอบแทนพิเศษ', '537-574'],
+  ['civil-06', 'civil', 'จ้างแรงงาน จ้างทำของ รับขน ตัวแทน นายหน้า', 5, 'จ้างทำของ,รับขน,ตัวแทน,ตัวการ,ตัวแทนเชิด,นายหน้า,ผู้รับจ้าง', '575-639,797-849'],
+  ['civil-07', 'civil', 'ยืม ฝากทรัพย์ ค้ำประกัน จำนอง จำนำ', 6, 'ยืมใช้คงรูป,ยืมใช้สิ้นเปลือง,ฝากทรัพย์,ค้ำประกัน,ผู้ค้ำประกัน,จำนอง,จำนำ', '640-796'],
+  ['civil-08', 'civil', 'บัญชีเดินสะพัด ประกันภัย ตั๋วเงิน', 6, 'บัญชีเดินสะพัด,ประกันภัย,ผู้รับประกันภัย,ตั๋วเงิน,ตั๋วแลกเงิน,ตั๋วสัญญาใช้เงิน,เช็ค,สลักหลัง,อาวัล', '850-1011'],
+  ['civil-09', 'civil', 'หุ้นส่วน บริษัท', 5, 'ห้างหุ้นส่วน,หุ้นส่วน,บริษัทจำกัด,ผู้ถือหุ้น,กรรมการบริษัท,ประชุมใหญ่', '1012-1297'],
+  ['civil-10', 'civil', 'ทรัพย์สิน ที่ดิน', 6, 'ทรัพยสิทธิ,กรรมสิทธิ์,ครอบครองปรปักษ์,สิทธิครอบครอง,ภาระจำยอม,สิทธิเก็บกิน,กรรมสิทธิ์รวม,ประมวลกฎหมายที่ดิน,ส่วนควบ', '1298-1434'],
+  ['civil-11', 'civil', 'ครอบครัว', 5, 'หมั้น,สมรส,สินสมรส,สินส่วนตัว,หย่า,บุตรชอบด้วยกฎหมาย,อำนาจปกครอง,ค่าอุปการะเลี้ยงดู,บุตรบุญธรรม', '1435-1598'],
+  ['civil-12', 'civil', 'มรดก', 5, 'มรดก,ทายาท,ทายาทโดยธรรม,พินัยกรรม,ผู้จัดการมรดก,ตัดมิให้รับมรดก,สละมรดก,กองมรดก', '1599-1755'],
+  ['crim-01', 'criminal', 'กฎหมายอาญา ภาคทั่วไป', 10, 'เจตนา,ประมาท,พยายามกระทำความผิด,ตัวการ,ผู้ใช้,ผู้สนับสนุน,ป้องกัน,จำเป็น,บันดาลโทสะ,กรรมเดียว,หลายกรรม,ผลธรรมดา,รอการลงโทษ', '1-106'],
+  ['crim-02', 'criminal', 'กฎหมายอาญา ภาคความผิด', 10, 'ลักทรัพย์,ชิงทรัพย์,ปล้นทรัพย์,ฉ้อโกง,ยักยอก,รับของโจร,ทำให้เสียทรัพย์,บุกรุก,ปลอมเอกสาร,ฆ่าผู้อื่น,ทำร้ายร่างกาย,หมิ่นประมาท,กรรโชก,รีดเอาทรัพย์', '107-398'],
+  ['crim-03', 'criminal', 'กฎหมายแรงงาน', 4, 'คุ้มครองแรงงาน,แรงงานสัมพันธ์,ศาลแรงงาน,ค่าชดเชย,เลิกจ้าง,ลูกจ้าง,เลิกจ้างไม่เป็นธรรม,วิธีพิจารณาคดีแรงงาน', ''],
+  ['crim-04', 'criminal', 'กฎหมายภาษีอากร', 4, 'ประมวลรัษฎากร,ภาษีเงินได้,ภาษีมูลค่าเพิ่ม,อากรแสตมป์,ภาษีธุรกิจเฉพาะ,เจ้าพนักงานประเมิน,ศาลภาษีอากร', ''],
+  ['cpro-01', 'civpro', 'วิ.แพ่ง ภาค 1 บททั่วไป', 8, 'เขตอำนาจศาล,คำคู่ความ,ส่งคำคู่ความ,ร้องสอด,ฟ้องซ้ำ,ฟ้องซ้อน,ดำเนินกระบวนพิจารณาซ้ำ,ค่าฤชาธรรมเนียม,ผิดระเบียบ', ''],
+  ['cpro-02', 'civpro', 'วิ.แพ่ง ภาค 2 วิธีพิจารณาในศาลชั้นต้น', 8, 'คำฟ้อง,คำให้การ,ฟ้องแย้ง,ขาดนัดยื่นคำให้การ,ขาดนัดพิจารณา,ชี้สองสถาน,มโนสาเร่,วิธีการชั่วคราว,คุ้มครองชั่วคราว,ยึดหรืออายัดทรัพย์ก่อนพิพากษา', ''],
+  ['cpro-03', 'civpro', 'วิ.แพ่ง ภาค 3-4 อุทธรณ์ ฎีกา บังคับคดี', 6, 'อุทธรณ์,อนุญาตให้ฎีกา,บังคับคดี,เจ้าพนักงานบังคับคดี,ยึดทรัพย์,อายัด,ร้องขัดทรัพย์,เฉลี่ยทรัพย์,กันส่วน', ''],
+  ['cpro-04', 'civpro', 'กฎหมายล้มละลาย', 4, 'ล้มละลาย,พิทักษ์ทรัพย์,เจ้าพนักงานพิทักษ์ทรัพย์,ประนอมหนี้,ฟื้นฟูกิจการ,ขอรับชำระหนี้,ปลดจากล้มละลาย,หนี้สินล้นพ้นตัว', ''],
+  ['xpro-01', 'crimpro', 'วิ.อาญา หลักทั่วไป สืบสวน สอบสวน', 8, 'ผู้เสียหาย,คำร้องทุกข์,คำกล่าวโทษ,หมายจับ,หมายค้น,ปล่อยชั่วคราว,พนักงานสอบสวน,พนักงานอัยการ,ความผิดอันยอมความได้,สิทธิในการนำคดีอาญามาฟ้องระงับ', ''],
+  ['xpro-02', 'crimpro', 'วิ.อาญา ฟ้องคดี พิจารณา พิพากษา อุทธรณ์ ฎีกา', 8, 'ฟ้องคดีอาญา,ไต่สวนมูลฟ้อง,คำพิพากษา,เกินคำขอ,ข้อเท็จจริงที่ปรากฏในทางพิจารณา,คดีอาญาที่เกี่ยวเนื่องกับคดีแพ่ง', ''],
+  ['xpro-03', 'crimpro', 'กฎหมายลักษณะพยาน', 6, 'พยานหลักฐาน,พยานบุคคล,พยานเอกสาร,พยานวัตถุ,พยานผู้เชี่ยวชาญ,พยานบอกเล่า,ภาระการพิสูจน์,ข้อสันนิษฐาน,สืบพยาน,ต้นฉบับเอกสาร', ''],
+  ['xpro-04', 'crimpro', 'พระธรรมนูญศาลยุติธรรม', 3, 'พระธรรมนูญศาลยุติธรรม,องค์คณะ,ผู้พิพากษาคนเดียว,ศาลแขวง,ศาลจังหวัด,ความเห็นแย้ง', '']
+];
+
+// ฟิลด์ที่ส่งไปรวม (merge) กับ Sheet ได้ — ต้องตรงกับ EDITABLE ใน Code.gs
+const EDITABLE = {
+  Subjects: ['leg', 'name', 'lectures', 'keywords', 'sections', 'order', 'updatedAt', 'deleted'],
+  Files: ['year', 'term', 'leg', 'subjectId', 'lectureNo', 'title', 'lecturer', 'updatedAt', 'deleted'],
+  Summaries: ['title', 'updatedAt', 'deleted']
+};
+const TABLE_KEY = { Subjects: 'subjects', Files: 'files', Summaries: 'summaries' };
+
+/* =====================================================================
+ * ยูทิลิตี้
+ * ===================================================================== */
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uid = p => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const thaiDigits = s => String(s || '').replace(/[๐-๙]/g, d => String(d.charCodeAt(0) - 0x0E50));
+const fmtTime = ms => ms ? new Date(Number(ms)).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+const fmtClock = ms => ms ? new Date(Number(ms)).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '-';
+const fmtSize = b => { b = Number(b) || 0; return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; };
+const live = arr => arr.filter(x => !Number(x.deleted));
+const currentBE = () => new Date().getFullYear() + 543;
+const termOfYear = y => Number(y) - 2490; // ปีการศึกษา 2569 = สมัยที่ 79
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+};
+
+function toast(msg, kind) {
+  const el = document.createElement('div');
+  el.textContent = msg;
+  if (kind) el.className = kind;
+  $('#toast').appendChild(el);
+  setTimeout(() => el.remove(), kind === 'err' ? 6000 : 3200);
+}
+
+function count(hay, needle) {
+  if (!needle) return 0;
+  let n = 0, i = hay.indexOf(needle);
+  while (i >= 0) { n++; i = hay.indexOf(needle, i + needle.length); }
+  return n;
+}
+
+/* =====================================================================
+ * Backend: google.script.run (ใน Apps Script) / fetch (โฮสต์ที่อื่น) / local (ทดลอง)
+ * ===================================================================== */
+const settings = LS.get('nati.settings', { apiUrl: '', accessKey: '' });
+
+function rpcError(r) {
+  const e = new Error((r && r.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
+  e.code = r && r.code;
+  return e;
+}
+
+const Backend = {
+  mode: IS_GAS ? 'gas' : (settings.apiUrl ? 'http' : 'local'),
+  call(action, args) {
+    args = args || {};
+    if (this.mode === 'gas') {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(r => (r && r.ok) ? resolve(r.data) : reject(rpcError(r)))
+          .withFailureHandler(err => reject(err instanceof Error ? err : new Error(String(err))))
+          .rpc(action, args);
+      });
+    }
+    if (this.mode === 'http') {
+      return fetch(settings.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request: ไม่ต้อง preflight CORS
+        body: JSON.stringify({ action, args, key: settings.accessKey || '' })
+      }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(r => (r && r.ok) ? r.data : Promise.reject(rpcError(r)));
+    }
+    return Local.call(action, args);
+  }
+};
+
+/** โหมดทดลองในเบราว์เซอร์ (ยังไม่เชื่อม Google Sheet) — ทำงานเหมือนเซิร์ฟเวอร์แบบย่อ */
+const Local = {
+  db: null,
+  load() {
+    this.db = LS.get('nati.localdb', null);
+    if (!this.db) {
+      const now = Date.now();
+      this.db = {
+        Subjects: DEFAULT_SUBJECTS.map((s, i) => ({ id: s[0], leg: s[1], name: s[2], lectures: s[3], keywords: s[4], sections: s[5], order: i + 1, updatedAt: now, deleted: 0 })),
+        Files: [], Summaries: [], Config: { dataRev: String(now), forceToken: '1' }
+      };
+      this.save();
+    }
+  },
+  save() { if (!LS.set('nati.localdb', this.db)) toast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม', 'err'); },
+  bump() { this.db.Config.dataRev = String(Date.now()); },
+  meta() { return { appVersion: CLIENT_VERSION, forceToken: this.db.Config.forceToken, dataRev: this.db.Config.dataRev, serverTime: Date.now(), hasApiKey: false, model: '', sheetUrl: '', scriptUrl: '' }; },
+  snap() {
+    return {
+      meta: this.meta(), subjects: clone(this.db.Subjects), files: clone(this.db.Files),
+      summaries: this.db.Summaries.map(s => Object.assign({}, s, { content: '', hasContent: true }))
+    };
+  },
+  async call(action, args) {
+    if (!this.db) this.load();
+    await sleep(80);
+    const db = this.db;
+    switch (action) {
+      case 'bootstrap': return this.snap();
+      case 'ping': return this.meta();
+      case 'sync': {
+        let applied = 0;
+        Object.keys(EDITABLE).forEach(t => (args.changes && args.changes[t] || []).forEach(ch => {
+          const cur = db[t].find(r => r.id === ch.id);
+          if (!cur && t !== 'Subjects') return;
+          if (cur && Number(cur.updatedAt) >= Number(ch.updatedAt)) return;
+          const target = cur || { id: ch.id };
+          EDITABLE[t].forEach(f => { if (ch[f] !== undefined) target[f] = ch[f]; });
+          if (!cur) db[t].push(target);
+          applied++;
+        }));
+        if (applied) { this.bump(); this.save(); }
+        return Object.assign(this.snap(), { result: { applied } });
+      }
+      case 'uploadFile': {
+        const m = args.meta, now = Date.now(), id = uid('f'), text = String(args.text || '');
+        LS.set('nati.localtext.' + id, text);
+        const row = Object.assign({}, m, { id, size: m.size || 0, driveId: '', url: '', textFileId: '', textChars: text.length, excerpt: text.slice(0, 1500), uploadedAt: now, updatedAt: now, deleted: 0 });
+        db.Files.push(row); this.bump(); this.save();
+        return { file: row, meta: this.meta() };
+      }
+      case 'getTexts':
+        return db.Files.filter(f => (args.fileIds || []).includes(f.id))
+          .map(f => ({ id: f.id, title: f.title, lectureNo: f.lectureNo, text: LS.get('nati.localtext.' + f.id, f.excerpt) }));
+      case 'summarize': { const e = new Error('โหมดออฟไลน์ไม่มี API key'); e.code = 'NO_KEY'; throw e; }
+      case 'saveSummary': {
+        const now = Date.now();
+        const row = { id: uid('s'), year: args.year, term: args.term, leg: args.leg, subjectId: args.subjectId, fileIds: (args.fileIds || []).join(','), style: args.style, title: args.title, content: args.content, contentFileId: '', model: args.model || '', createdAt: now, updatedAt: now, deleted: 0 };
+        db.Summaries.push(row); this.bump(); this.save();
+        return { summary: Object.assign({}, row, { hasContent: true }), meta: this.meta() };
+      }
+      case 'getSummary': {
+        const s = db.Summaries.find(x => x.id === args.id);
+        if (!s) throw new Error('ไม่พบสรุปนี้');
+        return Object.assign({}, s, { hasContent: true });
+      }
+      case 'getScriptUrl': return location.href;
+      default: throw new Error('ไม่รู้จักคำสั่ง ' + action);
+    }
+  }
+};
+
+/* =====================================================================
+ * State + แคชในเครื่อง
+ * ===================================================================== */
+const S = {
+  subjects: [], files: [], summaries: [], meta: {},
+  pending: { Subjects: {}, Files: {}, Summaries: {} },
+  lastSync: 0,
+  sel: LS.get('nati.sel', null) || { year: currentBE(), term: termOfYear(currentBE()) },
+  route: { name: 'home' },
+  sync: { status: 'syncing', detail: '' },
+  activity: '',
+  bootForceToken: null,
+  summaryContent: {}
+};
+
+function saveCache() {
+  LS.set('nati.cache.v1', { mode: Backend.mode, subjects: S.subjects, files: S.files, summaries: S.summaries, meta: S.meta, pending: S.pending, lastSync: S.lastSync });
+}
+function loadCache() {
+  const c = LS.get('nati.cache.v1', null);
+  if (!c || c.mode !== Backend.mode) return false;
+  Object.assign(S, { subjects: c.subjects || [], files: c.files || [], summaries: c.summaries || [], meta: c.meta || {}, pending: c.pending || S.pending, lastSync: c.lastSync || 0 });
+  return true;
+}
+
+function subjects(leg) {
+  return live(S.subjects).filter(s => !leg || s.leg === leg).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'th'));
+}
+const subj = id => S.subjects.find(s => s.id === id);
+const inSel = f => Number(f.term) === Number(S.sel.term) && Number(f.year) === Number(S.sel.year);
+function filesOf(subjectId, all) { return live(S.files).filter(f => f.subjectId === subjectId && (all || inSel(f))).sort((a, b) => (a.lectureNo || 99) - (b.lectureNo || 99)); }
+function summariesOf(subjectId) { return live(S.summaries).filter(s => (!subjectId || s.subjectId === subjectId) && inSel(s)).sort((a, b) => b.createdAt - a.createdAt); }
+
+/** ความคืบหน้าของวิชา: ครั้งที่อัปโหลดแล้ว / ครั้งที่ควรมี */
+function progress(s) {
+  const n = Number(s.lectures) || 0;
+  const fs = filesOf(s.id);
+  const have = new Set(fs.map(f => Number(f.lectureNo)).filter(x => x > 0));
+  const missing = [];
+  for (let i = 1; i <= n; i++) if (!have.has(i)) missing.push(i);
+  const done = n - missing.length;
+  return { n, done, missing, files: fs, extra: [...have].filter(x => x > n).sort((a, b) => a - b), unnumbered: fs.filter(f => !Number(f.lectureNo)).length, pct: n ? Math.round(done * 100 / n) : 0 };
+}
+function legProgress(leg) {
+  return subjects(leg).reduce((a, s) => { const p = progress(s); a.n += p.n; a.done += p.done; a.files += p.files.length; return a; }, { n: 0, done: 0, files: 0 });
+}
+
+/* =====================================================================
+ * แถบสถานะการซิงค์
+ * ===================================================================== */
+function setSync(status, detail) {
+  S.sync = { status, detail: detail || '' };
+  renderSyncBar();
+}
+function renderSyncBar() {
+  const bar = $('#syncbar');
+  const pend = Sync.pendingCount();
+  const st = S.activity ? 'busy' : S.sync.status;
+  const labels = {
+    syncing: 'กำลังซิงค์กับ Google Sheet…',
+    synced: 'ซิงค์แล้ว',
+    pending: `มีการแก้ไขรอซิงค์ ${pend} รายการ`,
+    offline: 'ออฟไลน์ — จะซิงค์อัตโนมัติเมื่อกลับมาออนไลน์',
+    error: 'ซิงค์ไม่สำเร็จ',
+    local: 'โหมดทดลองในเบราว์เซอร์ (ยังไม่ได้เชื่อม Google Sheet)',
+    busy: S.activity
+  };
+  bar.dataset.s = st;
+  $('#syncText').textContent = labels[st] || st;
+  let detail = '';
+  if (st === 'error') detail = S.sync.detail;
+  else if (S.lastSync) detail = 'ซิงค์ล่าสุด ' + fmtClock(S.lastSync) + (pend && st !== 'pending' ? ` · รอส่ง ${pend}` : '');
+  $('#syncDetail').textContent = detail;
+}
+function setActivity(text) { S.activity = text || ''; renderSyncBar(); }
+
+/* =====================================================================
+ * เอนจินซิงค์: ส่งการแก้ไขที่ค้าง → รวมกับ Sheet → ดึงข้อมูลล่าสุดกลับมา
+ * ===================================================================== */
+const Sync = {
+  running: null, again: false, timer: null, retry: 0,
+  pendingCount() { return Object.values(S.pending).reduce((n, t) => n + Object.keys(t).length, 0); },
+  queue(table, rec) {
+    S.pending[table][rec.id] = Object.assign({}, S.pending[table][rec.id] || {}, rec);
+    // ปรับข้อมูลในเครื่องทันที (optimistic)
+    const list = S[TABLE_KEY[table]];
+    const cur = list.find(r => r.id === rec.id);
+    if (cur) Object.assign(cur, rec); else list.push(Object.assign({}, rec));
+    saveCache();
+    if (S.sync.status !== 'syncing') setSync('pending');
+    this.schedule(1200);
+  },
+  schedule(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  run() {
+    if (this.running) { this.again = true; return this.running; }
+    clearTimeout(this.timer);
+    setSync('syncing');
+    const sent = clone(S.pending);
+    const changes = {};
+    Object.keys(sent).forEach(t => { changes[t] = Object.values(sent[t]); });
+    this.running = (async () => {
+      try {
+        const snap = await Backend.call('sync', { changes });
+        Object.keys(sent).forEach(t => Object.keys(sent[t]).forEach(id => {
+          const p = S.pending[t][id];
+          if (p && Number(p.updatedAt) <= Number(sent[t][id].updatedAt)) delete S.pending[t][id];
+        }));
+        applySnapshot(snap);
+        this.retry = 0;
+        S.lastSync = Date.now();
+        saveCache();
+        setSync(Backend.mode === 'local' ? 'local' : (this.pendingCount() ? 'pending' : 'synced'));
+        checkVersion(snap.meta);
+        return true;
+      } catch (e) {
+        this.retry++;
+        const wait = Math.min(60, 5 * Math.pow(2, this.retry - 1));
+        setSync(navigator.onLine === false ? 'offline' : 'error', (e.message || e) + ` · ลองใหม่ใน ${wait} วินาที`);
+        this.schedule(wait * 1000);
+        return false;
+      } finally {
+        this.running = null;
+        if (this.again) { this.again = false; this.schedule(300); }
+      }
+    })();
+    return this.running;
+  }
+};
+
+/** รวมข้อมูลจากเซิร์ฟเวอร์กับการแก้ไขในเครื่องที่ยังไม่ได้ส่ง (อันที่ใหม่กว่าชนะ) */
+function applySnapshot(snap) {
+  if (!snap) return;
+  S.meta = Object.assign({}, S.meta, snap.meta || {});
+  Object.keys(TABLE_KEY).forEach(t => {
+    const key = TABLE_KEY[t];
+    if (!snap[key]) return;
+    const list = snap[key];
+    Object.values(S.pending[t]).forEach(p => {
+      const cur = list.find(r => r.id === p.id);
+      if (!cur) { if (t === 'Subjects') list.push(Object.assign({}, p)); return; }
+      if (Number(p.updatedAt) > Number(cur.updatedAt || 0)) Object.assign(cur, p);
+    });
+    S[key] = list;
+  });
+  render({ soft: true });
+}
+
+/* =====================================================================
+ * ตรวจเวอร์ชัน + บังคับรีเฟรช
+ * ===================================================================== */
+let forcing = false;
+function checkVersion(meta) {
+  if (!meta || forcing) return;
+  if (S.bootForceToken == null) S.bootForceToken = meta.forceToken || '';
+  if (meta.appVersion && meta.appVersion !== CLIENT_VERSION) {
+    return forceRefresh(`มีระบบเวอร์ชันใหม่ ${meta.appVersion} (หน้าเว็บนี้เป็นเวอร์ชัน ${CLIENT_VERSION})`, 'v:' + meta.appVersion);
+  }
+  if (meta.forceToken && S.bootForceToken && meta.forceToken !== S.bootForceToken) {
+    return forceRefresh('ผู้ดูแลระบบสั่งให้รีเฟรชหน้าเว็บทุกเครื่อง', 'ft:' + meta.forceToken);
+  }
+  LS.del('nati.reloadedFor');
+}
+
+async function forceRefresh(reason, tag) {
+  // กันรีโหลดวนไม่รู้จบ ถ้ารีโหลดไปแล้วรอบหนึ่งแต่ยังได้หน้าเก่า ให้แจ้งเตือนแทน
+  if (LS.get('nati.reloadedFor', '') === tag) {
+    showBanner(`${reason} — กรุณาปิดแล้วเปิดหน้าเว็บใหม่`);
+    return;
+  }
+  forcing = true;
+  const url = Backend.mode === 'gas' ? (S.meta.scriptUrl || '') : '';
+  openModal(`
+    <h3>ต้องรีเฟรชหน้าเว็บ</h3>
+    <p>${esc(reason)}</p>
+    <p class="muted small">ระบบกำลังบันทึกการแก้ไขที่ค้างอยู่ แล้วจะรีเฟรชให้อัตโนมัติ</p>
+    <div class="countdown" id="cd">5</div>
+    <div class="row" style="justify-content:center">
+      <a class="btn primary" id="reloadLink" href="${esc(url || '#')}" target="_top">รีเฟรชตอนนี้</a>
+    </div>`, { locked: true });
+  $('#reloadLink').addEventListener('click', e => {
+    LS.set('nati.reloadedFor', tag);
+    if (!url) { e.preventDefault(); doReload(tag); }
+  });
+  if (Sync.pendingCount()) { try { await Promise.race([Sync.run(), sleep(4000)]); } catch (e) { /* ignore */ } }
+  for (let i = 5; i > 0; i--) { const cd = $('#cd'); if (cd) cd.textContent = i; await sleep(1000); }
+  doReload(tag);
+}
+
+function doReload(tag) {
+  if (tag) LS.set('nati.reloadedFor', tag);
+  const url = S.meta.scriptUrl;
+  if (Backend.mode === 'gas' && url) {
+    try { window.top.location.href = url; } catch (e) { /* อาจถูกบล็อกโดย sandbox */ }
+    setTimeout(() => location.reload(), 1500);
+  } else {
+    location.reload();
+  }
+}
+
+function showBanner(text) {
+  if ($('#verBanner')) return;
+  const d = document.createElement('div');
+  d.id = 'verBanner';
+  d.className = 'notice err';
+  d.style.margin = '0';
+  d.style.borderRadius = '0';
+  d.textContent = text;
+  $('#legbar').before(d);
+}
+
+async function pingNow() {
+  if (document.hidden || forcing) return;
+  try {
+    const p = await Backend.call('ping');
+    checkVersion(p);
+    if (forcing) return;
+    if (String(p.dataRev) !== String(S.meta.dataRev) || Sync.pendingCount()) Sync.run();
+    else if (S.sync.status === 'error' || S.sync.status === 'offline') setSync(Backend.mode === 'local' ? 'local' : 'synced');
+  } catch (e) {
+    setSync(navigator.onLine === false ? 'offline' : 'error', e.message || String(e));
+  }
+}
+
+/* =====================================================================
+ * ดึงข้อความจากไฟล์ + จัดหมวดหมู่อัตโนมัติ
+ * ===================================================================== */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+async function extractText(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.pdf') || file.type === 'application/pdf') {
+    if (!window.pdfjsLib) throw new Error('โหลดตัวอ่าน PDF ไม่สำเร็จ');
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const out = [];
+    const pages = Math.min(pdf.numPages, 400);
+    for (let i = 1; i <= pages; i++) {
+      const tc = await (await pdf.getPage(i)).getTextContent();
+      out.push(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join(''));
+    }
+    return out.join('\n\n');
+  }
+  if (name.endsWith('.docx')) {
+    if (!window.mammoth) throw new Error('โหลดตัวอ่าน Word ไม่สำเร็จ');
+    return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+  }
+  if (/\.(txt|md|markdown|csv)$/.test(name) || file.type.startsWith('text/')) return await file.text();
+  return '';
+}
+
+function parseRanges(str) {
+  return String(str || '').split(',').map(x => x.trim()).filter(Boolean).map(r => {
+    const [a, b] = r.split('-').map(n => parseInt(n, 10));
+    return [a, isNaN(b) ? a : b];
+  }).filter(r => !isNaN(r[0]));
+}
+
+/**
+ * ให้คะแนนแต่ละวิชาจาก (1) ชื่อไฟล์ (2) คำสำคัญในเนื้อหา (3) คำบ่งบอกขา (4) เลขมาตราที่อ้างถึง
+ * คืนค่า { leg, subjectId, confidence(0-100), lectureNo, year, term }
+ */
+function classify(fileName, text) {
+  const name = thaiDigits(fileName).toLowerCase();
+  const body = thaiDigits(text).slice(0, 40000).toLowerCase();
+  const legScore = {};
+  LEGS.forEach(l => {
+    legScore[l.id] = LEG_KEYWORDS[l.id].reduce((a, k) => a + count(name, k.toLowerCase()) * 6 + Math.min(count(body, k.toLowerCase()), 12), 0);
+  });
+
+  // เลขมาตราที่อ้างถึง → ใช้กับวิชาที่มีช่วงมาตรา (ป.พ.พ. / ป.อ.)
+  const civilCode = count(body, 'ป.พ.พ') + count(body, 'แพ่งและพาณิชย์');
+  const crimCode = count(body, 'ป.อ.') + count(body, 'ประมวลกฎหมายอาญา');
+  const codeLeg = civilCode || crimCode ? (civilCode >= crimCode ? 'civil' : 'criminal') : null;
+  const sections = [];
+  if (codeLeg) {
+    const re = /(?:มาตรา|ม\.)\s*(\d{1,4})/g;
+    let m;
+    while ((m = re.exec(body)) && sections.length < 400) sections.push(parseInt(m[1], 10));
+  }
+
+  const scored = subjects().map(s => {
+    let score = 0;
+    String(s.keywords || '').split(',').map(k => k.trim().toLowerCase()).filter(Boolean).forEach(k => {
+      score += count(name, k) * 5 + Math.min(count(body, k), 8);
+    });
+    score += (legScore[s.leg] || 0) * 0.5;
+    if (codeLeg === s.leg && s.sections) {
+      const ranges = parseRanges(s.sections);
+      const hits = sections.filter(n => ranges.some(r => n >= r[0] && n <= r[1])).length;
+      score += Math.min(hits * 1.5, 20);
+    }
+    if (name.includes(String(s.name).toLowerCase())) score += 25;
+    return { s, score };
+  }).sort((a, b) => b.score - a.score);
+
+  const best = scored[0], second = scored[1] || { score: 0 };
+  let confidence = 0;
+  if (best && best.score > 0) confidence = Math.round(Math.min(1, best.score / 12) * (best.score / (best.score + second.score)) * 100);
+
+  const head = name + '\n' + body.slice(0, 3000);
+  const lec = head.match(/ครั้งที่\s*(\d{1,2})/) || name.match(/(?:lecture|lec|no\.?|#)\s*(\d{1,2})/) || name.match(/^(\d{1,2})[\s._-]/);
+  const term = head.match(/สมัย(?:ที่)?\s*(\d{2})/);
+  const year = head.match(/ปีการศึกษา\s*(25\d{2})/);
+  return {
+    subjectId: best && best.score > 0 ? best.s.id : '',
+    leg: best && best.score > 0 ? best.s.leg : '',
+    confidence,
+    lectureNo: lec ? parseInt(lec[1], 10) : 0,
+    term: term ? parseInt(term[1], 10) : 0,
+    year: year ? parseInt(year[1], 10) : 0
+  };
+}
+
+/* =====================================================================
+ * สรุปแบบไม่ใช้ AI (ใช้เมื่อยังไม่ได้ตั้งค่า API key): ดึงมาตรา ฎีกา และประโยคเด่น
+ * ===================================================================== */
+function extractiveSummary(texts, subject) {
+  const kw = String(subject && subject.keywords || '').split(',').map(k => k.trim()).filter(Boolean);
+  const cue = ['หลัก', 'ข้อสังเกต', 'สรุป', 'สำคัญ', 'ออกสอบ', 'เว้นแต่', 'ถือว่า', 'ย่อม', 'ต้อง', 'ไม่ได้', 'วินิจฉัย'];
+  let md = `# ${subject ? subject.name : 'สรุปคำบรรยาย'}\n\n> สรุปอัตโนมัติแบบดึงประเด็น (ไม่ใช้ AI) — ตั้งค่า ANTHROPIC_API_KEY ใน Apps Script เพื่อให้ได้สรุปที่เรียบเรียงแล้ว\n\n`;
+  texts.forEach(t => {
+    const text = thaiDigits(t.text || '');
+    md += `## ${t.lectureNo ? 'ครั้งที่ ' + t.lectureNo + ' — ' : ''}${t.title || ''}\n\n`;
+    if (!text.trim()) { md += '_ไม่มีข้อความ (อาจเป็นไฟล์สแกน)_\n\n'; return; }
+    const secs = {};
+    (text.match(/มาตรา\s*\d{1,4}(?:\/\d{1,3})?/g) || []).forEach(m => { const k = m.replace(/\s+/g, ' '); secs[k] = (secs[k] || 0) + 1; });
+    const dika = [...new Set((text.match(/(?:คำพิพากษาศาลฎีกา|ฎีกา|ฎ\.)\s*(?:ที่)?\s*\d{1,5}\s*\/\s*25\d{2}/g) || []).map(s => s.replace(/\s+/g, ' ')))];
+    const lines = text.split(/\n+|\s{3,}/).map(s => s.trim()).filter(s => s.length >= 40 && s.length <= 500);
+    const scored = lines.map((l, i) => {
+      let sc = 0;
+      if (/มาตรา\s*\d/.test(l)) sc += 3;
+      if (/ฎีกา|ฎ\.\s*\d/.test(l)) sc += 3;
+      cue.forEach(c => { if (l.includes(c)) sc += 1; });
+      kw.forEach(k => { if (l.includes(k)) sc += 1.5; });
+      return { l, i, sc };
+    }).filter(x => x.sc >= 3).sort((a, b) => b.sc - a.sc).slice(0, 15).sort((a, b) => a.i - b.i);
+    const topSecs = Object.entries(secs).sort((a, b) => b[1] - a[1]).slice(0, 20);
+    if (topSecs.length) md += '**มาตราที่อ้างถึงบ่อย:** ' + topSecs.map(([k, n]) => `${k} (${n})`).join(', ') + '\n\n';
+    if (dika.length) md += '**คำพิพากษาฎีกาที่อ้างถึง:** ' + dika.slice(0, 40).join(', ') + '\n\n';
+    if (scored.length) md += '**ประเด็นเด่น:**\n\n' + scored.map(x => '- ' + x.l).join('\n') + '\n\n';
+  });
+  return md;
+}
+
+/* =====================================================================
+ * Router
+ * ===================================================================== */
+function go(name, a, b) {
+  S.route = { name, a: a || '', b: b || '' };
+  const hash = '#' + [name, a, b].filter(Boolean).map(encodeURIComponent).join('/');
+  if (location.hash !== hash) { try { history.pushState(null, '', hash); } catch (e) { /* ignore */ } }
+  closeSidebar();
+  render();
+  window.scrollTo(0, 0);
+}
+function readHash() {
+  const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  S.route = { name: parts[0] || 'home', a: parts[1] || '', b: parts[2] || '' };
+}
+
+/* =====================================================================
+ * Render
+ * ===================================================================== */
+const FORM_VIEWS = ['upload', 'summarize', 'settings'];
+function render(opts) {
+  renderLegBar();
+  renderSidebar();
+  renderSyncBar();
+  // ข้อมูลจากการซิงค์เบื้องหลังจะไม่วาดหน้าที่มีฟอร์มใหม่ เพื่อไม่ให้สิ่งที่พิมพ์ค้างหาย
+  if (opts && opts.soft && FORM_VIEWS.includes(S.route.name)) return;
+  const v = VIEWS[S.route.name] || VIEWS.home;
+  $('#view').innerHTML = v(S.route.a, S.route.b);
+  if (S.route.name === 'summary') loadSummaryContent(S.route.a);
+  if (S.route.name === 'upload') renderUploadList();
+}
+
+function renderLegBar() {
+  $('#legbar').innerHTML = LEGS.map(l => {
+    const p = legProgress(l.id);
+    const active = S.route.name === 'leg' && S.route.a === l.id;
+    return `<button class="legtab ${active ? 'active' : ''}" style="color:${l.color}" data-act="go" data-r="leg" data-a="${l.id}">
+      <span class="sw" style="background:${l.color}"></span><span style="color:var(--text)">${l.name}</span>
+      <span class="cnt">${p.done}/${p.n}</span></button>`;
+  }).join('');
+}
+
+function renderSidebar() {
+  const r = S.route;
+  const nav = (name, label, badge, a) => `<button class="nav-item ${r.name === name && (!a || r.a === a) ? 'active' : ''}" data-act="go" data-r="${name}" ${a ? `data-a="${a}"` : ''}>${label}${badge != null ? `<span class="badge">${badge}</span>` : ''}</button>`;
+  const missing = subjects().reduce((n, s) => n + progress(s).missing.length, 0);
+  let html = nav('home', '🏠 หน้าแรก') + nav('upload', '⬆️ อัปโหลดคำบรรยาย') + nav('checklist', '✅ เช็คลิสต์', missing ? 'ขาด ' + missing : '✓') +
+    nav('summarize', '📝 ทำสรุปคำบรรยาย') + nav('summaries', '📚 คลังสรุป', summariesOf().length) + nav('settings', '⚙️ ตั้งค่า');
+  LEGS.forEach(l => {
+    html += `<h4><span class="leg-dot" style="background:${l.color}"></span>${l.name}</h4>`;
+    subjects(l.id).forEach(s => {
+      const p = progress(s);
+      const active = r.name === 'leg' && r.b === s.id;
+      html += `<button class="nav-item sub ${active ? 'active' : ''}" data-act="go" data-r="leg" data-a="${l.id}" data-b="${s.id}"><span class="ellipsis">${esc(s.name)}</span><span class="badge ${p.n && p.done >= p.n ? 'ok' : ''}">${p.done}/${p.n}</span></button>`;
+    });
+  });
+  $('#sidebar').innerHTML = html;
+}
+
+function selLabel() { return `ปีการศึกษา ${S.sel.year} · สมัยที่ ${S.sel.term}`; }
+function bar(pct, color) { return `<div class="progress"><i style="width:${pct}%;${color ? 'background:' + color : ''}"></i></div>`; }
+
+const VIEWS = {};
+
+/* ---------- หน้าแรก ---------- */
+VIEWS.home = () => {
+  const tot = LEGS.reduce((a, l) => { const p = legProgress(l.id); a.n += p.n; a.done += p.done; a.files += p.files; return a; }, { n: 0, done: 0, files: 0 });
+  const recentFiles = live(S.files).filter(inSel).sort((a, b) => b.uploadedAt - a.uploadedAt).slice(0, 6);
+  const recentSums = summariesOf().slice(0, 6);
+  const notice = Backend.mode === 'local' ? `<div class="notice info">ตอนนี้เป็นโหมดทดลองในเบราว์เซอร์ ข้อมูลยังไม่ถูกเก็บใน Google Sheet — ดูวิธีติดตั้งในไฟล์ README หรือใส่ URL ของ Web App ที่หน้า <a href="#" data-act="go" data-r="settings">ตั้งค่า</a></div>` : '';
+  return `${notice}
+  <h1>ภาพรวม</h1><p class="sub-title">${selLabel()} · อัปโหลดแล้ว ${tot.done}/${tot.n} ครั้งบรรยาย (${tot.files} ไฟล์)</p>
+  <div class="grid c4">${LEGS.map(l => {
+    const p = legProgress(l.id); const pct = p.n ? Math.round(p.done * 100 / p.n) : 0;
+    const subs = subjects(l.id);
+    return `<div class="card leg-card" style="--c:${l.color}" data-act="go" data-r="leg" data-a="${l.id}">
+      <div class="row"><b style="color:${l.color}">${l.name}</b><span class="spacer"></span><span class="badge">${subs.length} วิชา</span></div>
+      <div class="muted small" style="margin-bottom:8px">${l.full}</div>
+      <div class="big">${pct}%</div>${bar(pct, l.color)}
+      <div class="muted small" style="margin-top:6px">อัปโหลด ${p.done}/${p.n} ครั้ง · ขาด ${p.n - p.done}</div></div>`;
+  }).join('')}</div>
+  <div class="row" style="margin:18px 0">
+    <button class="btn primary" data-act="go" data-r="upload">⬆️ อัปโหลดคำบรรยาย</button>
+    <button class="btn" data-act="go" data-r="checklist">✅ ดูเช็คลิสต์ที่ยังขาด</button>
+    <button class="btn" data-act="go" data-r="summarize">📝 ทำสรุปคำบรรยาย</button>
+  </div>
+  <div class="grid c2">
+    <div class="card"><h3 style="margin-top:0">อัปโหลดล่าสุด</h3>${recentFiles.length ? recentFiles.map(fileRow).join('') : '<div class="empty">ยังไม่มีไฟล์ในสมัยนี้</div>'}</div>
+    <div class="card"><h3 style="margin-top:0">สรุปล่าสุด</h3>${recentSums.length ? recentSums.map(summaryRow).join('') : '<div class="empty">ยังไม่มีสรุปในสมัยนี้</div>'}</div>
+  </div>`;
+};
+
+function fileRow(f, opts) {
+  const s = subj(f.subjectId); const l = LEG[f.leg] || {};
+  return `<div class="list-item">
+    <span class="leg-dot" style="background:${l.color || 'var(--muted)'};margin-top:8px"></span>
+    <div class="grow"><div class="ellipsis"><b>${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : ''}</b>${esc(f.title || f.fileName)}</div>
+    <div class="muted small ellipsis">${esc(s ? s.name : 'ไม่ระบุวิชา')} · ${fmtSize(f.size)} · ${fmtTime(f.uploadedAt)}</div></div>
+    ${opts && opts.actions ? `<div class="row no-print">
+      ${f.url ? `<a class="btn sm" href="${esc(f.url)}" target="_blank" rel="noopener">เปิด</a>` : ''}
+      <button class="btn sm" data-act="edit-file" data-id="${f.id}">แก้ไข</button>
+      <button class="btn sm danger" data-act="del-file" data-id="${f.id}">ลบ</button></div>` : ''}
+  </div>`;
+}
+function summaryRow(s) {
+  const sub = subj(s.subjectId); const l = LEG[s.leg] || {};
+  return `<div class="list-item" style="cursor:pointer" data-act="go" data-r="summary" data-a="${s.id}">
+    <span class="leg-dot" style="background:${l.color || 'var(--muted)'};margin-top:8px"></span>
+    <div class="grow"><div class="ellipsis"><b>${esc(s.title)}</b></div>
+    <div class="muted small ellipsis">${esc(sub ? sub.name : '')} · ${esc((STYLE[s.style] || {}).name || s.style)} · ${fmtTime(s.createdAt)}</div></div></div>`;
+}
+
+/* ---------- หน้าขา / วิชา ---------- */
+VIEWS.leg = (legId, subjectId) => {
+  const l = LEG[legId] || LEGS[0];
+  const subs = subjects(l.id);
+  const pills = `<div class="pills" style="--c:${l.color}">
+    <button class="pill ${!subjectId ? 'active' : ''}" data-act="go" data-r="leg" data-a="${l.id}">ภาพรวม${l.name}</button>
+    ${subs.map(s => `<button class="pill ${s.id === subjectId ? 'active' : ''}" data-act="go" data-r="leg" data-a="${l.id}" data-b="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
+  const head = `<h1 style="color:${l.color}">${l.name}</h1><p class="sub-title">${l.full} · ${selLabel()}</p>`;
+  if (!subjectId || !subj(subjectId)) {
+    return head + pills + `<div class="card table-wrap"><table><thead><tr><th>วิชา</th><th>อัปโหลด</th><th style="min-width:140px">ความคืบหน้า</th><th>ครั้งที่ยังขาด</th><th>สรุป</th></tr></thead><tbody>
+    ${subs.map(s => { const p = progress(s); return `<tr style="cursor:pointer" data-act="go" data-r="leg" data-a="${l.id}" data-b="${s.id}">
+      <td><b>${esc(s.name)}</b></td><td>${p.done}/${p.n}</td><td>${bar(p.pct, l.color)}</td>
+      <td>${p.missing.length ? `<span class="badge warn">${p.missing.join(', ')}</span>` : '<span class="badge ok">ครบ</span>'}</td>
+      <td>${summariesOf(s.id).length}</td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">ยังไม่มีวิชาในขานี้ — เพิ่มได้ที่หน้าตั้งค่า</td></tr>'}
+    </tbody></table></div>`;
+  }
+  const s = subj(subjectId);
+  const p = progress(s);
+  const sums = summariesOf(s.id);
+  const chips = [];
+  for (let i = 1; i <= p.n; i++) {
+    const done = !p.missing.includes(i);
+    chips.push(`<button class="chip ${done ? 'done' : ''}" title="${done ? 'อัปโหลดแล้ว' : 'ยังไม่ได้อัปโหลด — คลิกเพื่ออัปโหลด'}" ${done ? '' : `data-act="upload-for" data-a="${s.id}" data-b="${i}"`}>${i}</button>`);
+  }
+  p.extra.forEach(i => chips.push(`<span class="chip extra" title="เกินจำนวนครั้งที่ตั้งไว้">${i}</span>`));
+  return head + pills + `
+  <div class="card">
+    <div class="row"><h2 style="margin:0">${esc(s.name)}</h2><span class="spacer"></span>
+      <button class="btn" data-act="upload-for" data-a="${s.id}">⬆️ อัปโหลดวิชานี้</button>
+      <button class="btn primary" data-act="summarize-for" data-a="${s.id}">📝 ทำสรุปวิชานี้</button></div>
+    <p class="muted small">อัปโหลดแล้ว ${p.done}/${p.n} ครั้ง${p.unnumbered ? ` · ไม่ระบุครั้ง ${p.unnumbered} ไฟล์` : ''}</p>
+    ${bar(p.pct, l.color)}
+    <h3>เช็คลิสต์คำบรรยาย</h3><div class="chips">${chips.join('') || '<span class="muted">ยังไม่ได้กำหนดจำนวนครั้งบรรยาย (ตั้งค่าได้ที่หน้าตั้งค่า)</span>'}</div>
+  </div>
+  <div class="grid c2" style="margin-top:12px">
+    <div class="card"><h3 style="margin-top:0">ไฟล์คำบรรยาย (${p.files.length})</h3>${p.files.length ? p.files.map(f => fileRow(f, { actions: true })).join('') : '<div class="empty">ยังไม่มีไฟล์ในสมัยนี้</div>'}</div>
+    <div class="card"><h3 style="margin-top:0">สรุปของวิชานี้ (${sums.length})</h3>${sums.length ? sums.map(summaryRow).join('') : '<div class="empty">ยังไม่มีสรุป</div>'}</div>
+  </div>`;
+};
+
+/* ---------- เช็คลิสต์ ---------- */
+const CL = { leg: '', onlyMissing: false };
+VIEWS.checklist = () => {
+  const legs = CL.leg ? [LEG[CL.leg]] : LEGS;
+  let totalMissing = 0;
+  const sections = legs.map(l => {
+    const rows = subjects(l.id).map(s => {
+      const p = progress(s);
+      totalMissing += p.missing.length;
+      if (CL.onlyMissing && !p.missing.length) return '';
+      const chips = [];
+      for (let i = 1; i <= p.n; i++) {
+        const done = !p.missing.includes(i);
+        chips.push(`<button class="chip ${done ? 'done' : ''}" ${done ? '' : `data-act="upload-for" data-a="${s.id}" data-b="${i}"`} title="ครั้งที่ ${i}${done ? ' ✓' : ' — ยังไม่อัปโหลด'}">${done ? '✓' : i}</button>`);
+      }
+      return `<tr><td style="min-width:180px"><a href="#" data-act="go" data-r="leg" data-a="${l.id}" data-b="${s.id}">${esc(s.name)}</a><div class="muted small">${p.done}/${p.n} ครั้ง</div></td>
+        <td><div class="chips">${chips.join('')}</div></td></tr>`;
+    }).join('');
+    return `<h2><span class="leg-dot" style="background:${l.color}"></span>${l.name}</h2>
+      <div class="card table-wrap"><table><tbody>${rows || '<tr><td class="empty">ครบทุกวิชาแล้ว 🎉</td></tr>'}</tbody></table></div>`;
+  }).join('');
+  return `<h1>เช็คลิสต์คำบรรยาย</h1><p class="sub-title">${selLabel()} · ยังขาดทั้งหมด <b>${totalMissing}</b> ครั้ง · คลิกเลขที่ยังไม่อัปโหลดเพื่ออัปโหลดได้ทันที</p>
+  <div class="row no-print">
+    <select data-act="cl-leg"><option value="">ทุกขา</option>${LEGS.map(l => `<option value="${l.id}" ${CL.leg === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select>
+    <label class="row"><input type="checkbox" data-act="cl-only" ${CL.onlyMissing ? 'checked' : ''}> แสดงเฉพาะวิชาที่ยังขาด</label>
+    <span class="spacer"></span><button class="btn" data-act="copy-missing">คัดลอกรายการที่ขาด</button>
+  </div>${sections}`;
+};
+
+function missingText() {
+  let out = `คำบรรยายที่ยังไม่ได้อัปโหลด (${selLabel()})\n`;
+  LEGS.forEach(l => {
+    const lines = subjects(l.id).map(s => ({ s, p: progress(s) })).filter(x => x.p.missing.length).map(x => `  - ${x.s.name}: ครั้งที่ ${x.p.missing.join(', ')}`);
+    if (lines.length) out += `\n${l.name}\n${lines.join('\n')}\n`;
+  });
+  return out;
+}
+
+/* ---------- อัปโหลด ---------- */
+const UP = { items: [], preset: null, presetLecture: 0, busy: false };
+VIEWS.upload = () => {
+  const ps = UP.preset && subj(UP.preset);
+  return `<h1>อัปโหลดคำบรรยาย</h1>
+  <p class="sub-title">ไฟล์จะถูกเก็บใน${selLabel()} (เปลี่ยนได้ที่ด้านบน) · รองรับ PDF, Word (.docx), .txt · ระบบจะอ่านเนื้อหาแล้วจัดหมวดหมู่วิชาให้อัตโนมัติ ตรวจและแก้ได้ก่อนกดอัปโหลด</p>
+  ${ps ? `<div class="notice info">กำหนดวิชาไว้ล่วงหน้า: <b>${esc(ps.name)}</b>${UP.presetLecture ? ' ครั้งที่ ' + UP.presetLecture : ''} <button class="btn sm" data-act="clear-preset">ยกเลิก ใช้การจัดหมวดหมู่อัตโนมัติ</button></div>` : ''}
+  <label class="dropzone" id="dropzone">
+    <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,application/pdf" class="hidden">
+    <div style="font-size:30px">📄</div>
+    <b>ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</b>
+    <div class="muted small">เลือกได้หลายไฟล์พร้อมกัน · ขนาดไม่เกิน ${fmtSize(MAX_UPLOAD_BYTES)} ต่อไฟล์</div>
+  </label>
+  <div id="uploadList" style="margin-top:14px"></div>`;
+};
+
+function subjectOptions(selected) {
+  return `<option value="">— เลือกวิชา —</option>` + LEGS.map(l => `<optgroup label="${l.name}">${subjects(l.id).map(s => `<option value="${s.id}" ${s.id === selected ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+}
+
+function renderUploadList() {
+  const el = $('#uploadList');
+  if (!el) return;
+  if (!UP.items.length) { el.innerHTML = ''; return; }
+  const statusBadge = it => ({
+    reading: '<span class="badge info">กำลังอ่านไฟล์…</span>',
+    ready: '<span class="badge">พร้อมอัปโหลด</span>',
+    uploading: '<span class="badge info">กำลังอัปโหลด…</span>',
+    done: '<span class="badge ok">อัปโหลดแล้ว ✓</span>',
+    error: `<span class="badge err" title="${esc(it.error)}">ผิดพลาด</span>`
+  }[it.status]);
+  const ready = UP.items.filter(it => it.status === 'ready' || it.status === 'error').length;
+  el.innerHTML = `<div class="card table-wrap"><table><thead><tr><th>ไฟล์</th><th>วิชา</th><th>ครั้งที่</th><th>สถานะ</th><th></th></tr></thead><tbody>
+  ${UP.items.map(it => {
+    const conf = it.cls ? (it.preset ? '<span class="badge info">กำหนดเอง</span>' : it.cls.confidence >= 60 ? `<span class="badge ok">อัตโนมัติ ${it.cls.confidence}%</span>` : it.cls.subjectId ? `<span class="badge warn">ไม่แน่ใจ ${it.cls.confidence}% — โปรดตรวจ</span>` : '<span class="badge err">จัดหมวดหมู่ไม่ได้ — โปรดเลือก</span>') : '';
+    const locked = it.status === 'uploading' || it.status === 'done';
+    return `<tr>
+      <td style="max-width:280px"><div class="ellipsis"><b>${esc(it.name)}</b></div><div class="muted small">${fmtSize(it.size)}${it.textChars ? ' · อ่านได้ ' + it.textChars.toLocaleString() + ' ตัวอักษร' : it.status !== 'reading' ? ' · ไม่พบข้อความ (ไฟล์สแกน?)' : ''}${it.dup ? ' · <span class="badge warn">มีไฟล์ชื่อนี้แล้ว</span>' : ''}</div>
+        ${it.termNote ? `<div class="small" style="color:var(--warn)">${esc(it.termNote)}</div>` : ''}</td>
+      <td style="min-width:220px"><select data-up="subjectId" data-key="${it.key}" ${locked ? 'disabled' : ''} style="width:100%">${subjectOptions(it.subjectId)}</select><div style="margin-top:4px">${conf}</div></td>
+      <td><input type="number" min="0" max="60" style="width:72px" data-up="lectureNo" data-key="${it.key}" value="${it.lectureNo || ''}" placeholder="-" ${locked ? 'disabled' : ''}></td>
+      <td>${statusBadge(it)}${it.status === 'error' ? `<div class="small" style="color:var(--err)">${esc(it.error)}</div>` : ''}</td>
+      <td>${locked ? '' : `<button class="btn sm danger" data-act="up-remove" data-key="${it.key}">ลบ</button>`}</td></tr>`;
+  }).join('')}</tbody></table>
+  <div class="row" style="margin-top:12px"><span class="muted small">${UP.items.filter(i => i.status === 'done').length}/${UP.items.length} อัปโหลดแล้ว</span><span class="spacer"></span>
+    <button class="btn" data-act="up-clear" ${UP.busy ? 'disabled' : ''}>ล้างรายการ</button>
+    <button class="btn primary" data-act="up-start" ${UP.busy || !ready ? 'disabled' : ''}>${UP.busy ? 'กำลังอัปโหลด…' : `อัปโหลด ${ready} ไฟล์`}</button></div></div>`;
+}
+
+async function addFiles(fileList) {
+  const files = [...fileList];
+  for (const file of files) {
+    const it = { key: uid('u'), file, name: file.name, size: file.size, status: 'reading', subjectId: UP.preset || '', lectureNo: UP.presetLecture || 0, preset: !!UP.preset };
+    it.dup = live(S.files).some(f => f.fileName === file.name && inSel(f));
+    UP.items.push(it);
+    renderUploadList();
+    if (file.size > MAX_UPLOAD_BYTES) { it.status = 'error'; it.error = 'ไฟล์ใหญ่เกิน ' + fmtSize(MAX_UPLOAD_BYTES); renderUploadList(); continue; }
+    try { it.text = await extractText(file); } catch (e) { it.text = ''; console.warn(e); }
+    it.textChars = (it.text || '').length;
+    it.cls = classify(file.name, it.text || '');
+    if (!it.preset) it.subjectId = it.cls.subjectId;
+    if (!it.lectureNo) it.lectureNo = it.cls.lectureNo;
+    if (it.cls.term && it.cls.term !== Number(S.sel.term)) it.termNote = `เอกสารระบุสมัยที่ ${it.cls.term} แต่จะอัปโหลดเข้าสมัยที่ ${S.sel.term} ตามที่เลือกไว้`;
+    it.status = 'ready';
+    renderUploadList();
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+async function startUpload() {
+  const queue = UP.items.filter(it => it.status === 'ready' || it.status === 'error');
+  const noSubject = queue.filter(it => !it.subjectId);
+  if (noSubject.length) { toast(`มี ${noSubject.length} ไฟล์ที่ยังไม่ได้เลือกวิชา`, 'err'); return; }
+  UP.busy = true;
+  let ok = 0;
+  for (let i = 0; i < queue.length; i++) {
+    const it = queue[i];
+    it.status = 'uploading'; renderUploadList();
+    setActivity(`กำลังอัปโหลด ${i + 1}/${queue.length}: ${it.name}`);
+    try {
+      const s = subj(it.subjectId);
+      const res = await Backend.call('uploadFile', {
+        meta: { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, lectureNo: Number(it.lectureNo) || 0, title: it.name.replace(/\.[^.]+$/, ''), fileName: it.name, mimeType: it.file.type || (it.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'), size: it.size },
+        base64: Backend.mode === 'local' ? '' : await fileToBase64(it.file),
+        text: it.text || ''
+      });
+      S.files.push(res.file);
+      it.status = 'done'; ok++;
+    } catch (e) {
+      it.status = 'error'; it.error = e.message || String(e);
+    }
+    renderUploadList();
+  }
+  UP.busy = false;
+  setActivity('');
+  saveCache();
+  renderUploadList(); renderSidebar(); renderLegBar();
+  toast(`อัปโหลดสำเร็จ ${ok}/${queue.length} ไฟล์`, ok === queue.length ? 'ok' : 'err');
+  Sync.run();
+}
+
+/* ---------- ทำสรุป ---------- */
+const SM = { leg: '', subjectId: '', selected: new Set(), style: 'full', extra: '', allTerms: false, busy: false, started: 0, timer: null };
+VIEWS.summarize = () => {
+  const noKey = Backend.mode !== 'local' && S.meta && S.meta.hasApiKey === false;
+  const leg = SM.leg && LEG[SM.leg];
+  const s = SM.subjectId && subj(SM.subjectId);
+  const files = s ? filesOf(s.id, SM.allTerms) : [];
+  return `<h1>ทำสรุปคำบรรยาย</h1><p class="sub-title">เลือกขา → วิชา → ไฟล์คำบรรยายที่อัปโหลดไว้ แล้วกดสร้างสรุป · ${selLabel()}</p>
+  ${Backend.mode === 'local' || noKey ? `<div class="notice">${Backend.mode === 'local' ? 'โหมดทดลอง' : 'ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY'} — ระบบจะทำสรุปแบบดึงมาตรา ฎีกา และประเด็นเด่นอัตโนมัติ (ไม่ใช้ AI)</div>` : ''}
+  <div class="card">
+    <h3 style="margin-top:0">1. เลือกขา</h3>
+    <div class="pills">${LEGS.map(l => `<button class="pill ${SM.leg === l.id ? 'active' : ''}" style="--c:${l.color}" data-act="sm-leg" data-a="${l.id}">${l.name}</button>`).join('')}</div>
+    ${leg ? `<h3>2. เลือกวิชา</h3><div class="pills" style="--c:${leg.color}">${subjects(leg.id).map(x => `<button class="pill ${SM.subjectId === x.id ? 'active' : ''}" data-act="sm-subj" data-a="${x.id}">${esc(x.name)} <span class="small">(${filesOf(x.id).length})</span></button>`).join('')}</div>` : ''}
+    ${s ? `<h3>3. เลือกไฟล์คำบรรยาย</h3>
+      <div class="row small" style="margin-bottom:6px"><label class="row"><input type="checkbox" data-act="sm-all-terms" ${SM.allTerms ? 'checked' : ''}> แสดงไฟล์จากทุกสมัย</label><span class="spacer"></span>
+      ${files.length ? `<button class="btn sm" data-act="sm-select-all">เลือกทั้งหมด</button><button class="btn sm" data-act="sm-select-none">ไม่เลือก</button>` : ''}</div>
+      ${files.length ? files.map(f => `<label class="list-item" style="cursor:pointer"><input type="checkbox" data-act="sm-file" value="${f.id}" ${SM.selected.has(f.id) ? 'checked' : ''}>
+        <div class="grow"><div class="ellipsis"><b>${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : ''}</b>${esc(f.title || f.fileName)}</div><div class="muted small">สมัยที่ ${f.term} · ${fmtSize(f.size)} · ${(f.textChars || 0).toLocaleString()} ตัวอักษร</div></div></label>`).join('')
+        : `<div class="empty">ยังไม่มีไฟล์ของวิชานี้ <button class="btn sm" data-act="upload-for" data-a="${s.id}">อัปโหลด</button></div>`}
+      <h3>4. รูปแบบสรุป</h3>
+      <div class="style-opts">${STYLES.map(st => `<div class="style-opt ${SM.style === st.id ? 'active' : ''}" data-act="sm-style" data-a="${st.id}"><b>${st.name}</b><span class="muted small">${st.desc}</span></div>`).join('')}</div>
+      <h3>คำสั่งเพิ่มเติม (ไม่บังคับ)</h3>
+      <textarea id="smExtra" rows="2" placeholder="เช่น เน้นเรื่องอายุความ, ทำตารางเปรียบเทียบโมฆะ-โมฆียะ">${esc(SM.extra)}</textarea>
+      <div class="row" style="margin-top:12px"><span class="muted small" id="smStatus">${SM.busy ? 'กำลังสร้างสรุป…' : `เลือกแล้ว ${SM.selected.size} ไฟล์`}</span><span class="spacer"></span>
+        <button class="btn primary" data-act="sm-run" ${SM.busy || !SM.selected.size ? 'disabled' : ''}>${SM.busy ? 'กำลังสร้างสรุป…' : '📝 สร้างสรุป'}</button></div>` : ''}
+  </div>`;
+};
+
+async function runSummarize() {
+  const s = subj(SM.subjectId);
+  const fileIds = [...SM.selected].filter(id => S.files.some(f => f.id === id));
+  if (!s || !fileIds.length) return;
+  SM.extra = ($('#smExtra') || {}).value || SM.extra;
+  SM.busy = true; SM.started = Date.now();
+  render();
+  setActivity('กำลังสร้างสรุป (อาจใช้เวลา 1-3 นาที)…');
+  SM.timer = setInterval(() => {
+    const el = $('#smStatus');
+    if (el) el.textContent = `กำลังสร้างสรุป… ${Math.round((Date.now() - SM.started) / 1000)} วินาที`;
+  }, 1000);
+  const base = { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, subjectName: s.name, fileIds, style: SM.style, extra: SM.extra };
+  try {
+    let res;
+    try {
+      res = await Backend.call('summarize', base);
+    } catch (e) {
+      if (e.code !== 'NO_KEY' && !/NO_KEY|API_KEY/.test(e.message)) throw e;
+      const texts = await Backend.call('getTexts', { fileIds });
+      texts.sort((a, b) => (a.lectureNo || 99) - (b.lectureNo || 99));
+      const nos = texts.map(t => t.lectureNo).filter(Boolean);
+      res = await Backend.call('saveSummary', Object.assign({}, base, {
+        title: s.name + (nos.length ? ' ครั้งที่ ' + nos.join(', ') : '') + ' (ดึงประเด็นอัตโนมัติ)',
+        content: extractiveSummary(texts, s), model: 'สรุปอัตโนมัติ (ไม่ใช้ AI)'
+      }));
+    }
+    const sum = res.summary;
+    S.summaryContent[sum.id] = sum.content;
+    S.summaries.push(Object.assign({}, sum, { content: '' }));
+    saveCache();
+    toast('สร้างสรุปเรียบร้อย', 'ok');
+    SM.selected = new Set();
+    go('summary', sum.id);
+    Sync.run();
+  } catch (e) {
+    toast('สร้างสรุปไม่สำเร็จ: ' + (e.message || e), 'err');
+  } finally {
+    SM.busy = false; clearInterval(SM.timer); setActivity('');
+    if (S.route.name === 'summarize') render();
+  }
+}
+
+/* ---------- คลังสรุป ---------- */
+const SL = { leg: '', allTerms: false };
+VIEWS.summaries = () => {
+  const list = live(S.summaries).filter(s => (SL.allTerms || inSel(s)) && (!SL.leg || s.leg === SL.leg)).sort((a, b) => b.createdAt - a.createdAt);
+  return `<h1>คลังสรุป</h1><p class="sub-title">${SL.allTerms ? 'ทุกสมัย' : selLabel()} · ${list.length} รายการ</p>
+  <div class="row no-print" style="margin-bottom:12px">
+    <select data-act="sl-leg"><option value="">ทุกขา</option>${LEGS.map(l => `<option value="${l.id}" ${SL.leg === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select>
+    <label class="row"><input type="checkbox" data-act="sl-all" ${SL.allTerms ? 'checked' : ''}> ทุกสมัย</label>
+    <span class="spacer"></span><button class="btn primary" data-act="go" data-r="summarize">📝 ทำสรุปใหม่</button></div>
+  <div class="card">${list.length ? list.map(summaryRow).join('') : '<div class="empty">ยังไม่มีสรุป</div>'}</div>`;
+};
+
+VIEWS.summary = id => {
+  const s = S.summaries.find(x => x.id === id);
+  if (!s) return '<div class="empty">ไม่พบสรุปนี้ (อาจถูกลบไปแล้ว)</div>';
+  const sub = subj(s.subjectId); const l = LEG[s.leg] || {};
+  const sources = String(s.fileIds || '').split(',').map(fid => S.files.find(f => f.id === fid)).filter(Boolean);
+  return `<div class="row no-print" style="margin-bottom:10px">
+    <button class="btn sm" data-act="go" data-r="leg" data-a="${s.leg}" data-b="${s.subjectId}">← ${esc(sub ? sub.name : 'กลับ')}</button><span class="spacer"></span>
+    <button class="btn sm" data-act="sum-copy" data-id="${s.id}">คัดลอก</button>
+    <button class="btn sm" data-act="sum-download" data-id="${s.id}">ดาวน์โหลด .md</button>
+    <button class="btn sm" data-act="print">พิมพ์ / PDF</button>
+    <button class="btn sm danger" data-act="sum-delete" data-id="${s.id}">ลบ</button></div>
+  <div class="card">
+    <h1>${esc(s.title)}</h1>
+    <p class="sub-title"><span class="leg-dot" style="background:${l.color || 'var(--muted)'}"></span>${esc(l.name || '')} · ${esc(sub ? sub.name : '')} · ปีการศึกษา ${s.year} สมัยที่ ${s.term} · ${esc((STYLE[s.style] || {}).name || '')} · ${fmtTime(s.createdAt)}${s.model ? ' · ' + esc(s.model) : ''}</p>
+    ${sources.length ? `<p class="small muted">จากไฟล์: ${sources.map(f => esc((f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' ' : '') + (f.title || f.fileName))).join(' · ')}</p>` : ''}
+    <div class="md" id="sumBody"><div class="empty">กำลังโหลดเนื้อหา…</div></div>
+  </div>`;
+};
+
+function renderMarkdown(md) {
+  if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(md));
+  return '<pre style="white-space:pre-wrap">' + esc(md) + '</pre>';
+}
+
+async function getSummaryContent(id) {
+  if (S.summaryContent[id] != null) return S.summaryContent[id];
+  const cached = LS.get('nati.sum.' + id, null);
+  if (cached != null) return (S.summaryContent[id] = cached);
+  const full = await Backend.call('getSummary', { id });
+  S.summaryContent[id] = full.content || '';
+  LS.set('nati.sum.' + id, S.summaryContent[id]);
+  return S.summaryContent[id];
+}
+async function loadSummaryContent(id) {
+  try {
+    const md = await getSummaryContent(id);
+    const el = $('#sumBody');
+    if (el && S.route.a === id) el.innerHTML = renderMarkdown(md || '_ไม่มีเนื้อหา_');
+  } catch (e) {
+    const el = $('#sumBody');
+    if (el) el.innerHTML = `<div class="notice err">โหลดเนื้อหาไม่สำเร็จ: ${esc(e.message || e)}</div>`;
+  }
+}
+
+/* ---------- ตั้งค่า ---------- */
+VIEWS.settings = () => {
+  const m = S.meta || {};
+  const modeName = { gas: 'Google Apps Script (เชื่อม Google Sheet)', http: 'Web App URL (เชื่อม Google Sheet)', local: 'โหมดทดลองในเบราว์เซอร์' }[Backend.mode];
+  return `<h1>ตั้งค่า</h1><p class="sub-title">เวอร์ชันหน้าเว็บ ${CLIENT_VERSION}${m.appVersion ? ' · เซิร์ฟเวอร์ ' + esc(m.appVersion) : ''}</p>
+  <div class="card">
+    <h3 style="margin-top:0">การเชื่อมต่อ</h3>
+    <p>โหมด: <b>${modeName}</b>${m.sheetUrl ? ` · <a href="${esc(m.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>` : ''}</p>
+    <p class="small muted">AI สรุป: ${m.hasApiKey ? '✅ ตั้งค่า API key แล้ว (' + esc(m.model) + ')' : '❌ ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY — จะใช้สรุปแบบดึงประเด็นแทน'}</p>
+    ${Backend.mode !== 'gas' ? `
+      <div class="form-row"><label>Web App URL</label><input type="url" id="setApiUrl" value="${esc(settings.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="form-row"><label>ACCESS_KEY</label><input type="password" id="setKey" value="${esc(settings.accessKey)}" placeholder="ถ้าตั้งไว้ใน Script Properties"></div>
+      <div class="row"><button class="btn primary" data-act="save-conn">บันทึกและเชื่อมต่อ</button>${settings.apiUrl ? '<button class="btn" data-act="clear-conn">ใช้โหมดทดลอง</button>' : ''}</div>` : ''}
+  </div>
+  <h2>วิชาในแต่ละขา</h2>
+  <p class="muted small">แก้ชื่อวิชา จำนวนครั้งบรรยาย (ใช้ทำเช็คลิสต์) คำสำคัญและช่วงมาตรา (ใช้จัดหมวดหมู่อัตโนมัติ) แล้วกดบันทึก — ข้อมูลจะถูกรวมเข้ากับแท็บ Subjects ใน Google Sheet</p>
+  ${LEGS.map(l => `<div class="card table-wrap" style="margin-bottom:12px"><h3 style="margin-top:0;color:${l.color}">${l.name}</h3>
+    <table><thead><tr><th>ชื่อวิชา</th><th>ครั้ง</th><th>คำสำคัญ (คั่นด้วย ,)</th><th>ช่วงมาตรา</th><th></th></tr></thead><tbody>
+    ${subjects(l.id).map(s => `<tr data-subj="${s.id}">
+      <td><input type="text" data-f="name" value="${esc(s.name)}" style="width:100%;min-width:160px"></td>
+      <td><input type="number" data-f="lectures" value="${Number(s.lectures) || 0}" min="0" max="60" style="width:70px"></td>
+      <td><textarea data-f="keywords" rows="2" style="min-width:220px">${esc(s.keywords)}</textarea></td>
+      <td><input type="text" data-f="sections" value="${esc(s.sections)}" style="width:130px" placeholder="เช่น 149-193"></td>
+      <td><button class="btn sm danger" data-act="subj-del" data-id="${s.id}">ลบ</button></td></tr>`).join('')}
+    </tbody></table><button class="btn sm" data-act="subj-add" data-a="${l.id}" style="margin-top:8px">+ เพิ่มวิชา</button></div>`).join('')}
+  <div class="row"><button class="btn primary" data-act="subj-save">บันทึกการแก้ไขวิชา</button></div>
+  <h2>ข้อมูลในเครื่อง</h2>
+  <div class="card"><p class="small muted">ซิงค์ล่าสุด ${fmtTime(S.lastSync)} · รอส่ง ${Sync.pendingCount()} รายการ</p>
+  <button class="btn danger" data-act="clear-cache">ล้างแคชในเครื่อง</button></div>`;
+};
+
+function saveSubjectEdits() {
+  const now = Date.now();
+  let n = 0;
+  document.querySelectorAll('tr[data-subj]').forEach(tr => {
+    const s = subj(tr.dataset.subj); if (!s) return;
+    const v = {};
+    tr.querySelectorAll('[data-f]').forEach(inp => { v[inp.dataset.f] = inp.dataset.f === 'lectures' ? Number(inp.value) || 0 : inp.value.trim(); });
+    const changed = Object.keys(v).some(k => String(v[k]) !== String(s[k] == null ? '' : s[k]));
+    if (changed) { Sync.queue('Subjects', Object.assign({ id: s.id, leg: s.leg, order: s.order, deleted: 0 }, v, { updatedAt: now })); n++; }
+  });
+  toast(n ? `บันทึก ${n} วิชา กำลังซิงค์…` : 'ไม่มีการเปลี่ยนแปลง', n ? 'ok' : '');
+  render();
+}
+
+/* ---------- แก้ไขไฟล์ (modal) ---------- */
+function openModal(html, opts) {
+  $('#modalBox').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+  $('#modal').dataset.locked = opts && opts.locked ? '1' : '';
+}
+function closeModal() { if ($('#modal').dataset.locked) return; $('#modal').classList.add('hidden'); }
+
+function editFile(id) {
+  const f = S.files.find(x => x.id === id); if (!f) return;
+  openModal(`<h3>แก้ไขหมวดหมู่ไฟล์</h3>
+    <div class="form-row"><label>ชื่อเรื่อง</label><input type="text" id="efTitle" value="${esc(f.title || f.fileName)}"></div>
+    <div class="form-row"><label>วิชา</label><select id="efSubj">${subjectOptions(f.subjectId)}</select></div>
+    <div class="form-row"><label>ครั้งที่</label><input type="number" id="efNo" min="0" max="60" value="${f.lectureNo || ''}"></div>
+    <div class="form-row"><label>ปีการศึกษา</label><input type="number" id="efYear" value="${f.year}"></div>
+    <div class="form-row"><label>สมัยที่</label><input type="number" id="efTerm" value="${f.term}"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" data-act="ef-save" data-id="${f.id}">บันทึก</button></div>`);
+}
+
+/* =====================================================================
+ * Events
+ * ===================================================================== */
+function closeSidebar() { $('#sidebar').classList.remove('open'); const s = $('.scrim'); if (s) s.remove(); }
+
+document.addEventListener('click', async e => {
+  if (!e.target.closest('.refresh-wrap')) $('#refreshMenu').classList.add('hidden');
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'button')) return;
+  const act = el.dataset.act, a = el.dataset.a, b = el.dataset.b, id = el.dataset.id;
+  if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
+  switch (act) {
+    case 'go': e.preventDefault(); go(el.dataset.r, a, b); break;
+    case 'sync-now': $('#refreshMenu').classList.add('hidden'); await Sync.run(); toast('ซิงค์ข้อมูลแล้ว'); break;
+    case 'reload-data': {
+      $('#refreshMenu').classList.add('hidden');
+      setSync('syncing');
+      try {
+        const snap = await Backend.call('bootstrap');
+        S.summaryContent = {};
+        Object.keys(localStorage).filter(k => k.startsWith('nati.sum.')).forEach(k => LS.del(k));
+        applySnapshot(snap); S.lastSync = Date.now(); saveCache();
+        setSync(Backend.mode === 'local' ? 'local' : (Sync.pendingCount() ? 'pending' : 'synced'));
+        render(); checkVersion(snap.meta); toast('โหลดข้อมูลใหม่แล้ว', 'ok');
+        if (Sync.pendingCount()) Sync.run();
+      } catch (err) { setSync('error', err.message); }
+      break;
+    }
+    case 'reload-page': doReload(''); break;
+    case 'upload-for': UP.preset = a; UP.presetLecture = Number(b) || 0; go('upload'); break;
+    case 'clear-preset': UP.preset = null; UP.presetLecture = 0; render(); break;
+    case 'summarize-for': { const s = subj(a); SM.leg = s.leg; SM.subjectId = a; SM.selected = new Set(filesOf(a).map(f => f.id)); go('summarize'); break; }
+    case 'up-remove': UP.items = UP.items.filter(it => it.key !== el.dataset.key); renderUploadList(); break;
+    case 'up-clear': UP.items = []; renderUploadList(); break;
+    case 'up-start': startUpload(); break;
+    case 'edit-file': editFile(id); break;
+    case 'ef-save': {
+      const sid = $('#efSubj').value, s = subj(sid);
+      if (!s) { toast('กรุณาเลือกวิชา', 'err'); return; }
+      Sync.queue('Files', { id, title: $('#efTitle').value.trim(), subjectId: sid, leg: s.leg, lectureNo: Number($('#efNo').value) || 0, year: Number($('#efYear').value) || S.sel.year, term: Number($('#efTerm').value) || S.sel.term, updatedAt: Date.now() });
+      closeModal(); render(); toast('บันทึกแล้ว กำลังซิงค์…', 'ok');
+      break;
+    }
+    case 'del-file': {
+      const f = S.files.find(x => x.id === id);
+      if (f && confirm(`ลบไฟล์ "${f.title || f.fileName}" ออกจากรายการ?\n(ไฟล์ต้นฉบับใน Google Drive จะยังอยู่)`)) {
+        Sync.queue('Files', { id, deleted: 1, updatedAt: Date.now() }); render();
+      }
+      break;
+    }
+    case 'modal-close': closeModal(); break;
+    case 'copy-missing': copyText(missingText()); break;
+    case 'sm-leg': SM.leg = a; SM.subjectId = ''; SM.selected = new Set(); render(); break;
+    case 'sm-subj': SM.subjectId = a; SM.selected = new Set(filesOf(a, SM.allTerms).map(f => f.id)); render(); break;
+    case 'sm-style': SM.extra = ($('#smExtra') || {}).value || ''; SM.style = a; render(); break;
+    case 'sm-select-all': SM.extra = ($('#smExtra') || {}).value || ''; SM.selected = new Set(filesOf(SM.subjectId, SM.allTerms).map(f => f.id)); render(); break;
+    case 'sm-select-none': SM.extra = ($('#smExtra') || {}).value || ''; SM.selected = new Set(); render(); break;
+    case 'sm-run': runSummarize(); break;
+    case 'sum-copy': copyText(await getSummaryContent(id)); break;
+    case 'sum-download': {
+      const s = S.summaries.find(x => x.id === id);
+      const blob = new Blob([await getSummaryContent(id)], { type: 'text/markdown;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = (s ? s.title : 'summary') + '.md';
+      document.body.appendChild(link); link.click(); link.remove();
+      break;
+    }
+    case 'sum-delete': {
+      if (!confirm('ลบสรุปนี้?')) return;
+      Sync.queue('Summaries', { id, deleted: 1, updatedAt: Date.now() }); go('summaries');
+      break;
+    }
+    case 'print': window.print(); break;
+    case 'save-conn': {
+      settings.apiUrl = $('#setApiUrl').value.trim(); settings.accessKey = $('#setKey').value.trim();
+      LS.set('nati.settings', settings); LS.del('nati.cache.v1'); location.reload(); break;
+    }
+    case 'clear-conn': settings.apiUrl = ''; LS.set('nati.settings', settings); LS.del('nati.cache.v1'); location.reload(); break;
+    case 'subj-save': saveSubjectEdits(); break;
+    case 'subj-add': {
+      const n = subjects(a).length;
+      Sync.queue('Subjects', { id: uid('subj'), leg: a, name: 'วิชาใหม่', lectures: 5, keywords: '', sections: '', order: (Math.max(0, ...S.subjects.map(s => Number(s.order) || 0)) + 1), deleted: 0, updatedAt: Date.now() });
+      render(); toast(`เพิ่มวิชาที่ ${n + 1} ใน${LEG[a].name}`);
+      break;
+    }
+    case 'subj-del': {
+      const s = subj(id);
+      if (s && confirm(`ลบวิชา "${s.name}"? (ไฟล์ที่อัปโหลดแล้วจะไม่ถูกลบ)`)) { Sync.queue('Subjects', { id, deleted: 1, updatedAt: Date.now() }); render(); }
+      break;
+    }
+    case 'clear-cache': {
+      if (Sync.pendingCount() && !confirm('ยังมีการแก้ไขที่ไม่ได้ซิงค์ ล้างแคชจะทำให้การแก้ไขนั้นหาย ต้องการทำต่อ?')) return;
+      Object.keys(localStorage).filter(k => k.startsWith('nati.') && k !== 'nati.settings' && k !== 'nati.localdb' && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
+      location.reload();
+      break;
+    }
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.up) {
+    const it = UP.items.find(x => x.key === el.dataset.key);
+    if (it) { it[el.dataset.up] = el.dataset.up === 'lectureNo' ? Number(el.value) || 0 : el.value; if (el.dataset.up === 'subjectId') it.preset = true; renderUploadList(); }
+    return;
+  }
+  switch (el.dataset.act) {
+    case 'cl-leg': CL.leg = el.value; render(); break;
+    case 'cl-only': CL.onlyMissing = el.checked; render(); break;
+    case 'sl-leg': SL.leg = el.value; render(); break;
+    case 'sl-all': SL.allTerms = el.checked; render(); break;
+    case 'sm-all-terms': SM.extra = ($('#smExtra') || {}).value || ''; SM.allTerms = el.checked; render(); break;
+    case 'sm-file': {
+      if (el.checked) SM.selected.add(el.value); else SM.selected.delete(el.value);
+      const st = $('#smStatus'); if (st) st.textContent = `เลือกแล้ว ${SM.selected.size} ไฟล์`;
+      const btn = document.querySelector('[data-act="sm-run"]'); if (btn) btn.disabled = !SM.selected.size;
+      break;
+    }
+  }
+  if (el.id === 'fileInput') { addFiles(el.files); el.value = ''; }
+});
+
+document.addEventListener('input', e => { if (e.target.id === 'smExtra') SM.extra = e.target.value; });
+
+// ลากไฟล์มาวาง
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => {
+  const dz = e.target.closest && e.target.closest('#dropzone');
+  if (dz) { e.preventDefault(); dz.classList.add('over'); }
+}));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => {
+  const dz = e.target.closest && e.target.closest('#dropzone');
+  if (!dz) return;
+  e.preventDefault(); dz.classList.remove('over');
+  if (t === 'drop' && e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+}));
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว', 'ok'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('คัดลอกแล้ว', 'ok'); } catch (e2) { toast('คัดลอกไม่สำเร็จ', 'err'); }
+    ta.remove();
+  }
+}
+
+/* ---------- ตัวเลือกปีการศึกษา / สมัย ---------- */
+function initTermPicker() {
+  const yNow = currentBE();
+  const years = []; for (let y = yNow + 1; y >= 2560; y--) years.push(y);
+  if (!years.includes(Number(S.sel.year))) years.push(Number(S.sel.year));
+  const terms = []; for (let t = termOfYear(yNow) + 2; t >= 65; t--) terms.push(t);
+  if (!terms.includes(Number(S.sel.term))) terms.push(Number(S.sel.term));
+  $('#selYear').innerHTML = years.sort((a, b) => b - a).map(y => `<option value="${y}" ${y === Number(S.sel.year) ? 'selected' : ''}>${y}</option>`).join('');
+  $('#selTerm').innerHTML = terms.sort((a, b) => b - a).map(t => `<option value="${t}" ${t === Number(S.sel.term) ? 'selected' : ''}>${t}</option>`).join('');
+}
+function onTermChange() {
+  LS.set('nati.sel', S.sel);
+  SM.selected = new Set();
+  toast(`แสดงข้อมูล${selLabel()}`);
+  render();
+}
+$('#selYear').addEventListener('change', e => {
+  S.sel.year = Number(e.target.value);
+  S.sel.term = termOfYear(S.sel.year);   // เปลี่ยนปีแล้วเลือกสมัยที่ตรงกันให้อัตโนมัติ
+  initTermPicker(); onTermChange();
+});
+$('#selTerm').addEventListener('change', e => { S.sel.term = Number(e.target.value); onTermChange(); });
+
+$('#btnHome').addEventListener('click', () => go('home'));
+$('#btnRefresh').addEventListener('click', e => { e.stopPropagation(); $('#refreshMenu').classList.toggle('hidden'); });
+$('#btnMenu').addEventListener('click', () => {
+  const sb = $('#sidebar');
+  sb.classList.add('open');
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = closeSidebar; document.body.appendChild(scrim);
+});
+window.addEventListener('popstate', () => { readHash(); render(); });
+window.addEventListener('online', () => Sync.run());
+window.addEventListener('offline', () => setSync('offline'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeSidebar(); } });
+
+/* =====================================================================
+ * Boot
+ * ===================================================================== */
+(async function boot() {
+  initTermPicker();
+  readHash();
+  const hadCache = loadCache();
+  render();
+  setSync('syncing');
+  try {
+    const snap = await Backend.call('bootstrap');
+    applySnapshot(snap);
+    S.lastSync = Date.now();
+    saveCache();
+    checkVersion(snap.meta);
+    setSync(Backend.mode === 'local' ? 'local' : 'synced');
+    render();
+    if (Sync.pendingCount()) Sync.run();
+  } catch (e) {
+    setSync(navigator.onLine === false ? 'offline' : 'error', (hadCache ? 'แสดงข้อมูลจากแคช · ' : '') + (e.message || e));
+    Sync.schedule(5000);
+  }
+  setInterval(pingNow, PING_MS);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+/**
+ * สรุปเนติบัณฑิต — Google Apps Script backend
+ * ------------------------------------------------------------
+ * เก็บข้อมูลทั้งหมดใน Google Sheet (แท็บ Config / Subjects / Files / Summaries)
+ * เก็บไฟล์คำบรรยายใน Google Drive และเรียก Claude API เพื่อทำสรุป
+ *
+ * เมื่อแก้โค้ดแล้ว Deploy ใหม่ ให้เพิ่มเลข APP_VERSION ทุกครั้ง
+ * หน้าเว็บที่เปิดค้างไว้จะตรวจพบเวอร์ชันใหม่และถูกบังคับให้รีเฟรช
+ */
+
+const APP_VERSION = '1.0.0';
+
+const DEFAULT_MODEL = 'claude-opus-5-5';
+const ANTHROPIC_VERSION = '2026-10-21';
+const MAX_INLINE_PDF_BYTES = 15 * 1024 * 1024; // PDF ที่ใหญ่กว่านี้จะส่งเป็นข้อความแทน
+const MAX_REQUEST_BYTES = 28 * 1024 * 1024;     // เผื่อจากเพดาน 32MB ของ API
+const MAX_CELL_CHARS = 45000;                   // เพดานเซลล์ของ Sheet คือ 50,000
+
+const SCHEMA = {
+  Config: ['key', 'value'],
+  Subjects: ['id', 'leg', 'name', 'lectures', 'keywords', 'sections', 'order', 'updatedAt', 'deleted'],
+  Files: ['id', 'year', 'term', 'leg', 'subjectId', 'lectureNo', 'title', 'lecturer', 'fileName', 'mimeType',
+    'size', 'driveId', 'url', 'textFileId', 'textChars', 'excerpt', 'uploadedAt', 'updatedAt', 'deleted'],
+  Summaries: ['id', 'year', 'term', 'leg', 'subjectId', 'fileIds', 'style', 'title', 'content', 'contentFileId',
+    'model', 'createdAt', 'updatedAt', 'deleted']
+};
+
+// ฟิลด์ที่เป็นตัวเลข (ที่เหลือเป็นข้อความ)
+const NUMERIC = { year: 1, term: 1, lectureNo: 1, size: 1, textChars: 1, uploadedAt: 1, updatedAt: 1, createdAt: 1, lectures: 1, order: 1, deleted: 1 };
+
+// ฟิลด์ที่ฝั่งหน้าเว็บแก้ไขผ่านการซิงค์ได้ (ฟิลด์อื่นเซิร์ฟเวอร์เป็นผู้กำหนด)
+const EDITABLE = {
+  Subjects: ['leg', 'name', 'lectures', 'keywords', 'sections', 'order', 'updatedAt', 'deleted'],
+  Files: ['year', 'term', 'leg', 'subjectId', 'lectureNo', 'title', 'lecturer', 'updatedAt', 'deleted'],
+  Summaries: ['title', 'updatedAt', 'deleted']
+};
+
+// ------------------------------------------------------------------
+// วิชาเริ่มต้น 4 ขา (แก้ไขได้ในแท็บ Subjects หรือหน้า "ตั้งค่าวิชา")
+// lectures = จำนวนครั้งบรรยายที่คาดว่าจะมี ใช้ทำเช็คลิสต์
+// sections = ช่วงมาตราในประมวลกฎหมาย ใช้ช่วยจัดหมวดหมู่อัตโนมัติ
+// ------------------------------------------------------------------
+const DEFAULT_SUBJECTS = [
+  ['civil-01', 'civil', 'นิติกรรม-สัญญา', 8, 'นิติกรรม,สัญญา,โมฆะ,โมฆียะ,คำเสนอ,คำสนอง,มัดจำ,เบี้ยปรับ,อายุความ,แสดงเจตนา', '149-193,354-394'],
+  ['civil-02', 'civil', 'หนี้', 10, 'หนี้,ลูกหนี้,เจ้าหนี้,ผิดนัด,ชำระหนี้,เพิกถอนการฉ้อฉล,รับช่วงสิทธิ,โอนสิทธิเรียกร้อง,หักกลบลบหนี้,แปลงหนี้ใหม่,ลูกหนี้ร่วม', '194-353'],
+  ['civil-03', 'civil', 'ละเมิด จัดการงานนอกสั่ง ลาภมิควรได้', 8, 'ละเมิด,ค่าสินไหมทดแทน,จัดการงานนอกสั่ง,ลาภมิควรได้,ประมาทเลินเล่อ', '395-452'],
+  ['civil-04', 'civil', 'ซื้อขาย แลกเปลี่ยน ให้', 6, 'ซื้อขาย,ขายฝาก,ขายทอดตลาด,ชำรุดบกพร่อง,รอนสิทธิ,แลกเปลี่ยน,การให้,จะซื้อจะขาย', '453-536'],
+  ['civil-05', 'civil', 'เช่าทรัพย์ เช่าซื้อ', 5, 'เช่าทรัพย์,เช่าซื้อ,ผู้เช่า,ผู้ให้เช่า,ค่าเช่า,ต่างตอบแทนพิเศษ', '537-574'],
+  ['civil-06', 'civil', 'จ้างแรงงาน จ้างทำของ รับขน ตัวแทน นายหน้า', 5, 'จ้างทำของ,รับขน,ตัวแทน,ตัวการ,ตัวแทนเชิด,นายหน้า,ผู้รับจ้าง', '575-639,797-849'],
+  ['civil-07', 'civil', 'ยืม ฝากทรัพย์ ค้ำประกัน จำนอง จำนำ', 6, 'ยืมใช้คงรูป,ยืมใช้สิ้นเปลือง,ฝากทรัพย์,ค้ำประกัน,ผู้ค้ำประกัน,จำนอง,จำนำ', '640-796'],
+  ['civil-08', 'civil', 'บัญชีเดินสะพัด ประกันภัย ตั๋วเงิน', 6, 'บัญชีเดินสะพัด,ประกันภัย,ผู้รับประกันภัย,ตั๋วเงิน,ตั๋วแลกเงิน,ตั๋วสัญญาใช้เงิน,เช็ค,สลักหลัง,อาวัล', '850-1011'],
+  ['civil-09', 'civil', 'หุ้นส่วน บริษัท', 5, 'ห้างหุ้นส่วน,หุ้นส่วน,บริษัทจำกัด,ผู้ถือหุ้น,กรรมการบริษัท,ประชุมใหญ่', '1012-1297'],
+  ['civil-10', 'civil', 'ทรัพย์สิน ที่ดิน', 6, 'ทรัพยสิทธิ,กรรมสิทธิ์,ครอบครองปรปักษ์,สิทธิครอบครอง,ภาระจำยอม,สิทธิเก็บกิน,กรรมสิทธิ์รวม,ประมวลกฎหมายที่ดิน,ส่วนควบ', '1298-1434'],
+  ['civil-11', 'civil', 'ครอบครัว', 5, 'หมั้น,สมรส,สินสมรส,สินส่วนตัว,หย่า,บุตรชอบด้วยกฎหมาย,อำนาจปกครอง,ค่าอุปการะเลี้ยงดู,บุตรบุญธรรม', '1435-1598'],
+  ['civil-12', 'civil', 'มรดก', 5, 'มรดก,ทายาท,ทายาทโดยธรรม,พินัยกรรม,ผู้จัดการมรดก,ตัดมิให้รับมรดก,สละมรดก,กองมรดก', '1599-1755'],
+
+  ['crim-01', 'criminal', 'กฎหมายอาญา ภาคทั่วไป', 10, 'เจตนา,ประมาท,พยายามกระทำความผิด,ตัวการ,ผู้ใช้,ผู้สนับสนุน,ป้องกัน,จำเป็น,บันดาลโทสะ,กรรมเดียว,หลายกรรม,ผลธรรมดา,รอการลงโทษ', '1-106'],
+  ['crim-02', 'criminal', 'กฎหมายอาญา ภาคความผิด', 10, 'ลักทรัพย์,ชิงทรัพย์,ปล้นทรัพย์,ฉ้อโกง,ยักยอก,รับของโจร,ทำให้เสียทรัพย์,บุกรุก,ปลอมเอกสาร,ฆ่าผู้อื่น,ทำร้ายร่างกาย,หมิ่นประมาท,กรรโชก,รีดเอาทรัพย์', '107-398'],
+  ['crim-03', 'criminal', 'กฎหมายแรงงาน', 4, 'คุ้มครองแรงงาน,แรงงานสัมพันธ์,ศาลแรงงาน,ค่าชดเชย,เลิกจ้าง,ลูกจ้าง,เลิกจ้างไม่เป็นธรรม,วิธีพิจารณาคดีแรงงาน', ''],
+  ['crim-04', 'criminal', 'กฎหมายภาษีอากร', 4, 'ประมวลรัษฎากร,ภาษีเงินได้,ภาษีมูลค่าเพิ่ม,อากรแสตมป์,ภาษีธุรกิจเฉพาะ,เจ้าพนักงานประเมิน,ศาลภาษีอากร', ''],
+
+  ['cpro-01', 'civpro', 'วิ.แพ่ง ภาค 1 บททั่วไป', 8, 'เขตอำนาจศาล,คำคู่ความ,ส่งคำคู่ความ,ร้องสอด,ฟ้องซ้ำ,ฟ้องซ้อน,ดำเนินกระบวนพิจารณาซ้ำ,ค่าฤชาธรรมเนียม,ผิดระเบียบ', ''],
+  ['cpro-02', 'civpro', 'วิ.แพ่ง ภาค 2 วิธีพิจารณาในศาลชั้นต้น', 8, 'คำฟ้อง,คำให้การ,ฟ้องแย้ง,ขาดนัดยื่นคำให้การ,ขาดนัดพิจารณา,ชี้สองสถาน,มโนสาเร่,วิธีการชั่วคราว,คุ้มครองชั่วคราว,ยึดหรืออายัดทรัพย์ก่อนพิพากษา', ''],
+  ['cpro-03', 'civpro', 'วิ.แพ่ง ภาค 3-4 อุทธรณ์ ฎีกา บังคับคดี', 6, 'อุทธรณ์,อนุญาตให้ฎีกา,บังคับคดี,เจ้าพนักงานบังคับคดี,ยึดทรัพย์,อายัด,ร้องขัดทรัพย์,เฉลี่ยทรัพย์,กันส่วน', ''],
+  ['cpro-04', 'civpro', 'กฎหมายล้มละลาย', 4, 'ล้มละลาย,พิทักษ์ทรัพย์,เจ้าพนักงานพิทักษ์ทรัพย์,ประนอมหนี้,ฟื้นฟูกิจการ,ขอรับชำระหนี้,ปลดจากล้มละลาย,หนี้สินล้นพ้นตัว', ''],
+
+  ['xpro-01', 'crimpro', 'วิ.อาญา หลักทั่วไป สืบสวน สอบสวน', 8, 'ผู้เสียหาย,คำร้องทุกข์,คำกล่าวโทษ,หมายจับ,หมายค้น,ปล่อยชั่วคราว,พนักงานสอบสวน,พนักงานอัยการ,ความผิดอันยอมความได้,สิทธิในการนำคดีอาญามาฟ้องระงับ', ''],
+  ['xpro-02', 'crimpro', 'วิ.อาญา ฟ้องคดี พิจารณา พิพากษา อุทธรณ์ ฎีกา', 8, 'ฟ้องคดีอาญา,ไต่สวนมูลฟ้อง,คำพิพากษา,เกินคำขอ,ข้อเท็จจริงที่ปรากฏในทางพิจารณา,คดีอาญาที่เกี่ยวเนื่องกับคดีแพ่ง', ''],
+  ['xpro-03', 'crimpro', 'กฎหมายลักษณะพยาน', 6, 'พยานหลักฐาน,พยานบุคคล,พยานเอกสาร,พยานวัตถุ,พยานผู้เชี่ยวชาญ,พยานบอกเล่า,ภาระการพิสูจน์,ข้อสันนิษฐาน,สืบพยาน,ต้นฉบับเอกสาร', ''],
+  ['xpro-04', 'crimpro', 'พระธรรมนูญศาลยุติธรรม', 3, 'พระธรรมนูญศาลยุติธรรม,องค์คณะ,ผู้พิพากษาคนเดียว,ศาลแขวง,ศาลจังหวัด,ความเห็นแย้ง', '']
+];
+
+// ==================================================================
+// Web entry points
+// ==================================================================
+
+function doGet() {
+  const t = HtmlService.createTemplateFromFile('Index');
+  t.appVersion = APP_VERSION;
+  return t.evaluate()
+    .setTitle('สรุปเนติบัณฑิต')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** สำหรับเปิด Index.html จากที่อื่น (เช่น GitHub Pages) แล้วเรียก API ด้วย fetch */
+function doPost(e) {
+  let out;
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const key = PropertiesService.getScriptProperties().getProperty('ACCESS_KEY');
+    if (key && body.key !== key) throw new Error('ACCESS_KEY ไม่ถูกต้อง');
+    out = rpc(body.action, body.args);
+  } catch (err) {
+    out = { ok: false, error: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** จุดเดียวที่หน้าเว็บเรียกผ่าน google.script.run.rpc(action, args) */
+function rpc(action, args) {
+  const handlers = {
+    bootstrap: bootstrap_,
+    ping: ping_,
+    sync: sync_,
+    uploadFile: uploadFile_,
+    getTexts: getTexts_,
+    summarize: summarize_,
+    saveSummary: saveSummary_,
+    getSummary: getSummary_,
+    getScriptUrl: function () { return ScriptApp.getService().getUrl(); }
+  };
+  try {
+    if (!handlers[action]) throw new Error('ไม่รู้จักคำสั่ง: ' + action);
+    return { ok: true, data: handlers[action](args || {}) };
+  } catch (err) {
+    if (!(err && err.code)) console.error(action, err && err.stack || err);
+    return { ok: false, error: String(err && err.message || err), code: err && err.code };
+  }
+}
+
+// ==================================================================
+// Spreadsheet helpers
+// ==================================================================
+
+function ss_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SPREADSHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const created = SpreadsheetApp.create('สรุปเนติบัณฑิต (ฐานข้อมูล)');
+  props.setProperty('SPREADSHEET_ID', created.getId());
+  return created;
+}
+
+function sheet_(name) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, SCHEMA[name].length).setValues([SCHEMA[name]]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/** สร้างแท็บและข้อมูลเริ่มต้นถ้ายังไม่มี — เรียกจากเมนูหรืออัตโนมัติ */
+function setup() {
+  Object.keys(SCHEMA).forEach(sheet_);
+  if (readTable_('Subjects').length === 0) {
+    const now = Date.now();
+    writeRows_('Subjects', DEFAULT_SUBJECTS.map(function (s, i) {
+      return { id: s[0], leg: s[1], name: s[2], lectures: s[3], keywords: s[4], sections: s[5], order: i + 1, updatedAt: now, deleted: 0 };
+    }));
+  }
+  if (!getConfig_('dataRev')) setConfig_('dataRev', String(Date.now()));
+  if (!getConfig_('forceToken')) setConfig_('forceToken', '1');
+}
+
+function ensureSetup_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('setup_ok')) return;
+  setup();
+  cache.put('setup_ok', '1', 21600);
+}
+
+function readTable_(name) {
+  const sh = sheet_(name);
+  const values = sh.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const head = values[0];
+  return values.slice(1).filter(function (r) { return r[0] !== '' && r[0] !== null; }).map(function (r) {
+    const o = {};
+    head.forEach(function (h, i) {
+      const v = r[i];
+      o[h] = NUMERIC[h] ? (v === '' || v === null ? 0 : Number(v)) : (v === null ? '' : String(v));
+    });
+    return o;
+  });
+}
+
+function cell_(field, v) {
+  if (NUMERIC[field]) return Number(v) || 0;
+  const s = v === undefined || v === null ? '' : String(v);
+  // นำหน้าด้วย ' เพื่อให้ Sheet เก็บเป็นข้อความเสมอ (กันสูตรและการแปลงเป็นวันที่)
+  return s === '' ? '' : "'" + s;
+}
+
+/** upsert ตาม id: แถวที่มีอยู่แล้วถูกแทนที่ แถวใหม่ต่อท้าย */
+function writeRows_(name, rows) {
+  if (!rows.length) return;
+  const sh = sheet_(name);
+  const head = SCHEMA[name];
+  const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+  const appendRows = [];
+  rows.forEach(function (row) {
+    const line = head.map(function (h) { return cell_(h, row[h]); });
+    const idx = ids.indexOf(String(row.id));
+    if (idx >= 0) sh.getRange(idx + 2, 1, 1, head.length).setValues([line]);
+    else { appendRows.push(line); ids.push(String(row.id)); }
+  });
+  if (appendRows.length) sh.getRange(sh.getLastRow() + 1, 1, appendRows.length, head.length).setValues(appendRows);
+}
+
+function getConfig_(key) {
+  const rows = readTable_('Config');
+  for (let i = 0; i < rows.length; i++) if (rows[i].key === key) return rows[i].value;
+  return '';
+}
+
+function setConfig_(key, value) {
+  const sh = sheet_('Config');
+  const keys = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+  const idx = keys.indexOf(key);
+  if (idx >= 0) sh.getRange(idx + 2, 2).setValue("'" + value);
+  else sh.appendRow([key, "'" + value]);
+}
+
+function bumpDataRev_() {
+  const rev = String(Date.now());
+  setConfig_('dataRev', rev);
+  return rev;
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function uid_(prefix) {
+  return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+// ==================================================================
+// API handlers
+// ==================================================================
+
+function meta_() {
+  const props = PropertiesService.getScriptProperties();
+  return {
+    appVersion: APP_VERSION,
+    forceToken: getConfig_('forceToken'),
+    dataRev: getConfig_('dataRev'),
+    serverTime: Date.now(),
+    hasApiKey: !!props.getProperty('ANTHROPIC_API_KEY'),
+    model: props.getProperty('CLAUDE_MODEL') || DEFAULT_MODEL,
+    sheetUrl: ss_().getUrl(),
+    scriptUrl: ScriptApp.getService().getUrl()
+  };
+}
+
+function snapshot_() {
+  return {
+    meta: meta_(),
+    subjects: readTable_('Subjects'),
+    files: readTable_('Files'),
+    // เนื้อหาสรุปฉบับเต็มโหลดแยกด้วย getSummary เพื่อให้การซิงค์เบา
+    summaries: readTable_('Summaries').map(function (s) {
+      s.hasContent = !!(s.content || s.contentFileId);
+      s.content = '';
+      return s;
+    })
+  };
+}
+
+function bootstrap_() {
+  ensureSetup_();
+  return snapshot_();
+}
+
+function ping_() {
+  ensureSetup_();
+  return {
+    appVersion: APP_VERSION,
+    forceToken: getConfig_('forceToken'),
+    dataRev: getConfig_('dataRev'),
+    serverTime: Date.now()
+  };
+}
+
+/**
+ * รวม (merge) การแก้ไขจากหน้าเว็บเข้ากับข้อมูลใน Sheet
+ * ใช้หลัก last-write-wins ตาม updatedAt ของแต่ละรายการ
+ * แล้วส่งข้อมูลล่าสุดทั้งหมดกลับไป
+ */
+function sync_(args) {
+  ensureSetup_();
+  const changes = args.changes || {};
+  let applied = 0, skipped = 0;
+  withLock_(function () {
+    Object.keys(EDITABLE).forEach(function (table) {
+      const incoming = changes[table] || [];
+      if (!incoming.length) return;
+      const current = {};
+      readTable_(table).forEach(function (r) { current[r.id] = r; });
+      const toWrite = [];
+      incoming.forEach(function (ch) {
+        if (!ch || !ch.id) return;
+        const server = current[ch.id];
+        if (!server && table !== 'Subjects') { skipped++; return; } // ไฟล์/สรุปต้องถูกสร้างฝั่งเซิร์ฟเวอร์ก่อน
+        if (server && Number(server.updatedAt) >= Number(ch.updatedAt)) { skipped++; return; }
+        const merged = server ? Object.assign({}, server) : { id: ch.id };
+        EDITABLE[table].forEach(function (f) { if (ch[f] !== undefined) merged[f] = ch[f]; });
+        toWrite.push(merged);
+        applied++;
+      });
+      writeRows_(table, toWrite);
+    });
+    if (applied) bumpDataRev_();
+  });
+  const snap = snapshot_();
+  snap.result = { applied: applied, skipped: skipped };
+  return snap;
+}
+
+function folder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('DRIVE_FOLDER_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (e) { /* โฟลเดอร์ถูกลบ สร้างใหม่ */ }
+  }
+  const f = DriveApp.createFolder('สรุปเนติบัณฑิต - ไฟล์คำบรรยาย');
+  props.setProperty('DRIVE_FOLDER_ID', f.getId());
+  return f;
+}
+
+function subFolder_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+/** args: { meta: {...}, base64, text } */
+function uploadFile_(args) {
+  ensureSetup_();
+  const m = args.meta || {};
+  if (!args.base64) throw new Error('ไม่มีข้อมูลไฟล์');
+  const now = Date.now();
+  const id = uid_('f');
+  const folder = subFolder_(folder_(), 'สมัยที่ ' + (m.term || '-'));
+  const blob = Utilities.newBlob(Utilities.base64Decode(args.base64), m.mimeType || 'application/octet-stream', m.fileName || 'lecture');
+  const file = folder.createFile(blob);
+  const text = String(args.text || '');
+  let textFileId = '';
+  if (text.trim()) {
+    textFileId = folder.createFile(Utilities.newBlob(text, 'text/plain', (m.fileName || 'lecture') + '.txt')).getId();
+  }
+  const row = {
+    id: id, year: m.year, term: m.term, leg: m.leg, subjectId: m.subjectId, lectureNo: m.lectureNo || 0,
+    title: m.title || m.fileName, lecturer: m.lecturer || '', fileName: m.fileName, mimeType: blob.getContentType(),
+    size: file.getSize(), driveId: file.getId(), url: file.getUrl(), textFileId: textFileId,
+    textChars: text.length, excerpt: text.slice(0, 1500), uploadedAt: now, updatedAt: now, deleted: 0
+  };
+  withLock_(function () {
+    writeRows_('Files', [row]);
+    bumpDataRev_();
+  });
+  return { file: row, meta: meta_() };
+}
+
+function fileText_(f) {
+  if (f.textFileId) {
+    try { return DriveApp.getFileById(f.textFileId).getBlob().getDataAsString('UTF-8'); } catch (e) { /* ignore */ }
+  }
+  return f.excerpt || '';
+}
+
+function getTexts_(args) {
+  const ids = args.fileIds || [];
+  const files = readTable_('Files').filter(function (f) { return ids.indexOf(f.id) >= 0; });
+  return files.map(function (f) { return { id: f.id, title: f.title, lectureNo: f.lectureNo, text: fileText_(f) }; });
+}
+
+const STYLE_PROMPTS = {
+  full: 'ทำ "สรุปคำบรรยายฉบับละเอียด" โดยแบ่งตามหัวข้อที่ผู้บรรยายสอน แต่ละหัวข้อประกอบด้วย\n' +
+    '1) หลักกฎหมายและองค์ประกอบ อธิบายเป็นภาษาที่เข้าใจง่าย\n' +
+    '2) ตัวบทมาตราสำคัญ (ระบุเลขมาตราและสาระสำคัญ)\n' +
+    '3) คำพิพากษาฎีกาที่ผู้บรรยายยกมา (เลขฎีกา + ข้อเท็จจริงย่อ + หลักที่วินิจฉัย)\n' +
+    '4) ข้อสังเกต/ข้อแตกต่างที่มักสับสน ใช้ตารางเปรียบเทียบเมื่อเหมาะสม\n' +
+    '5) ประเด็นที่ผู้บรรยายเน้นหรือมีแนวโน้มออกสอบ\n' +
+    'ปิดท้ายด้วยหัวข้อ "สรุปจำก่อนสอบ" เป็นข้อ ๆ สั้น ๆ',
+  short: 'ทำ "สรุปย่อสำหรับทบทวนก่อนสอบ" ให้กระชับที่สุด เป็นหัวข้อและบูลเล็ต ' +
+    'เน้นหลักกฎหมาย เลขมาตรา และเลขฎีกาสำคัญ ไม่เกินประมาณ 2-3 หน้า A4',
+  qa: 'สร้าง "แนวข้อสอบอัตนัยพร้อมธงคำตอบ" แบบข้อสอบเนติบัณฑิต จำนวน 5-8 ข้อ ' +
+    'ครอบคลุมประเด็นที่ผู้บรรยายเน้น แต่ละข้อมีโจทย์ข้อเท็จจริง ตามด้วยธงคำตอบรูปแบบ ' +
+    '"หลักกฎหมาย → วินิจฉัยข้อเท็จจริง → สรุปคำตอบ" และอ้างอิงมาตรา/ฎีกาที่เกี่ยวข้อง',
+  cases: 'รวบรวม "คำพิพากษาฎีกาทั้งหมดที่ผู้บรรยายยกมา" จัดกลุ่มตามประเด็นกฎหมาย ' +
+    'ทำเป็นตาราง: เลขฎีกา | ข้อเท็จจริงย่อ | หลักที่ศาลวินิจฉัย | มาตราที่เกี่ยวข้อง ' +
+    'ตามด้วยข้อสังเกตเปรียบเทียบฎีกาที่ดูคล้ายกันแต่ผลต่างกัน'
+};
+
+const SYSTEM_PROMPT =
+  'คุณเป็นติวเตอร์กฎหมายไทยที่ช่วยนักศึกษาเนติบัณฑิตไทยทบทวนคำบรรยาย ' +
+  'ให้สรุปจากเอกสารคำบรรยายที่แนบมาเท่านั้น ห้ามแต่งเลขมาตราหรือเลขคำพิพากษาฎีกาที่ไม่มีในเอกสาร ' +
+  'ถ้าข้อความในเอกสารไม่ชัด (เช่น สแกนไม่ชัด) ให้ระบุว่า "ไม่ชัดในเอกสาร" แทนการเดา ' +
+  'ถ้าเอกสารมีความเห็นของผู้บรรยายที่ต่างจากแนวฎีกา ให้ระบุแยกให้ชัด ' +
+  'ตอบเป็นภาษาไทย จัดรูปแบบเป็น Markdown ใช้หัวข้อ (##, ###) ตาราง และตัวหนาสำหรับคำสำคัญ';
+
+/**
+ * args: { year, term, leg, subjectId, subjectName, fileIds[], style, extra }
+ * ถ้าไม่มี ANTHROPIC_API_KEY จะ throw code NO_KEY ให้หน้าเว็บใช้การสรุปแบบดึงประโยคเด่นแทน
+ */
+function summarize_(args) {
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = props.getProperty('ANTHROPIC_API_KEY');
+  if (!apiKey) {
+    const e = new Error('ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY ใน Script Properties');
+    e.code = 'NO_KEY';
+    throw e;
+  }
+  const ids = args.fileIds || [];
+  if (!ids.length) throw new Error('กรุณาเลือกไฟล์อย่างน้อย 1 ไฟล์');
+  const files = readTable_('Files').filter(function (f) { return ids.indexOf(f.id) >= 0 && !f.deleted; })
+    .sort(function (a, b) { return a.lectureNo - b.lectureNo; });
+  if (!files.length) throw new Error('ไม่พบไฟล์ที่เลือก');
+
+  const content = [];
+  let bytes = 0;
+  files.forEach(function (f) {
+    const title = (f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' — ' : '') + (f.title || f.fileName);
+    let block = null;
+    if (f.mimeType === 'application/pdf' && f.driveId && f.size <= MAX_INLINE_PDF_BYTES && bytes + f.size * 1.37 < MAX_REQUEST_BYTES) {
+      try {
+        const data = Utilities.base64Encode(DriveApp.getFileById(f.driveId).getBlob().getBytes());
+        block = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: data }, title: title };
+        bytes += data.length;
+      } catch (e) { block = null; }
+    }
+    if (!block) {
+      const text = fileText_(f);
+      if (!text.trim()) return;
+      block = { type: 'document', source: { type: 'text', media_type: 'text/plain', data: text }, title: title };
+      bytes += text.length * 3;
+    }
+    if (bytes > MAX_REQUEST_BYTES) throw new Error('ไฟล์ที่เลือกรวมกันใหญ่เกินไป กรุณาเลือกน้อยลง');
+    content.push(block);
+  });
+  if (!content.length) throw new Error('ไฟล์ที่เลือกไม่มีข้อความให้สรุป (อาจเป็นภาพสแกนที่ไม่ใช่ PDF)');
+
+  const style = STYLE_PROMPTS[args.style] ? args.style : 'full';
+  let instruction = 'วิชา: ' + (args.subjectName || '') + ' (ปีการศึกษา ' + args.year + ' สมัยที่ ' + args.term + ')\n' +
+    'เอกสารแนบคือคำบรรยาย ' + content.length + ' ครั้ง\n\n' + STYLE_PROMPTS[style];
+  if (args.extra) instruction += '\n\nคำสั่งเพิ่มเติมจากผู้ใช้: ' + String(args.extra).slice(0, 2000);
+  content.push({ type: 'text', text: instruction });
+
+  const model = props.getProperty('CLAUDE_MODEL') || DEFAULT_MODEL;
+  const body = {
+    model: model,
+    max_tokens: 16000,
+    system: SYSTEM_PROMPT,
+    output_config: { effort: props.getProperty('CLAUDE_EFFORT') || 'medium' },
+    // ถ้าโมเดลหลักปฏิเสธคำขอ เซิร์ฟเวอร์จะลองโมเดลสำรองให้เอง
+    fallbacks: 'default',
+    messages: [{ role: 'user', content: content }]
+  };
+  const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: {
+      'x-api-key': apiKey,
+      'anthropic-version': ANTHROPIC_VERSION,
+      'anthropic-beta': 'server-side-fallback-2026-07-01'
+    },
+    payload: JSON.stringify(body),
+    muteHttpExceptions: true
+  });
+  const status = res.getResponseCode();
+  const json = JSON.parse(res.getContentText() || '{}');
+  if (status !== 200) {
+    const msg = json.error && json.error.message || ('HTTP ' + status);
+    throw new Error('Claude API: ' + msg);
+  }
+  if (json.stop_reason === 'refusal') {
+    throw new Error('โมเดลปฏิเสธการสรุปเอกสารนี้' + (json.stop_details && json.stop_details.explanation ? ': ' + json.stop_details.explanation : ''));
+  }
+  let text = (json.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();
+  if (!text) throw new Error('ไม่ได้รับเนื้อหาสรุปจากโมเดล');
+  if (json.stop_reason === 'max_tokens') text += '\n\n> ⚠️ สรุปยาวเกินเพดาน ข้อความอาจถูกตัดท้าย ลองเลือกไฟล์น้อยลงหรือใช้แบบ "สรุปย่อ"';
+
+  return saveSummary_({
+    year: args.year, term: args.term, leg: args.leg, subjectId: args.subjectId,
+    fileIds: files.map(function (f) { return f.id; }), style: style,
+    title: args.title || defaultTitle_(args, files), content: text, model: json.model || model
+  });
+}
+
+function defaultTitle_(args, files) {
+  const nos = files.map(function (f) { return f.lectureNo; }).filter(Boolean);
+  return (args.subjectName || 'สรุป') + (nos.length ? ' ครั้งที่ ' + nos.join(', ') : '');
+}
+
+/** บันทึกสรุป (ใช้ทั้งผลจาก Claude และสรุปแบบดึงประโยคเด่นจากหน้าเว็บ) */
+function saveSummary_(s) {
+  ensureSetup_();
+  const now = Date.now();
+  const content = String(s.content || '');
+  const row = {
+    id: uid_('s'), year: s.year, term: s.term, leg: s.leg, subjectId: s.subjectId,
+    fileIds: (s.fileIds || []).join(','), style: s.style || 'full', title: s.title || 'สรุปคำบรรยาย',
+    content: '', contentFileId: '', model: s.model || '', createdAt: now, updatedAt: now, deleted: 0
+  };
+  if (content.length > MAX_CELL_CHARS) {
+    const f = subFolder_(folder_(), 'สรุป').createFile(Utilities.newBlob(content, 'text/markdown', row.title + '.md'));
+    row.contentFileId = f.getId();
+  } else {
+    row.content = content;
+  }
+  withLock_(function () {
+    writeRows_('Summaries', [row]);
+    bumpDataRev_();
+  });
+  const out = Object.assign({}, row, { content: content, hasContent: true });
+  return { summary: out, meta: meta_() };
+}
+
+function getSummary_(args) {
+  const s = readTable_('Summaries').filter(function (r) { return r.id === args.id; })[0];
+  if (!s) throw new Error('ไม่พบสรุปนี้');
+  if (!s.content && s.contentFileId) {
+    s.content = DriveApp.getFileById(s.contentFileId).getBlob().getDataAsString('UTF-8');
+  }
+  s.hasContent = true;
+  return s;
+}
+
+// ==================================================================
+// เมนูใน Google Sheet
+// ==================================================================
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('สรุปเนติบัณฑิต')
+    .addItem('ตั้งค่าแท็บและวิชาเริ่มต้น', 'setup')
+    .addItem('บังคับรีเฟรชหน้าเว็บทุกเครื่อง', 'forceRefreshAllClients')
+    .addToUi();
+}
+
+/** ทุกหน้าเว็บที่เปิดอยู่จะถูกบังคับรีเฟรชภายใน ~30 วินาที */
+function forceRefreshAllClients() {
+  setConfig_('forceToken', String(Date.now()));
+}
+
+/** แก้ไขข้อมูลใน Sheet โดยตรง → แจ้งให้หน้าเว็บซิงค์ใหม่ (ติดตั้งเป็น trigger "เมื่อแก้ไข" ได้) */
+function onEdit(e) {
+  try {
+    const name = e && e.range && e.range.getSheet().getName();
+    if (name && name !== 'Config') bumpDataRev_();
+  } catch (err) { /* ignore */ }
+}
