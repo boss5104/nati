@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f4ef">
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("nati.theme"));if(t==="light"||t==="dark"||t==="sepia")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<meta name="app-version" content="<?= appVersion ?>">
 <title>สรุปเนติบัณฑิต</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -679,13 +678,15 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 /* =====================================================================
  * ค่าคงที่
  * ===================================================================== */
-// เวอร์ชันของไฟล์นี้เมื่อเปิดแบบไม่ผ่าน Apps Script (ให้ตรงกับ APP_VERSION ใน Code.gs)
-const STATIC_VERSION = '1.2.0';
-const injectedVersion = (document.querySelector('meta[name="app-version"]') || {}).content || '';
-const CLIENT_VERSION = /^\d/.test(injectedVersion) ? injectedVersion : STATIC_VERSION;
-const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+// เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
+// ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
+const STATIC_VERSION = '1.3.0';
+const CLIENT_VERSION = STATIC_VERSION;
+// เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
+const REQUIRED_API = 1;
 const PING_MS = 30000;
-const MAX_UPLOAD_BYTES = 45 * 1024 * 1024;
+// Apps Script รับข้อมูลได้ราว 50 MB ต่อครั้ง และไฟล์ที่ส่งเป็น base64 จะใหญ่ขึ้น ~33%
+const MAX_UPLOAD_BYTES = 35 * 1024 * 1024;
 
 const LEGS = [
   { id: 'civil', name: 'ขาแพ่ง', full: 'กฎหมายแพ่งและพาณิชย์', color: 'var(--civil)' },
@@ -788,9 +789,27 @@ function count(hay, needle) {
 }
 
 /* =====================================================================
- * Backend: google.script.run (ใน Apps Script) / fetch (โฮสต์ที่อื่น) / local (ทดลอง)
+ * Backend: fetch ไปที่ Web App ของ Apps Script (Code.gs) / local (โหมดทดลอง)
  * ===================================================================== */
 const settings = LS.get('nati.settings', { apiUrl: '', accessKey: '' });
+const isApiUrl = u => /^https:\/\/script\.google(usercontent)?\.com\//.test(String(u || ''));
+
+/** ลิงก์เชื่อมต่อ: …#connect?api=<Web App URL>&key=<ACCESS_KEY>
+ *  มาจากการเปิดลิงก์ Apps Script (ระบบพามาเอง) หรือปุ่ม "คัดลอกลิงก์เชื่อมต่อ" ในหน้าตั้งค่า
+ *  ใช้ # เพื่อไม่ให้ค่าเหล่านี้ถูกส่งไปที่เซิร์ฟเวอร์ของ GitHub Pages */
+const CONNECT = (function readConnectLink() {
+  const m = location.hash.match(/^#connect\?(.*)$/);
+  if (!m) return null;
+  const q = new URLSearchParams(m[1]);
+  const api = (q.get('api') || '').trim();
+  try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (e) { /* ignore */ }
+  if (!isApiUrl(api)) return { ok: false };
+  if (api !== settings.apiUrl) LS.del('nati.cache.v1');
+  settings.apiUrl = api;
+  if (q.has('key')) settings.accessKey = q.get('key');
+  LS.set('nati.settings', settings);
+  return { ok: true, key: q.has('key') };
+})();
 
 function rpcError(r) {
   const e = new Error((r && r.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
@@ -799,17 +818,9 @@ function rpcError(r) {
 }
 
 const Backend = {
-  mode: IS_GAS ? 'gas' : (settings.apiUrl ? 'http' : 'local'),
+  mode: settings.apiUrl ? 'http' : 'local',
   call(action, args) {
     args = args || {};
-    if (this.mode === 'gas') {
-      return new Promise((resolve, reject) => {
-        google.script.run
-          .withSuccessHandler(r => (r && r.ok) ? resolve(r.data) : reject(rpcError(r)))
-          .withFailureHandler(err => reject(err instanceof Error ? err : new Error(String(err))))
-          .rpc(action, args);
-      });
-    }
     if (this.mode === 'http') {
       return fetch(settings.apiUrl, {
         method: 'POST',
@@ -1050,8 +1061,9 @@ let forcing = false;
 function checkVersion(meta) {
   if (!meta || forcing) return;
   if (S.bootForceToken == null) S.bootForceToken = meta.forceToken || '';
-  if (meta.appVersion && meta.appVersion !== CLIENT_VERSION) {
-    return forceRefresh(`มีระบบเวอร์ชันใหม่ ${meta.appVersion} (หน้าเว็บนี้เป็นเวอร์ชัน ${CLIENT_VERSION})`, 'v:' + meta.appVersion);
+  // หน้าเว็บกับ Code.gs อัปเดตแยกกันได้ แจ้งเตือนเฉพาะเมื่อ Code.gs เก่าเกินกว่าที่หน้าเว็บนี้ต้องใช้
+  if (Backend.mode === 'http' && Number(meta.apiVersion || 1) < REQUIRED_API) {
+    showBanner('Code.gs ใน Apps Script เป็นเวอร์ชันเก่า — คัดลอก apps-script/Code.gs จาก GitHub ไปวางแทน แล้ว Deploy เวอร์ชันใหม่');
   }
   if (meta.forceToken && S.bootForceToken && meta.forceToken !== S.bootForceToken) {
     return forceRefresh('ผู้ดูแลระบบสั่งให้รีเฟรชหน้าเว็บทุกเครื่อง', 'ft:' + meta.forceToken);
@@ -1066,7 +1078,6 @@ async function forceRefresh(reason, tag) {
     return;
   }
   forcing = true;
-  const url = Backend.mode === 'gas' ? (S.meta.scriptUrl || '') : '';
   openModal(`
     <div class="dlg-icon">${ic('refresh')}</div>
     <h3>ต้องรีเฟรชหน้าเว็บ</h3>
@@ -1074,12 +1085,9 @@ async function forceRefresh(reason, tag) {
     <p class="muted small">ระบบกำลังบันทึกการแก้ไขที่ค้างอยู่ แล้วจะรีเฟรชให้อัตโนมัติ</p>
     <div class="countdown" id="cd">5</div>
     <div class="row" style="justify-content:center">
-      <a class="btn primary" id="reloadLink" href="${esc(url || '#')}" target="_top">รีเฟรชตอนนี้</a>
+      <button class="btn primary" id="reloadLink">รีเฟรชตอนนี้</button>
     </div>`, { locked: true });
-  $('#reloadLink').addEventListener('click', e => {
-    LS.set('nati.reloadedFor', tag);
-    if (!url) { e.preventDefault(); doReload(tag); }
-  });
+  $('#reloadLink').addEventListener('click', () => doReload(tag));
   if (Sync.pendingCount()) { try { await Promise.race([Sync.run(), sleep(4000)]); } catch (e) { /* ignore */ } }
   for (let i = 5; i > 0; i--) { const cd = $('#cd'); if (cd) cd.textContent = i; await sleep(1000); }
   doReload(tag);
@@ -1087,21 +1095,15 @@ async function forceRefresh(reason, tag) {
 
 function doReload(tag) {
   if (tag) LS.set('nati.reloadedFor', tag);
-  const url = S.meta.scriptUrl;
-  if (Backend.mode === 'gas' && url) {
-    try { window.top.location.href = url; } catch (e) { /* อาจถูกบล็อกโดย sandbox */ }
-    setTimeout(() => location.reload(), 1500);
-  } else {
-    // บังคับข้ามแคช: ใส่พารามิเตอร์เวลาเพื่อให้ได้หน้าล่าสุดเสมอ
-    const u = new URL(location.href);
-    u.searchParams.set('_r', Date.now());
-    location.replace(u.toString());
-  }
+  // บังคับข้ามแคช: ใส่พารามิเตอร์เวลาเพื่อให้ได้หน้าล่าสุดเสมอ
+  const u = new URL(location.href);
+  u.searchParams.set('_r', Date.now());
+  location.replace(u.toString());
 }
 
-// โหมดไฟล์ตรง (เช่น GitHub Pages): ตรวจว่ามีเวอร์ชันใหม่บนเซิร์ฟเวอร์หรือไม่ แล้วบังคับรีเฟรช
+// ตรวจว่ามีหน้าเว็บเวอร์ชันใหม่บน GitHub Pages หรือไม่ ถ้ามีให้รีเฟรช
 async function checkStaticVersion() {
-  if (Backend.mode === 'gas' || forcing || !/^https?:/.test(location.protocol)) return;
+  if (forcing || !/^https?:/.test(location.protocol)) return;
   try {
     const u = new URL(location.href); u.search = ''; u.searchParams.set('_v', Date.now());
     const t = await (await fetch(u.toString(), { cache: 'no-store' })).text();
@@ -1408,7 +1410,7 @@ function renderSidebar() {
     });
   });
   $('#sideNav').innerHTML = html;
-  const modeName = { gas: 'เชื่อม Google Sheet', http: 'เชื่อม Web App', local: 'โหมดทดลอง' }[Backend.mode];
+  const modeName = { http: 'เชื่อม Google Sheet', local: 'โหมดทดลอง' }[Backend.mode];
   $('#sideFoot').innerHTML = `<span class="mode ${Backend.mode === 'local' ? 'local' : ''}"><i></i>${modeName}</span><span>v${esc(CLIENT_VERSION)}</span><button data-act="shortcuts" title="คีย์ลัด">?</button>`;
 }
 
@@ -1911,7 +1913,7 @@ function onReaderScroll() {
 VIEWS.settings = () => {
   const m = S.meta || {};
   const ex = LS.get('nati.exam', {}) || {};
-  const modeName = { gas: 'Google Apps Script (เชื่อม Google Sheet)', http: 'Web App URL (เชื่อม Google Sheet)', local: 'โหมดทดลองในเบราว์เซอร์' }[Backend.mode];
+  const modeName = { http: 'เชื่อม Google Sheet ผ่าน Apps Script', local: 'โหมดทดลองในเบราว์เซอร์ (ยังไม่เชื่อม Google Sheet)' }[Backend.mode];
   return `<div class="page-head"><div class="ph-main"><div class="eyebrow">ระบบ</div><h1>ตั้งค่า</h1><p class="sub-title">เวอร์ชันหน้าเว็บ ${CLIENT_VERSION}${m.appVersion ? ' · เซิร์ฟเวอร์ ' + esc(m.appVersion) : ''}</p></div></div>
   <div class="grid c2">
     <div class="card">
@@ -1919,10 +1921,11 @@ VIEWS.settings = () => {
       <p style="margin:0 0 6px">โหมด: <b>${modeName}</b></p>
       ${m.sheetUrl ? `<p style="margin:0 0 6px"><a href="${esc(m.sheetUrl)}" target="_blank" rel="noopener">${ic('sheet', '')} เปิด Google Sheet</a></p>` : ''}
       <p class="small muted" style="margin:0 0 14px">AI สรุป: ${m.hasApiKey ? '<span class="badge ok">ตั้งค่า API key แล้ว</span> ' + esc(m.model) : '<span class="badge warn">ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY</span> — จะใช้สรุปแบบดึงประเด็นแทน'}</p>
-      ${Backend.mode !== 'gas' ? `
-        <div class="form-row"><label for="setApiUrl">Web App URL</label><input type="url" id="setApiUrl" value="${esc(settings.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
-        <div class="form-row"><label for="setKey">ACCESS_KEY</label><input type="password" id="setKey" value="${esc(settings.accessKey)}" placeholder="ถ้าตั้งไว้ใน Script Properties"></div>
-        <div class="row"><button class="btn primary" data-act="save-conn">${ic('save')} บันทึกและเชื่อมต่อ</button>${settings.apiUrl ? '<button class="btn" data-act="clear-conn">ใช้โหมดทดลอง</button>' : ''}</div>` : ''}
+      <div class="form-row"><label for="setApiUrl">Web App URL</label><input type="url" id="setApiUrl" value="${esc(settings.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="form-row"><label for="setKey">ACCESS_KEY</label><input type="password" id="setKey" value="${esc(settings.accessKey)}" placeholder="รหัสที่ตั้งไว้ใน Script Properties"></div>
+      <div class="row"><button class="btn primary" data-act="save-conn">${ic('save')} บันทึกและเชื่อมต่อ</button>${settings.apiUrl ? '<button class="btn" data-act="clear-conn">ใช้โหมดทดลอง</button>' : ''}</div>
+      ${settings.apiUrl ? `<div class="notice gold" style="margin:16px 0 0">${ic('link')}<div class="n-body"><b>ใช้กับอุปกรณ์อื่น:</b> คัดลอกลิงก์นี้ไปเปิดในมือถือหรือคอมเครื่องอื่น ระบบจะเชื่อมต่อให้เอง ลิงก์มี ACCESS_KEY อยู่ด้วย อย่าแชร์ให้คนอื่น
+        <div style="margin-top:8px"><button class="btn sm" data-act="copy-connect">${ic('copy')} คัดลอกลิงก์เชื่อมต่อ</button></div></div></div>` : ''}
     </div>
     <div class="card">
       <div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>วันสอบ</h3><span class="hint">เก็บในเครื่องนี้</span></div>
@@ -2185,8 +2188,11 @@ document.addEventListener('click', async e => {
     case 'exam-clear': LS.del('nati.exam'); toast('ล้างวันสอบแล้ว'); render(); break;
     case 'export-json': exportJson(); break;
     case 'export-csv': exportCsv(); break;
+    case 'copy-connect': copyText(location.origin + location.pathname + '#connect?api=' + encodeURIComponent(settings.apiUrl) + (settings.accessKey ? '&key=' + encodeURIComponent(settings.accessKey) : '')); break;
     case 'save-conn': {
-      settings.apiUrl = $('#setApiUrl').value.trim(); settings.accessKey = $('#setKey').value.trim();
+      const api = $('#setApiUrl').value.trim();
+      if (api && !isApiUrl(api)) { toast('Web App URL ต้องขึ้นต้นด้วย https://script.google.com/', 'err'); return; }
+      settings.apiUrl = api; settings.accessKey = $('#setKey').value.trim();
       LS.set('nati.settings', settings); LS.del('nati.cache.v1'); location.reload(); break;
     }
     case 'clear-conn': settings.apiUrl = ''; LS.set('nati.settings', settings); LS.del('nati.cache.v1'); location.reload(); break;
@@ -2378,10 +2384,15 @@ document.addEventListener('keydown', e => {
     setSync(Backend.mode === 'local' ? 'local' : 'synced');
     render();
     if (Sync.pendingCount()) Sync.run();
+    if (CONNECT && CONNECT.ok) toast('เชื่อมต่อ Google Sheet แล้ว', 'ok');
   } catch (e) {
-    setSync(navigator.onLine === false ? 'offline' : 'error', (hadCache ? 'แสดงข้อมูลจากแคช · ' : '') + (e.message || e));
-    Sync.schedule(5000);
+    const msg = e.message || String(e);
+    setSync(navigator.onLine === false ? 'offline' : 'error', (hadCache ? 'แสดงข้อมูลจากแคช · ' : '') + msg);
+    if (/ACCESS_KEY/.test(msg)) { go('settings'); toast('กรุณาใส่ ACCESS_KEY ให้ถูกต้อง แล้วกดบันทึกและเชื่อมต่อ', 'err'); }
+    else Sync.schedule(5000);
   }
+  if (CONNECT && !CONNECT.ok) toast('ลิงก์เชื่อมต่อไม่ถูกต้อง', 'err');
+  checkStaticVersion();
   setInterval(pingNow, PING_MS);
 })();
 </script>
