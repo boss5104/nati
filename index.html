@@ -330,43 +330,91 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 body.vw-mode .legbar{display:none}
 body.vw-mode main{max-width:none;padding-top:0}
 .vw{position:relative}
-.vw-bar{position:sticky;top:var(--topbar-h,65px);z-index:25;display:flex;flex-direction:column;gap:4px;padding:6px 10px 7px;margin:0 -8px 14px;border-radius:0 0 16px 16px;background:var(--glass);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px);border:1px solid var(--border);border-top:0;box-shadow:var(--shadow)}
-.vw-row{display:flex;align-items:center;gap:6px;min-width:0}
-.vw-tools{flex-wrap:wrap;row-gap:4px;padding-top:5px;border-top:1px solid var(--border)}
+.vw-bar{position:sticky;top:var(--topbar-h,65px);z-index:25;display:flex;flex-direction:column;gap:6px;padding:8px 12px 9px;margin:0 -8px 16px;border-radius:0 0 18px 18px;background:var(--surface);border:1px solid var(--border);border-top:0;box-shadow:0 14px 30px -22px rgba(20,30,70,.45);-webkit-font-smoothing:antialiased}
+.vw-row{display:flex;align-items:center;gap:8px;min-width:0}
+.vw-tools{flex-wrap:wrap;row-gap:6px;padding-top:7px;border-top:1px dashed var(--border)}
 .vw-grp{display:flex;align-items:center;gap:3px;flex:none}
+.vw-seg{display:flex;align-items:center;gap:2px;flex:none;padding:3px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)}
 .vw-grow{flex:1}
+.vw-end{margin-left:auto}
 body.zen .vw-bar{top:0}
 .vw-bar .sep{width:1px;height:26px;background:var(--border);flex:none;margin:0 3px}
-.vw-title{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;line-height:1.25;flex:none}
-.vw-title b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vw-title small{font-size:11.5px;color:var(--muted);white-space:nowrap}
-.tb{position:relative;flex:none;width:38px;height:38px;display:grid;place-items:center;border:1px solid transparent;border-radius:11px;background:none;cursor:pointer;color:var(--text);transition:background .12s,border-color .12s,color .12s}
-.tb:hover{background:var(--surface-2)}
+.vw-title{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;line-height:1.25}
+.vw-title b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);letter-spacing:.005em}
+.vw-title small{font-size:11.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.vw-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vw-chip svg.ic{width:13px;height:13px}
+.vw-chip.gold{background:var(--gold-soft);color:var(--gold)}
+.vw-prog{position:absolute;left:18px;right:18px;bottom:-1px;height:3px;border-radius:3px;background:var(--surface-3);overflow:hidden;pointer-events:none}
+.vw-prog i{display:block;height:100%;width:var(--p,0%);border-radius:3px;background:var(--grad-brand);transition:width .35s var(--ease-out,ease-out)}
+.tb{position:relative;flex:none;width:38px;height:38px;display:grid;place-items:center;border:1px solid transparent;border-radius:11px;background:none;cursor:pointer;color:var(--text);transition:background .12s,border-color .12s,color .12s,transform .12s}
+.tb:hover{background:var(--surface-3)}
+.tb:active{transform:scale(.94)}
 .tb.on{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 35%,transparent);color:var(--primary)}
+.vw-seg .tb{width:36px;height:36px;border-radius:10px}
+.vw-seg .tb.on{background:var(--surface);border-color:var(--border);box-shadow:0 1px 2px rgba(20,26,46,.08),0 4px 12px -6px rgba(30,40,90,.35);animation:tbPop .22s var(--ease-out,ease-out)}
+@keyframes tbPop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .tb svg.ic{width:19px;height:19px}
-.tb .tb-c{position:absolute;left:9px;right:9px;bottom:5px;height:3px;border-radius:3px;background:var(--tc,transparent)}
+.tb .tb-c{position:absolute;left:9px;right:9px;bottom:4px;height:3px;border-radius:3px;background:var(--tc,transparent)}
+.tb .tb-dot{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--surface)}
 .tb[disabled]{opacity:.35;cursor:default}
+.tb[disabled]:active{transform:none}
 .tb-txt{flex:none;height:38px;padding:0 9px;border:1px solid transparent;border-radius:11px;background:none;cursor:pointer;font-weight:600;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
 .tb-txt:hover{background:var(--surface-2)}
-.vw-sw{display:flex;align-items:center;gap:4px;flex:none}
-.vw-sw button{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);cursor:pointer;padding:0;background:var(--c)}
-.vw-sw button.on{box-shadow:0 0 0 2px var(--text)}
-.vw-sw label{position:relative;width:22px;height:22px;border-radius:50%;cursor:pointer;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444);box-shadow:0 0 0 1px var(--border-strong)}
-.vw-sw input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.vw-sz{display:flex;align-items:center;gap:2px;flex:none}
+.vw-sw{display:flex;align-items:center;gap:5px;flex:none;padding:0 4px}
+.vw-sw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);cursor:pointer;padding:0;background:var(--c);transition:transform .12s,box-shadow .12s}
+.vw-sw button:hover{transform:scale(1.12)}
+.vw-sw button.on{box-shadow:0 0 0 2px var(--text);transform:scale(1.08)}
+.vw-sw .cc{display:inline-flex;align-items:center;gap:6px;width:auto;height:28px;padding:0 9px 0 3px;border-radius:99px;border:1px solid var(--border-strong);box-shadow:none;background:var(--surface);font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}
+.vw-sw .cc i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px var(--surface),0 0 0 2px transparent;border:2px solid transparent;background-image:linear-gradient(var(--c),var(--c)),conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444);background-origin:border-box;background-clip:content-box,border-box}
+.vw-sw .cc.on{border-color:var(--text);color:var(--text)}
+.vw-sw .cc:hover{transform:none;border-color:var(--primary);color:var(--primary)}
+.vw-sz{display:flex;align-items:center;gap:1px;flex:none}
 .vw-sz button{width:28px;height:30px;border:0;border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center}
-.vw-sz button i{display:block;border-radius:50%;background:var(--text);opacity:.55}
-.vw-sz button.on{background:var(--surface-2)}
+.vw-sz button i{display:block;border-radius:50%;background:var(--text);opacity:.5}
+.vw-sz button.on{background:var(--surface)}
 .vw-sz button.on i{opacity:1}
-.vw-pop{position:fixed;z-index:60;min-width:230px;padding:8px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);animation:menuIn .14s ease-out}
+.vw-sz .szx{font:600 11px/1 var(--font);color:var(--primary);padding:0 6px;width:auto;font-variant-numeric:tabular-nums}
+.vw-pop{position:fixed;z-index:60;overflow:auto;overscroll-behavior:contain;min-width:230px;padding:8px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);animation:menuIn .14s ease-out}
 .vw-pop button.m-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;background:none;border-radius:9px;cursor:pointer;font-weight:500}
 .vw-pop button.m-item:hover{background:var(--surface-2)}
 .vw-pop button.m-item.on{background:var(--primary-soft);color:var(--primary)}
 .vw-pop .m-head{padding:4px 10px 6px;font-size:11px;font-weight:700;color:var(--muted)}
 .vw-pop .m-sep{height:1px;background:var(--border);margin:6px 4px}
 .vw-pop small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.vw-pop.wide{width:300px}
+.vw-pop .pt-list{display:flex;flex-direction:column;gap:2px}
+.vw-pop .pt{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 10px;border:1px solid transparent;border-radius:11px;background:none;cursor:pointer}
+.vw-pop .pt:hover{background:var(--surface-2)}
+.vw-pop .pt.on{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+.vw-pop .pt b{font-size:13.5px;font-weight:600}
+.vw-pop .pt.on b{color:var(--primary)}
+.vw-pop .pt canvas{width:92px;height:30px;display:block;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.vw-pop .rng{display:flex;align-items:center;gap:10px;padding:4px 10px 8px}
+.vw-pop .rng input{flex:1;accent-color:var(--primary)}
+.vw-pop .rng output{min-width:48px;text-align:right;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--primary)}
+.vw-pop .pv{margin:2px 6px 6px;border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 23px,var(--border) 23px 24px),#fff;border:1px solid var(--border)}
+.vw-pop .pv canvas{display:block;width:100%;height:58px}
+.cp-top{display:flex;align-items:center;gap:10px;padding:4px 6px 10px}
+.cp-big{width:46px;height:46px;border-radius:14px;flex:none;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 6px 16px -8px var(--c)}
+.cp-hex{flex:1;display:flex;align-items:center;height:40px;border:1.5px solid var(--border-strong);border-radius:11px;background:var(--surface);padding:0 4px 0 10px;transition:border-color .12s,box-shadow .12s}
+.cp-hex:focus-within{border-color:var(--primary);box-shadow:var(--ring)}
+.cp-hex.bad{border-color:var(--err)}
+.cp-hex span{color:var(--muted);font:600 14px ui-monospace,Menlo,monospace}
+.cp-hex input,.cp-hex input:focus{flex:1;min-width:0;min-height:0;border:0;outline:0;background:none;box-shadow:none;font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;padding:0 2px;color:var(--text);box-shadow:none}
+.cp-hex button{height:30px;padding:0 10px;border:0;border-radius:8px;background:var(--primary);color:var(--primary-ink);font-weight:600;font-size:12.5px;cursor:pointer}
+.cp-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;padding:2px 6px 8px}
+.cp-grid button{aspect-ratio:1;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);background:var(--c);cursor:pointer;padding:0;transition:transform .12s}
+.cp-grid button:hover{transform:scale(1.15)}
+.cp-grid button.on{box-shadow:0 0 0 2px var(--text)}
+.cp-row{display:flex;gap:6px;padding:4px 6px 2px}
+.cp-row .btn{flex:1;justify-content:center}
+.cp-note{padding:2px 8px 4px;font-size:11.5px;color:var(--muted)}
 .vw-body{display:flex;gap:16px;align-items:flex-start}
-.vw-stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:18px;padding:4px 0 80px}
+.vw-stage{flex:1;min-width:0;display:block;padding:4px 0 80px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;transform-origin:0 0}
+.vw-stage > *{margin:0 auto 18px}
+.vw-stage.pinching{will-change:transform;pointer-events:none}
+.vw-zoomtip{position:fixed;left:50%;top:50%;z-index:70;transform:translate(-50%,-50%);padding:10px 18px;border-radius:99px;background:rgba(17,24,39,.82);color:#fff;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;pointer-events:none;animation:fadeIn .12s ease-out}
 .vw-page{position:relative;background:#fff;color:#111827;box-shadow:0 1px 3px rgba(0,0,0,.12),0 12px 32px -16px rgba(20,30,60,.35);border-radius:4px;flex:none;overflow:hidden}
 .vw-page canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .vw-page canvas.ink{mix-blend-mode:multiply;pointer-events:none}
@@ -374,8 +422,8 @@ body.zen .vw-bar{top:0}
 .vw.drawing .vw-page canvas.live{pointer-events:auto;touch-action:none;cursor:crosshair}
 /* iPad: ไม่ให้แว่นขยาย/เมนูเลือกข้อความ/ดับเบิลแตะซูมโผล่ระหว่างเขียนด้วย Apple Pencil */
 .vw.drawing .vw-page,.vw.drawing .vw-page *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.vw-page{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.vw.drawing.pen-only .vw-page canvas.live{touch-action:pan-x pan-y pinch-zoom}
+.vw-page{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+.vw.drawing.pen-only .vw-page canvas.live{touch-action:pan-x pan-y}
 .vw.t-eraser .vw-page canvas.live{cursor:cell}
 .vw.t-text .vw-page canvas.live{cursor:text}
 .vw-page .pg-no{position:absolute;right:8px;bottom:6px;font-size:11px;color:#9ca3af;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -399,26 +447,55 @@ body.zen .vw-bar{top:0}
 .vw-bm button:hover{background:var(--surface-3)}
 .vw-bm .pn{font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
 .vw-text-edit{position:absolute;z-index:5;min-width:160px;min-height:40px;padding:4px 6px;border:1.5px dashed #2563eb;border-radius:6px;background:rgba(255,255,255,.92);font-family:var(--font);line-height:1.35;resize:both;outline:none;color:#111}
-.vw-ruler{position:fixed;z-index:24;left:0;top:0;height:68px;transform-origin:0 0;border-radius:10px;background:rgba(236,242,250,.82);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid rgba(47,93,140,.45);box-shadow:0 10px 30px -10px rgba(20,40,80,.45);cursor:grab;touch-action:none;user-select:none}
-.vw-ruler:active{cursor:grabbing}
+.vw-ruler{position:fixed;z-index:24;left:0;top:0;height:68px;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.vw-ruler .body{position:absolute;inset:0;border-radius:10px;background:rgba(236,242,250,.86);border:1px solid rgba(47,93,140,.45);box-shadow:0 10px 30px -10px rgba(20,40,80,.45);cursor:grab;overflow:hidden}
+.vw-ruler .body:active{cursor:grabbing}
 .vw-ruler .ticks{position:absolute;left:0;right:0;top:0;height:22px;background-image:repeating-linear-gradient(90deg,rgba(31,45,61,.75) 0 1px,transparent 1px 37.8px),repeating-linear-gradient(90deg,rgba(31,45,61,.5) 0 1px,transparent 1px 18.9px),repeating-linear-gradient(90deg,rgba(31,45,61,.3) 0 1px,transparent 1px 3.78px);background-size:100% 22px,100% 14px,100% 8px;background-repeat:no-repeat}
 .vw-ruler .ticks.b{top:auto;bottom:0;transform:scaleY(-1)}
-.vw-ruler .ang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#24364b;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:99px;pointer-events:none;font-variant-numeric:tabular-nums}
-.vw-ruler .rot{position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:#2f5d8c;color:#fff;display:grid;place-items:center;cursor:alias;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.vw-ruler .rot svg.ic{width:15px;height:15px}
-.vw-ruler .rot.r{right:8px} .vw-ruler .rot.l{left:8px}
-.vw-ruler .rbtns{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);display:flex;gap:4px}
-.vw-ruler .rbtns button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.vw-ruler .nums{position:absolute;left:0;right:0;top:22px;height:14px;pointer-events:none}
+.vw-ruler .nums span{position:absolute;top:0;transform:translateX(-50%);font:600 9.5px/14px var(--font);color:rgba(31,45,61,.7);font-variant-numeric:tabular-nums}
+.vw-ruler .guides{display:none;position:absolute;inset:0;pointer-events:none}
+.vw-ruler .guides i{position:absolute;left:0;right:0;height:0}
+.vw-ruler .g-top{top:14%;border-top:1px dotted rgba(47,93,140,.55)}
+.vw-ruler .g-mid{top:44%;border-top:1px dashed rgba(47,93,140,.45)}
+.vw-ruler .g-base{top:72%;border-top:2px solid rgba(37,99,235,.75)}
+.vw-ruler .g-low{top:90%;border-top:1px dotted rgba(47,93,140,.55)}
+.vw-ruler .ang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#24364b;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vw-ruler .hd{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#2f5d8c;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:2}
+.vw-ruler .hd svg.ic{width:15px;height:15px}
+.vw-ruler .rot{cursor:alias}
+.vw-ruler .rot.r{right:12px} .vw-ruler .rot.l{left:12px}
+.vw-ruler .mv{display:none;cursor:move;left:-38px}
+.vw-ruler .cap{position:absolute;top:50%;width:10px;height:36px;margin-top:-18px;border-radius:6px;background:#2f5d8c;opacity:.75;cursor:ew-resize;z-index:2;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.vw-ruler .cap::before{content:"";position:absolute;inset:-12px -10px}
+.vw-ruler .cap.l{left:-5px} .vw-ruler .cap.r{right:-5px}
+.vw-ruler .cap:hover{opacity:1}
+.vw-ruler .rbtns{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);white-space:nowrap}
+.vw-ruler .rbtns button{border:0;background:none;color:var(--text);border-radius:8px;height:28px;padding:0 8px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.vw-ruler .rbtns button:hover{background:var(--surface-2)}
+.vw-ruler .rbtns button.on{background:var(--primary-soft);color:var(--primary)}
+.vw-ruler .rbtns button svg.ic{width:14px;height:14px}
+.vw-ruler .rbtns i{width:1px;height:18px;background:var(--border);margin:0 2px}
+.vw-ruler .rbtns .wo{display:none}
+/* โหมดเขียนตัวหนังสือ: แถบเส้นบรรทัดโปร่งใส เขียนทะลุได้ */
+.vw-ruler.write .body{background:rgba(219,234,254,.22);border:1.5px dashed rgba(37,99,235,.55);box-shadow:none;pointer-events:none}
+.vw-ruler.write .ticks,.vw-ruler.write .nums,.vw-ruler.write .ang,.vw-ruler.write .rot.l{display:none}
+.vw-ruler.write .guides{display:block}
+.vw-ruler.write{pointer-events:none}
+.vw-ruler.write .hd,.vw-ruler.write .cap,.vw-ruler.write .rbtns{pointer-events:auto}
+.vw-ruler.write .mv{display:grid}
+.vw-ruler.write .rot.r{right:-38px}
+.vw-ruler.write .rbtns .wo{display:inline-flex}
 .vw-pgjump{width:56px;height:32px;text-align:center;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-weight:600}
 .vw-msg{max-width:720px;width:100%}
 .file-open{cursor:pointer}
 .file-open:hover .li-title{color:var(--primary)}
-@media (max-width:1100px){.vw-side{display:none}.vw.side-open .vw-side{display:flex;position:fixed;right:10px;top:calc(var(--topbar-h,65px) + 64px);z-index:30;background:var(--surface);padding:12px;border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow-lg);width:min(320px,calc(100vw - 20px))}}
+@media (max-width:1100px){.vw-side{display:none}.vw.side-open .vw-side{display:flex;position:fixed;right:10px;top:calc(var(--topbar-h,65px) + var(--vwbar-h,110px) + 8px);max-height:calc(100vh - var(--topbar-h,65px) - var(--vwbar-h,110px) - 24px);z-index:30;background:var(--surface);padding:12px;border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow-lg);width:min(320px,calc(100vw - 20px))}}
 @media (max-width:860px){.vw-bar{margin:0 -16px 12px;border-radius:0}.vw-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vw-tools::-webkit-scrollbar{display:none}.vw-row:first-child{overflow-x:auto;scrollbar-width:none}.vw-title{min-width:90px}}
-@media print{.vw-bar,.vw-side,.vw-ruler{display:none!important}.vw-page{box-shadow:none;break-after:page}}
+@media print{.vw-bar,.vw-side,.vw-ruler,.vw-zoomtip{display:none!important}.vw-page{box-shadow:none;break-after:page}}
 
 /* ---------- top bar ---------- */
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 28px;background:var(--glass);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid var(--border);flex-wrap:nowrap}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 1px 0 var(--border),0 6px 18px -14px rgba(20,26,46,.35);flex-wrap:nowrap;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .spacer{flex:1}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;min-width:40px;padding:0 13px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;font-weight:500;font-size:14px;box-shadow:var(--shadow-sm);transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
 .icon-btn:hover{background:var(--surface-2);border-color:var(--border-strong)}
@@ -837,6 +914,7 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
  * v2: แอนิเมชันเปลี่ยนหน้า
  * ===================================================================== */
 .view-enter > *{animation:rise .5s var(--ease-out) both}
+.view-enter > .vw{animation:fadeIn .3s ease-out both} /* ไม่ใช้ transform: ไม่งั้นแผงโน้ต (position:fixed) จะเลื่อนตามหน้า */
 .view-enter > *:nth-child(2){animation-delay:.04s}
 .view-enter > *:nth-child(3){animation-delay:.08s}
 .view-enter > *:nth-child(4){animation-delay:.12s}
@@ -1201,7 +1279,7 @@ body.zen .zen-exit{display:inline-flex}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.1.0';
+const STATIC_VERSION = '2.2.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -1937,6 +2015,9 @@ const ICONS = {
   calendar: '<rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
   arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
   arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  move: '<path d="M12 2v20M2 12h20"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',
+  pipette: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
@@ -2171,11 +2252,13 @@ Study.prune();
 const Track = { last: Date.now() };
 ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach(t => addEventListener(t, () => { Track.last = Date.now(); }, { passive: true, capture: true }));
 setInterval(() => {
-  if (document.hidden || Timer.counting()) return;
-  if (S.route.name !== 'summary' && S.route.name !== 'review') return;
-  if (Date.now() - Track.last > 120000) return;
+  if (document.hidden || Date.now() - Track.last > 120000) return;
+  if (S.route.name === 'file') Viewer.addTime(15); // เวลาอ่านของไฟล์นี้ (นับแม้เปิดตัวจับเวลาโฟกัสอยู่)
+  if (Timer.counting()) return;
+  if (S.route.name !== 'summary' && S.route.name !== 'review' && S.route.name !== 'file') return;
   let sid = '';
   if (S.route.name === 'summary') { const s = S.summaries.find(x => x.id === S.route.a); sid = s ? s.subjectId : ''; }
+  else if (S.route.name === 'file') { const f = S.files.find(x => x.id === S.route.a); sid = f ? f.subjectId : ''; }
   else { const c = REV.active && REV.queue[REV.idx]; sid = c ? c.subjectId : ''; }
   Study.add(15, sid);
 }, 15000);
@@ -2772,7 +2855,7 @@ function exportCardsCsv(list) {
 /* =====================================================================
  * ย้ายข้อมูลการเรียนระหว่างเครื่อง (ดาว อ่านแล้ว การ์ด โน้ต ไฮไลต์ สถิติ ผังข้อสอบ)
  * ===================================================================== */
-const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate'];
+const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate'];
 async function exportStudyData() {
   const data = {}; STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
   let ink = {}; try { (await FileDB.entries('ink')).forEach(([k, v]) => { if (v && (Object.keys(v.pages || {}).length || (v.bm || []).length)) ink[k] = v; }); } catch (e) { ink = {}; }
@@ -4015,6 +4098,9 @@ function showShortcuts() {
       <span><b>ตัวอ่านไฟล์:</b> ยางลบ · ข้อความ · เลเซอร์ · ไม้บรรทัด</span>${k('E', 'T', 'L', 'R')}
       <span><b>ตัวอ่านไฟล์:</b> เลิกทำ · ทำซ้ำ</span>${k('Ctrl', 'Z')}${''}
       <span><b>ตัวอ่านไฟล์:</b> ซูม · พอดีหน้าจอ</span>${k('+', '−', '0')}
+      <span><b>ตัวอ่านไฟล์:</b> เลือกสี / ใส่รหัสสี</span>${k('C')}
+      <span><b>ตัวอ่านไฟล์:</b> เส้นบางลง · หนาขึ้น</span>${k('[', ']')}
+      <span><b>ตัวอ่านไฟล์:</b> แถบเขียนตัวหนังสือ → บรรทัดถัดไป</span>${k('Enter')}
       <span>แสดงคีย์ลัด</span>${k('?')}
       <span>ปิดหน้าต่าง</span>${k('Esc')}
     </div>
@@ -4149,10 +4235,43 @@ const INK_TOOLS = {
 };
 const SHAPES = { line: ['เส้นตรง', 'line'], arrow: ['ลูกศร', 'arrowR'], rect: ['สี่เหลี่ยม', 'rect'], ellipse: ['วงรี / วงกลม', 'ellipse'] };
 const PAPERS = { '': 'กระดาษปกติ', sepia: 'ถนอมสายตา (โทนอุ่น)', night: 'กลางคืน (พื้นมืด)' };
-const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null }, LS.get('nati.vw', {}) || {});
+/** ชนิดปากกา — m = ตัวคูณความหนาเทียบกับขนาดที่เลือก */
+const PEN_TYPES = {
+  ball: { t: 'ปากกาลูกลื่น', s: 'เส้นคม สม่ำเสมอ หนา-บางตามแรงกดเล็กน้อย', m: 1 },
+  fountain: { t: 'ปากกาหมึกซึม', s: 'หัวตัดเฉียง หนา-บางตามทิศทางแบบลายมือ', m: 1.2 },
+  brush: { t: 'ปากกาพู่กัน', s: 'หัวเรียว ปลายเส้นแหลม อ่อนช้อย', m: 1.7 },
+  felt: { t: 'ปากกาเมจิก', s: 'หัวมน เส้นหนาทึบ อ่านง่าย', m: 1.8 },
+  fine: { t: 'ปากกาหัวเข็ม', s: 'เส้นเล็กคมกริบ เหมาะจดตัวเล็ก', m: .6 }
+};
+/** ช่วงขนาดเมื่อปรับละเอียดด้วยแถบเลื่อน [ต่ำสุด, สูงสุด, ช่วง] (หน่วยเทียบหน้ากว้าง 800px) */
+const SIZE_RANGE = { pen: [.5, 12, .1], pencil: [.5, 10, .1], hl: [4, 44, 1], eraser: [4, 70, 1], shape: [.5, 12, .1], text: [9, 56, 1] };
+const MORE_COLORS = ['#000000', '#374151', '#6b7280', '#9ca3af', '#7f1d1d', '#b91c1c', '#ef4444', '#f97316', '#f59e0b',
+  '#eab308', '#84cc16', '#16a34a', '#047857', '#0d9488', '#06b6d4', '#0284c7', '#2563eb', '#1e3a8a',
+  '#4f46e5', '#7c3aed', '#a21caf', '#db2777', '#f472b6', '#92400e', '#a16207', '#c2a878', '#ffffff'];
+const THAI_COLORS = { 'ดำ': '#111827', 'ขาว': '#ffffff', 'แดง': '#dc2626', 'ส้ม': '#ea580c', 'เหลือง': '#eab308', 'เขียว': '#16a34a', 'ฟ้า': '#0ea5e9', 'น้ำเงิน': '#1d4ed8', 'คราม': '#3730a3', 'ม่วง': '#7c3aed', 'ชมพู': '#ec4899', 'น้ำตาล': '#92400e', 'เทา': '#6b7280', 'ทอง': '#b07d2e' };
+const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null }, LS.get('nati.vw', {}) || {});
+if (!PEN_TYPES[VWC.penType]) VWC.penType = 'ball';
+['sizeX', 'color', 'size'].forEach(k => { if (!VWC[k] || typeof VWC[k] !== 'object') VWC[k] = {}; });
+if (!Array.isArray(VWC.recent)) VWC.recent = [];
 const saveVWC = () => LS.set('nati.vw', VWC);
 const vwColor = t => VWC.color[t] || (INK_TOOLS[t].colors || ['#111'])[0];
-const vwSize = t => { const z = INK_TOOLS[t].sizes; return z ? z[VWC.size[t] != null ? VWC.size[t] : 1] : 0; };
+const vwSize = t => { if (VWC.sizeX[t] != null) return Number(VWC.sizeX[t]); const z = INK_TOOLS[t].sizes; return z ? z[VWC.size[t] != null ? VWC.size[t] : 1] : 0; };
+const fmtPx = v => (v < 10 ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)) + ' px';
+/** แปลงรหัสสีที่พิมพ์ (1D4ED8, #f00, rgb(…), hsl(…), red, แดง) เป็น #rrggbb — ไม่ถูกต้องคืน '' */
+function parseColor(v) {
+  v = String(v || '').trim().toLowerCase();
+  if (!v) return '';
+  if (THAI_COLORS[v]) return THAI_COLORS[v];
+  let m = v.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/);
+  if (m) { let h = m[1]; if (h.length <= 4) h = h.slice(0, 3).split('').map(c => c + c).join(''); return '#' + h.slice(0, 6); }
+  const c = document.createElement('canvas').getContext('2d');
+  const t = s0 => { c.fillStyle = s0; c.fillStyle = v; return c.fillStyle; };
+  const a = t('#010203'); if (a !== t('#fefdfc')) return '';
+  if (a[0] === '#') return a;
+  m = a.match(/[\d.]+/g); if (!m || m.length < 3) return '';
+  return '#' + m.slice(0, 3).map(x => ('0' + Math.round(Number(x)).toString(16)).slice(-2)).join('');
+}
+const fmtDur = sec => { const m = Math.round((sec || 0) / 60); return m < 60 ? `${m} นาที` : `${Math.floor(m / 60)} ชม. ${m % 60} นาที`; };
 
 /* ---------- วาดเส้น (พิกัดเทียบความกว้างหน้า: x,y ∈ หน่วยความกว้าง) ---------- */
 function inkPath(ctx, p, W) {
@@ -4175,14 +4294,8 @@ function drawStroke(ctx, s, W) {
   else if (s.t === 'pencil') {
     ctx.globalAlpha = .82; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke();
     ctx.globalAlpha = .16; ctx.lineWidth = lw * 2.3; inkPath(ctx, p, W); ctx.stroke();
-  } else if (s.t === 'pen') {
-    if (p.length > 2 && p[0].length > 2) { // แรงกด (Apple Pencil / ปากกา Stylus)
-      for (let i = 1; i < p.length; i++) {
-        ctx.lineWidth = lw * (.45 + (p[i][2] || .5) * 1.1);
-        ctx.beginPath(); ctx.moveTo(p[i - 1][0] * W, p[i - 1][1] * W); ctx.lineTo(p[i][0] * W, p[i][1] * W); ctx.stroke();
-      }
-    } else { ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); }
-  } else if (s.t === 'line' || s.t === 'arrow') {
+  } else if (s.t === 'pen') drawPen(ctx, s, W, lw);
+  else if (s.t === 'line' || s.t === 'arrow') {
     ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(p[0][0] * W, p[0][1] * W); ctx.lineTo(p[1][0] * W, p[1][1] * W); ctx.stroke();
     if (s.t === 'arrow') {
       const a = Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), L = Math.max(lw * 4, W * .016);
@@ -4200,9 +4313,33 @@ function drawStroke(ctx, s, W) {
     ctx.stroke();
   } else if (s.t === 'text') {
     ctx.font = `${s.fs * W}px ${TEXT_FONT}`; ctx.textBaseline = 'top';
-    String(s.txt).split('\n').forEach((ln, k) => ctx.fillText(ln, p[0][0] * W, p[0][1] * W + k * s.fs * 1.35 * W));
+    ctx.translate(p[0][0] * W, p[0][1] * W); if (s.a) ctx.rotate(s.a); // a = มุมเอียง (เขียนตามแนวไม้บรรทัด)
+    String(s.txt).split('\n').forEach((ln, k) => ctx.fillText(ln, 0, k * s.fs * 1.35 * W));
   }
   ctx.restore();
+}
+/** ปากกาแต่ละชนิด: ลูกลื่น (ตามแรงกด) · หมึกซึม (ตามทิศทาง) · พู่กัน (หัวเรียว) · เมจิก · หัวเข็ม */
+function drawPen(ctx, s, W, lw) {
+  const p = s.p, k = s.k || 'ball', pr = p.length > 2 && p[0].length > 2;
+  if (k === 'felt') { ctx.globalAlpha = .93; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); return; }
+  if (k === 'fine' || p.length < 3 || (k === 'ball' && !pr)) { ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); return; }
+  const n = p.length, cum = [0], wN = Math.max(lw / W, 1e-4);
+  for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+  const L = cum[n - 1], tl = Math.max(wN * 4, Math.min(L * .3, wN * 14));
+  let f0 = null;
+  for (let i = 1; i < n; i++) {
+    const a = p[i - 1], b = p[i], P = pr ? (b[2] || .5) : .5;
+    let f;
+    if (k === 'ball') f = .45 + P * 1.1;
+    else if (k === 'fountain') f = (.28 + .95 * Math.abs(Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 4))) * (pr ? .55 + P * .9 : 1);
+    else { // พู่กัน: เรียวที่หัว-ท้าย และบางลงเมื่อลากเร็ว
+      const e = Math.max(0, Math.min(1, cum[i] / tl, (L - cum[i - 1]) / tl)), sp = Math.min(1, (cum[i] - cum[i - 1]) / (wN * 2.5));
+      f = (.15 + .85 * Math.pow(e, .7)) * (pr ? .35 + P * 1.15 : 1.12 - sp * .5);
+    }
+    f0 = f0 == null ? f : f0 * .55 + f * .45;
+    ctx.lineWidth = Math.max(.4, lw * f0);
+    ctx.beginPath(); ctx.moveTo(a[0] * W, a[1] * W); ctx.lineTo(b[0] * W, b[1] * W); ctx.stroke();
+  }
 }
 let _measure = null;
 function textBox(txt, fs) {
@@ -4227,7 +4364,11 @@ function strokeOutline(s) {
   return p;
 }
 function hitStroke(s, x, y, r) {
-  if (s.t === 'text') { const [w, h] = s.bb || textBox(s.txt, s.fs); return x >= s.p[0][0] - r && x <= s.p[0][0] + w + r && y >= s.p[0][1] - r && y <= s.p[0][1] + h + r; }
+  if (s.t === 'text') {
+    const [w, h] = s.bb || textBox(s.txt, s.fs), a = s.a || 0, dx = x - s.p[0][0], dy = y - s.p[0][1];
+    const lx = dx * Math.cos(a) + dy * Math.sin(a), ly = -dx * Math.sin(a) + dy * Math.cos(a);
+    return lx >= -r && lx <= w + r && ly >= -r && ly <= h + r;
+  }
   const o = strokeOutline(s), rr = r + s.w / 2;
   if (o.length === 1) return Math.hypot(x - o[0][0], y - o[0][1]) <= rr;
   for (let i = 1; i < o.length; i++) if (distSeg(x, y, o[i - 1], o[i]) <= rr) return true;
@@ -4251,7 +4392,7 @@ function eraseSplit(s, x, y, r) {
 
 const Viewer = {
   id: '', kind: '', src: null, pdf: null, html: '', note: '', pages: [], zoom: 1, ink: null,
-  undo: [], redo: [], io: null, act: null, saveT: 0, gen: 0, cur: 1, laser: null, rulerOn: false, penSeen: false, textEd: null,
+  undo: [], redo: [], io: null, act: null, saveT: 0, gen: 0, cur: 1, laser: null, rulerOn: false, penSeen: false, textEd: null, zs: null, rp: null, rg: null,
 
   file() { return S.files.find(f => f.id === this.id); },
   async open(id) {
@@ -4321,17 +4462,26 @@ const Viewer = {
     this.pages = [];
     this.gen++;
     const r = $('#vwRuler'); if (r) r.remove();
+    this.zs = null; this.rp = null; this.rg = null;
+    const zt = $('#vwZoomTip'); if (zt) zt.remove();
     this.closePop();
     document.body.classList.remove('vw-mode');
     if (this.img && this.img.src) { URL.revokeObjectURL(this.img.src); }
     this.img = null;
   },
-  setTopbarH() { const t = $('.topbar'); if (t) document.documentElement.style.setProperty('--topbar-h', t.offsetHeight + 'px'); },
+  setTopbarH() {
+    const t = $('.topbar'), b = $('.vw-bar'), st = document.documentElement.style;
+    if (t) st.setProperty('--topbar-h', t.offsetHeight + 'px');
+    if (b) st.setProperty('--vwbar-h', b.offsetHeight + 'px');
+  },
   applyClasses() {
     const v = $('#vw'); if (!v) return;
-    v.className = 'vw ' + [VWC.tool !== 'hand' ? 'drawing' : '', 't-' + VWC.tool, VWC.penOnly ? 'pen-only' : '', VWC.paper ? 'paper-' + VWC.paper : '', VWC.side ? 'side-open' : ''].filter(Boolean).join(' ');
-    const side = $('#vwSide'); if (side) side.classList.toggle('hidden', !VWC.side);
+    v.className = 'vw ' + [VWC.tool !== 'hand' ? 'drawing' : '', 't-' + VWC.tool, VWC.penOnly ? 'pen-only' : '', VWC.paper ? 'paper-' + VWC.paper : '', this.sideOn() ? 'side-open' : ''].filter(Boolean).join(' ');
+    const side = $('#vwSide'); if (side) side.classList.toggle('hidden', !this.sideOn());
   },
+  /** จอแคบ (มือถือ / iPad แนวตั้ง) แผงโน้ตลอยทับหน้า จึงปิดไว้ก่อนจนกว่าจะกดเปิด */
+  narrow() { return matchMedia('(max-width: 1100px)').matches; },
+  sideOn() { return this.narrow() ? !!this.sideMob : VWC.side; },
   stageW() { const s = $('#vwStage'); return Math.max(280, Math.min((s ? s.clientWidth : 800) - 8, 900)); },
 
   /* ---------- สร้างหน้า ---------- */
@@ -4381,14 +4531,32 @@ const Viewer = {
       this.ro.observe(pg.doc);
     }
   },
-  relayout() {
+  /** จุดบนหน้าที่อยู่ใต้ตำแหน่งจอ (cx, cy) — ใช้ตรึงตำแหน่งเดิมไว้ตอนซูม */
+  anchorAt(cx, cy) {
+    if (!this.pages.length) return null;
+    let pg = this.pages.find(p => { const q = p.el.getBoundingClientRect(); return cy >= q.top && cy <= q.bottom + 18; });
+    if (!pg) pg = this.pages[Math.max(0, this.cur - 1)] || this.pages[0];
+    const q = pg.el.getBoundingClientRect();
+    return { i: pg.i, fx: (cx - q.left) / (q.width || 1), fy: (cy - q.top) / (q.height || 1), cx, cy };
+  },
+  defaultAnchor() {
+    const st = $('#vwStage'), bar = $('.vw-bar'), r = st ? st.getBoundingClientRect() : { left: 0, width: innerWidth };
+    const top = bar ? bar.getBoundingClientRect().bottom + 2 : 0;
+    return this.anchorAt(r.left + r.width / 2, Math.max(top, Math.min(innerHeight - 1, top + (innerHeight - top) * .35)));
+  },
+  relayout(anchor) {
     if (!this.pages.length) return;
-    const anchor = this.cur, page = this.pages[anchor - 1];
-    const off = page ? (scrollY - (page.el.getBoundingClientRect().top + scrollY)) / (page.H || 1) : 0;
+    anchor = anchor || this.defaultAnchor();
     this.pages.forEach(pg => this.free(pg));
     this.layout();
-    if (page) window.scrollTo(0, page.el.getBoundingClientRect().top + scrollY + off * page.H);
-    this.pages.forEach(pg => { const r = pg.el.getBoundingClientRect(); if (r.bottom > -900 && r.top < innerHeight + 900) this.show(pg); });
+    const pg = anchor && this.pages[anchor.i];
+    if (pg) {
+      let q = pg.el.getBoundingClientRect();
+      window.scrollBy(0, q.top + anchor.fy * q.height - anchor.cy);
+      const st = $('#vwStage'); q = pg.el.getBoundingClientRect();
+      if (st) st.scrollLeft += q.left + anchor.fx * q.width - anchor.cx;
+    }
+    this.pages.forEach(p => { const r = p.el.getBoundingClientRect(); if (r.bottom > -900 && r.top < innerHeight + 900) this.show(p); });
     this.updateBar();
   },
   canvasScale(pg) { const dpr = Math.min(window.devicePixelRatio || 1, 2); const max = Math.sqrt(5e6 / Math.max(1, pg.W * pg.H)); return Math.min(dpr, max); },
@@ -4427,7 +4595,7 @@ const Viewer = {
   setTool(t) {
     if (!INK_TOOLS[t]) return;
     if (this.textEd) this.commitText();
-    if (VWC.tool === t && (t === 'shape' || t === 'eraser')) { this.pop(t); return; }
+    if (VWC.tool === t && t !== 'hand' && t !== 'laser') { this.pop(t); return; } // กดซ้ำ = ตั้งค่าเครื่องมือ (ชนิดปากกา ขนาด ฯลฯ)
     VWC.tool = t; saveVWC(); this.applyClasses(); this.updateBar();
   },
   pt(e, pg) {
@@ -4461,7 +4629,7 @@ const Viewer = {
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     const tool2 = e.pointerType === 'pen' && (e.buttons & 32) ? 'eraser' : tool; // ปลายยางลบของปากกา Stylus (Surface/Wacom)
     this.act = { pg, tool: tool2, pid: e.pointerId, pts: [p], start: p, before: this.strokes(pg.i).slice(), changed: false, snap: null };
-    if (['pen', 'pencil', 'hl', 'shape'].includes(tool) && this.rulerOn && VWC.snap) this.act.snap = this.rulerSnap(e, pg);
+    if (['pen', 'pencil', 'hl', 'shape'].includes(tool) && this.rulerOn && VWC.snap && VWC.ruler.mode !== 'write') this.act.snap = this.rulerSnap(e, pg);
     if (tool2 === 'eraser') { this.eraseAt(p); return; }
     if (tool === 'laser') { this.laser = { pg, pts: [[p[0], p[1], performance.now()]] }; this.animLaser(); }
     else this.drawLive(e);
@@ -4494,7 +4662,7 @@ const Viewer = {
     this.pushUndo(a.pg.i, a.before);
   },
   makeStroke(a, e) {
-    const tool = a.tool, w = vwSize(tool) / REF_W, c = vwColor(tool);
+    const tool = a.tool, k = VWC.penType, w = vwSize(tool) * (tool === 'pen' ? PEN_TYPES[k].m : 1) / REF_W, c = vwColor(tool);
     let p = a.pts;
     if (a.snap) { const q = this.rulerProject(a.snap, a.pg, a.lastClient || [e.clientX, e.clientY]); p = [a.snap.p0, q]; }
     if (tool === 'shape') {
@@ -4503,8 +4671,9 @@ const Viewer = {
       const t = a.snap && (VWC.shape === 'rect' || VWC.shape === 'ellipse') ? 'line' : VWC.shape;
       return { t, c, w, p: [a.snap ? p[0] : a.start, b].map(q => [q[0], q[1]]) };
     }
-    if (a.snap) return { t: tool, c, w, p: p.map(q => [q[0], q[1]]) };
-    return { t: tool, c, w, p: p.map(q => q.map(v => Math.round(v * 1e5) / 1e5)) };
+    const s = a.snap ? { t: tool, c, w, p: p.map(q => [q[0], q[1]]) } : { t: tool, c, w, p: p.map(q => q.map(v => Math.round(v * 1e5) / 1e5)) };
+    if (tool === 'pen' && k !== 'ball') s.k = k;
+    return s;
   },
   constrain(s, b, shape) {
     if (shape === 'rect' || shape === 'ellipse') { const d = Math.max(Math.abs(b[0] - s[0]), Math.abs(b[1] - s[1])); return [s[0] + Math.sign(b[0] - s[0]) * d, s[1] + Math.sign(b[1] - s[1]) * d]; }
@@ -4559,18 +4728,18 @@ const Viewer = {
   },
 
   /* ---------- ข้อความ ---------- */
-  openText(pg, p, edit) {
+  openText(pg, p, edit, opt) {
     if (this.textEd) this.commitText();
     let idx = -1;
-    if (!edit) { const list = this.strokes(pg.i); for (let k = list.length - 1; k >= 0; k--) if (list[k].t === 'text' && hitStroke(list[k], p[0], p[1], .004)) { idx = k; break; } }
+    if (!edit && !opt) { const list = this.strokes(pg.i); for (let k = list.length - 1; k >= 0; k--) if (list[k].t === 'text' && hitStroke(list[k], p[0], p[1], .004)) { idx = k; break; } }
     const old = idx >= 0 ? this.strokes(pg.i)[idx] : null;
-    const fs = old ? old.fs : vwSize('text') / REF_W, c = old ? old.c : vwColor('text'), at = old ? old.p[0] : p;
-    if (old) { const before = this.strokes(pg.i).slice(); this.ink.pages[pg.i] = before.filter((_, k) => k !== idx); this.drawInk(pg); this.textEd = { pg, at, fs, c, before }; }
-    else this.textEd = { pg, at, fs, c, before: this.strokes(pg.i).slice() };
+    const fs = old ? old.fs : (opt && opt.fs) || vwSize('text') / REF_W, c = old ? old.c : vwColor('text'), at = old ? old.p[0] : p, ang = old ? old.a || 0 : (opt && opt.a) || 0;
+    if (old) { const before = this.strokes(pg.i).slice(); this.ink.pages[pg.i] = before.filter((_, k) => k !== idx); this.drawInk(pg); this.textEd = { pg, at, fs, c, a: ang, before }; }
+    else this.textEd = { pg, at, fs, c, a: ang, before: this.strokes(pg.i).slice() };
     const ta = document.createElement('textarea');
     ta.className = 'vw-text-edit';
     const Wc = pg.el.clientWidth;
-    Object.assign(ta.style, { left: at[0] * Wc - 7 + 'px', top: at[1] * Wc - 5 + 'px', fontSize: fs * Wc + 'px', color: c, minWidth: Math.max(140, Wc * .25) + 'px' });
+    Object.assign(ta.style, { left: at[0] * Wc - 7 + 'px', top: at[1] * Wc - 5 + 'px', fontSize: fs * Wc + 'px', color: c, minWidth: Math.max(140, Wc * .25) + 'px', transformOrigin: '7px 5px', transform: ang ? `rotate(${ang}rad)` : '' });
     ta.value = old ? old.txt : '';
     ta.placeholder = 'พิมพ์ข้อความ… (Ctrl+Enter เพื่อบันทึก)';
     ta.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); ta.value = old ? old.txt : ''; this.commitText(); } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); this.commitText(); } });
@@ -4585,7 +4754,7 @@ const Viewer = {
     const txt = t.ta.value.replace(/\s+$/, '');
     t.ta.remove();
     const list = this.strokes(t.pg.i).slice();
-    if (txt) { const s = { t: 'text', c: t.c, w: 0, fs: t.fs, p: [[t.at[0], t.at[1]]], txt }; s.bb = textBox(txt, t.fs); list.push(s); }
+    if (txt) { const s = { t: 'text', c: t.c, w: 0, fs: t.fs, p: [[t.at[0], t.at[1]]], txt }; if (t.a) s.a = Math.round(t.a * 1e4) / 1e4; s.bb = textBox(txt, t.fs); list.push(s); }
     this.ink.pages[t.pg.i] = list;
     this.drawInk(t.pg);
     if (JSON.stringify(list) !== JSON.stringify(t.before)) this.pushUndo(t.pg.i, t.before);
@@ -4630,7 +4799,26 @@ const Viewer = {
       const inp = $('#vwPage'); if (inp && document.activeElement !== inp) inp.value = cur;
       const bm = $('[data-a="bookmark"]'); if (bm) bm.classList.toggle('on', this.ink.bm.includes(cur));
       const pos = LS.get('nati.vwpos', {}) || {}; pos[this.id] = cur; LS.set('nati.vwpos', pos);
+      this.paintProgress();
+      this.milestone(cur);
     }
+  },
+  paintProgress() {
+    const n = this.pages.length, b = $('#vwProg');
+    if (b) b.style.setProperty('--p', (n > 1 ? Math.round(this.cur / n * 100) : 100) + '%');
+  },
+  /** กำลังใจระหว่างอ่าน: ครึ่งทาง / อ่านจบไฟล์ (แจ้งครั้งเดียวต่อไฟล์) */
+  milestone(cur) {
+    const n = this.pages.length; if (n < 3 || !this.id) return;
+    const D = LS.get('nati.vwdone', {}) || {}, d = D[this.id] || {};
+    if (cur >= n && !d.done) { d.done = Date.now(); d.half = d.half || d.done; D[this.id] = d; LS.set('nati.vwdone', D); confetti(110); toast('อ่านถึงหน้าสุดท้ายแล้ว เก่งมาก! 🎉 ลองทบทวนหน้าที่คั่นไว้อีกรอบ', 'ok'); this.updateBar(); }
+    else if (n >= 6 && cur >= Math.ceil(n / 2) && !d.half) { d.half = Date.now(); D[this.id] = d; LS.set('nati.vwdone', D); toast(`ครึ่งทางแล้ว (${cur}/${n}) สู้ ๆ อีกนิดเดียว 💪`, 'ok'); }
+  },
+  /** นับเวลาที่อ่านไฟล์นี้ (เรียกทุก 15 วินาทีขณะเปิดอ่าน) */
+  addTime(sec) {
+    if (!this.id) return;
+    const T = LS.get('nati.vwtime', {}) || {}; T[this.id] = (T[this.id] || 0) + sec; LS.set('nati.vwtime', T);
+    const el = $('#vwTime'); if (el) el.lastChild.textContent = fmtDur(T[this.id]);
   },
   goPage(n, instant) {
     n = Math.max(1, Math.min(this.pages.length, Number(n) || 1));
@@ -4638,9 +4826,46 @@ const Viewer = {
     const bar = $('.vw-bar'), off = (bar ? bar.getBoundingClientRect().bottom : 120) + 8;
     window.scrollTo({ top: pg.el.getBoundingClientRect().top + scrollY - off, behavior: instant ? 'auto' : 'smooth' });
   },
-  setZoom(z) {
-    this.zoom = Math.max(.5, Math.min(3, Math.round(z * 100) / 100));
-    this.relayout();
+  setZoom(z, anchor, tip) {
+    const nz = Math.max(.5, Math.min(3, Math.round(z * 100) / 100));
+    if (nz === this.zoom && !anchor) return;
+    this.zoom = nz;
+    this.relayout(anchor);
+    if (tip) this.zoomTip(nz);
+  },
+  zoomTip(z) {
+    let t = $('#vwZoomTip');
+    if (!t) { t = document.createElement('div'); t.id = 'vwZoomTip'; t.className = 'vw-zoomtip'; document.body.appendChild(t); }
+    t.textContent = Math.round(z * 100) + '%';
+    clearTimeout(this.tipT); this.tipT = setTimeout(() => t.remove(), 650);
+  },
+  /* ---------- ซูมด้วยการจีบนิ้ว / ทัชแพด: ย่อขยายภาพทันที แล้ววาดหน้าใหม่ให้คมเมื่อปล่อยนิ้ว ---------- */
+  zoomBegin(cx, cy) {
+    const st = $('#vwStage'); if (!st || !this.pages.length) return null;
+    if (this.textEd) this.commitText();
+    const r = st.getBoundingClientRect(), a = this.anchorAt(cx, cy); if (!a) return null;
+    this.zs = Object.assign(a, { st, z0: this.zoom, s: 1, c0: [cx, cy], c: [cx, cy] });
+    st.style.transformOrigin = `${cx - r.left}px ${cy - r.top}px`;
+    st.classList.add('pinching');
+    return this.zs;
+  },
+  zoomPreview(s, cx, cy) {
+    const z = this.zs; if (!z) return;
+    z.s = Math.max(.5 / z.z0, Math.min(3 / z.z0, s));
+    if (cx != null) z.c = [cx, cy];
+    z.st.style.transform = `translate(${z.c[0] - z.c0[0]}px,${z.c[1] - z.c0[1]}px) scale(${z.s})`;
+    this.zoomTip(z.z0 * z.s);
+  },
+  zoomEnd() {
+    const z = this.zs; if (!z) return;
+    this.zs = null;
+    z.st.style.transform = ''; z.st.style.transformOrigin = ''; z.st.classList.remove('pinching');
+    const nz = Math.max(.5, Math.min(3, Math.round(z.z0 * z.s * 100) / 100));
+    if (nz === this.zoom) { // ไม่ได้ซูม = เลื่อนด้วยสองนิ้ว
+      window.scrollBy(0, z.c0[1] - z.c[1]); z.st.scrollLeft += z.c0[0] - z.c[0];
+      return;
+    }
+    this.setZoom(nz, { i: z.i, fx: z.fx, fy: z.fy, cx: z.c[0], cy: z.c[1] });
   },
   toggleBookmark() {
     const n = this.cur, bm = this.ink.bm, k = bm.indexOf(n);
@@ -4650,51 +4875,164 @@ const Viewer = {
   },
   paintBookmarks() { this.pages.forEach(pg => { const has = this.ink.bm.includes(pg.i + 1), el = pg.el.querySelector('.pg-bm'); if (has && !el) pg.el.insertAdjacentHTML('beforeend', '<span class="pg-bm"></span>'); if (!has && el) el.remove(); }); },
 
-  /* ---------- ไม้บรรทัด ---------- */
+  /* ---------- ไม้บรรทัด ----------
+   * ลากตัวไม้บรรทัด = ย้าย · ลากปุ่มวงกลม = หมุน · ลากขีดที่ปลาย = ย่อ/ขยายความยาว
+   * สองนิ้วบนไม้บรรทัด = ย้าย + หมุน + ย่อ/ขยายพร้อมกัน · ปุ่ม − / + = ย่อ/ขยายทั้งอัน
+   * โหมด "เขียนตัวหนังสือ" = แถบเส้นบรรทัดโปร่งใส เขียนทะลุได้ ช่วยให้ลายมือตรงแนว */
   toggleRuler(force) {
     this.rulerOn = force != null ? force : !this.rulerOn;
     let r = $('#vwRuler');
-    if (!this.rulerOn) { if (r) r.remove(); this.updateBar(); return; }
+    if (!this.rulerOn) { if (r) r.remove(); this.rp = null; this.rg = null; this.updateBar(); return; }
     if (!VWC.ruler) VWC.ruler = { x: Math.max(20, innerWidth / 2 - 300), y: innerHeight * .55, a: 0, len: Math.min(620, innerWidth - 60) };
+    const R = VWC.ruler; if (!R.mode) R.mode = 'line';
     if (!r) {
       r = document.createElement('div'); r.id = 'vwRuler'; r.className = 'vw-ruler';
-      r.innerHTML = `<div class="ticks"></div><div class="ticks b"></div><span class="ang"></span><span class="rot l" data-rot="l" title="ลากเพื่อหมุน">${ic('rotate')}</span><span class="rot r" data-rot="r" title="ลากเพื่อหมุน">${ic('rotate')}</span>
-        <div class="rbtns"><button data-ra="0">0°</button><button data-ra="45">45°</button><button data-ra="90">90°</button><button data-ra="-45">−45°</button><button data-ra="x">ปิด</button></div>`;
+      r.innerHTML = `<div class="body"><div class="ticks"></div><div class="ticks b"></div><div class="nums"></div><div class="guides"><i class="g-top"></i><i class="g-mid"></i><i class="g-base"></i><i class="g-low"></i></div><span class="ang"></span></div>
+        <span class="hd mv" data-mv="1" title="ลากเพื่อย้าย">${ic('move')}</span>
+        <span class="hd rot l" data-rot="l" title="ลากเพื่อหมุน">${ic('rotate')}</span><span class="hd rot r" data-rot="r" title="ลากเพื่อหมุน">${ic('rotate')}</span>
+        <span class="cap l" data-cap="l" title="ลากเพื่อย่อ/ขยายความยาว"></span><span class="cap r" data-cap="r" title="ลากเพื่อย่อ/ขยายความยาว"></span>
+        <div class="rbtns"></div>`;
       document.body.appendChild(r);
       r.addEventListener('pointerdown', ev => this.rulerDown(ev));
-      r.addEventListener('wheel', ev => { ev.preventDefault(); this.rotateRuler(VWC.ruler.a + (ev.deltaY > 0 ? 1 : -1) * (ev.shiftKey ? 15 : 1)); }, { passive: false });
-      r.addEventListener('click', ev => { const b = ev.target.closest('[data-ra]'); if (!b) return; if (b.dataset.ra === 'x') this.toggleRuler(false); else this.rotateRuler(Number(b.dataset.ra)); });
+      r.addEventListener('pointermove', ev => this.rulerMove(ev));
+      ['pointerup', 'pointercancel'].forEach(t => r.addEventListener(t, ev => this.rulerUp(ev)));
+      r.addEventListener('wheel', ev => {
+        ev.preventDefault();
+        if (ev.ctrlKey || ev.metaKey) this.scaleRuler(Math.exp(-Math.max(-60, Math.min(60, ev.deltaY)) * .004), true);
+        else this.rotateRuler(VWC.ruler.a + (ev.deltaY > 0 ? 1 : -1) * (ev.shiftKey ? 15 : 1));
+      }, { passive: false });
+      r.addEventListener('click', ev => { const b = ev.target.closest('[data-ra]'); if (b) this.rulerCmd(b.dataset.ra); });
     }
-    this.placeRuler(); this.updateBar();
+    this.rulerUI(); this.placeRuler(); this.updateBar();
   },
+  rulerUI() {
+    const r = $('#vwRuler'), R = VWC.ruler; if (!r) return;
+    const w = R.mode === 'write';
+    r.classList.toggle('write', w);
+    r.querySelector('.rbtns').innerHTML =
+      `<button data-ra="m-line" class="${w ? '' : 'on'}" title="เขียนชิดขอบแล้วได้เส้นตรง">${ic('ruler')}เส้นตรง</button>` +
+      `<button data-ra="m-write" class="${w ? 'on' : ''}" title="แถบเส้นบรรทัด เขียนตัวหนังสือทับได้ ให้ลายมือตรงแนว">${ic('pen')}เขียนตัวหนังสือ</button><i></i>` +
+      `<button data-ra="text" title="พิมพ์ข้อความตามแนวไม้บรรทัด">${ic('type')}พิมพ์</button>` +
+      `<button class="wo" data-ra="up" title="ขึ้นไปบรรทัดก่อน">${ic('arrowUp')}</button><button class="wo" data-ra="down" title="บรรทัดถัดไป">${ic('arrowDown')}บรรทัดถัดไป</button><i></i>` +
+      `<button data-ra="0">0°</button><button data-ra="45">45°</button><button data-ra="90">90°</button><i></i>` +
+      `<button data-ra="smaller" title="ย่อไม้บรรทัด">${ic('zoomOut')}</button><button data-ra="bigger" title="ขยายไม้บรรทัด">${ic('zoomIn')}</button><i></i>` +
+      `<button data-ra="x" title="ปิดไม้บรรทัด (R)">${ic('x')}</button>`;
+  },
+  rulerCmd(k) {
+    const R = VWC.ruler;
+    if (k === 'x') return this.toggleRuler(false);
+    if (k === 'm-line' || k === 'm-write') {
+      const c = this.rulerCenter(); R.mode = k === 'm-write' ? 'write' : 'line';
+      this.setRuler(c, R.a, R.len); this.rulerUI();
+      toast(R.mode === 'write' ? 'โหมดเขียนตัวหนังสือ: เขียนบนแถบได้เลย ฐานตัวอักษรอยู่ที่เส้นสีน้ำเงิน' : 'โหมดเส้นตรง: เขียนชิดขอบไม้บรรทัดแล้วได้เส้นตรง');
+      return;
+    }
+    if (k === 'text') return this.rulerText();
+    if (k === 'up' || k === 'down') return this.rulerFeed(k === 'down' ? 1 : -1);
+    if (k === 'smaller' || k === 'bigger') return this.scaleRuler(k === 'bigger' ? 1.15 : 1 / 1.15);
+    if (/^-?\d+$/.test(k)) this.rotateRuler(Number(k));
+  },
+  rulerH() { const R = VWC.ruler; return R.mode === 'write' ? (R.hw || 76) : (R.h || 68); },
   placeRuler() {
     const R = VWC.ruler, r = $('#vwRuler'); if (!r || !R) return;
-    r.style.width = R.len + 'px';
+    r.style.width = R.len + 'px'; r.style.height = this.rulerH() + 'px';
     r.style.transform = `translate(${R.x}px,${R.y}px) rotate(${R.a}deg)`;
-    r.querySelector('.ang').textContent = (((Math.round(R.a) % 360) + 360) % 360) + '°';
+    r.querySelector('.ang').textContent = (((Math.round(R.a) % 360) + 360) % 360) + '° · ' + Math.round(R.len / 37.8) + ' ซม.';
+    const nums = r.querySelector('.nums');
+    if (nums.dataset.len !== String(Math.round(R.len))) {
+      nums.dataset.len = Math.round(R.len);
+      let h = ''; for (let i = 1; i * 37.8 < R.len - 8; i++) h += `<span style="left:${(i * 37.8).toFixed(1)}px">${i}</span>`;
+      nums.innerHTML = h;
+    }
   },
-  rulerGeom() { const R = VWC.ruler, a = R.a * Math.PI / 180; return { O: [R.x, R.y], u: [Math.cos(a), Math.sin(a)], n: [-Math.sin(a), Math.cos(a)], h: 68, len: R.len }; },
-  rotateRuler(deg) {
-    const g = this.rulerGeom(), R = VWC.ruler;
-    const c = [g.O[0] + g.u[0] * R.len / 2 + g.n[0] * g.h / 2, g.O[1] + g.u[1] * R.len / 2 + g.n[1] * g.h / 2];
-    const near = Math.round(deg / 15) * 15; if (Math.abs(near - deg) < 2.5) deg = near;
-    R.a = deg; const a = deg * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], n = [-Math.sin(a), Math.cos(a)];
-    R.x = c[0] - u[0] * R.len / 2 - n[0] * g.h / 2; R.y = c[1] - u[1] * R.len / 2 - n[1] * g.h / 2;
-    this.placeRuler(); saveVWC();
+  rulerGeom() { const R = VWC.ruler, a = R.a * Math.PI / 180; return { O: [R.x, R.y], u: [Math.cos(a), Math.sin(a)], n: [-Math.sin(a), Math.cos(a)], h: this.rulerH(), len: R.len }; },
+  rulerCenter() { const g = this.rulerGeom(); return [g.O[0] + g.u[0] * g.len / 2 + g.n[0] * g.h / 2, g.O[1] + g.u[1] * g.len / 2 + g.n[1] * g.h / 2]; },
+  /** วางไม้บรรทัดจากจุดกึ่งกลาง มุม และความยาว */
+  setRuler(c, deg, len) {
+    const R = VWC.ruler, h = this.rulerH();
+    R.a = deg; R.len = Math.max(140, Math.min(2600, len));
+    const a = deg * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], n = [-Math.sin(a), Math.cos(a)];
+    R.x = c[0] - u[0] * R.len / 2 - n[0] * h / 2; R.y = c[1] - u[1] * R.len / 2 - n[1] * h / 2;
+    this.placeRuler();
+  },
+  snapDeg(d) { const near = Math.round(d / 15) * 15; return Math.abs(near - d) < 2.5 ? near : d; },
+  rotateRuler(deg) { this.setRuler(this.rulerCenter(), this.snapDeg(deg), VWC.ruler.len); saveVWC(); },
+  scaleRuler(f, lenOnly) {
+    const R = VWC.ruler, c = this.rulerCenter();
+    if (!lenOnly) { const k = R.mode === 'write' ? 'hw' : 'h', lim = R.mode === 'write' ? [56, 220] : [44, 140]; R[k] = Math.round(Math.max(lim[0], Math.min(lim[1], this.rulerH() * f))); }
+    this.setRuler(c, R.a, R.len * f); saveVWC();
   },
   rulerDown(ev) {
     if (ev.target.closest('.rbtns')) return;
     ev.preventDefault(); ev.stopPropagation();
-    const r = $('#vwRuler'), R = VWC.ruler, rot = ev.target.closest('[data-rot]');
+    const r = $('#vwRuler');
     try { r.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
-    const sx = ev.clientX, sy = ev.clientY, ox = R.x, oy = R.y;
-    const g = this.rulerGeom(), c = [g.O[0] + g.u[0] * R.len / 2 + g.n[0] * g.h / 2, g.O[1] + g.u[1] * R.len / 2 + g.n[1] * g.h / 2];
-    const mv = e2 => {
-      if (rot) { let d = Math.atan2(e2.clientY - c[1], e2.clientX - c[0]) * 180 / Math.PI; if (rot.dataset.rot === 'l') d += 180; this.rotateRuler(d); }
-      else { R.x = ox + e2.clientX - sx; R.y = oy + e2.clientY - sy; this.placeRuler(); }
-    };
-    const up = () => { r.removeEventListener('pointermove', mv); r.removeEventListener('pointerup', up); r.removeEventListener('pointercancel', up); saveVWC(); };
-    r.addEventListener('pointermove', mv); r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+    this.rp = this.rp || new Map();
+    this.rp.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    this.rulerGesture(ev.target);
+  },
+  rulerGesture(target) {
+    const P = Array.from(this.rp.values()), R = VWC.ruler, R0 = { x: R.x, y: R.y, a: R.a, len: R.len }, c0 = this.rulerCenter();
+    if (P.length >= 2) {
+      const [a, b] = P;
+      this.rg = { kind: 'two', R0, c0, d0: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ang0: Math.atan2(b[1] - a[1], b[0] - a[0]), m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
+      return;
+    }
+    const t = target && target.closest ? target : null, rot = t && t.closest('[data-rot]'), cap = t && t.closest('[data-cap]');
+    this.rg = { kind: rot ? 'rot' : cap ? 'cap' : 'move', side: rot ? rot.dataset.rot : cap ? cap.dataset.cap : '', s: P[0], R0, c0 };
+  },
+  rulerMove(ev) {
+    if (!this.rp || !this.rp.has(ev.pointerId) || !this.rg) return;
+    ev.preventDefault();
+    this.rp.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    const g = this.rg, R = VWC.ruler, P = Array.from(this.rp.values());
+    if (g.kind === 'two' && P.length >= 2) {
+      const [a, b] = P, d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      this.setRuler([g.c0[0] + m[0] - g.m0[0], g.c0[1] + m[1] - g.m0[1]], this.snapDeg(g.R0.a + (ang - g.ang0) * 180 / Math.PI), g.R0.len * d / g.d0);
+      return;
+    }
+    const dx = ev.clientX - g.s[0], dy = ev.clientY - g.s[1];
+    if (g.kind === 'rot') { let d = Math.atan2(ev.clientY - g.c0[1], ev.clientX - g.c0[0]) * 180 / Math.PI; if (g.side === 'l') d += 180; this.setRuler(g.c0, this.snapDeg(d), R.len); }
+    else if (g.kind === 'cap') {
+      const a = g.R0.a * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], dt = dx * u[0] + dy * u[1];
+      const len = Math.max(140, Math.min(2600, g.R0.len + (g.side === 'r' ? dt : -dt)));
+      // ปลายอีกด้านอยู่กับที่
+      const c = g.side === 'r' ? [g.c0[0] + u[0] * (len - g.R0.len) / 2, g.c0[1] + u[1] * (len - g.R0.len) / 2] : [g.c0[0] - u[0] * (len - g.R0.len) / 2, g.c0[1] - u[1] * (len - g.R0.len) / 2];
+      this.setRuler(c, g.R0.a, len);
+    } else { R.x = g.R0.x + dx; R.y = g.R0.y + dy; this.placeRuler(); }
+  },
+  rulerUp(ev) {
+    if (!this.rp || !this.rp.has(ev.pointerId)) return;
+    this.rp.delete(ev.pointerId);
+    if (this.rp.size) this.rulerGesture(null); // ยกนิ้วหนึ่ง → อีกนิ้วลากย้ายต่อได้
+    else { this.rg = null; saveVWC(); }
+  },
+  /** เลื่อนแถบเขียนไปบรรทัดถัดไป (ถ้าจะหลุดจอ เลื่อนหน้ากระดาษขึ้นแทน) */
+  rulerFeed(dir) {
+    const g = this.rulerGeom(), R = VWC.ruler, dx = g.n[0] * g.h * dir, dy = g.n[1] * g.h * dir;
+    const ys = [0, g.len].map(t => g.O[1] + g.u[1] * t).concat([0, g.len].map(t => g.O[1] + g.u[1] * t + g.n[1] * g.h));
+    const top = Math.min.apply(null, ys) + dy, bot = Math.max.apply(null, ys) + dy;
+    const barB = ($('.vw-bar') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
+    if (bot > innerHeight - 70 || top < barB + 10) window.scrollBy({ top: dy, behavior: 'smooth' });
+    else { R.x += dx; R.y += dy; this.placeRuler(); }
+    saveVWC();
+  },
+  /** พิมพ์ข้อความตามแนวไม้บรรทัด: ข้อความเอียงตามมุมไม้บรรทัด ฐานตัวอักษรตรงแนวพอดี */
+  rulerText() {
+    const g = this.rulerGeom(), R = VWC.ruler, write = R.mode === 'write';
+    _measure = _measure || document.createElement('canvas').getContext('2d');
+    _measure.font = `100px ${TEXT_FONT}`; _measure.textBaseline = 'top';
+    const mk = _measure.measureText('กขคง'), base = (mk.actualBoundingBoxDescent || 92) / 100, xh = Math.max(.3, ((mk.actualBoundingBoxDescent || 92) + (mk.actualBoundingBoxAscent || -40)) / 100);
+    _measure.textBaseline = 'alphabetic';
+    // หาหน้าที่อยู่ใต้ไม้บรรทัด
+    const t0 = 18, probe = [g.O[0] + g.u[0] * t0 + g.n[0] * g.h * (write ? .72 : -.1), g.O[1] + g.u[1] * t0 + g.n[1] * g.h * (write ? .72 : -.1)];
+    const pg = this.pages.find(p => { const q = p.el.getBoundingClientRect(); return probe[0] >= q.left && probe[0] <= q.right && probe[1] >= q.top && probe[1] <= q.bottom; });
+    if (!pg || !pg.on) { toast('วางไม้บรรทัดไว้บนหน้ากระดาษก่อน แล้วกดพิมพ์อีกครั้ง', 'err'); return; }
+    const q = pg.el.getBoundingClientRect();
+    const fsPx = write ? g.h * .28 / xh : vwSize('text') / REF_W * q.width;
+    const d = (write ? g.h * .72 : -4) - base * fsPx; // ขอบบนของข้อความ (ระยะตั้งฉากจากขอบไม้บรรทัด)
+    const x = g.O[0] + g.u[0] * t0 + g.n[0] * d, y = g.O[1] + g.u[1] * t0 + g.n[1] * d;
+    this.openText(pg, [(x - q.left) / q.width, (y - q.top) / q.width], false, { a: R.a * Math.PI / 180, fs: fsPx / q.width });
   },
   /** เริ่มเขียนใกล้ขอบไม้บรรทัด → เส้นจะวิ่งตามขอบ */
   rulerSnap(e, pg) {
@@ -4773,17 +5111,24 @@ const Viewer = {
     const T = INK_TOOLS[VWC.tool], tool = VWC.tool;
     const tb = (a, icon, title, on, extra) => `<button class="tb ${on ? 'on' : ''}" data-act="vw" data-a="${a}" title="${esc(title)}" ${extra || ''}>${ic(icon)}</button>`;
     const tools = Object.keys(INK_TOOLS).map(t => { const x = INK_TOOLS[t]; const icon = t === 'shape' ? SHAPES[VWC.shape][1] : x.i;
-      return `<button class="tb ${tool === t ? 'on' : ''}" data-act="vw" data-a="tool" data-b="${t}" title="${esc(x.t)} (${x.key.toUpperCase()})${t === 'shape' || t === 'eraser' ? ' · กดซ้ำเพื่อเลือกแบบ' : ''}" style="--tc:${x.colors ? vwColor(t) : 'transparent'}">${ic(icon)}${x.colors && t !== 'laser' ? '<span class="tb-c"></span>' : ''}</button>`; }).join('');
-    const colors = T.colors ? `<span class="sep"></span><div class="vw-sw">${T.colors.map(c => `<button class="${vwColor(tool) === c ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${c}"></button>`).join('')}${tool !== 'laser' ? `<label title="เลือกสีเอง"><input type="color" id="vwColor" value="${vwColor(tool)}"></label>` : ''}</div>` : '';
-    const sizes = T.sizes ? `<div class="vw-sz">${T.sizes.map((z, k) => { const d = Math.max(4, Math.min(16, tool === 'hl' || tool === 'eraser' ? z / 2 : tool === 'text' ? z / 1.7 : z * 2.4)); return `<button class="${(VWC.size[tool] != null ? VWC.size[tool] : 1) === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="ขนาด ${k + 1}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('')}</div>` : '';
+      const name = t === 'pen' ? PEN_TYPES[VWC.penType].t : x.t;
+      return `<button class="tb ${tool === t ? 'on' : ''}" data-act="vw" data-a="tool" data-b="${t}" title="${esc(name)} (${x.key.toUpperCase()})${t !== 'hand' && t !== 'laser' ? ' · กดซ้ำเพื่อตั้งค่า' : ''}" style="--tc:${x.colors ? vwColor(t) : 'transparent'}">${ic(icon)}${x.colors && t !== 'laser' ? '<span class="tb-c"></span>' : ''}${t === 'pen' && VWC.penType !== 'ball' ? '<span class="tb-dot"></span>' : ''}</button>`; }).join('');
+    const cur = T.colors ? vwColor(tool) : '', custom = T.colors && !T.colors.includes(cur);
+    const colors = T.colors ? `<div class="vw-seg vw-sw">${T.colors.map(c => `<button class="${cur === c ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${c.toUpperCase()}"></button>`).join('')}${tool !== 'laser' ? `<button class="cc ${custom ? 'on' : ''}" style="--c:${cur}" data-act="vw" data-a="colorpop" title="เลือกสีเอง / ใส่รหัสสี (C)"><i></i>${cur.replace('#', '')}</button>` : ''}</div>` : '';
+    const zi = VWC.size[tool] != null ? VWC.size[tool] : 1, isX = VWC.sizeX[tool] != null;
+    const sizes = T.sizes ? `<div class="vw-seg vw-sz">${T.sizes.map((z, k) => { const d = Math.max(4, Math.min(16, tool === 'hl' || tool === 'eraser' ? z / 2 : tool === 'text' ? z / 1.7 : z * 2.4)); return `<button class="${!isX && zi === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="ขนาด ${k + 1}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('')}<button class="szx ${isX ? 'on' : ''}" data-act="vw" data-a="sizepop" title="ปรับขนาดละเอียด">${isX ? fmtPx(vwSize(tool)) : '···'}</button></div>` : '';
     const n = this.pages.length;
-    bar.innerHTML = `<div class="vw-grp">${tools}</div><span class="sep"></span><div class="vw-grp">${tb('ruler', 'ruler', 'ไม้บรรทัด (R) — เขียนชิดขอบเพื่อได้เส้นตรง', this.rulerOn)}</div>` +
-      (colors || sizes ? `<span class="sep"></span><div class="vw-grp">${colors.replace('<span class="sep"></span>', '')}${sizes}</div>` : '') +
-      `<span class="sep"></span><div class="vw-grp">${tb('undo', 'undo', 'เลิกทำ (Ctrl+Z)', false, this.undo.length ? '' : 'disabled')}${tb('redo', 'redo', 'ทำซ้ำ (Ctrl+Shift+Z)', false, this.redo.length ? '' : 'disabled')}</div>`;
+    bar.innerHTML = `<div class="vw-seg">${tools}</div><div class="vw-seg">${tb('ruler', 'ruler', 'ไม้บรรทัด (R) — เส้นตรง / เขียนตัวหนังสือให้ตรงแนว', this.rulerOn)}</div>` +
+      colors + sizes +
+      `<div class="vw-seg vw-end">${tb('undo', 'undo', 'เลิกทำ (Ctrl+Z)', false, this.undo.length ? '' : 'disabled')}${tb('redo', 'redo', 'ทำซ้ำ (Ctrl+Shift+Z)', false, this.redo.length ? '' : 'disabled')}</div>`;
     const nav = $('#vwNav');
-    if (nav) nav.innerHTML = (n > 1 ? `<input class="vw-pgjump" id="vwPage" type="number" min="1" max="${n}" value="${this.cur}" title="ไปหน้า"><span class="small muted" style="flex:none">/ ${n}</span><span class="sep"></span>` : '') +
-      `${tb('zout', 'zoomOut', 'ซูมออก (−)')}<button class="tb-txt" data-act="vw" data-a="zfit" title="พอดีหน้าจอ (0)">${Math.round(this.zoom * 100)}%</button>${tb('zin', 'zoomIn', 'ซูมเข้า (+)')}` +
-      `<span class="sep"></span>${tb('bookmark', 'bookmark', 'คั่นหน้านี้', this.ink && this.ink.bm.includes(this.cur))}${tb('side', 'panelRight', 'แผงโน้ตและที่คั่นหน้า', VWC.side)}${tb('zen', document.body.classList.contains('zen') ? 'minimize' : 'maximize', 'เต็มจอ')}${tb('more', 'more', 'ตัวเลือกเพิ่มเติม')}`;
+    const T2 = (LS.get('nati.vwtime', {}) || {})[this.id] || 0, done = ((LS.get('nati.vwdone', {}) || {})[this.id] || {}).done;
+    if (nav) nav.innerHTML = `${done ? `<span class="vw-chip gold" title="อ่านถึงหน้าสุดท้ายแล้ว">${ic('check')}อ่านจบแล้ว</span>` : ''}<span class="vw-chip" id="vwTime" title="เวลาที่ใช้อ่านไฟล์นี้ (นับขณะเปิดอ่านอยู่)">${ic('clock')}<span>${fmtDur(T2)}</span></span>` +
+      (n > 1 ? `<span class="sep"></span><input class="vw-pgjump" id="vwPage" type="number" min="1" max="${n}" value="${this.cur}" title="ไปหน้า"><span class="small muted" style="flex:none">/ ${n}</span>` : '') +
+      `<span class="sep"></span><div class="vw-seg">${tb('zout', 'zoomOut', 'ซูมออก (−) · จีบนิ้วเพื่อย่อ')}<button class="tb-txt" data-act="vw" data-a="zfit" title="พอดีหน้าจอ (0)">${Math.round(this.zoom * 100)}%</button>${tb('zin', 'zoomIn', 'ซูมเข้า (+) · กางนิ้วเพื่อขยาย')}</div>` +
+      `<span class="sep"></span>${tb('bookmark', 'bookmark', 'คั่นหน้านี้', this.ink && this.ink.bm.includes(this.cur))}${tb('side', 'panelRight', 'แผงโน้ตและที่คั่นหน้า', this.sideOn())}${tb('zen', document.body.classList.contains('zen') ? 'minimize' : 'maximize', 'เต็มจอ')}${tb('more', 'more', 'ตัวเลือกเพิ่มเติม')}`;
+    this.paintProgress();
+    requestAnimationFrame(() => this.setTopbarH());
   },
   renderSide(light) {
     const side = $('#vwSide'); if (!side || !this.ink) return;
@@ -4802,12 +5147,31 @@ const Viewer = {
   },
   pop(kind, anchor) {
     this.closePop();
-    const btn = anchor || $(`[data-a="${kind === 'more' ? 'more' : 'tool'}"]${kind === 'more' ? '' : `[data-b="${kind}"]`}`);
+    const sel = kind === 'more' ? '[data-a="more"]' : kind === 'color' ? '[data-a="colorpop"]' : kind === 'size' ? '[data-a="sizepop"]' : `[data-a="tool"][data-b="${kind}"]`;
+    const btn = anchor || $(sel);
     const d = document.createElement('div'); d.className = 'vw-pop'; d.id = 'vwPop';
     const it = (a, b, icon, t, s, on) => `<button class="m-item ${on ? 'on' : ''}" data-act="vw" data-a="${a}" data-b="${b || ''}">${ic(icon)}<span>${t}${s ? `<small>${s}</small>` : ''}</span></button>`;
     const f = this.file() || {};
-    if (kind === 'shape') d.innerHTML = '<div class="m-head">รูปทรง (กด Shift ค้างเพื่อจัดมุม/ทำวงกลม)</div>' + Object.keys(SHAPES).map(k => it('shape', k, SHAPES[k][1], SHAPES[k][0], '', VWC.shape === k)).join('');
-    else if (kind === 'eraser') d.innerHTML = '<div class="m-head">ยางลบ</div>' + it('eraser', 'stroke', 'eraser', 'ลบทั้งเส้น', 'แตะเส้นไหน เส้นนั้นหายทั้งเส้น', VWC.eraser === 'stroke') + it('eraser', 'partial', 'eraser', 'ลบเฉพาะส่วน', 'ลบเหมือนยางลบจริง', VWC.eraser === 'partial') + '<div class="m-sep"></div>' + it('clear', '', 'trash', 'ล้างโน้ตหน้านี้', 'หน้า ' + this.cur);
+    const sizeTool = kind === 'size' ? VWC.tool : kind;
+    const rng = t => { const R = SIZE_RANGE[t]; if (!R) return ''; const v = vwSize(t);
+      return `<div class="m-head">${t === 'text' ? 'ขนาดตัวอักษร' : t === 'eraser' ? 'ขนาดยางลบ' : 'ความหนาเส้น'}</div><div class="rng"><input type="range" id="vwRange" data-t="${t}" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${v}"><output id="vwRangeOut">${fmtPx(v)}</output></div>`; };
+    const pv = t => t === 'eraser' || t === 'laser' ? '' : `<div class="pv"><canvas data-pv="${t}"></canvas></div>`;
+    if (kind === 'pen') {
+      d.classList.add('wide');
+      d.innerHTML = '<div class="m-head">ชนิดปากกา</div><div class="pt-list">' + Object.keys(PEN_TYPES).map(k => `<button class="pt ${VWC.penType === k ? 'on' : ''}" data-act="vw" data-a="pentype" data-b="${k}"><span><b>${PEN_TYPES[k].t}</b><small>${PEN_TYPES[k].s}</small></span><canvas data-pv="pen:${k}"></canvas></button>`).join('') + '</div><div class="m-sep"></div>' + rng('pen') + pv('pen');
+    } else if (kind === 'color') {
+      d.classList.add('wide');
+      const t = VWC.tool, cur = vwColor(t), x = INK_TOOLS[t];
+      const grid = list => `<div class="cp-grid">${list.map(c => `<button class="${c === cur ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${c.toUpperCase()}"></button>`).join('')}</div>`;
+      d.innerHTML = `<div class="m-head">สีของ${esc(t === 'pen' ? PEN_TYPES[VWC.penType].t : x.t)} · ใส่รหัสสีได้</div>
+        <div class="cp-top"><div class="cp-big" id="cpBig" style="--c:${cur}"></div><form class="cp-hex" id="cpHex" autocomplete="off"><span>#</span><input id="cpIn" value="${cur.replace('#', '').toUpperCase()}" maxlength="40" placeholder="RRGGBB" spellcheck="false" autocapitalize="characters" enterkeyhint="done" aria-label="รหัสสี"><button type="submit">ใช้สี</button></form></div>
+        ${VWC.recent.length ? '<div class="m-head">สีที่ใช้ล่าสุด</div>' + grid(VWC.recent.slice(0, 9)) : ''}
+        <div class="m-head">จานสี</div>${grid(MORE_COLORS)}
+        <div class="cp-row"><label class="btn sm" style="position:relative;overflow:hidden">${ic('palette')}วงล้อสี<input type="color" id="vwColor" value="${cur}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>${window.EyeDropper ? `<button class="btn sm" data-act="vw" data-a="eyedrop">${ic('pipette')}ดูดสี</button>` : ''}<button class="btn sm" data-act="vw" data-a="copyhex">${ic('copy')}คัดลอก</button></div>
+        <div class="cp-note">พิมพ์ได้ เช่น <b>1D4ED8</b>, <b>#F00</b>, <b>rgb(220,38,38)</b>, <b>red</b> หรือ <b>แดง</b></div>`;
+    } else if (kind === 'shape') d.innerHTML = '<div class="m-head">รูปทรง (กด Shift ค้างเพื่อจัดมุม/ทำวงกลม)</div>' + Object.keys(SHAPES).map(k => it('shape', k, SHAPES[k][1], SHAPES[k][0], '', VWC.shape === k)).join('') + '<div class="m-sep"></div>' + rng('shape');
+    else if (kind === 'eraser') d.innerHTML = '<div class="m-head">ยางลบ</div>' + it('eraser', 'stroke', 'eraser', 'ลบทั้งเส้น', 'แตะเส้นไหน เส้นนั้นหายทั้งเส้น', VWC.eraser === 'stroke') + it('eraser', 'partial', 'eraser', 'ลบเฉพาะส่วน', 'ลบเหมือนยางลบจริง', VWC.eraser === 'partial') + '<div class="m-sep"></div>' + rng('eraser') + '<div class="m-sep"></div>' + it('clear', '', 'trash', 'ล้างโน้ตหน้านี้', 'หน้า ' + this.cur);
+    else if (SIZE_RANGE[sizeTool]) { d.classList.add('wide'); d.innerHTML = `<div class="m-head">${esc(INK_TOOLS[sizeTool].t)}</div>` + rng(sizeTool) + pv(sizeTool); }
     else d.innerHTML = `<div class="m-head">การเขียน</div>
       ${it('penonly', '', 'penTip', 'เขียนด้วยปากกาเท่านั้น', 'ใช้นิ้วเลื่อนหน้า กันฝ่ามือโดนจอ (iPad + Apple Pencil)', VWC.penOnly)}
       ${it('snap', '', 'ruler', 'เส้นตรงตามขอบไม้บรรทัด', 'เขียนชิดขอบไม้บรรทัดแล้วเส้นตรงเอง', VWC.snap)}
@@ -4826,17 +5190,62 @@ const Viewer = {
     const r = (btn || $('#vwTools')).getBoundingClientRect();
     const w = d.offsetWidth;
     d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
-    d.style.top = Math.min(r.bottom + 6, innerHeight - d.offsetHeight - 8) + 'px';
+    const bn = $('#bottomNav'), pad = bn && bn.offsetHeight ? innerHeight - bn.getBoundingClientRect().top + 8 : 8;
+    const top = Math.max(8, Math.min(r.bottom + 6, innerHeight - d.offsetHeight - pad));
+    d.style.top = top + 'px'; d.style.maxHeight = (innerHeight - top - pad) + 'px';
+    this.paintPreviews();
+    const hex = $('#cpHex');
+    if (hex) {
+      const inp = $('#cpIn');
+      inp.addEventListener('input', () => { const c = parseColor(inp.value); hex.classList.toggle('bad', !!inp.value.trim() && !c); if (c) $('#cpBig').style.setProperty('--c', c); });
+      inp.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); this.closePop(); } });
+      hex.addEventListener('submit', ev => { ev.preventDefault(); const c = parseColor(inp.value); if (!c) { hex.classList.add('bad'); toast('รหัสสีไม่ถูกต้อง — ลองแบบ 1D4ED8 หรือ #F00', 'err'); return; } this.setColor(c, true); });
+      if (matchMedia('(pointer: fine)').matches) setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+  },
+  /** วาดตัวอย่างเส้นในหน้าต่างตั้งค่า (ชนิดปากกา / ขนาด / สี) */
+  paintPreviews() {
+    document.querySelectorAll('#vwPop canvas[data-pv]').forEach(cv => {
+      const dpr = 2, w = cv.clientWidth || 92, h = cv.clientHeight || 30;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+      let [t, k] = cv.dataset.pv.split(':'); k = k || VWC.penType;
+      if (t === 'text') { ctx.fillStyle = vwColor('text'); ctx.font = `${Math.min(H * .7, vwSize('text') * dpr * 1.1)}px ${TEXT_FONT}`; ctx.textBaseline = 'middle'; ctx.fillText('ตัวอย่าง ข้อความ Aa 123', 10 * dpr, H / 2); return; }
+      const pts = []; const N = 48;
+      for (let i = 0; i <= N; i++) { const q = i / N; pts.push([.06 + .88 * q, (H / 2 + Math.sin(q * Math.PI * 2.1) * H * .26) / W, Math.round((.3 + .65 * Math.sin(q * Math.PI)) * 100) / 100]); }
+      const m = t === 'pen' ? PEN_TYPES[k].m : 1, px = Math.min(H * .55, vwSize(t) * m * dpr * (w < 120 ? .9 : 1.15));
+      const st = { t: t === 'shape' ? 'pen' : t, k, c: vwColor(t), w: px / W, p: t === 'pen' && k !== 'fine' && k !== 'felt' ? pts : pts.map(q => [q[0], q[1]]) };
+      drawStroke(ctx, st, W);
+    });
+  },
+  setColor(c, close) {
+    const t = VWC.tool; if (!INK_TOOLS[t].colors || !c) return;
+    VWC.color[t] = c;
+    if (!INK_TOOLS[t].colors.includes(c)) VWC.recent = [c].concat(VWC.recent.filter(x => x !== c)).slice(0, 18);
+    saveVWC(); this.updateBar();
+    if (close) { this.closePop(); toast('ใช้สี ' + c.toUpperCase() + ' แล้ว', 'ok'); }
+  },
+  onRange(el) {
+    const t = el.dataset.t, v = Number(el.value);
+    VWC.sizeX[t] = v; saveVWC();
+    const o = $('#vwRangeOut'); if (o) o.textContent = fmtPx(v);
+    this.paintPreviews();
+    clearTimeout(this.rngT); this.rngT = setTimeout(() => { if (VWC.tool === t) this.updateBar(); }, 200);
   },
   closePop() { const p = $('#vwPop'); if (p) p.remove(); },
   async cmd(a, b, el) {
-    if (a !== 'more' && a !== 'tool') this.closePop();
+    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop'].includes(a)) this.closePop();
     const f = this.file() || {};
     switch (a) {
       case 'back': go('leg', f.leg || 'civil', f.subjectId || ''); break;
       case 'tool': if ($('#vwPop') && VWC.tool === b) { this.closePop(); break; } this.setTool(b); break;
-      case 'color': VWC.color[VWC.tool] = b; saveVWC(); this.updateBar(); break;
-      case 'size': VWC.size[VWC.tool] = Number(b); saveVWC(); this.updateBar(); break;
+      case 'color': this.setColor(b); break;
+      case 'colorpop': if ($('#vwPop') && $('#cpHex')) this.closePop(); else this.pop('color', el); break;
+      case 'sizepop': if ($('#vwPop') && $('#vwRange') && !$('.pt-list')) this.closePop(); else this.pop('size', el); break;
+      case 'size': VWC.size[VWC.tool] = Number(b); delete VWC.sizeX[VWC.tool]; saveVWC(); this.updateBar(); break;
+      case 'pentype': VWC.penType = PEN_TYPES[b] ? b : 'ball'; VWC.tool = 'pen'; saveVWC(); this.applyClasses(); this.updateBar(); this.pop('pen'); break;
+      case 'eyedrop': try { const r = await new window.EyeDropper().open(); this.setColor(parseColor(r.sRGBHex), true); } catch (e) { /* ยกเลิก */ } break;
+      case 'copyhex': { const c = vwColor(VWC.tool).toUpperCase(); try { await navigator.clipboard.writeText(c); toast('คัดลอก ' + c + ' แล้ว', 'ok'); } catch (e) { toast(c); } break; }
       case 'shape': VWC.shape = b; VWC.tool = 'shape'; saveVWC(); this.applyClasses(); this.updateBar(); break;
       case 'eraser': VWC.eraser = b; VWC.tool = 'eraser'; saveVWC(); this.applyClasses(); this.updateBar(); toast(b === 'partial' ? 'ยางลบ: ลบเฉพาะส่วน' : 'ยางลบ: ลบทั้งเส้น'); break;
       case 'ruler': this.toggleRuler(); break;
@@ -4847,7 +5256,7 @@ const Viewer = {
       case 'zfit': this.setZoom(1); break;
       case 'page': this.goPage(b); break;
       case 'bookmark': this.toggleBookmark(); this.updateBar(); break;
-      case 'side': VWC.side = !VWC.side; saveVWC(); this.applyClasses(); this.updateBar(); setTimeout(() => this.relayout(), 30); break;
+      case 'side': if (this.narrow()) this.sideMob = !this.sideMob; else { VWC.side = !VWC.side; saveVWC(); } this.applyClasses(); this.updateBar(); setTimeout(() => this.relayout(), 30); break;
       case 'zen': setZen(!document.body.classList.contains('zen')); this.setTopbarH(); this.updateBar(); break;
       case 'more': if ($('#vwPop')) this.closePop(); else this.pop('more', el); break;
       case 'penonly': VWC.penOnly = !VWC.penOnly; saveVWC(); this.applyClasses(); toast(VWC.penOnly ? 'เขียนด้วยปากกาเท่านั้น — ใช้นิ้วเลื่อนหน้า' : 'เขียนด้วยนิ้วได้แล้ว'); break;
@@ -4886,13 +5295,17 @@ const Viewer = {
     const tool = Object.keys(INK_TOOLS).find(x => INK_TOOLS[x].key === k);
     if (tool) { this.setTool(tool); return true; }
     if (k === 'r') { this.toggleRuler(); return true; }
-    if (k === '+' || k === '=') { this.setZoom(this.zoom + .15); return true; }
-    if (k === '-' || k === '_') { this.setZoom(this.zoom - .15); return true; }
-    if (k === '0') { this.setZoom(1); return true; }
-    if (/^[1-6]$/.test(k) && INK_TOOLS[VWC.tool].colors) { const c = INK_TOOLS[VWC.tool].colors[Number(k) - 1]; if (c) { VWC.color[VWC.tool] = c; saveVWC(); this.updateBar(); } return true; }
+    if (k === 'c' && INK_TOOLS[VWC.tool].colors && VWC.tool !== 'laser') { if ($('#cpHex')) this.closePop(); else this.pop('color'); return true; }
+    if ((k === '[' || k === ']') && SIZE_RANGE[VWC.tool]) { const R = SIZE_RANGE[VWC.tool]; VWC.sizeX[VWC.tool] = Math.max(R[0], Math.min(R[1], Math.round((vwSize(VWC.tool) * (k === ']' ? 1.15 : 1 / 1.15)) * 10) / 10)); saveVWC(); this.updateBar(); toast('ขนาด ' + fmtPx(vwSize(VWC.tool))); return true; }
+    if (k === 'enter' && this.rulerOn && VWC.ruler.mode === 'write') { this.rulerFeed(e.shiftKey ? -1 : 1); return true; }
+    if (k === '+' || k === '=') { this.setZoom(this.zoom + .15, null, true); return true; }
+    if (k === '-' || k === '_') { this.setZoom(this.zoom - .15, null, true); return true; }
+    if (k === '0') { this.setZoom(1, null, true); return true; }
+    if (/^[1-6]$/.test(k) && INK_TOOLS[VWC.tool].colors) { const c = INK_TOOLS[VWC.tool].colors[Number(k) - 1]; if (c) this.setColor(c); return true; }
     if (k === 'arrowright' && this.pages.length > 1) { this.goPage(this.cur + 1); return true; }
     if (k === 'arrowleft' && this.pages.length > 1) { this.goPage(this.cur - 1); return true; }
     if (k === 'escape' && $('#vwPop')) { this.closePop(); return true; }
+    if (k === 'escape' && this.rulerOn) { this.toggleRuler(false); return true; }
     return false;
   }
 };
@@ -4910,16 +5323,17 @@ VIEWS.file = id => {
         <div class="vw-grp" id="vwNav"></div>
       </div>
       <div class="vw-row vw-tools" id="vwTools"></div>
+      <div class="vw-prog" id="vwProg" title="ความคืบหน้าการอ่าน"><i></i></div>
     </div>
     <div class="vw-body">
       <div class="vw-stage" id="vwStage"></div>
-      <aside class="vw-side no-print ${VWC.side ? '' : 'hidden'}" id="vwSide"></aside>
+      <aside class="vw-side no-print ${Viewer.sideOn() ? '' : 'hidden'}" id="vwSide"></aside>
     </div>
   </div>`;
 };
 
 // อุปกรณ์อินพุตของตัวอ่านไฟล์ (ใช้ pointer events: เมาส์ นิ้ว และปากกา)
-document.addEventListener('pointerdown', e => { if (S.route.name === 'file') { if (!e.target.closest('#vwPop') && !e.target.closest('[data-a="more"]') && !e.target.closest('[data-a="tool"]')) Viewer.closePop(); Viewer.onDown(e); } });
+document.addEventListener('pointerdown', e => { if (S.route.name === 'file') { if (!e.target.closest('#vwPop') && !e.target.closest('[data-a="more"],[data-a="tool"],[data-a="colorpop"],[data-a="sizepop"]')) Viewer.closePop(); Viewer.onDown(e); } });
 document.addEventListener('pointermove', e => { if (Viewer.act) Viewer.onMove(e); }, { passive: false });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (Viewer.act) Viewer.onUp(e); }));
 document.addEventListener('keydown', e => { if (Viewer.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); } });
@@ -4943,12 +5357,54 @@ document.addEventListener('touchend', e => {
   const ok = Date.now() - twoTap.t < 300; twoTap = null;
   if (ok && S.route.name === 'file' && Viewer.undo.length) { Viewer.doUndo(false); toast('เลิกทำ'); }
 }, { passive: true });
+// จีบนิ้ว (สองนิ้ว) = ย่อ/ขยาย และเลื่อนหน้า · ใช้ได้ทุกเครื่องมือ (ปากกา/นิ้ว/เลื่อน)
+let pinch = null;
+const tMid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+const tDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+document.addEventListener('touchstart', e => {
+  if (S.route.name !== 'file' || !e.target.closest || !e.target.closest('#vwStage')) return;
+  if (e.touches.length === 2) { pinch = { d0: tDist(e.touches), c0: tMid(e.touches), on: false }; e.preventDefault(); }
+  else if (e.touches.length > 2 && pinch) { if (pinch.on) Viewer.zoomEnd(); pinch = null; }
+}, { passive: false });
+document.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length < 2) return;
+  e.preventDefault();
+  const d = tDist(e.touches), c = tMid(e.touches);
+  if (!pinch.on) {
+    if (Math.abs(d - pinch.d0) < 10 && Math.hypot(c[0] - pinch.c0[0], c[1] - pinch.c0[1]) < 10) return;
+    if (Viewer.act && Viewer.act.pid != null && VWC.penOnly) return; // กำลังเขียนด้วยปากกา: ฝ่ามือ/นิ้วที่วางไว้ไม่ทำให้ซูม
+    twoTap = null;
+    if (!Viewer.zoomBegin(pinch.c0[0], pinch.c0[1])) { pinch = null; return; }
+    pinch.on = true;
+  }
+  Viewer.zoomPreview(d / pinch.d0, c[0], c[1]);
+}, { passive: false });
+['touchend', 'touchcancel'].forEach(t => document.addEventListener(t, e => {
+  if (!pinch || e.touches.length >= 2) return;
+  if (pinch.on) Viewer.zoomEnd();
+  pinch = null;
+}, { passive: true }));
+// Safari (Mac trackpad / iPad): กันหน้าเว็บทั้งหน้าซูม แล้วซูมเฉพาะเอกสาร
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => {
+  if (S.route.name !== 'file' || !e.target.closest || !e.target.closest('#vw')) return;
+  e.preventDefault();
+  if (pinch) return; // จอสัมผัสใช้ touch events ด้านบน
+  if (t === 'gesturestart') Viewer.zoomBegin(e.clientX, e.clientY);
+  else if (t === 'gesturechange') Viewer.zoomPreview(e.scale);
+  else Viewer.zoomEnd();
+}, { passive: false }));
+// Ctrl + ล้อเมาส์ / จีบนิ้วบนทัชแพด (Chrome/Edge) = ซูมตรงตำแหน่งเคอร์เซอร์
+let wheelZoomT = 0;
 document.addEventListener('wheel', e => {
   if (S.route.name !== 'file' || !(e.ctrlKey || e.metaKey) || !e.target.closest('#vwStage')) return;
-  e.preventDefault(); Viewer.setZoom(Viewer.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
+  e.preventDefault();
+  if (!Viewer.zs && !Viewer.zoomBegin(e.clientX, e.clientY)) return;
+  const dy = Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 30 : e.deltaY));
+  Viewer.zoomPreview(Viewer.zs.s * Math.exp(-dy * .0045));
+  clearTimeout(wheelZoomT); wheelZoomT = setTimeout(() => Viewer.zoomEnd(), 220);
 }, { passive: false });
 let vwResizeT = 0;
-addEventListener('resize', () => { if (S.route.name !== 'file') return; clearTimeout(vwResizeT); vwResizeT = setTimeout(() => { Viewer.setTopbarH(); Viewer.relayout(); }, 200); });
+addEventListener('resize', () => { if (S.route.name !== 'file') return; clearTimeout(vwResizeT); vwResizeT = setTimeout(() => { Viewer.setTopbarH(); Viewer.applyClasses(); Viewer.relayout(); Viewer.updateBar(); }, 200); });
 addEventListener('pagehide', () => Viewer.flushSave());
 document.addEventListener('visibilitychange', () => { if (document.hidden) Viewer.flushSave(); });
 
@@ -5225,13 +5681,15 @@ document.addEventListener('change', e => {
   if (el.id === 'studyImport' && el.files[0]) { importStudyData(el.files[0]); el.value = ''; }
   if (el.id === 'tmSubj') { Timer.st.subjectId = el.value; Timer.save(); }
   if (el.id === 'vwPage') { Viewer.goPage(el.value); el.blur(); }
-  if (el.id === 'vwColor') { VWC.color[VWC.tool] = el.value; saveVWC(); Viewer.updateBar(); }
+  if (el.id === 'vwColor') Viewer.setColor(parseColor(el.value), true);
   if (el.id === 'tmAuto') { Timer.st.auto = el.checked; Timer.save(); }
   if (el.id === 'tmLong') { Timer.st.longEvery = el.checked; Timer.save(); renderTimerMenu(); }
 });
 
 document.addEventListener('input', e => {
   if (e.target.id === 'sumNote' || e.target.id === 'vwNote') { Notes.set(e.target.dataset.id, e.target.value); return; }
+  if (e.target.id === 'vwRange') { Viewer.onRange(e.target); return; }
+  if (e.target.id === 'vwColor') { const b = $('#cpBig'); if (b) b.style.setProperty('--c', e.target.value); const i = $('#cpIn'); if (i) i.value = e.target.value.replace('#', '').toUpperCase(); return; }
   if (e.target.id === 'smExtra') SM.extra = e.target.value;
   else if (e.target.id === 'slQ') { SL.q = e.target.value; renderSummaryList(); }
   else if (e.target.id === 'palQ') { PAL.idx = 0; renderPalette(); }
