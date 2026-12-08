@@ -30,6 +30,7 @@ jobs:
           SHORT_SHA="${GITHUB_SHA::7}"
           sed "s/const STATIC_VERSION = '\([^'+]*\)[^']*';/const STATIC_VERSION = '\1+${SHORT_SHA}';/" index.html > _site/index.html
           grep -q "const STATIC_VERSION = '[^']*+${SHORT_SHA}';" _site/index.html
+          cp -r sw.js manifest.webmanifest icons _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
