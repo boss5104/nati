@@ -11,8 +11,8 @@
  * และตั้ง Script Property ACCESS_KEY เป็นรหัสลับ (กันคนอื่นที่รู้ URL เข้าถึงข้อมูล)
  */
 
-const APP_VERSION = '1.3.0';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
-const API_VERSION = 1;            // เพิ่มเลขเฉพาะเมื่อเปลี่ยนรูปแบบ API ที่หน้าเว็บเรียกใช้
+const APP_VERSION = '1.4.0';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
+const API_VERSION = 2;            // 2 = เพิ่ม getFile (เปิดอ่าน/จดบนไฟล์) และ news (ประกาศออนไลน์)
 // ที่อยู่หน้าเว็บ — เปลี่ยนได้ด้วย Script Property WEB_URL
 const WEB_URL_DEFAULT = 'https://boss5104.github.io/nati/';
 
@@ -21,6 +21,11 @@ const ANTHROPIC_VERSION = '2026-10-21';
 const MAX_INLINE_PDF_BYTES = 15 * 1024 * 1024; // PDF ที่ใหญ่กว่านี้จะส่งเป็นข้อความแทน
 const MAX_REQUEST_BYTES = 28 * 1024 * 1024;     // เผื่อจากเพดาน 32MB ของ API
 const MAX_CELL_CHARS = 45000;                   // เพดานเซลล์ของ Sheet คือ 50,000
+const MAX_VIEW_BYTES = 40 * 1024 * 1024;        // ไฟล์ที่ส่งให้หน้าเว็บเปิดอ่านได้ (ใหญ่กว่านี้ให้เปิดใน Drive)
+// หน้าเว็บที่ใช้หาประกาศ (เปลี่ยนได้ด้วย Script Property NEWS_URLS คั่นด้วยจุลภาค)
+const NEWS_URLS_DEFAULT = ['https://www.thethaibar.or.th/thaibarweb/', 'https://www.thethaibar.or.th/'];
+const NEWS_QUERIES = ['เนติบัณฑิตยสภา สอบ', 'สำนักอบรมศึกษากฎหมาย เนติบัณฑิตยสภา', 'เนติบัณฑิต ประกาศ ผลสอบ'];
+const NEWS_CACHE_SEC = 3 * 3600;
 
 const SCHEMA = {
   Config: ['key', 'value'],
@@ -125,6 +130,8 @@ function rpc(action, args) {
     summarize: summarize_,
     saveSummary: saveSummary_,
     getSummary: getSummary_,
+    getFile: getFile_,
+    news: news_,
     getScriptUrl: function () { return ScriptApp.getService().getUrl(); }
   };
   try {
@@ -541,6 +548,107 @@ function getSummary_(args) {
   }
   s.hasContent = true;
   return s;
+}
+
+// ==================================================================
+// เปิดไฟล์คำบรรยายในหน้าเว็บ (อ่าน + จดโน้ตบนไฟล์)
+// ==================================================================
+
+/** args: { id } → { fileName, mimeType, size, base64 } */
+function getFile_(args) {
+  const f = readTable_('Files').filter(function (r) { return r.id === args.id; })[0];
+  if (!f || !f.driveId) throw new Error('ไม่พบไฟล์นี้ใน Google Drive');
+  const file = DriveApp.getFileById(f.driveId);
+  if (file.getSize() > MAX_VIEW_BYTES) {
+    const e = new Error('ไฟล์ใหญ่เกินกว่าจะเปิดในหน้าเว็บ — เปิดใน Google Drive แทน');
+    e.code = 'TOO_BIG';
+    throw e;
+  }
+  const blob = file.getBlob();
+  return { fileName: f.fileName || file.getName(), mimeType: blob.getContentType() || f.mimeType, size: file.getSize(), base64: Utilities.base64Encode(blob.getBytes()) };
+}
+
+// ==================================================================
+// ประกาศ / ข่าวการสอบจากออนไลน์ (เว็บไซต์เนติบัณฑิตยสภา + Google News)
+// ==================================================================
+
+const NEWS_EXAM = /สอบ|ผลการ|ประกาศผล|เลขที่นั่ง|ห้องสอบ|สมัคร|ขาด|ตารางสอบ|เนติบัณฑิต/;
+const NEWS_DOC = /เอกสาร|แบบฟอร์ม|ใบสมัคร|คำร้อง|ใบรับรอง|ระเบียบ|ค่าธรรมเนียม|ขึ้นทะเบียน|หลักฐาน|ดาวน์โหลด/;
+const NEWS_KEEP = /ประกาศ|สอบ|ตาราง|ผล|สมัคร|เอกสาร|ระเบียบ|กำหนดการ|อบรม|ภาค|สมัยที่|คำบรรยาย|แบบฟอร์ม/;
+
+function newsCat_(t) { return NEWS_DOC.test(t) ? 'doc' : (/สอบ|ผลการ|ประกาศผล|เลขที่นั่ง|ห้องสอบ|ตารางสอบ/.test(t) ? 'exam' : 'general'); }
+function stripTags_(s) {
+  return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+}
+function absUrl_(href, base) {
+  if (/^https?:\/\//i.test(href)) return href;
+  const m = base.match(/^(https?:\/\/[^/]+)(\/.*)?$/i);
+  if (!m) return href;
+  if (href.charAt(0) === '/') return m[1] + href;
+  return base.replace(/[^/]*$/, '') + href;
+}
+
+/** args: { q, force } */
+function news_(args) {
+  const q = String(args.q || '').trim().slice(0, 100);
+  const cache = CacheService.getScriptCache();
+  const key = 'news:' + Utilities.base64EncodeWebSafe(Utilities.newBlob(q).getBytes()).slice(0, 200);
+  if (!args.force) {
+    const hit = cache.get(key);
+    if (hit) return JSON.parse(hit);
+  }
+  const props = PropertiesService.getScriptProperties();
+  const sites = (props.getProperty('NEWS_URLS') || NEWS_URLS_DEFAULT.join(',')).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  const queries = q ? [q + ' เนติบัณฑิต', q] : NEWS_QUERIES;
+  const reqs = queries.map(function (x) {
+    return { url: 'https://news.google.com/rss/search?q=' + encodeURIComponent(x) + '&hl=th&gl=TH&ceid=TH:th', muteHttpExceptions: true };
+  }).concat(sites.map(function (u) { return { url: u, muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NatiStudy/1.0)' } }; }));
+  let res = [];
+  const errors = [];
+  try { res = UrlFetchApp.fetchAll(reqs); } catch (e) { errors.push(String(e.message || e)); }
+  const items = [], seen = {};
+  const add = function (it) {
+    const k = it.title.replace(/\s+/g, '').slice(0, 80);
+    if (!it.title || seen[k]) return;
+    seen[k] = 1;
+    it.cat = newsCat_(it.title);
+    items.push(it);
+  };
+  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+  res.forEach(function (r, i) {
+    const code = r.getResponseCode();
+    if (code !== 200) { errors.push(reqs[i].url.replace(/\?.*$/, '') + ' → HTTP ' + code); return; }
+    const text = r.getContentText('UTF-8');
+    if (i < queries.length) {
+      try {
+        const ch = XmlService.parse(text).getRootElement().getChild('channel');
+        ch.getChildren('item').slice(0, 25).forEach(function (el) {
+          const src = el.getChild('source');
+          let title = stripTags_(el.getChildText('title'));
+          const source = src ? src.getText() : '';
+          if (source && title.slice(-source.length - 3) === ' - ' + source) title = title.slice(0, -source.length - 3);
+          const ts = Date.parse(el.getChildText('pubDate')) || 0;
+          if (!q && !NEWS_EXAM.test(title) && !/เนติ/.test(title)) return;
+          add({ title: title, link: el.getChildText('link'), source: source || 'Google News', ts: ts, from: 'news' });
+        });
+      } catch (e) { errors.push('อ่าน RSS ไม่ได้: ' + e.message); }
+    } else {
+      const base = reqs[i].url;
+      const re = /<a\s[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+      let m, n = 0;
+      while ((m = re.exec(text)) && n < 40) {
+        const t = stripTags_(m[2]);
+        if (t.length < 10 || t.length > 220 || !NEWS_KEEP.test(t)) continue;
+        if (terms.length && !terms.some(function (w) { return t.indexOf(w) >= 0; })) continue;
+        add({ title: t, link: absUrl_(m[1], base), source: 'เนติบัณฑิตยสภา', ts: 0, from: 'thaibar' });
+        n++;
+      }
+    }
+  });
+  items.sort(function (a, b) { return (a.from === 'thaibar' ? 0 : 1) - (b.from === 'thaibar' ? 0 : 1) || b.ts - a.ts; });
+  const out = { items: items.slice(0, 80), fetchedAt: Date.now(), q: q, errors: errors };
+  try { cache.put(key, JSON.stringify(out), NEWS_CACHE_SEC); } catch (e) { /* ใหญ่เกินแคช ข้ามไป */ }
+  return out;
 }
 
 // ==================================================================

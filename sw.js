@@ -2,11 +2,11 @@
  * - หน้าเว็บ: ดึงจากเครือข่ายก่อนเสมอ (ได้เวอร์ชันล่าสุดทันที) ถ้าออฟไลน์จึงใช้สำเนาล่าสุด
  * - ไลบรารี/ฟอนต์จาก CDN: ใช้สำเนาในเครื่องก่อน (URL มีเลขเวอร์ชันอยู่แล้ว) → เปิดเร็วขึ้นมาก
  * - คำขอไปยัง Apps Script (Google Sheet) ไม่ผ่านแคช */
-const CACHE = 'nati-v2';
+const CACHE = 'nati-v3';
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icons/favicon-48.png', 'icons/icon-192.png', 'icons/logo-256.webp'])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
