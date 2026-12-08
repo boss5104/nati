@@ -3,59 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#f5f6fb">
+<meta name="description" content="คลังคำบรรยายและสรุปเนติบัณฑิต 4 ขา พร้อมการ์ดทบทวน จับเวลาอ่าน และส่งออกไป GoodNotes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="สรุปเนติ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("nati.theme"));if(t==="light"||t==="dark"||t==="sepia")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>สรุปเนติบัณฑิต</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
- * Design tokens — โทน "ห้องสมุดกฎหมาย": กรมท่า + ทอง บนพื้นงาช้าง
+ * Design tokens — โทน "ห้องสมุดกฎหมายยุคใหม่": คราม-ม่วง + ทอง
  * ===================================================================== */
 :root{
   color-scheme:light;
-  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f2efe8; --surface-3:#e8e3d8;
-  --border:#e6e1d6; --border-strong:#d3cbba; --text:#161c2a; --muted:#666b78; --faint:#9a9da7;
-  --primary:#1d3260; --primary-ink:#ffffff; --primary-soft:#e8ecf5;
-  --gold:#a47c3b; --gold-soft:#f5ecda; --gold-line:#dcc59b;
-  --ok:#1d7a4e; --ok-soft:#e2f2e9; --warn:#946008; --warn-soft:#fbf0d6; --err:#b0322a; --err-soft:#fae4e1;
-  --civil:#2a5aa6; --criminal:#a23a3a; --civpro:#22765a; --crimpro:#6a4b9e;
-  --side-bg:#111a2c; --side-bg-2:#1a2540; --side-text:#cfd5e1; --side-muted:#7f899d; --side-line:rgba(255,255,255,.07); --side-accent:#e2c58f;
-  --glass:rgba(246,244,239,.82); --scrim:rgba(10,15,26,.52);
-  --shadow-sm:0 1px 2px rgba(22,28,42,.06);
-  --shadow:0 1px 2px rgba(22,28,42,.04),0 8px 24px -10px rgba(22,28,42,.14);
-  --shadow-lg:0 28px 70px -16px rgba(22,28,42,.34);
+  --bg:#f5f6fb; --surface:#ffffff; --surface-2:#f0f2f8; --surface-3:#e5e8f2;
+  --border:#e4e7f0; --border-strong:#cdd2e1; --text:#141a2e; --muted:#5f6680; --faint:#99a0b6;
+  --primary:#3245b8; --primary-ink:#ffffff; --primary-soft:#e9ecfb;
+  --accent:#7b5cf0; --accent-soft:#f0ebff;
+  --gold:#b07d2e; --gold-soft:#fbf1de; --gold-line:#e5c88f;
+  --ok:#17845a; --ok-soft:#e0f5ea; --warn:#a2640a; --warn-soft:#fdf1d8; --err:#c0362c; --err-soft:#fde5e2;
+  --civil:#2f66d0; --criminal:#c8463d; --civpro:#13866a; --crimpro:#7651c9;
+  --side-bg:#0d1130; --side-bg-2:#1a1f52; --side-text:#d3d8ee; --side-muted:#8189b0; --side-line:rgba(255,255,255,.07); --side-accent:#f0cf8c;
+  --glass:rgba(245,246,251,.78); --scrim:rgba(10,14,32,.5);
+  --shadow-sm:0 1px 2px rgba(20,26,46,.06);
+  --shadow:0 1px 2px rgba(20,26,46,.04),0 10px 28px -12px rgba(30,40,90,.18);
+  --shadow-lg:0 30px 80px -20px rgba(30,40,90,.35);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme]){
     color-scheme:dark;
-    --bg:#0b0f18; --surface:#121826; --surface-2:#182031; --surface-3:#212a3f;
-    --border:#232c41; --border-strong:#334058; --text:#e9eaef; --muted:#979eae; --faint:#687086;
-    --primary:#d4b67e; --primary-ink:#18130a; --primary-soft:#2a2516;
-    --gold:#d4b67e; --gold-soft:#2a2516; --gold-line:#5e4d2d;
-    --ok:#5fcf95; --ok-soft:#12301f; --warn:#e6b65c; --warn-soft:#342a10; --err:#f08a80; --err-soft:#3a1a17;
-    --civil:#7ba8ec; --criminal:#ec8b81; --civpro:#62c7a0; --crimpro:#b69ce6;
-    --side-bg:#080c14; --side-bg-2:#121a2a; --side-text:#cdd3df; --side-muted:#727c90; --side-line:rgba(255,255,255,.06); --side-accent:#e2c58f;
-    --glass:rgba(11,15,24,.8); --scrim:rgba(0,0,0,.64);
+    --bg:#0a0d1a; --surface:#121629; --surface-2:#181d35; --surface-3:#222846;
+    --border:#242a47; --border-strong:#353d63; --text:#eceefa; --muted:#9aa1bf; --faint:#6a7194;
+    --primary:#9aa8ff; --primary-ink:#0b0f24; --primary-soft:#1d2350;
+    --accent:#b39dff; --accent-soft:#261d4a;
+    --gold:#e3c07e; --gold-soft:#2c2516; --gold-line:#64512c;
+    --ok:#5fd69b; --ok-soft:#10301f; --warn:#f0be63; --warn-soft:#352a10; --err:#ff8f86; --err-soft:#3d1a18;
+    --civil:#7fb0ff; --criminal:#ff8d84; --civpro:#5fd3a7; --crimpro:#bca2ff;
+    --side-bg:#070915; --side-bg-2:#11153a; --side-text:#cfd4ea; --side-muted:#727a9e; --side-line:rgba(255,255,255,.06); --side-accent:#e9cb8f;
+    --glass:rgba(10,13,26,.76); --scrim:rgba(0,0,0,.64);
     --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(0,0,0,.6);
-    --shadow-lg:0 28px 70px -16px rgba(0,0,0,.8);
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.65);
+    --shadow-lg:0 30px 80px -18px rgba(0,0,0,.85);
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0b0f18; --surface:#121826; --surface-2:#182031; --surface-3:#212a3f;
-  --border:#232c41; --border-strong:#334058; --text:#e9eaef; --muted:#979eae; --faint:#687086;
-  --primary:#d4b67e; --primary-ink:#18130a; --primary-soft:#2a2516;
-  --gold:#d4b67e; --gold-soft:#2a2516; --gold-line:#5e4d2d;
-  --ok:#5fcf95; --ok-soft:#12301f; --warn:#e6b65c; --warn-soft:#342a10; --err:#f08a80; --err-soft:#3a1a17;
-  --civil:#7ba8ec; --criminal:#ec8b81; --civpro:#62c7a0; --crimpro:#b69ce6;
-  --side-bg:#080c14; --side-bg-2:#121a2a; --side-text:#cdd3df; --side-muted:#727c90; --side-line:rgba(255,255,255,.06); --side-accent:#e2c58f;
-  --glass:rgba(11,15,24,.8); --scrim:rgba(0,0,0,.64);
+  --bg:#0a0d1a; --surface:#121629; --surface-2:#181d35; --surface-3:#222846;
+  --border:#242a47; --border-strong:#353d63; --text:#eceefa; --muted:#9aa1bf; --faint:#6a7194;
+  --primary:#9aa8ff; --primary-ink:#0b0f24; --primary-soft:#1d2350;
+  --accent:#b39dff; --accent-soft:#261d4a;
+  --gold:#e3c07e; --gold-soft:#2c2516; --gold-line:#64512c;
+  --ok:#5fd69b; --ok-soft:#10301f; --warn:#f0be63; --warn-soft:#352a10; --err:#ff8f86; --err-soft:#3d1a18;
+  --civil:#7fb0ff; --criminal:#ff8d84; --civpro:#5fd3a7; --crimpro:#bca2ff;
+  --side-bg:#070915; --side-bg-2:#11153a; --side-text:#cfd4ea; --side-muted:#727a9e; --side-line:rgba(255,255,255,.06); --side-accent:#e9cb8f;
+  --glass:rgba(10,13,26,.76); --scrim:rgba(0,0,0,.64);
   --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(0,0,0,.6);
-  --shadow-lg:0 28px 70px -16px rgba(0,0,0,.8);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.65);
+  --shadow-lg:0 30px 80px -18px rgba(0,0,0,.85);
 }
 /* ถนอมสายตา: โทนกระดาษอุ่น ลดแสงสีฟ้า คอนทราสต์นุ่ม */
 :root[data-theme="sepia"]{
@@ -63,6 +75,7 @@
   --bg:#f0e7d5; --surface:#f9f3e5; --surface-2:#efe5d0; --surface-3:#e4d8bd;
   --border:#ddcfb2; --border-strong:#c8b793; --text:#3a3124; --muted:#7a6b56; --faint:#a39579;
   --primary:#6e4a1d; --primary-ink:#fbf5e8; --primary-soft:#ecdcbc;
+  --accent:#9a5b2c; --accent-soft:#f0dcc4;
   --gold:#9a6b28; --gold-soft:#efe0c0; --gold-line:#cfb27c;
   --ok:#3f7a3a; --ok-soft:#e1ebcb; --warn:#a0560e; --warn-soft:#f3dfb8; --err:#a8392a; --err-soft:#f1d8cb;
   --civil:#3a6aa0; --criminal:#a8442f; --civpro:#3f7a55; --crimpro:#7a5598;
@@ -73,12 +86,16 @@
   --shadow-lg:0 28px 70px -16px rgba(60,44,16,.4);
 }
 :root{
-  --radius:16px; --radius-sm:11px;
-  --ring:0 0 0 3px color-mix(in srgb,var(--gold) 38%,transparent);
+  --radius:18px; --radius-sm:12px;
+  --ring:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent);
+  --grad-brand:linear-gradient(135deg,var(--primary),var(--accent));
   --font:'IBM Plex Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --font-display:'Noto Serif Thai','IBM Plex Sans Thai',Georgia,serif;
+  --font-display:'Anuphan','IBM Plex Sans Thai',system-ui,sans-serif;
+  --font-serif:'Noto Serif Thai','IBM Plex Sans Thai',Georgia,serif;
   --side-w:280px; --content-w:1240px;
   --reader-size:17px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
 }
 
 /* =====================================================================
@@ -103,8 +120,8 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
  * App shell
  * ===================================================================== */
 .app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
-.shell{min-width:0;background:radial-gradient(1100px 380px at 85% -140px,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
-.topline{position:fixed;left:0;right:0;top:0;height:2px;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:40% 100%;background-repeat:no-repeat}
+.shell{min-width:0;background:radial-gradient(900px 420px at 90% -160px,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(800px 360px at 10% -180px,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+.topline{position:fixed;left:0;right:0;top:0;height:3px;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,var(--accent),var(--gold),transparent);background-size:40% 100%;background-repeat:no-repeat}
 .topline.on{opacity:1;animation:slide 1.1s linear infinite}
 @keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
 @keyframes pulse{50%{opacity:.35}}
@@ -112,7 +129,7 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 /* ---------- sidebar ---------- */
 .sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--side-bg-2),var(--side-bg) 220px);color:var(--side-text);border-right:1px solid var(--side-line);z-index:50}
 .side-brand{display:flex;align-items:center;gap:12px;padding:22px 22px 18px;color:#fff;text-decoration:none!important;border-bottom:1px solid var(--side-line)}
-.logo{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:#1b1406;background:linear-gradient(145deg,#f1dcae,#c39a55 55%,#9d7533);box-shadow:0 6px 16px -6px rgba(195,154,85,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+.logo{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;color:#1b1406;background:linear-gradient(145deg,#f7e3b5,#d4a55a 55%,#a77a35);box-shadow:0 8px 20px -6px rgba(212,165,90,.75),inset 0 1px 0 rgba(255,255,255,.55)}
 .logo svg{width:21px;height:21px}
 .side-brand .name{display:block;font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:.005em;line-height:1.25;color:#fff}
 .side-brand small{display:block;font-size:11.5px;color:var(--side-muted);letter-spacing:.04em;margin-top:2px}
@@ -120,7 +137,8 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 .side-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14)}
 .nav-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;margin:1px 0;border:0;border-radius:10px;background:none;color:var(--side-text);cursor:pointer;text-align:left;font-weight:500;font-size:14.5px;text-decoration:none!important;transition:background .15s,color .15s}
 .nav-item svg.ic{width:18px;height:18px;opacity:.85}
-.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(2px)}
+.nav-item{transition:background .15s,color .15s,transform .2s var(--ease-out)}
 .nav-item.active{background:linear-gradient(90deg,color-mix(in srgb,var(--side-accent) 18%,transparent),color-mix(in srgb,var(--side-accent) 6%,transparent));color:var(--side-accent)}
 .nav-item.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--side-accent)}
 .nav-item.active svg.ic{opacity:1}
@@ -201,10 +219,10 @@ main{max-width:var(--content-w);margin:0 auto;padding:30px 40px 110px;min-width:
  * Typography
  * ===================================================================== */
 h1,h2,h3{color:var(--text)}
-h1{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.005em;margin:0 0 6px;line-height:1.3}
+h1{font-family:var(--font-display);font-size:31px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;line-height:1.3}
 h2{font-family:var(--font-display);font-size:20px;font-weight:600;margin:34px 0 14px;line-height:1.35}
 h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--gold);margin-bottom:8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--accent);margin-bottom:8px}
 .eyebrow .leg-dot{margin:0}
 .sub-title{color:var(--muted);margin:0 0 22px}
 .lead{font-size:16px;color:var(--muted);margin:0}
@@ -217,16 +235,16 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .section-head{display:flex;align-items:baseline;gap:12px;margin:36px 0 14px}
 .section-head h2{margin:0}
 .section-head .muted{font-size:13px}
-.ornament{display:block;width:44px;height:2px;margin:12px 0 0;background:linear-gradient(90deg,var(--gold),transparent);border-radius:2px}
+.ornament{display:block;width:44px;height:3px;margin:12px 0 0;background:var(--grad-brand);border-radius:3px}
 
 /* =====================================================================
  * Components
  * ===================================================================== */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:box-shadow .2s,border-color .2s}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:box-shadow .25s,border-color .25s,transform .25s var(--ease-out)}
 .card-head{display:flex;align-items:center;gap:10px;margin:-2px 0 10px}
 .card-head h3{margin:0;font-size:15px}
 .card-head .hint{margin-left:auto;font-size:12.5px;color:var(--muted)}
-.card-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);flex:none}
+.card-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary-soft),var(--accent-soft));color:var(--primary);flex:none}
 .card-ic svg.ic{width:17px;height:17px}
 .grid{display:grid;gap:16px}
 .grid > *{min-width:0}
@@ -240,10 +258,10 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .btn svg.ic{width:17px;height:17px}
 .btn:hover{background:var(--surface-2);border-color:var(--border-strong)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 86%,#fff),var(--primary));border-color:var(--primary);color:var(--primary-ink);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 16px -8px color-mix(in srgb,var(--primary) 80%,transparent)}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.gold{background:linear-gradient(180deg,#e7cd95,#c49a55);border-color:#b88d48;color:#1b1406;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 6px 16px -8px rgba(164,124,59,.8)}
-.btn.gold:hover{filter:brightness(1.05)}
+.btn.primary{background:var(--grad-brand);border-color:transparent;color:var(--primary-ink);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 20px -10px color-mix(in srgb,var(--accent) 90%,transparent)}
+.btn.primary:hover{filter:brightness(1.08) saturate(1.05);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 12px 26px -10px color-mix(in srgb,var(--accent) 90%,transparent);transform:translateY(-1px)}
+.btn.gold{background:linear-gradient(180deg,#f5dda6,#d4a55a);border-color:#c39448;color:#1b1406;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 8px 20px -8px rgba(212,165,90,.85)}
+.btn.gold:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .btn.ghost{background:transparent;box-shadow:none;border-color:transparent}
 .btn.ghost:hover{background:var(--surface-2);border-color:var(--border)}
 .btn.danger{color:var(--err)}
@@ -272,7 +290,8 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .badge svg.ic{width:13px;height:13px}
 
 .progress{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
-.progress i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 70%,#7dd3fc));transition:width .8s var(--ease-out);animation:growX .9s var(--ease-out) both;transform-origin:left}
+@keyframes growX{from{transform:scaleX(0)}}
 .ring-wrap{position:relative;display:inline-grid;place-items:center;flex:none}
 .ring-wrap .ring-label{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
 .ring-wrap .ring-label b{display:block;font-family:var(--font-display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -281,25 +300,32 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .leg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none}
 
 /* hero */
-.hero{position:relative;display:flex;align-items:center;gap:32px;padding:32px 34px;border-radius:22px;overflow:hidden;color:#eef1f7;background:radial-gradient(600px 260px at 100% 0,rgba(226,197,143,.22),transparent 70%),linear-gradient(135deg,#17233d,#0f182b 60%,#0c1322);border:1px solid rgba(226,197,143,.18);box-shadow:var(--shadow-lg)}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;gap:32px;padding:34px 36px;border-radius:26px;overflow:hidden;color:#eef1fb;background:linear-gradient(135deg,#1a2470 0%,#2c2a8f 48%,#5b34b0 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px -28px rgba(59,52,176,.7)}
+.hero .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;z-index:-1;animation:float 14s ease-in-out infinite alternate;pointer-events:none}
+.hero .blob.b1{width:320px;height:320px;right:-80px;top:-120px;background:#f0c56f}
+.hero .blob.b2{width:260px;height:260px;left:30%;bottom:-160px;background:#38bdf8;opacity:.35;animation-duration:18s}
+.hero .blob.b3{width:200px;height:200px;left:-60px;top:-80px;background:#c084fc;opacity:.4;animation-duration:22s}
+@keyframes float{to{transform:translate(30px,24px) scale(1.12)}}
+.hero .grid-bg{position:absolute;inset:0;z-index:-1;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at 70% 30%,#000,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000,transparent 70%)}
 :root[data-theme="sepia"] .hero{background:radial-gradient(600px 260px at 100% 0,rgba(233,202,142,.25),transparent 70%),linear-gradient(135deg,#4a3c2a,#3a2f22 60%,#2f261b)}
 .hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(226,197,143,.14);box-shadow:0 0 0 40px rgba(226,197,143,.03),0 0 0 80px rgba(226,197,143,.02);pointer-events:none}
-.hero .eyebrow{color:#e2c58f}
-.hero h1{color:#fff;font-size:32px}
-.hero .lead{color:rgba(238,241,247,.72);max-width:560px}
+.hero .eyebrow{color:#f6d896}
+.hero h1{color:#fff;font-size:34px;letter-spacing:-.015em}
+.hero h1 .hl-text{background:linear-gradient(90deg,#ffe6a8,#f6c36b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{color:rgba(238,241,251,.78);max-width:580px}
 .hero-main{flex:1;min-width:0;position:relative;z-index:1}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.hero .btn:not(.gold){background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:none}
-.hero .btn:not(.gold):hover{background:rgba(255,255,255,.13)}
+.hero .btn:not(.gold){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero .btn:not(.gold):hover{background:rgba(255,255,255,.18)}
 .hero .ring-wrap .ring-label b{color:#fff}
 .hero .ring-wrap .ring-label small{color:rgba(238,241,247,.6)}
 .hero-ring{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:rgba(238,241,247,.7)}
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
-.stat{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);text-decoration:none!important;color:inherit;transition:border-color .15s,box-shadow .2s,transform .2s}
-a.stat:hover,.stat[data-act]:hover{border-color:var(--gold-line);box-shadow:var(--shadow);transform:translateY(-1px);cursor:pointer}
-.stat-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);flex:none}
+.stat{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);text-decoration:none!important;color:inherit;transition:border-color .15s,box-shadow .25s,transform .25s var(--ease-out)}
+a.stat:hover,.stat[data-act]:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border));box-shadow:var(--shadow);transform:translateY(-2px);cursor:pointer}
+.stat-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary-soft),var(--accent-soft));color:var(--primary);flex:none}
 .stat-ic svg.ic{width:20px;height:20px}
 .stat-label{font-size:12.5px;color:var(--muted);font-weight:500}
 .stat-value{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
@@ -310,7 +336,9 @@ a.stat:hover,.stat[data-act]:hover{border-color:var(--gold-line);box-shadow:var(
 /* leg cards */
 .leg-card{--c:var(--primary);position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);color:inherit;text-decoration:none!important;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
 .leg-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent))}
-.leg-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--c) 35%,var(--border))}
+.leg-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--c) 35%,var(--border))}
+.leg-card::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%);pointer-events:none;transition:transform .4s var(--ease-out)}
+.leg-card:hover::after{transform:scale(1.4)}
 .lc-head{display:flex;align-items:center;gap:10px}
 .lc-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
 .lc-head .badge{margin-left:auto}
@@ -458,7 +486,8 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 .reader-bar{position:sticky;top:65px;z-index:20;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;margin:-10px 0 14px;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
 .reader{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:28px;align-items:start}
 .paper{padding:44px 52px 52px;border-radius:20px}
-.paper h1.doc-title{font-size:30px;margin-bottom:12px}
+.paper h1.doc-title{font-family:var(--font-serif);font-size:30px;margin-bottom:12px}
+.md h1,.md h2{font-family:var(--font-serif)}
 .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .sources{font-size:13px;color:var(--muted);padding:12px 14px;border-radius:12px;background:var(--surface-2);margin:14px 0 4px}
 .doc-rule{height:1px;margin:26px 0;background:linear-gradient(90deg,var(--gold-line),var(--border) 40%,transparent)}
@@ -530,12 +559,12 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 .pal-empty{padding:36px;text-align:center;color:var(--muted)}
 
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:460px}
-#toast > div{display:flex;align-items:center;gap:10px;background:#141b2b;color:#f2f3f6;padding:11px 16px 11px 12px;border-radius:14px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);animation:toastIn .22s cubic-bezier(.2,.9,.3,1.2)}
+#toast > div{display:flex;align-items:center;gap:10px;background:#151a36;color:#f2f3f6;padding:11px 16px 11px 12px;border-radius:14px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);animation:toastIn .22s cubic-bezier(.2,.9,.3,1.2)}
 #toast > div .t-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.08);flex:none}
 #toast > div .t-ic svg.ic{width:15px;height:15px}
 #toast > div.ok .t-ic{background:rgba(95,207,149,.18);color:#7fdcaa}
 #toast > div.err .t-ic{background:rgba(240,138,128,.18);color:#f5a198}
-#toast > div:not(.ok):not(.err) .t-ic{color:#e2c58f}
+#toast > div:not(.ok):not(.err) .t-ic{color:#f0cf8c}
 @keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
 
 .to-top{position:fixed;right:24px;bottom:24px;z-index:60;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--border);background:var(--surface);color:var(--text);box-shadow:var(--shadow);cursor:pointer;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
@@ -547,6 +576,214 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 ::-webkit-scrollbar-track{background:transparent}
 
 /* =====================================================================
+ * v2: แอนิเมชันเปลี่ยนหน้า
+ * ===================================================================== */
+.view-enter > *{animation:rise .5s var(--ease-out) both}
+.view-enter > *:nth-child(2){animation-delay:.04s}
+.view-enter > *:nth-child(3){animation-delay:.08s}
+.view-enter > *:nth-child(4){animation-delay:.12s}
+.view-enter > *:nth-child(5){animation-delay:.16s}
+.view-enter > *:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.grid.c4 > *{animation:rise .55s var(--ease-out) both}
+.grid.c4 > *:nth-child(2){animation-delay:.06s}
+.grid.c4 > *:nth-child(3){animation-delay:.12s}
+.grid.c4 > *:nth-child(4){animation-delay:.18s}
+.grad-text{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero chips */
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hc{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:99px;font-size:13px;font-weight:500;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;transition:background .15s,transform .2s var(--ease-out)}
+.hc:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.hc .e{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:13px}
+.hc b{font-weight:700;font-variant-numeric:tabular-nums}
+.hero-ring .goal{display:flex;align-items:center;gap:8px;margin-top:4px}
+
+/* tip of the day */
+.tip{position:relative;display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin-top:16px;border-radius:var(--radius);background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 70%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border))}
+.tip .t-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--grad-brand);color:#fff;flex:none;box-shadow:0 8px 18px -8px var(--accent)}
+.tip .t-ic svg.ic{width:18px;height:18px}
+.tip b{display:block;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:2px}
+.tip p{margin:0;font-size:14.5px}
+
+/* today plan */
+.today{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.today .t-main{flex:1;min-width:220px}
+.today .t-name{font-family:var(--font-display);font-size:20px;font-weight:700;margin:2px 0}
+
+/* heatmap */
+.heat-wrap{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.heat-wrap::-webkit-scrollbar{display:none}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;width:max-content}
+.heat i{width:13px;height:13px;border-radius:3.5px;background:var(--surface-3)}
+.heat i[data-l="1"]{background:color-mix(in srgb,var(--accent) 28%,var(--surface-3))}
+.heat i[data-l="2"]{background:color-mix(in srgb,var(--accent) 52%,var(--surface-3))}
+.heat i[data-l="3"]{background:color-mix(in srgb,var(--accent) 76%,var(--surface-3))}
+.heat i[data-l="4"]{background:var(--accent)}
+.heat i.today{outline:2px solid var(--gold);outline-offset:1px}
+.heat i.future{visibility:hidden}
+.heat-legend{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-top:8px}
+.heat-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.mini-stats div{padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.mini-stats b{display:block;font-family:var(--font-display);font-size:20px;font-variant-numeric:tabular-nums}
+.mini-stats div > span{font-size:12px;color:var(--muted)}
+.week-bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:4px}
+.week-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.week-bars i{display:block;width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--grad-brand);min-height:3px;transform-origin:bottom;animation:growY .8s var(--ease-out) both}
+.week-bars .today-bar{color:var(--text);font-weight:600}
+@keyframes growY{from{transform:scaleY(0)}}
+
+/* focus timer */
+.timer-wrap{position:relative}
+.timer-pill{display:none;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:var(--radius-sm);background:var(--grad-brand);color:#fff;font-weight:700;font-variant-numeric:tabular-nums;border:0;cursor:pointer;box-shadow:0 8px 20px -10px var(--accent)}
+.timer-pill.on{display:inline-flex}
+.timer-pill.brk{background:linear-gradient(135deg,#0f9f6e,#22c1a0)}
+.timer-pill.paused{opacity:.75}
+.timer-wrap.running #btnTimer{display:none}
+.tm-panel{min-width:320px;padding:16px}
+.tm-face{position:relative;display:grid;place-items:center;margin:4px auto 12px;width:180px;height:180px}
+.tm-face .ring-wrap .ring-label b{font-size:34px}
+.tm-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
+.tm-modes button{padding:6px 2px;white-space:nowrap;justify-content:center;border-radius:99px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500}
+.tm-modes button.active{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 40%,transparent);color:var(--primary);font-weight:600}
+.tm-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.tm-panel select{width:100%}
+.menu .tm-modes button,.menu .tm-row .btn{display:inline-flex;width:auto;text-align:center}
+.menu .tm-row .btn{border:1px solid var(--border);background:var(--surface);padding:9px 17px;border-radius:var(--radius-sm);align-items:center;justify-content:center}
+.menu .tm-row .btn.icon{padding:0;width:40px;height:40px}
+.menu .tm-row .btn.primary{background:var(--grad-brand);border-color:transparent;color:#fff}
+.tm-note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+
+/* seg control */
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted)}
+.seg button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);font-weight:600}
+
+/* flashcards */
+.fc-stage{perspective:1400px;max-width:760px;margin:0 auto}
+.fc{position:relative;min-height:340px;transform-style:preserve-3d;transition:transform .6s var(--spring);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:24px;padding:30px 32px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);overflow:auto}
+.fc-front{background:radial-gradient(500px 200px at 100% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),var(--surface)}
+.fc-back{transform:rotateY(180deg)}
+.fc-q{flex:1;display:grid;place-items:center;text-align:center;font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.5;padding:20px 0}
+.fc-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.fc-hint{text-align:center;font-size:12.5px;color:var(--faint)}
+.fc-back .md{font-size:16px;line-height:1.8}
+.fc-back .fc-bq{font-weight:600;color:var(--muted);font-size:14px;margin-bottom:6px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:760px;margin:18px auto 0}
+.rate button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:14px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s,border-color .15s}
+.rate button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.rate button small{font-weight:500;color:var(--muted);font-size:12px}
+.rate button kbd{margin-top:4px}
+.rate .r0{color:var(--err)} .rate .r0:hover{border-color:var(--err)}
+.rate .r1{color:var(--warn)} .rate .r1:hover{border-color:var(--warn)}
+.rate .r2{color:var(--ok)} .rate .r2:hover{border-color:var(--ok)}
+.rate .r3{color:var(--primary)} .rate .r3:hover{border-color:var(--primary)}
+.fc-progress{max-width:760px;margin:0 auto 16px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.fc-progress .progress{flex:1}
+.deck-row{display:flex;align-items:center;gap:12px;padding:12px 10px;margin:0 -10px;border-radius:12px}
+.deck-row+.deck-row{border-top:1px solid var(--border)}
+.deck-row .grow{flex:1;min-width:0}
+.big-num{font-family:var(--font-display);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+
+/* reader: side column, notes, highlights */
+.reader-side{position:sticky;top:130px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin}
+.reader-side .toc{position:static;max-height:none;overflow:visible}
+.side-card{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.side-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+.side-card h4 svg.ic{width:14px;height:14px}
+.side-card textarea{min-height:120px;font-size:13.5px;background:var(--surface-2);border-color:transparent}
+.hl-list a{display:block;font-size:12.5px;padding:6px 8px;border-radius:8px;color:var(--text);text-decoration:none!important;border-left:3px solid var(--c);margin-bottom:4px;background:color-mix(in srgb,var(--c) 10%,transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.hl-y{background:#fde68a99} mark.hl-g{background:#a7f3d099} mark.hl-p{background:#fbcfe8b3} mark.hl-b{background:#bfdbfeb3}
+:root[data-theme="dark"] mark.hl-y{background:#a1620755} :root[data-theme="dark"] mark.hl-g{background:#04785755} :root[data-theme="dark"] mark.hl-p{background:#9d174d55} :root[data-theme="dark"] mark.hl-b{background:#1d4ed855}
+mark.find{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.md .speaking{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:8px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 10%,transparent);transition:background .3s}
+.sel-tb{position:fixed;z-index:90;display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:#151a36;color:#fff;box-shadow:0 16px 40px -10px rgba(0,0,0,.5);animation:popIn .14s ease-out}
+.sel-tb button{border:0;background:none;color:#fff;cursor:pointer;border-radius:9px;padding:6px 9px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.sel-tb button:hover{background:rgba(255,255,255,.12)}
+.sel-tb .sw{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.sel-tb .sep{width:1px;height:20px;background:rgba(255,255,255,.15);margin:0 2px}
+.sel-tb svg.ic{width:15px;height:15px}
+.menu-anchor{position:relative;display:inline-flex}
+.menu-anchor .menu{top:40px}
+.tts-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:500;margin-bottom:14px}
+.tts-bar .spacer{flex:1}
+
+/* zen (focus reading) */
+body.zen .sidebar,body.zen .topbar,body.zen .legbar,body.zen .bottom-nav,body.zen #verBanner{display:none!important}
+body.zen .app{grid-template-columns:minmax(0,1fr)}
+body.zen main{max-width:900px;padding-top:20px}
+body.zen .reader{grid-template-columns:1fr}
+body.zen .reader-side{display:none}
+body.zen .reader-bar{top:0}
+body.zen .paper{box-shadow:none;border-color:transparent;background:transparent}
+.zen-exit{display:none}
+body.zen .zen-exit{display:inline-flex}
+
+/* GoodNotes export pages (สร้างนอกจอแล้วแปลงเป็นภาพ) */
+.gn-stage{position:fixed;left:-20000px;top:0;z-index:-1;pointer-events:none}
+.gn-page{position:relative;width:794px;height:1123px;background:#fff;color:#111827;font-family:var(--font);overflow:hidden;display:flex;flex-direction:column;padding:46px 50px 40px}
+.gn-page.letter{height:1027px;width:816px}
+.gn-page.cream{background:#fbf7ee}
+.gn-head{display:flex;align-items:center;gap:8px;font-size:11px;color:#6b7280;padding-bottom:10px;border-bottom:1.5px solid #c9a35b;margin-bottom:16px;flex:none}
+.gn-head .dot{width:8px;height:8px;border-radius:50%}
+.gn-head .r{margin-left:auto}
+.gn-body{flex:1;min-height:0;display:flex;gap:18px}
+.gn-main{flex:1;min-width:0;overflow:hidden}
+.gn-main.md{font-size:14px;line-height:1.75;color:#111827}
+.gn-main.md h1{font-size:22px;margin:0 0 10px} .gn-main.md h2{font-size:17px;margin:14px 0 8px;scroll-margin:0} .gn-main.md h3{font-size:15px;margin:12px 0 6px;color:#3245b8}
+.gn-main.md table{display:table;font-size:12px;width:100%} .gn-main.md th{background:#f3f4f6}
+.gn-main.md blockquote{background:#fbf1de;border-left-color:#b07d2e}
+.gn-main.md p,.gn-main.md li{orphans:2}
+.gn-notes{width:200px;flex:none;border-left:1.5px solid #c9a35b;padding-left:12px;display:flex;flex-direction:column;overflow:hidden}
+.gn-notes .lbl{font-size:10px;letter-spacing:.12em;color:#b07d2e;font-weight:700;margin-bottom:2px}
+.gn-notes i{display:block;flex:none;height:28px;border-bottom:1px solid #d9dde5}
+.gn-lines{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.gn-lines i{display:block;flex:none;height:30px;border-bottom:1px solid #d9dde5}
+.gn-foot{display:flex;justify-content:space-between;font-size:10.5px;color:#9ca3af;padding-top:10px;flex:none}
+.gn-title-block{margin-bottom:12px}
+.gn-title-block .eb{font-size:12px;color:#7b5cf0;font-weight:600}
+.gn-title-block h1{font-family:var(--font-serif);font-size:26px;margin:4px 0 6px;line-height:1.35}
+.gn-title-block .m{font-size:11.5px;color:#6b7280}
+.gn-qa{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}
+.gn-qa .q{font-weight:700;margin-bottom:4px}
+.gn-qa .a{font-size:13px;color:#374151;border-top:1px dashed #d1d5db;padding-top:6px}
+.opt-grid{display:grid;gap:14px;margin:16px 0 6px}
+.opt-grid .lbl{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.gn-preview{display:flex;gap:10px;justify-content:center;margin:8px 0 4px}
+.gn-preview .pg{width:86px;height:118px;border-radius:6px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow-sm);padding:9px;display:flex;gap:5px}
+.gn-preview .pg .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.gn-preview .pg .tx i{height:3px;border-radius:2px;background:#cfd4e0}
+.gn-preview .pg .nt{width:26px;border-left:1px solid #c9a35b;display:flex;flex-direction:column;gap:6px;padding-left:3px}
+.gn-preview .pg .nt i{height:1px;background:#d9dde5}
+.gn-step{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:6px 0}
+.gn-step b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:12px;flex:none}
+
+/* bottom nav (มือถือ) */
+.bottom-nav{display:none}
+@media (max-width: 860px){
+  .bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border:1px solid var(--border);box-shadow:var(--shadow-lg)}
+  .bottom-nav a,.bottom-nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;border-radius:14px;font-size:10.5px;font-weight:500;color:var(--muted);text-decoration:none!important;cursor:pointer}
+  .bottom-nav svg.ic{width:21px;height:21px}
+  .bottom-nav .active{color:var(--primary);background:var(--primary-soft)}
+  .bottom-nav .dotb{position:absolute;top:3px;right:calc(50% - 18px);min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--err);color:#fff;font-size:10px;line-height:16px;font-weight:700}
+  .to-top{bottom:calc(92px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  main{padding-bottom:130px}
+  .rate{gap:6px}
+  .rate button{padding:10px 4px;font-size:14px}
+  .rate button kbd{display:none}
+  .fc{min-height:300px}
+  .fc-face{padding:22px 20px}
+  .fc-q{font-size:20px}
+  .tm-panel{min-width:0;width:calc(100vw - 28px);position:fixed!important;left:14px!important;right:14px!important;top:64px!important}
+}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:300}
+
+/* =====================================================================
  * Responsive
  * ===================================================================== */
 @media (min-width: 861px){ .only-mobile{display:none!important} }
@@ -556,6 +793,7 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
   .search-btn kbd{display:none}
   .reader{grid-template-columns:1fr}
   .toc{display:none}
+  .reader-side{position:static;max-height:none}
 }
 @media (max-width: 1060px){
   .icon-btn .lbl{display:none}
@@ -602,7 +840,10 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 @media print{
-  .sidebar,.topbar,.legbar,.no-print,#toast,.toc,.reader-bar,.to-top,.read-prog,.topline,.palette{display:none!important}
+  .sidebar,.topbar,.legbar,.no-print,#toast,.toc,.reader-bar,.to-top,.read-prog,.topline,.palette,.reader-side,.bottom-nav,.sel-tb,#confetti{display:none!important}
+  mark.hl{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.print-cornell .paper{padding-right:34%!important;position:relative;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:repeating-linear-gradient(180deg,transparent 0 31px,#d9dde5 31px 32px) right top/30% 100% no-repeat}
+  body.print-cornell .paper::after{content:"NOTES";position:absolute;right:0;top:0;width:30%;height:100%;border-left:1.5px solid #c9a35b;font-size:9pt;letter-spacing:.12em;color:#b07d2e;padding-left:8px;box-sizing:border-box}
   .app{display:block}
   .shell{background:none}
   main{padding:0;max-width:none}
@@ -646,6 +887,11 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
         <label for="selTerm">สมัยที่</label>
         <select id="selTerm"></select>
       </div>
+      <div class="timer-wrap" id="timerWrap">
+        <button class="timer-pill" id="timerPill" title="ตัวจับเวลาโฟกัส"><span data-ic="timer"></span><span id="timerText">25:00</span></button>
+        <button class="icon-btn" id="btnTimer" title="จับเวลาอ่านหนังสือ (P)" aria-label="จับเวลาอ่านหนังสือ"><span data-ic="timer"></span><span class="lbl">โฟกัส</span></button>
+        <div class="menu tm-panel hidden" id="timerMenu"></div>
+      </div>
       <div class="theme-wrap">
         <button class="icon-btn" id="btnTheme" title="โหมดการแสดงผล" aria-label="โหมดการแสดงผล"><span data-ic="sun"></span><span class="lbl">โหมด</span></button>
         <div class="menu hidden" id="themeMenu" style="min-width:220px">
@@ -673,6 +919,7 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
   </div>
 </div>
 
+<nav class="bottom-nav no-print" id="bottomNav" aria-label="เมนูลัด"></nav>
 <div id="modal" class="modal hidden"><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
 <div id="palette" class="palette hidden" role="dialog" aria-modal="true" aria-label="ค้นหา">
   <div class="pal-box">
@@ -684,10 +931,6 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 <button class="to-top no-print" id="toTop" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน" data-ic="arrowUp"></button>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
 <script>
 'use strict';
 
@@ -696,13 +939,24 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '1.4.0';
+const STATIC_VERSION = '2.0.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
 const PING_MS = 30000;
 // Apps Script รับข้อมูลได้ราว 50 MB ต่อครั้ง และไฟล์ที่ส่งเป็น base64 จะใหญ่ขึ้น ~33%
 const MAX_UPLOAD_BYTES = 35 * 1024 * 1024;
+
+// ไลบรารีภายนอก: โหลดเมื่อจำเป็นเท่านั้น (หน้าแรกจึงเปิดได้เร็ว)
+const LIBS = {
+  pdf: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  mammoth: 'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
+  marked: 'https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js',
+  purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js',
+  h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+};
+const PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
 const LEGS = [
   { id: 'civil', name: 'ขาแพ่ง', full: 'กฎหมายแพ่งและพาณิชย์', color: 'var(--civil)' },
@@ -840,6 +1094,22 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 };
+
+const _libs = {};
+/** โหลดสคริปต์ครั้งเดียว แล้วใช้ซ้ำ */
+function loadLib(k) {
+  if (_libs[k]) return _libs[k];
+  _libs[k] = new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = LIBS[k]; el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => { delete _libs[k]; el.remove(); reject(new Error('โหลดไลบรารีไม่สำเร็จ (ตรวจการเชื่อมต่ออินเทอร์เน็ต)')); };
+    document.head.appendChild(el);
+  });
+  return _libs[k];
+}
+const ensureMd = () => Promise.all([loadLib('marked'), loadLib('purify')]);
+const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 300)))(fn);
 
 function toast(msg, kind) {
   const el = document.createElement('div');
@@ -988,7 +1258,8 @@ const S = {
   sync: { status: 'syncing', detail: '' },
   activity: '',
   bootForceToken: null,
-  summaryContent: {}
+  summaryContent: {},
+  find: ''
 };
 
 function saveCache() {
@@ -1001,16 +1272,39 @@ function loadCache() {
   return true;
 }
 
+/* แคชผลคำนวณระหว่างการวาดหน้า — ล้างทุกครั้งที่ข้อมูลเปลี่ยน */
+const MEMO = { prog: new Map(), bySubj: null, subs: null };
+function invalidate() { MEMO.prog.clear(); MEMO.bySubj = null; MEMO.subs = null; }
 function subjects(leg) {
-  return live(S.subjects).filter(s => !leg || s.leg === leg).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'th'));
+  if (!MEMO.subs) MEMO.subs = {};
+  const k = leg || '*';
+  if (MEMO.subs[k]) return MEMO.subs[k];
+  return (MEMO.subs[k] = live(S.subjects).filter(s => !leg || s.leg === leg).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'th')));
 }
 const subj = id => S.subjects.find(s => s.id === id);
 const inSel = f => Number(f.term) === Number(S.sel.term) && Number(f.year) === Number(S.sel.year);
-function filesOf(subjectId, all) { return live(S.files).filter(f => f.subjectId === subjectId && (all || inSel(f))).sort((a, b) => (a.lectureNo || 99) - (b.lectureNo || 99)); }
+const byLecture = (a, b) => (a.lectureNo || 99) - (b.lectureNo || 99);
+function filesOf(subjectId, all) {
+  if (all) return live(S.files).filter(f => f.subjectId === subjectId).sort(byLecture);
+  if (!MEMO.bySubj) {
+    const m = new Map();
+    live(S.files).forEach(f => { if (!inSel(f)) return; if (!m.has(f.subjectId)) m.set(f.subjectId, []); m.get(f.subjectId).push(f); });
+    m.forEach(a => a.sort(byLecture));
+    MEMO.bySubj = m;
+  }
+  return (MEMO.bySubj.get(subjectId) || []).slice();
+}
 function summariesOf(subjectId) { return live(S.summaries).filter(s => (!subjectId || s.subjectId === subjectId) && inSel(s)).sort((a, b) => b.createdAt - a.createdAt); }
 
 /** ความคืบหน้าของวิชา: ครั้งที่อัปโหลดแล้ว / ครั้งที่ควรมี */
 function progress(s) {
+  const hit = MEMO.prog.get(s.id);
+  if (hit && hit.lectures === s.lectures) return hit.p;
+  const p = calcProgress(s);
+  MEMO.prog.set(s.id, { lectures: s.lectures, p });
+  return p;
+}
+function calcProgress(s) {
   const n = Number(s.lectures) || 0;
   const fs = filesOf(s.id);
   const have = new Set(fs.map(f => Number(f.lectureNo)).filter(x => x > 0));
@@ -1066,6 +1360,7 @@ const Sync = {
     const list = S[TABLE_KEY[table]];
     const cur = list.find(r => r.id === rec.id);
     if (cur) Object.assign(cur, rec); else list.push(Object.assign({}, rec));
+    invalidate();
     saveCache();
     if (S.sync.status !== 'syncing') setSync('pending');
     this.schedule(1200);
@@ -1122,6 +1417,7 @@ function applySnapshot(snap) {
     });
     S[key] = list;
   });
+  invalidate();
   render({ soft: true });
 }
 
@@ -1212,12 +1508,12 @@ async function pingNow() {
 /* =====================================================================
  * ดึงข้อความจากไฟล์ + จัดหมวดหมู่อัตโนมัติ
  * ===================================================================== */
-if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-
 async function extractText(file) {
   const name = file.name.toLowerCase();
   if (name.endsWith('.pdf') || file.type === 'application/pdf') {
+    await loadLib('pdf');
     if (!window.pdfjsLib) throw new Error('โหลดตัวอ่าน PDF ไม่สำเร็จ');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     const out = [];
     const pages = Math.min(pdf.numPages, 400);
@@ -1228,6 +1524,7 @@ async function extractText(file) {
     return out.join('\n\n');
   }
   if (name.endsWith('.docx')) {
+    await loadLib('mammoth');
     if (!window.mammoth) throw new Error('โหลดตัวอ่าน Word ไม่สำเร็จ');
     return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
   }
@@ -1337,6 +1634,9 @@ function extractiveSummary(texts, subject, style, extra) {
  * ===================================================================== */
 function go(name, a, b) {
   if (name !== 'exam') EX.edit = '';
+  if (name !== 'summary') { if (TTS.on) TTS.stop(); if (document.body.classList.contains('zen')) document.body.classList.remove('zen'); }
+  if (name !== 'review') REV.active = false;
+  hideSelTb();
   S.route = { name, a: a || '', b: b || '' };
   const hash = '#' + [name, a, b].filter(Boolean).map(encodeURIComponent).join('/');
   if (location.hash !== hash) { try { history.pushState(null, '', hash); } catch (e) { /* ignore */ } }
@@ -1396,7 +1696,25 @@ const ICONS = {
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
   layers: '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
-  exam: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v2h6V3M8 10h.01M11 10h5M8 14h.01M11 14h5M8 18h.01M11 18h3"/>'
+  exam: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v2h6V3M8 10h.01M11 10h5M8 14h.01M11 14h5M8 18h.01M11 18h3"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>',
+  cards: '<rect x="3" y="7" width="14" height="14" rx="2.5"/><path d="M7 3.5h11.5A2.5 2.5 0 0 1 21 6v11.5"/>',
+  tablet: '<rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 18h2"/><path d="m9 11 2 2 4-4"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
+  highlighter: '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
+  note: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v6h6M7 13h10M7 17h6"/>',
+  share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/>',
+  play: '<path d="M7 4.5v15l12.5-7.5Z"/>',
+  pause: '<path d="M8 4.5v15M16 4.5v15"/>',
+  stop: '<rect x="5.5" y="5.5" width="13" height="13" rx="2"/>',
+  skip: '<path d="m5 4.5 10 7.5-10 7.5Z"/><path d="M19 5v14"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
 };
 function ic(name, cls) {
   return `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -1477,23 +1795,771 @@ function applyReaderSize() { document.documentElement.style.setProperty('--reade
 applyReaderSize();
 
 /* =====================================================================
+ * แอนิเมชันเล็ก ๆ: พลุฉลอง / ตัวเลขวิ่ง
+ * ===================================================================== */
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n) {
+  if (reduceMotion()) return;
+  let cv = $('#confetti');
+  if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const colors = ['#f6c36b', '#7b5cf0', '#3245b8', '#38bdf8', '#22c55e', '#f472b6'];
+  const ps = Array.from({ length: n || 140 }, () => ({ x: W / 2 + (Math.random() - .5) * 200, y: H * .32, vx: (Math.random() - .5) * 14, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 5, c: colors[Math.random() * colors.length | 0], a: Math.random() * 6.3, va: (Math.random() - .5) * .35 }));
+  const t0 = performance.now();
+  (function frame(t) {
+    const el = t - t0;
+    ctx.clearRect(0, 0, W, H);
+    ps.forEach(p => {
+      p.vy += .34; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - el / 2000); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore();
+    });
+    if (el < 2000) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+}
+function animateCounts(root) {
+  if (reduceMotion()) return;
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = Number(el.dataset.count) || 0;
+    if (to < 2) return;
+    const t0 = performance.now(), d = 750;
+    const step = t => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  });
+}
+const cnt = n => `<span data-count="${Number(n) || 0}">${(Number(n) || 0).toLocaleString()}</span>`;
+
+/* =====================================================================
+ * สถิติการเรียน: เวลาอ่าน / สตรีค / เป้าหมายรายวัน (เก็บในเครื่อง)
+ * ===================================================================== */
+const DAY = 86400000;
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const startOfDay = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const Study = {
+  d: Object.assign({ days: {}, goal: 60 }, LS.get('nati.study', {}) || {}),
+  save() { LS.set('nati.study', this.d); },
+  day(k) { return this.d.days[k || dayKey()] || { sec: 0, cards: 0, focus: 0, s: {} }; },
+  add(sec, subjectId, extra) {
+    const k = dayKey();
+    const d = this.d.days[k] || (this.d.days[k] = { sec: 0, cards: 0, focus: 0, s: {} });
+    const before = d.sec;
+    sec = Math.max(0, Math.round(sec || 0));
+    d.sec += sec;
+    if (subjectId && sec) d.s[subjectId] = (d.s[subjectId] || 0) + sec;
+    if (extra) Object.keys(extra).forEach(x => { d[x] = (d[x] || 0) + extra[x]; });
+    this.save();
+    const g = (Number(this.d.goal) || 0) * 60;
+    if (g && before < g && d.sec >= g) { confetti(); toast(`ถึงเป้าหมายวันนี้ ${this.d.goal} นาทีแล้ว เก่งมาก! 🎉`, 'ok'); }
+  },
+  minutes(k) { return Math.round(this.day(k).sec / 60); },
+  active(k) { const d = this.day(k); return d.sec >= 60 || d.cards > 0; },
+  streak() {
+    let n = 0; const d = new Date();
+    if (!this.active(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (this.active(dayKey(d)) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  },
+  lastDays(n) {
+    const out = []; const d = new Date(); d.setDate(d.getDate() - n + 1);
+    for (let i = 0; i < n; i++) { const k = dayKey(d); const x = this.day(k); out.push({ k, date: new Date(d), min: Math.round(x.sec / 60), cards: x.cards || 0, focus: x.focus || 0 }); d.setDate(d.getDate() + 1); }
+    return out;
+  },
+  subjectSec(n) {
+    const m = {};
+    this.lastDays(n).forEach(x => { const s = this.day(x.k).s || {}; Object.keys(s).forEach(id => { m[id] = (m[id] || 0) + s[id]; }); });
+    return m;
+  },
+  prune() {
+    const cut = dayKey(new Date(Date.now() - 400 * DAY));
+    Object.keys(this.d.days).forEach(k => { if (k < cut) delete this.d.days[k]; });
+  }
+};
+Study.prune();
+
+// นับเวลาอ่านอัตโนมัติ: ขณะเปิดหน้าอ่านสรุป/ทบทวนการ์ด และมีการเลื่อนหรือแตะภายใน 2 นาที
+const Track = { last: Date.now() };
+['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach(t => addEventListener(t, () => { Track.last = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  if (document.hidden || Timer.counting()) return;
+  if (S.route.name !== 'summary' && S.route.name !== 'review') return;
+  if (Date.now() - Track.last > 120000) return;
+  let sid = '';
+  if (S.route.name === 'summary') { const s = S.summaries.find(x => x.id === S.route.a); sid = s ? s.subjectId : ''; }
+  else { const c = REV.active && REV.queue[REV.idx]; sid = c ? c.subjectId : ''; }
+  Study.add(15, sid);
+}, 15000);
+
+/* =====================================================================
+ * ตัวจับเวลาโฟกัส (Pomodoro)
+ * ===================================================================== */
+const TIMER_MODES = [[25, 5], [50, 10], [15, 3], [90, 15]];
+const Timer = {
+  st: Object.assign({ phase: 'focus', mode: 25, brk: 5, endAt: 0, left: 25 * 60, running: false, subjectId: '', lastTick: 0 }, LS.get('nati.timer', {}) || {}),
+  audio: null,
+  save() { LS.set('nati.timer', this.st); },
+  total() { return (this.st.phase === 'focus' ? this.st.mode : this.st.brk) * 60; },
+  remaining() { return this.st.running ? Math.max(0, Math.round((this.st.endAt - Date.now()) / 1000)) : Math.min(this.st.left, this.total()); },
+  counting() { return this.st.running && this.st.phase === 'focus'; },
+  unlockAudio() {
+    try { if (!this.audio) this.audio = new (window.AudioContext || window.webkitAudioContext)(); if (this.audio.state === 'suspended') this.audio.resume(); } catch (e) { /* ignore */ }
+  },
+  chime() {
+    const a = this.audio; if (!a) return;
+    try {
+      [0, .28, .56].forEach((d, i) => {
+        const o = a.createOscillator(), g = a.createGain();
+        o.type = 'sine'; o.frequency.value = [784, 988, 1175][i];
+        g.gain.setValueAtTime(0, a.currentTime + d); g.gain.linearRampToValueAtTime(.18, a.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .5);
+        o.connect(g); g.connect(a.destination); o.start(a.currentTime + d); o.stop(a.currentTime + d + .55);
+      });
+    } catch (e) { /* ignore */ }
+  },
+  notify(text) {
+    try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('สรุปเนติบัณฑิต', { body: text, icon: 'icons/icon-192.png' }); } catch (e) { /* ignore */ }
+  },
+  start() {
+    this.unlockAudio();
+    if (window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) { /* ignore */ } }
+    const left = this.remaining() || this.total();
+    Object.assign(this.st, { running: true, endAt: Date.now() + left * 1000, lastTick: Date.now() });
+    this.save(); this.ui();
+  },
+  /** บันทึกเวลาที่โฟกัสไปแล้วลงสถิติ (นับตามเวลาจริง แม้สลับไปแอปอื่น เช่น GoodNotes) */
+  flush() {
+    if (!this.counting()) return;
+    const to = Math.min(Date.now(), this.st.endAt);
+    const sec = (to - (this.st.lastTick || to)) / 1000;
+    if (sec >= 1) { this.st.lastTick = to; this.save(); Study.add(sec, this.st.subjectId); }
+  },
+  pause() { this.flush(); this.st.left = this.remaining(); this.st.running = false; this.save(); this.ui(); },
+  reset() { this.flush(); Object.assign(this.st, { running: false, phase: 'focus', left: this.st.mode * 60 }); this.save(); this.ui(); },
+  setMode(f, b) { this.flush(); Object.assign(this.st, { mode: f, brk: b, phase: 'focus', running: false, left: f * 60 }); this.save(); this.ui(); },
+  skip() { this.flush(); const toBreak = this.st.phase === 'focus'; Object.assign(this.st, { phase: toBreak ? 'brk' : 'focus', running: false }); this.st.left = this.total(); this.save(); this.ui(); },
+  complete() {
+    this.flush();
+    if (this.st.phase === 'focus') {
+      Study.add(0, null, { focus: 1 });
+      this.chime(); this.notify(`ครบ ${this.st.mode} นาทีแล้ว พักสายตา ${this.st.brk} นาที`);
+      toast(`ครบ ${this.st.mode} นาทีแล้ว พักสัก ${this.st.brk} นาทีนะ ☕`, 'ok'); confetti(90);
+      Object.assign(this.st, { phase: 'brk', running: true, endAt: Date.now() + this.st.brk * 60000, lastTick: Date.now() });
+    } else {
+      this.chime(); this.notify('หมดเวลาพักแล้ว กลับมาลุยต่อ');
+      toast('หมดเวลาพักแล้ว พร้อมลุยรอบต่อไป 💪');
+      Object.assign(this.st, { phase: 'focus', running: false, left: this.st.mode * 60 });
+    }
+    this.save(); this.ui();
+    if (S.route.name === 'home') render({ soft: true });
+  },
+  tick() {
+    if (!this.st.running) return;
+    if (this.remaining() <= 0) return this.complete();
+    if (this.counting() && Date.now() - (this.st.lastTick || 0) >= 15000) this.flush();
+    this.ui(true);
+  },
+  ui(light) {
+    const r = this.remaining(), mm = String(Math.floor(r / 60)).padStart(2, '0'), ss = String(r % 60).padStart(2, '0');
+    const pill = $('#timerPill');
+    const on = this.st.running || r !== this.total();
+    pill.classList.toggle('on', on);
+    pill.classList.toggle('brk', this.st.phase === 'brk');
+    pill.classList.toggle('paused', !this.st.running);
+    $('#timerWrap').classList.toggle('running', on);
+    $('#timerText').textContent = `${mm}:${ss}`;
+    pill.title = (this.st.phase === 'focus' ? 'กำลังโฟกัส' : 'ช่วงพัก') + (this.st.running ? '' : ' (หยุดชั่วคราว)');
+    document.title = this.st.running ? `${mm}:${ss} ${this.st.phase === 'focus' ? '● โฟกัส' : '☕ พัก'} · สรุปเนติบัณฑิต` : 'สรุปเนติบัณฑิต';
+    if (!$('#timerMenu').classList.contains('hidden')) renderTimerFace();
+    if (!light && S.route.name === 'home') { const b = $('[data-act="timer-start"]'); if (b) b.innerHTML = `${ic('timer')} ${this.st.running ? 'ดูตัวจับเวลา' : 'เริ่มโฟกัส ' + this.st.mode + ' นาที'}`; }
+  }
+};
+function renderTimerMenu() {
+  const st = Timer.st;
+  const today = Study.day();
+  $('#timerMenu').innerHTML = `<div class="m-head" style="padding-left:0">ตัวจับเวลาโฟกัส · โฟกัส/พัก (นาที)</div>
+    <div class="tm-modes">${TIMER_MODES.map(([f, b]) => `<button data-tm-mode="${f},${b}" class="${st.mode === f && st.brk === b ? 'active' : ''}" title="โฟกัส ${f} นาที · พัก ${b} นาที">${f}/${b}</button>`).join('')}</div>
+    <div class="tm-face" id="tmFace"></div>
+    <select id="tmSubj" title="วิชาที่กำลังอ่าน"><option value="">— วิชาที่อ่าน (ไม่บังคับ) —</option>${LEGS.map(l => `<optgroup label="${l.name}">${subjects(l.id).map(s => `<option value="${s.id}" ${s.id === st.subjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div class="tm-row" id="tmBtns"></div>
+    <div class="tm-note">วันนี้โฟกัสครบ ${today.focus || 0} รอบ · อ่านรวม ${Study.minutes()} นาที<br>สลับไปจดใน GoodNotes ได้ ระบบนับเวลาให้ต่อ</div>`;
+  renderTimerFace();
+}
+function renderTimerFace() {
+  const face = $('#tmFace'), btns = $('#tmBtns'); if (!face || !btns) return;
+  const r = Timer.remaining(), t = Timer.total();
+  const pct = t ? Math.round((t - r) * 100 / t) : 0;
+  const color = Timer.st.phase === 'focus' ? 'var(--accent)' : 'var(--ok)';
+  face.innerHTML = ring(pct, 180, color, 12, Timer.st.phase === 'focus' ? 'โฟกัส' : 'พักผ่อน').replace(/<b[^>]*>\d+%<\/b>/, `<b style="font-size:34px">${String(Math.floor(r / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}</b>`);
+  btns.innerHTML = (Timer.st.running
+    ? `<button class="btn" data-act="timer-pause">${ic('pause')} หยุดชั่วคราว</button>`
+    : `<button class="btn primary" data-act="timer-go">${ic('play')} ${r < t ? 'ทำต่อ' : 'เริ่ม'}</button>`) +
+    `<button class="btn icon" data-act="timer-reset" title="เริ่มใหม่">${ic('refresh')}</button><button class="btn icon" data-act="timer-skip" title="ข้ามไปช่วงถัดไป">${ic('skip')}</button>`;
+}
+function toggleTimerMenu(force) {
+  const m = $('#timerMenu');
+  const open = force != null ? force : m.classList.contains('hidden');
+  ['#themeMenu', '#refreshMenu'].forEach(x => $(x).classList.add('hidden'));
+  m.classList.toggle('hidden', !open);
+  if (open) renderTimerMenu();
+}
+setInterval(() => Timer.tick(), 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) Timer.flush(); else Timer.tick(); });
+
+/* =====================================================================
+ * การ์ดทบทวน (Flashcards) + ทวนซ้ำแบบเว้นระยะ (Spaced Repetition)
+ * ===================================================================== */
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const stripMd = s => String(s || '').replace(/\*\*|__|`/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => (s = String(s || '')).length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + ' …' : s;
+const Cards = {
+  d: LS.get('nati.cards', {}) || {},
+  save() { if (!LS.set('nati.cards', this.d)) toast('พื้นที่เก็บการ์ดในเบราว์เซอร์เต็ม', 'err'); },
+  /** การ์ดของสรุปที่ยังไม่ถูกลบ */
+  list() {
+    const dead = new Set(S.summaries.filter(s => Number(s.deleted)).map(s => s.id));
+    return Object.values(this.d).filter(c => !dead.has(c.sid));
+  },
+  ofSummary(sid) { return this.list().filter(c => c.sid === sid); },
+  isDue(c, now) { return !c.due || c.due <= (now || Date.now()); },
+  due(filterFn) { const now = Date.now(); return this.list().filter(c => this.isDue(c, now) && (!filterFn || filterFn(c))); },
+  /** แยกหัวข้อ ตาราง และคำนิยามตัวหนาในสรุป (Markdown) ออกเป็นการ์ดถาม-ตอบ */
+  gen(md) {
+    if (!window.marked || !md) return [];
+    const out = [], seen = new Set();
+    const push = (f, b) => {
+      f = clip(stripMd(f), 170); b = String(b || '').trim();
+      if (!f || b.length < 12 || seen.has(f) || /^(สารบัญ|หมายเหตุ)$/.test(f)) return;
+      seen.add(f); out.push({ f, b: clip(b, 1100) });
+    };
+    let h2 = '', cur = null, toks;
+    const flush = () => { if (cur && cur.body.length) push(cur.f, cur.body.join('\n\n')); cur = null; };
+    try { toks = marked.lexer(md); } catch (e) { return []; }
+    toks.forEach(t => {
+      if (t.type === 'heading') {
+        if (t.depth <= 3) {
+          flush();
+          const tx = stripMd(t.text);
+          if (t.depth === 1) { h2 = ''; return; }
+          if (t.depth === 2) h2 = tx;
+          cur = { f: t.depth === 3 && h2 ? `${h2} › ${tx}` : tx, body: [] };
+        } else if (cur) cur.body.push(t.raw);
+        return;
+      }
+      if (t.type === 'table' && t.header && t.rows && t.header.length >= 2) {
+        const H = t.header.map(h => stripMd(h.text));
+        t.rows.forEach(r => {
+          const first = stripMd(r[0] && r[0].text);
+          if (first) push(`${H[0] ? H[0] + ': ' : ''}${first}${h2 ? ` (${h2})` : ''}`, r.slice(1).map((c, i) => `**${H[i + 1] || ''}** ${c.text}`).join('\n\n'));
+        });
+        if (t.rows.length > 4) return;
+      }
+      if (t.type === 'list') t.items.forEach(it => {
+        const m = String(it.text).match(/^\*\*([^*]{2,90})\*\*\s*[:：\-–—]?\s*([\s\S]{10,})$/);
+        if (m) push(m[1] + (h2 ? ` (${h2})` : ''), m[2]);
+      });
+      if (cur && t.type !== 'space' && t.type !== 'hr') cur.body.push(t.raw);
+    });
+    flush();
+    return out;
+  },
+  syncFrom(sum, md) {
+    let added = 0;
+    this.gen(md).forEach(x => {
+      const id = 'c' + hashStr(sum.id + '|' + x.f);
+      if (this.d[id]) { this.d[id].b = x.b; return; }
+      this.d[id] = { id, sid: sum.id, subjectId: sum.subjectId, leg: sum.leg, f: x.f, b: x.b, src: 'auto', due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, at: Date.now() };
+      added++;
+    });
+    this.save();
+    return { added, total: this.ofSummary(sum.id).length };
+  },
+  addManual(sum, f, b) {
+    const id = 'm' + hashStr(sum.id + '|' + f + '|' + Date.now());
+    this.d[id] = { id, sid: sum.id, subjectId: sum.subjectId, leg: sum.leg, f, b, src: 'manual', due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, at: Date.now() };
+    this.save();
+  },
+  removeOf(sid) { Object.keys(this.d).forEach(k => { if (this.d[k].sid === sid) delete this.d[k]; }); this.save(); },
+  /** q: 0 = จำไม่ได้, 1 = ยาก, 2 = ดี, 3 = ง่าย */
+  schedule(c, q) {
+    const now = Date.now();
+    let ivl = c.ivl || 0, ease = c.ease || 2.5;
+    if (q === 0) return { ivl: 0, ease: Math.max(1.3, ease - .2), due: now + 10 * 60000 };
+    if (q === 1) { ease = Math.max(1.3, ease - .15); ivl = ivl ? Math.max(1, Math.round(ivl * 1.2)) : 1; }
+    else if (q === 2) ivl = !ivl ? 1 : ivl < 3 ? 3 : Math.round(ivl * ease);
+    else { ease += .15; ivl = !ivl ? 4 : Math.round(ivl * ease * 1.3); }
+    // ถ้าตั้งวันสอบไว้ ให้วนกลับมาทบทวนก่อนวันสอบเสมอ
+    const ex = examInfo();
+    if (ex && ex.days > 1) ivl = Math.min(ivl, ex.days - 1);
+    return { ivl, ease, due: startOfDay(now) + ivl * DAY };
+  },
+  label(c, q) { const r = this.schedule(c, q); return !r.ivl ? '10 นาที' : r.ivl >= 60 ? Math.round(r.ivl / 30) + ' เดือน' : r.ivl + ' วัน'; },
+  rate(id, q) {
+    const c = this.d[id]; if (!c) return;
+    const r = this.schedule(c, q);
+    Object.assign(c, r, { reps: (c.reps || 0) + 1, lapses: (c.lapses || 0) + (q === 0 ? 1 : 0), last: Date.now() });
+    this.save();
+  }
+};
+const dueCount = () => Cards.due().length;
+
+/* =====================================================================
+ * ไฮไลต์ / โน้ตส่วนตัว ในหน้าอ่านสรุป (เก็บในเครื่อง)
+ * ===================================================================== */
+const HL_COLORS = { y: '#fbbf24', g: '#34d399', p: '#f472b6', b: '#60a5fa' };
+const HL = {
+  d: LS.get('nati.hl', {}) || {},
+  save() { LS.set('nati.hl', this.d); },
+  of(sid) { return this.d[sid] || []; },
+  add(sid, t, c) { (this.d[sid] = this.d[sid] || []).push({ t, c, at: Date.now() }); this.save(); },
+  remove(sid, i) { const a = this.of(sid); a.splice(i, 1); if (!a.length) delete this.d[sid]; this.save(); }
+};
+const Notes = {
+  d: LS.get('nati.notes', {}) || {},
+  timer: null,
+  get(sid) { return this.d[sid] || ''; },
+  set(sid, text) { if (text.trim()) this.d[sid] = text; else delete this.d[sid]; clearTimeout(this.timer); this.timer = setTimeout(() => LS.set('nati.notes', this.d), 400); }
+};
+/** ครอบข้อความ needle (ไม่สนช่องว่าง/ขึ้นบรรทัด) ด้วย element จาก mk() — ข้ามหลาย node ได้ */
+function wrapText(root, needle, mk) {
+  if (!root || !needle) return null;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; let full = '', n;
+  while ((n = walker.nextNode())) { nodes.push({ n, start: full.length }); full += n.nodeValue; }
+  let stripped = ''; const map = [];
+  for (let i = 0; i < full.length; i++) if (!/\s/.test(full[i])) { stripped += full[i]; map.push(i); }
+  const nd = String(needle).replace(/\s+/g, '');
+  const p = stripped.indexOf(nd);
+  if (p < 0 || !nd) return null;
+  const pos = map[p], end = map[p + nd.length - 1] + 1;
+  let first = null;
+  nodes.forEach(({ n, start }) => {
+    const len = n.nodeValue.length;
+    const a = Math.max(pos, start) - start, b = Math.min(end, start + len) - start;
+    if (a >= b || !n.nodeValue.slice(a, b).trim()) return;
+    let node = n;
+    if (b < len) node.splitText(b);
+    if (a > 0) node = node.splitText(a);
+    const m = mk();
+    node.parentNode.insertBefore(m, node); m.appendChild(node);
+    if (!first) first = m;
+  });
+  return first;
+}
+function applyHighlights(sid, root) {
+  root = root || $('#sumBody');
+  HL.of(sid).forEach((h, i) => wrapText(root, h.t, () => { const m = document.createElement('mark'); m.className = 'hl hl-' + h.c; m.dataset.hl = i; return m; }));
+}
+
+/* ---------- แถบเครื่องมือเมื่อเลือกข้อความ ---------- */
+const SEL = { text: '', hl: -1 };
+function hideSelTb() { const t = $('#selTb'); if (t) t.remove(); SEL.text = ''; SEL.hl = -1; }
+function showSelTb(rect, html) {
+  let tb = $('#selTb');
+  if (!tb) { tb = document.createElement('div'); tb.id = 'selTb'; tb.className = 'sel-tb no-print'; document.body.appendChild(tb); }
+  tb.innerHTML = html;
+  const w = tb.offsetWidth, h = tb.offsetHeight;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  let top = coarse ? rect.bottom + 12 : rect.top - h - 10;
+  if (top < 70) top = rect.bottom + 10;
+  if (top + h > innerHeight - 10) top = Math.max(70, rect.top - h - 10);
+  tb.style.top = top + 'px';
+  tb.style.left = Math.max(8, Math.min(innerWidth - w - 8, rect.left + rect.width / 2 - w / 2)) + 'px';
+}
+function checkSelection() {
+  if (S.route.name !== 'summary') return;
+  const sel = getSelection();
+  if (!sel.rangeCount || sel.isCollapsed) { if (SEL.hl < 0) hideSelTb(); return; }
+  const body = $('#sumBody'), r = sel.getRangeAt(0);
+  if (!body || !body.contains(r.commonAncestorContainer)) return;
+  const text = sel.toString().replace(/\s+/g, ' ').trim();
+  if (text.length < 2) return;
+  SEL.text = text; SEL.hl = -1;
+  showSelTb(r.getBoundingClientRect(), Object.keys(HL_COLORS).map(c => `<button class="sw" data-act="hl-add" data-a="${c}" style="background:${HL_COLORS[c]}" title="ไฮไลต์"></button>`).join('') +
+    `<span class="sep"></span><button data-act="sel-card">${ic('cards')}ทำการ์ด</button><button data-act="sel-copy">${ic('copy')}คัดลอก</button>`);
+}
+let selTimer = null;
+document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(checkSelection, 220); });
+// ให้กดปุ่มบนแถบเครื่องมือได้โดยไม่ทำให้ข้อความที่เลือกหาย
+document.addEventListener('pointerdown', e => { if (e.target.closest('#selTb')) e.preventDefault(); else if (!e.target.closest('mark.hl')) { SEL.hl = -1; } });
+/** หัวข้อที่อยู่เหนือข้อความที่เลือก ใช้เป็นคำถามของการ์ด */
+function headingBefore(node) {
+  const hs = [...document.querySelectorAll('#sumBody h1, #sumBody h2, #sumBody h3, #sumBody h4')];
+  let best = null;
+  hs.forEach(h => { if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) best = h; });
+  return best ? best.textContent.trim() : '';
+}
+function cardDialog(sid, front, back) {
+  openModal(`<div class="dlg-icon">${ic('cards')}</div><h3>สร้างการ์ดทบทวน</h3><p class="muted small" style="margin:0 0 14px">การ์ดจะเข้าคิวทบทวนแบบเว้นระยะ ยิ่งตอบได้ ยิ่งเว้นนานขึ้น</p>
+    <div class="form-row" style="grid-template-columns:1fr;gap:4px"><label for="cdF">คำถาม / หัวข้อ (ด้านหน้า)</label><input type="text" id="cdF" value="${esc(front)}" placeholder="เช่น นิติกรรมที่เป็นโมฆะ มีกรณีใดบ้าง"></div>
+    <div class="form-row" style="grid-template-columns:1fr;gap:4px"><label for="cdB">คำตอบ (ด้านหลัง)</label><textarea id="cdB" rows="5">${esc(back)}</textarea></div>
+    <div class="modal-actions"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" data-act="card-save" data-id="${esc(sid)}">${ic('save')} บันทึกการ์ด</button></div>`);
+  setTimeout(() => { const f = $('#cdF'); if (f) { f.focus(); f.select(); } }, 40);
+}
+
+/* =====================================================================
+ * อ่านออกเสียง (Text-to-Speech ภาษาไทย)
+ * ===================================================================== */
+const TTS = {
+  on: false, paused: false, idx: 0, blocks: [], rate: Number(LS.get('nati.ttsRate', 1)) || 1,
+  ok: 'speechSynthesis' in window,
+  voice() { const vs = speechSynthesis.getVoices(); return vs.find(v => /^th/i.test(v.lang)) || null; },
+  start() {
+    if (!this.ok) { toast('เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง', 'err'); return; }
+    this.blocks = [...document.querySelectorAll('#sumBody h1, #sumBody h2, #sumBody h3, #sumBody h4, #sumBody p, #sumBody li, #sumBody td, #sumBody th')]
+      .filter(el => !el.querySelector('p, li, td') && el.textContent.trim());
+    if (!this.blocks.length) return;
+    if (!this.voice() && speechSynthesis.getVoices().length) toast('เครื่องนี้ยังไม่มีเสียงภาษาไทย อาจอ่านไม่ถูกต้อง (ตั้งค่าได้ในระบบปฏิบัติการ)');
+    this.on = true; this.paused = false;
+    const vis = this.blocks.findIndex(b => b.getBoundingClientRect().top > 100);
+    this.idx = Math.max(0, vis);
+    speechSynthesis.cancel();
+    this.speak(); this.bar();
+  },
+  speak() {
+    if (!this.on) return;
+    document.querySelectorAll('#sumBody .speaking').forEach(x => x.classList.remove('speaking'));
+    const el = this.blocks[this.idx];
+    if (!el) { this.stop(); toast('อ่านจบแล้ว', 'ok'); return; }
+    el.classList.add('speaking');
+    el.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    const u = new SpeechSynthesisUtterance(el.textContent.replace(/\s+/g, ' ').trim());
+    u.lang = 'th-TH'; u.rate = this.rate;
+    const v = this.voice(); if (v) u.voice = v;
+    u.onend = () => { if (!this.on || this.paused) return; this.idx++; this.speak(); this.bar(); };
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') { this.stop(); toast('อ่านออกเสียงไม่สำเร็จ', 'err'); } };
+    speechSynthesis.speak(u);
+  },
+  toggle() {
+    if (!this.on) return this.start();
+    if (this.paused) { this.paused = false; this.speak(); } else { this.paused = true; speechSynthesis.cancel(); }
+    this.bar();
+  },
+  stop() {
+    this.on = false; this.paused = false;
+    if (this.ok) speechSynthesis.cancel();
+    document.querySelectorAll('#sumBody .speaking').forEach(x => x.classList.remove('speaking'));
+    this.bar();
+  },
+  setRate() { const rs = [0.8, 1, 1.2, 1.5]; this.rate = rs[(rs.indexOf(this.rate) + 1) % rs.length] || 1; LS.set('nati.ttsRate', this.rate); if (this.on && !this.paused) { speechSynthesis.cancel(); this.speak(); } this.bar(); },
+  bar() {
+    const el = $('#ttsBar'); if (!el) return;
+    el.classList.toggle('hidden', !this.on);
+    el.innerHTML = this.on ? `${ic('volume')}<span>${this.paused ? 'หยุดชั่วคราว' : 'กำลังอ่านออกเสียง'} · ${Math.min(this.idx + 1, this.blocks.length)}/${this.blocks.length}</span><span class="spacer"></span>
+      <button class="btn sm" data-act="tts-rate">${this.rate}×</button><button class="btn sm icon" data-act="tts-toggle" title="${this.paused ? 'อ่านต่อ' : 'หยุดชั่วคราว'}">${ic(this.paused ? 'play' : 'pause')}</button><button class="btn sm icon" data-act="tts-stop" title="หยุด">${ic('stop')}</button>` : '';
+    const b = $('[data-act="tts-toggle"].tts-main'); if (b) b.classList.toggle('on', this.on);
+  }
+};
+if (TTS.ok) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) { TTS.ok = false; } }
+
+function setZen(on) {
+  document.body.classList.toggle('zen', on);
+  if (on) toast('โหมดอ่านเต็มจอ — กด Esc หรือ Z เพื่อออก');
+}
+
+/* =====================================================================
+ * ส่งออกไป GoodNotes: สร้าง PDF แบบมีช่องจดโน้ต (Cornell) แล้วแชร์เข้า GoodNotes
+ * ===================================================================== */
+const GN = Object.assign({ layout: 'cornell', paper: 'a4', extra: 2, qa: true, notes: true, cream: false }, LS.get('nati.gn', {}) || {});
+const LEG_HEX = { civil: '#2f66d0', criminal: '#c8463d', civpro: '#13866a', crimpro: '#7651c9' };
+let gnResult = null;
+
+function goodNotesDialog(id) {
+  const s = S.summaries.find(x => x.id === id); if (!s) return;
+  const seg = (key, opts) => `<div class="seg" data-gn="${key}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(GN[key]) === String(v) ? 'active' : ''}">${t}</button>`).join('')}</div>`;
+  const pg = cornell => `<div class="pg"><div class="tx">${'<i></i>'.repeat(9)}</div>${cornell ? `<div class="nt">${'<i></i>'.repeat(8)}</div>` : ''}</div>`;
+  openModal(`<div class="dlg-icon">${ic('tablet')}</div><h3>ส่งไป GoodNotes</h3>
+    <p class="muted small" style="margin:0">สร้าง PDF จากสรุปนี้ พร้อมช่องจดโน้ตด้วยลายมือ แล้วนำเข้า GoodNotes บน iPad / iPhone / Mac ได้ทันที</p>
+    <div class="gn-preview" id="gnPrev">${pg(GN.layout === 'cornell')}${pg(GN.layout === 'cornell')}${GN.extra ? `<div class="pg" style="flex-direction:column;gap:9px">${'<i style="height:1px;background:#d9dde5;display:block"></i>'.repeat(9)}</div>` : ''}</div>
+    <div class="opt-grid">
+      <div><div class="lbl">รูปแบบหน้า</div>${seg('layout', [['cornell', 'มีช่องจดโน้ตด้านขวา'], ['plain', 'เต็มหน้า']])}</div>
+      <div class="row" style="gap:18px;align-items:flex-start">
+        <div><div class="lbl">กระดาษ</div>${seg('paper', [['a4', 'A4'], ['letter', 'Letter']])}</div>
+        <div><div class="lbl">สีกระดาษ</div>${seg('cream', [['false', 'ขาว'], ['true', 'ครีม']])}</div>
+      </div>
+      <div><div class="lbl">หน้าเส้นสำหรับจดเพิ่มท้ายเล่ม</div>${seg('extra', [[0, 'ไม่ใส่'], [2, '2 หน้า'], [5, '5 หน้า']])}</div>
+      <div class="row" style="gap:18px">
+        <label class="check"><input type="checkbox" id="gnQa" ${GN.qa ? 'checked' : ''}> แนบคำถามทบทวน (การ์ด) ท้ายเล่ม</label>
+        <label class="check"><input type="checkbox" id="gnNotes" ${GN.notes ? 'checked' : ''}> แนบไฮไลต์และโน้ตของฉัน</label>
+      </div>
+    </div>
+    <div id="gnStatus" class="small muted" style="min-height:20px"></div>
+    <div class="modal-actions" style="flex-wrap:wrap">
+      <button class="btn" data-act="gn-print" data-id="${s.id}" title="พิมพ์ / บันทึกเป็น PDF ด้วยเบราว์เซอร์ (ข้อความค้นหาได้ใน GoodNotes)">${ic('printer')} พิมพ์แบบข้อความ</button>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn" data-act="modal-close">ปิด</button>
+      <button class="btn primary" data-act="gn-build" data-id="${s.id}">${ic('tablet')} สร้าง PDF</button>
+    </div>`);
+}
+
+/** แทรก zero-width space ระหว่างคำไทย เพื่อให้ตัวแปลงภาพวางคำได้ตรงตำแหน่งที่ตัดบรรทัด */
+function thaiWordBreaks(root) {
+  if (!window.Intl || !Intl.Segmenter) return;
+  const seg = new Intl.Segmenter('th', { granularity: 'word' });
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const ns = []; let n;
+  while ((n = walker.nextNode())) if (/[฀-๿]{6,}/.test(n.nodeValue)) ns.push(n);
+  ns.forEach(n => { n.nodeValue = [...seg.segment(n.nodeValue)].map(x => x.segment).join('​'); });
+}
+/** ตัดรายการ/ตารางที่ยาวเกินหน้าให้ต่อหน้าถัดไป */
+function splitBlock(b, main) {
+  const tag = b.tagName;
+  let items, mk;
+  if (tag === 'UL' || tag === 'OL') { items = [...b.children]; mk = () => b.cloneNode(false); }
+  else if (tag === 'TABLE' && b.tBodies[0]) {
+    items = [...b.tBodies[0].rows];
+    mk = () => { const c = b.cloneNode(false); if (b.tHead) c.appendChild(b.tHead.cloneNode(true)); c.appendChild(document.createElement('tbody')); return c; };
+  } else return null;
+  if (items.length < 2) return null;
+  const head = mk(), hb = tag === 'TABLE' ? head.tBodies[0] : head;
+  main.appendChild(head);
+  let n = 0;
+  for (const it of items) { hb.appendChild(it); if (main.scrollHeight > main.clientHeight + 1) { hb.removeChild(it); break; } n++; }
+  main.removeChild(head);
+  if (!n) { items.forEach(it => (tag === 'TABLE' ? b.tBodies[0] : b).appendChild(it)); return null; }
+  if (n >= items.length) return { head, rest: null };
+  const rest = mk(), rb = tag === 'TABLE' ? rest.tBodies[0] : rest;
+  items.slice(n).forEach(it => rb.appendChild(it));
+  if (tag === 'OL') rest.setAttribute('start', (Number(b.getAttribute('start')) || 1) + n);
+  return { head, rest };
+}
+
+async function buildGoodNotesPdf(id) {
+  const s = S.summaries.find(x => x.id === id); if (!s) return;
+  const status = t => { const el = $('#gnStatus'); if (el) el.textContent = t; };
+  const btn = $('[data-act="gn-build"]'); if (btn) btn.disabled = true;
+  const sub = subj(s.subjectId), l = LEG[s.leg] || {};
+  const stage = document.createElement('div'); stage.className = 'gn-stage';
+  try {
+    status('กำลังเตรียมเนื้อหา…');
+    const md = await getSummaryContent(id);
+    await ensureMd();
+    status('กำลังโหลดตัวสร้าง PDF…');
+    await Promise.all([loadLib('h2c'), loadLib('jspdf')]);
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    document.body.appendChild(stage);
+
+    // เนื้อหาต้นทาง
+    const src = document.createElement('div'); src.className = 'md';
+    src.innerHTML = renderMarkdown(md || '_ไม่มีเนื้อหา_');
+    stage.appendChild(src);
+    if (GN.notes) applyHighlights(id, src);
+    const firstH1 = src.querySelector('h1'); if (firstH1 && src.firstElementChild === firstH1) firstH1.remove();
+    const title = document.createElement('div'); title.className = 'gn-title-block';
+    title.innerHTML = `<div class="eb">${esc(l.name || '')}${sub ? ' · ' + esc(sub.name) : ''}</div><h1>${esc(s.title)}</h1><div class="m">${esc(styleName(s.style))} · ปีการศึกษา ${esc(s.year)} สมัยที่ ${esc(s.term)} · ${esc(fmtTime(s.createdAt))}</div>`;
+    src.prepend(title);
+    const note = Notes.get(id);
+    if (GN.notes && (note || HL.of(id).length)) {
+      const pb = document.createElement('div'); pb.dataset.pb = '1'; src.appendChild(pb);
+      const h = document.createElement('h2'); h.textContent = 'โน้ตและไฮไลต์ของฉัน'; src.appendChild(h);
+      if (note) note.split(/\n{2,}/).forEach(par => { const p = document.createElement('p'); p.textContent = par; src.appendChild(p); });
+      if (HL.of(id).length) { const ul = document.createElement('ul'); HL.of(id).forEach(x => { const li = document.createElement('li'); li.textContent = x.t; ul.appendChild(li); }); src.appendChild(ul); }
+    }
+    if (GN.qa) {
+      let cards = Cards.ofSummary(id);
+      if (!cards.length) cards = Cards.gen(md);
+      if (cards.length) {
+        const pb = document.createElement('div'); pb.dataset.pb = '1'; src.appendChild(pb);
+        const h = document.createElement('h2'); h.textContent = `คำถามทบทวน (${Math.min(cards.length, 80)} ข้อ)`; src.appendChild(h);
+        const p = document.createElement('p'); p.textContent = 'ลองตอบด้วยตัวเองก่อน แล้วค่อยดูคำตอบด้านล่างของแต่ละข้อ'; src.appendChild(p);
+        cards.slice(0, 80).forEach((c, i) => {
+          const d = document.createElement('div'); d.className = 'gn-qa';
+          d.innerHTML = `<div class="q">${i + 1}. ${esc(c.f)}</div><div class="a">${renderMarkdown(c.b)}</div>`;
+          src.appendChild(d);
+        });
+      }
+    }
+    thaiWordBreaks(src);
+
+    // จัดหน้า
+    status('กำลังจัดหน้า…');
+    const pages = [];
+    const pageCls = `gn-page ${GN.paper === 'letter' ? 'letter' : ''} ${String(GN.cream) === 'true' ? 'cream' : ''}`;
+    const head = `<div class="gn-head"><span class="dot" style="background:${LEG_HEX[s.leg] || '#b07d2e'}"></span><span>${esc(l.name || '')}${sub ? ' · ' + esc(sub.name) : ''}</span><span class="r">${esc(clip(s.title, 60))}</span></div>`;
+    const foot = `<div class="gn-foot"><span>สรุปเนติบัณฑิต</span><span class="pn"></span></div>`;
+    const newPage = () => {
+      const pg = document.createElement('div'); pg.className = pageCls;
+      pg.innerHTML = head + `<div class="gn-body"><div class="gn-main md"></div>${GN.layout === 'cornell' ? `<div class="gn-notes"><div class="lbl">NOTES</div>${'<i></i>'.repeat(42)}</div>` : ''}</div>` + foot;
+      stage.appendChild(pg); pages.push(pg);
+      return pg.querySelector('.gn-main');
+    };
+    let main = newPage();
+    const fits = () => main.scrollHeight <= main.clientHeight + 1;
+    const queue = [...src.children];
+    src.remove();
+    let guard = 0;
+    while (queue.length && guard++ < 5000) {
+      const b = queue.shift();
+      if (b.dataset && b.dataset.pb) { if (main.children.length) main = newPage(); continue; }
+      main.appendChild(b);
+      if (fits()) continue;
+      main.removeChild(b);
+      const part = splitBlock(b, main);
+      if (part) { main.appendChild(part.head); if (part.rest) queue.unshift(part.rest); main = newPage(); continue; }
+      if (!main.children.length) { main.appendChild(b); main = newPage(); continue; } // ใหญ่เกินหน้าเดียว
+      const last = main.lastElementChild;
+      const carry = last && /^H[1-4]$/.test(last.tagName) && main.children.length > 1 ? last : null;
+      main = newPage();
+      if (carry) main.appendChild(carry);
+      queue.unshift(b);
+    }
+    if (!main.children.length && pages.length > 1) { pages.pop().remove(); }
+    for (let i = 0; i < Number(GN.extra || 0); i++) {
+      const pg = document.createElement('div'); pg.className = pageCls;
+      pg.innerHTML = head.replace(/<span class="r">.*?<\/span>/, '<span class="r">หน้าจดโน้ตเพิ่มเติม</span>') + `<div class="gn-lines">${'<i></i>'.repeat(40)}</div>` + foot;
+      stage.appendChild(pg); pages.push(pg);
+    }
+    pages.forEach((pg, i) => { pg.querySelector('.pn').textContent = `${i + 1} / ${pages.length}`; });
+
+    // แปลงเป็น PDF ทีละหน้า (ไม่ใช้ภาพใหญ่ภาพเดียว เพื่อให้ทำงานบน iPad ได้)
+    const { jsPDF } = window.jspdf;
+    const fmt = GN.paper === 'letter' ? 'letter' : 'a4';
+    const pdf = new jsPDF({ unit: 'pt', format: fmt, orientation: 'portrait', compress: true });
+    const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight();
+    for (let i = 0; i < pages.length; i++) {
+      status(`กำลังสร้างหน้า ${i + 1} จาก ${pages.length}…`);
+      const canvas = await html2canvas(pages[i], { scale: 2, backgroundColor: String(GN.cream) === 'true' ? '#fbf7ee' : '#ffffff', logging: false, useCORS: true });
+      if (i) pdf.addPage(fmt, 'portrait');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, W, H, undefined, 'FAST');
+      canvas.width = canvas.height = 0;
+      await sleep(0);
+    }
+    pdf.setProperties({ title: s.title, subject: (sub ? sub.name : '') + ' · สรุปเนติบัณฑิต', creator: 'สรุปเนติบัณฑิต' });
+    const blob = pdf.output('blob');
+    const name = String(s.title).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) + '.pdf';
+    gnResult = { file: new File([blob], name, { type: 'application/pdf' }), url: URL.createObjectURL(blob), pages: pages.length };
+    showGoodNotesResult();
+  } catch (e) {
+    console.error(e);
+    status('สร้าง PDF ไม่สำเร็จ: ' + (e.message || e) + ' — ลองใช้ "พิมพ์แบบข้อความ" แทน');
+    if (btn) btn.disabled = false;
+  } finally {
+    stage.remove();
+  }
+}
+function canShareFile(f) { try { return !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
+function showGoodNotesResult() {
+  const r = gnResult; if (!r) return;
+  const share = canShareFile(r.file);
+  openModal(`<div class="dlg-icon" style="background:var(--ok-soft);color:var(--ok)">${ic('checkCircle')}</div><h3>PDF พร้อมส่งเข้า GoodNotes</h3>
+    <p class="muted small" style="margin:0 0 12px">${esc(r.file.name)} · ${r.pages} หน้า · ${fmtSize(r.file.size)}</p>
+    ${share ? `<div class="gn-step"><b>1</b><span>กด <b>ส่งไป GoodNotes</b> แล้วเลือกแอป <b>GoodNotes</b> ในเมนูแชร์</span></div>
+      <div class="gn-step"><b>2</b><span>เลือก <b>นำเข้าเป็นเอกสารใหม่</b> (Import as New Document) แล้วจดลงช่อง NOTES ได้เลย</span></div>`
+    : `<div class="gn-step"><b>1</b><span>กด <b>ดาวน์โหลด PDF</b></span></div>
+      <div class="gn-step"><b>2</b><span>ลากไฟล์เข้า GoodNotes (Mac / Windows / เว็บ) หรือบันทึกลง iCloud Drive / Google Drive แล้วกด <b>นำเข้า</b> ใน GoodNotes</span></div>`}
+    <div class="modal-actions" style="flex-wrap:wrap">
+      <a class="btn" href="${r.url}" target="_blank" rel="noopener">${ic('eye')} เปิดดู</a>
+      <button class="btn${share ? '' : ' primary'}" data-act="gn-download">${ic('download')} ดาวน์โหลด PDF</button>
+      ${share ? `<button class="btn primary" data-act="gn-share">${ic('share')} ส่งไป GoodNotes</button>` : ''}
+    </div>`);
+}
+function printCornell() {
+  closeModal();
+  if (GN.layout === 'cornell') document.body.classList.add('print-cornell');
+  const off = () => { document.body.classList.remove('print-cornell'); removeEventListener('afterprint', off); };
+  addEventListener('afterprint', off);
+  setTimeout(() => { window.print(); setTimeout(off, 1500); }, 60);
+}
+
+/** ส่งออกการ์ดเป็น CSV (นำเข้า Anki / Quizlet / Notion ได้) */
+function exportCardsCsv(list) {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const plain = md => String(md || '').replace(/\*\*|__|`|^#+\s*/gm, '').replace(/\n{2,}/g, '\n').trim();
+  const rows = list.map(c => { const s = subj(c.subjectId); return [c.f, plain(c.b), s ? s.name : '', (LEG[c.leg] || {}).name || ''].map(q).join(','); });
+  downloadFile(`nati-cards-${stamp()}.csv`, '﻿' + [['คำถาม', 'คำตอบ', 'วิชา', 'ขา'].map(q).join(',')].concat(rows).join('\r\n'), 'text/csv;charset=utf-8');
+  toast(`ส่งออก ${rows.length} การ์ดแล้ว`, 'ok');
+}
+
+/* =====================================================================
+ * ย้ายข้อมูลการเรียนระหว่างเครื่อง (ดาว อ่านแล้ว การ์ด โน้ต ไฮไลต์ สถิติ ผังข้อสอบ)
+ * ===================================================================== */
+const STUDY_KEYS = ['nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate'];
+function exportStudyData() {
+  const data = {}; STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
+  downloadFile(`nati-study-${stamp()}.json`, JSON.stringify({ app: 'สรุปเนติบัณฑิต', kind: 'study', version: CLIENT_VERSION, exportedAt: new Date().toISOString(), data }, null, 2), 'application/json');
+  toast('ส่งออกข้อมูลการเรียนแล้ว', 'ok');
+}
+function importStudyData(file) {
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const j = JSON.parse(r.result);
+      if (!j || j.kind !== 'study' || !j.data) throw new Error('ไม่ใช่ไฟล์ข้อมูลการเรียน');
+      if (!await ask('นำเข้าข้อมูลการเรียน?', 'ข้อมูลการ์ด โน้ต ไฮไลต์ และสถิติจะถูกรวมกับข้อมูลในเครื่องนี้', { ok: 'นำเข้า', icon: 'download' })) return;
+      Object.keys(j.data).forEach(k => {
+        if (!STUDY_KEYS.includes(k)) return;
+        const cur = LS.get(k, null), inc = j.data[k];
+        if (k === 'nati.study' && cur && inc && inc.days) { Object.keys(inc.days).forEach(d => { const a = cur.days[d], b = inc.days[d]; if (!a || (b.sec || 0) > (a.sec || 0)) cur.days[d] = b; }); LS.set(k, cur); }
+        else if (cur && typeof cur === 'object' && !Array.isArray(cur) && typeof inc === 'object' && ['nati.marks', 'nati.cards', 'nati.notes', 'nati.hl'].includes(k)) LS.set(k, Object.assign({}, cur, inc));
+        else LS.set(k, inc);
+      });
+      toast('นำเข้าแล้ว กำลังโหลดใหม่…', 'ok');
+      setTimeout(() => location.reload(), 700);
+    } catch (e) { toast('นำเข้าไม่สำเร็จ: ' + (e.message || e), 'err'); }
+  };
+  r.readAsText(file);
+}
+
+/* =====================================================================
+ * ติดตั้งเป็นแอป (PWA) — ใช้คู่กับ GoodNotes แบบ Split View บน iPad ได้
+ * ===================================================================== */
+let installPrompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (S.route.name === 'settings') render(); });
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+const TIPS = [
+  'อ่านทีละน้อยแต่ทุกวัน ดีกว่าอ่านรวดเดียวก่อนสอบ ความต่อเนื่องคือกุญแจ',
+  'ฝึกตอบแบบ "หลักกฎหมาย → วินิจฉัยข้อเท็จจริง → ธงคำตอบ" ทุกครั้ง จะเป็นนิสัยในห้องสอบ',
+  'ทบทวนการ์ดวันละ 15 นาที ช่วยให้จำเลขมาตราได้นานกว่าการอ่านซ้ำ',
+  'จับเวลาโฟกัส 25 นาที แล้วพัก 5 นาที สมองล้าน้อยลงและอ่านได้นานขึ้น',
+  'อ่านฎีกาแล้วลองย่อข้อเท็จจริงด้วยคำของตัวเองใน 2 บรรทัด',
+  'ไฮไลต์เฉพาะหลักที่ "ถ้าลืมแล้วตอบผิด" ไม่ต้องไฮไลต์ทุกบรรทัด',
+  'ทำตารางเปรียบเทียบเรื่องที่มักสับสน เช่น โมฆะ/โมฆียะ ฟ้องซ้ำ/ฟ้องซ้อน',
+  'ก่อนนอนทบทวนสิ่งที่อ่านวันนี้ 5 นาที ช่วยให้ความจำฝังแน่นขึ้น',
+  'ฝึกเขียนตอบด้วยลายมือจับเวลาจริงสัปดาห์ละครั้ง — ส่งสรุปไป GoodNotes แล้วเขียนในช่อง NOTES ได้',
+  'ตั้งเป้ารายวันที่ทำได้จริงก่อน แล้วค่อยเพิ่ม ดีกว่าตั้งสูงแล้วท้อ',
+  'ฟังสรุปด้วยปุ่ม "ฟัง" ระหว่างเดินทาง ช่วยทบทวนได้แม้ไม่ได้นั่งอ่าน',
+  'เจอข้อสอบเก่า ให้ลองตอบก่อนดูธง แล้วค่อยเทียบว่าพลาดตรงไหน',
+  'แบ่งเวลาตามสัดส่วนข้อสอบ วิชาที่ออกหลายข้อควรได้เวลามากกว่า',
+  'พักสายตาทุก 20 นาที มองไกล 20 วินาที ถนอมสายตาระหว่างอ่านยาว ๆ',
+  'อ่านตัวบทมาตราสำคัญซ้ำจนพูดได้ แล้วค่อยต่อยอดด้วยฎีกา'
+];
+
+/* =====================================================================
  * Render
  * ===================================================================== */
 const FORM_VIEWS = ['upload', 'summarize', 'settings'];
+let lastRouteKey = '';
 function render(opts) {
+  invalidate();
   renderLegBar();
   renderSidebar();
+  renderBottomNav();
   renderSyncBar();
   const soft = opts && opts.soft;
+  if (soft && S.route.name === 'review' && REV.active) return;
   // ข้อมูลจากการซิงค์เบื้องหลังจะไม่วาดหน้าที่มีฟอร์มใหม่ เพื่อไม่ให้สิ่งที่พิมพ์ค้างหาย
   if (soft && (FORM_VIEWS.includes(S.route.name) || (S.route.name === 'exam' && EX.edit))) return;
   if (soft && S.route.name === 'summaries' && $('#slList')) { renderSummaryList(); return; }
   if (soft && S.route.name === 'summary' && $('#sumBody') && S.summaries.some(x => x.id === S.route.a && !Number(x.deleted))) return;
   const v = VIEWS[S.route.name] || VIEWS.home;
-  $('#view').innerHTML = v(S.route.a, S.route.b);
+  const view = $('#view');
+  view.innerHTML = v(S.route.a, S.route.b);
+  const key = [S.route.name, S.route.a, S.route.b].join('/');
+  if (key !== lastRouteKey) {
+    lastRouteKey = key;
+    view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
+    animateCounts(view);
+  }
   $('#readProg').classList.toggle('hidden', S.route.name !== 'summary');
   if (S.route.name === 'summary') loadSummaryContent(S.route.a);
-  if (S.route.name === 'upload') renderUploadList();
+  if (S.route.name === 'upload') { renderUploadList(); idle(() => { loadLib('pdf').catch(() => {}); loadLib('mammoth').catch(() => {}); }); }
+  if (S.route.name === 'review' && REV.active) { if (window.marked && window.DOMPurify) renderRevStage(); else ensureMd().then(renderRevStage, renderRevStage); }
+}
+
+function renderBottomNav() {
+  const r = S.route.name, due = dueCount();
+  const it = (name, icon, label, badge) => `<a href="${href(name)}" data-act="go" data-r="${name}" class="${r === name || (name === 'summaries' && r === 'summary') ? 'active' : ''}">${ic(icon)}<span>${label}</span>${badge ? `<span class="dotb">${badge > 99 ? '99+' : badge}</span>` : ''}</a>`;
+  $('#bottomNav').innerHTML = it('home', 'home', 'ภาพรวม') + it('review', 'cards', 'ทบทวน', due) + it('summaries', 'library', 'คลังสรุป') + it('upload', 'upload', 'อัปโหลด') +
+    `<button data-act="open-menu">${ic('menu')}<span>เมนู</span></button>`;
 }
 
 function renderLegBar() {
@@ -1517,6 +2583,7 @@ function renderSidebar() {
     nav('exam', 'exam', 'ผังข้อสอบ 10 ข้อ') +
     nav('summarize', 'pen', 'ทำสรุปคำบรรยาย') +
     nav('summaries', 'library', 'คลังสรุป', summariesOf().length) +
+    nav('review', 'cards', 'ทบทวนการ์ด', dueCount() || null, 'warn') +
     nav('settings', 'sliders', 'ตั้งค่า');
   LEGS.forEach(l => {
     const lp = legProgress(l.id);
@@ -1541,7 +2608,7 @@ function ring(pct, size, color, stroke, label) {
   return `<span class="ring-wrap" style="width:${size}px;height:${size}px"><svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
     <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="${stroke}"/>
     <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color || 'var(--gold)'}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${c} ${c})"/></svg>
-    <span class="ring-label"><span><b style="${size < 90 ? 'font-size:18px' : ''}">${pct}%</b>${label ? `<small>${label}</small>` : ''}</span></span></span>`;
+    <span class="ring-label"><span><b style="${size < 64 ? 'font-size:13px' : size < 90 ? 'font-size:18px' : ''}">${pct}%</b>${label ? `<small>${label}</small>` : ''}</span></span></span>`;
 }
 function greeting() { const h = new Date().getHours(); return h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'; }
 const styleName = id => (STYLE[id] || {}).name || id || '';
@@ -1562,25 +2629,41 @@ VIEWS.home = () => {
   const exStat = ex
     ? stat('calendar', esc(ex.label), ex.days > 0 ? `${ex.days}<small>วัน</small>` : ex.days === 0 ? 'วันนี้' : 'ผ่านไปแล้ว', ex.date.toLocaleDateString('th-TH', { dateStyle: 'long' }), 'data-act="exam-edit" title="แก้ไขวันสอบ"', ex.days >= 0 && ex.days <= 30 ? 'urgent' : '')
     : stat('calendar', 'นับถอยหลังวันสอบ', '<span style="font-size:16px">ตั้งวันสอบ</span>', 'คลิกเพื่อกำหนดวันสอบ', 'data-act="exam-edit"');
+  const todayMin = Study.minutes(), goal = Number(Study.d.goal) || 60, streak = Study.streak(), due = dueCount();
+  const heroTitle = ex && ex.days > 0 ? `อีก <span class="hl-text">${ex.days} วัน</span> ถึง${esc(ex.label)}` : ex && ex.days === 0 ? `วันนี้<span class="hl-text">${esc(ex.label)}</span> สู้ ๆ!` : `พร้อมลุย<span class="hl-text">เนติฯ</span>วันนี้ไหม?`;
+  const tip = TIPS[Math.floor(startOfDay() / DAY) % TIPS.length];
   return `${notice}
   <section class="hero">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid-bg"></span>
     <div class="hero-main">
       <div class="eyebrow">${greeting()} · ${esc(selLabel())}</div>
-      <h1>ภาพรวมการเตรียมสอบ</h1>
-      <p class="lead">อัปโหลดคำบรรยายแล้ว ${tot.done} จาก ${tot.n} ครั้ง${tot.n - tot.done ? ` · ยังขาดอีก ${tot.n - tot.done} ครั้ง` : ' · ครบทุกครั้งแล้ว'} — จัดเก็บ ติดตาม และสรุปคำบรรยายทั้ง 4 ขาไว้ในที่เดียว</p>
+      <h1>${heroTitle}</h1>
+      <p class="lead">อัปโหลดคำบรรยายแล้ว ${tot.done} จาก ${tot.n} ครั้ง${tot.n - tot.done ? ` · ยังขาดอีก ${tot.n - tot.done} ครั้ง` : ' · ครบทุกครั้งแล้ว'} — อ่าน ทบทวน และจดโน้ตทั้ง 4 ขาได้ในที่เดียว</p>
+      <div class="hero-chips">
+        <span class="hc" data-act="go" data-r="review" title="จำนวนวันติดต่อกันที่อ่านหรือทบทวน"><span class="e">🔥</span>สตรีค <b>${streak}</b> วัน</span>
+        <span class="hc" data-act="timer-open" title="เวลาอ่านวันนี้ / เป้าหมาย"><span class="e">⏱️</span>วันนี้ <b>${todayMin}</b>/${goal} นาที</span>
+        <span class="hc" data-act="go" data-r="review" title="การ์ดที่ถึงเวลาทบทวน"><span class="e">🃏</span>การ์ดรอทบทวน <b>${due}</b></span>
+      </div>
       <div class="hero-actions">
-        <a class="btn gold" href="#upload" data-act="go" data-r="upload">${ic('upload')} อัปโหลดคำบรรยาย</a>
+        <button class="btn gold" data-act="timer-start">${ic('timer')} ${Timer.st.running ? 'ดูตัวจับเวลา' : 'เริ่มโฟกัส ' + Timer.st.mode + ' นาที'}</button>
+        <a class="btn" href="#review" data-act="go" data-r="review">${ic('cards')} ทบทวนการ์ด</a>
+        <a class="btn" href="#upload" data-act="go" data-r="upload">${ic('upload')} อัปโหลด</a>
         <a class="btn" href="#summarize" data-act="go" data-r="summarize">${ic('pen')} ทำสรุป</a>
-        <a class="btn" href="#checklist" data-act="go" data-r="checklist">${ic('checklist')} เช็คลิสต์</a>
       </div>
     </div>
-    <div class="hero-ring">${ring(pct, 136, '#e2c58f', 11, 'ความคืบหน้า')}<span>${tot.files} ไฟล์ในสมัยนี้</span></div>
+    <div class="hero-ring">${ring(pct, 136, '#f6d896', 11, 'คำบรรยาย')}<span>${tot.files} ไฟล์ในสมัยนี้</span>
+      <div class="goal" title="เป้าหมายรายวัน">${ring(Math.min(100, Math.round(todayMin * 100 / goal)), 54, '#7dd3fc', 6)}<span>เป้าวันนี้</span></div></div>
   </section>
+  <div class="tip"><span class="t-ic">${ic('bulb')}</span><div><b>เคล็ดลับวันนี้</b><p>${esc(tip)}</p></div></div>
   <div class="stats">
-    ${stat('file', 'ไฟล์คำบรรยาย', `${tot.files}<small>ไฟล์</small>`, `ครบ ${tot.done}/${tot.n} ครั้ง`, `data-act="go" data-r="checklist"`)}
-    ${stat('target', 'ครั้งที่ยังขาด', `${tot.n - tot.done}<small>ครั้ง</small>`, 'คลิกเพื่อดูเช็คลิสต์', `data-act="go" data-r="checklist"`)}
-    ${stat('library', 'สรุปในคลัง', `${allSums.length}<small>เรื่อง</small>`, `ติดดาว ${starred} · ยังไม่อ่าน ${unread}`, `data-act="go" data-r="summaries"`)}
+    ${stat('file', 'ไฟล์คำบรรยาย', `${cnt(tot.files)}<small>ไฟล์</small>`, `ครบ ${tot.done}/${tot.n} ครั้ง`, `data-act="go" data-r="checklist"`)}
+    ${stat('target', 'ครั้งที่ยังขาด', `${cnt(tot.n - tot.done)}<small>ครั้ง</small>`, 'คลิกเพื่อดูเช็คลิสต์', `data-act="go" data-r="checklist"`)}
+    ${stat('library', 'สรุปในคลัง', `${cnt(allSums.length)}<small>เรื่อง</small>`, `ติดดาว ${starred} · ยังไม่อ่าน ${unread}`, `data-act="go" data-r="summaries"`)}
     ${exStat}
+  </div>
+  <div class="grid c2 mt" style="margin-top:18px">
+    ${todayCard()}
+    ${studyCard()}
   </div>
   <div class="section-head"><h2>4 ขาวิชา</h2><span class="muted">คลิกเพื่อดูรายวิชาและเช็คลิสต์</span></div>
   <div class="grid c4">${LEGS.map(l => {
@@ -1588,7 +2671,7 @@ VIEWS.home = () => {
     return `<a class="leg-card" style="--c:${l.color}" href="${href('leg', l.id)}" data-act="go" data-r="leg" data-a="${l.id}">
       <div class="lc-head"><span class="lc-mark">${ic('scale')}</span><span class="badge">${subjects(l.id).length} วิชา</span></div>
       <div class="lc-name">${l.name}</div><div class="lc-full">${l.full}</div>
-      <div class="lc-foot"><div class="lc-pct">${lp}<small>%</small></div><div class="lc-meta">อัปโหลด ${p.done}/${p.n} ครั้ง<br>${p.n - p.done ? 'ขาด ' + (p.n - p.done) + ' ครั้ง' : 'ครบแล้ว ✓'}</div></div>
+      <div class="lc-foot"><div class="lc-pct">${cnt(lp)}<small>%</small></div><div class="lc-meta">อัปโหลด ${p.done}/${p.n} ครั้ง<br>${p.n - p.done ? 'ขาด ' + (p.n - p.done) + ' ครั้ง' : 'ครบแล้ว ✓'}</div></div>
       ${bar(lp, l.color)}</a>`;
   }).join('')}</div>
   <div class="grid c2 mt" style="margin-top:28px">
@@ -1597,6 +2680,49 @@ VIEWS.home = () => {
   </div>
   <div class="card mt"><div class="card-head"><span class="card-ic">${ic('upload')}</span><h3>อัปโหลดล่าสุด</h3><a class="hint" href="#upload" data-act="go" data-r="upload">อัปโหลดเพิ่ม →</a></div>${recentFiles.length ? recentFiles.map(f => fileRow(f)).join('') : emptyBox('file', 'ยังไม่มีไฟล์ในสมัยนี้')}</div>`;
 };
+
+/** วิชาแนะนำวันนี้: ให้น้ำหนักวิชาที่ออกสอบหลายข้อ มีการ์ดรอ และช่วงนี้ยังอ่านน้อย */
+function todayPick() {
+  const subs = subjects(); if (!subs.length) return null;
+  const recent = Study.subjectSec(7), now = Date.now();
+  const dueBy = {}; Cards.list().forEach(c => { if (Cards.isDue(c, now)) dueBy[c.subjectId] = (dueBy[c.subjectId] || 0) + 1; });
+  const scored = subs.map(s => {
+    const qs = Blueprint.questionsOf(s.id).length, sums = summariesOf(s.id), p = progress(s), sec = recent[s.id] || 0, due = dueBy[s.id] || 0;
+    return { s, qs, sums, sec, due, p, score: qs * 3 + (sums.length ? 2 : 0) + Math.min(due, 20) * .3 + (p.files.length ? 1 : 0) - sec / 600 };
+  }).sort((a, b) => b.score - a.score);
+  const top = scored.slice(0, 3);
+  return top[Math.floor(startOfDay() / DAY) % top.length];
+}
+function todayCard() {
+  const x = todayPick();
+  if (!x) return `<div class="card">${emptyBox('book', 'ยังไม่มีวิชา — เพิ่มได้ที่หน้าตั้งค่า')}</div>`;
+  const l = LEG[x.s.leg] || {};
+  return `<div class="card" style="border-top:3px solid ${l.color}"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>วิชาแนะนำวันนี้</h3><span class="hint">เลือกจากผังข้อสอบและสิ่งที่ยังอ่านน้อย</span></div>
+    <div class="today"><div class="t-main"><div class="eyebrow" style="color:${l.color};margin:0"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</div>
+      <div class="t-name">${esc(x.s.name)}</div>
+      <div class="li-meta">${x.qs ? `ออกสอบ ${qList(Blueprint.questionsOf(x.s.id))} · ` : ''}สรุป ${x.sums.length} เรื่อง · การ์ดรอ ${x.due} ใบ · 7 วันที่ผ่านมาอ่าน ${Math.round(x.sec / 60)} นาที</div></div>
+      <div style="color:${l.color}">${ring(x.p.pct, 70, l.color, 7)}</div></div>
+    <div class="row mt">
+      <button class="btn primary" data-act="timer-start" data-a="${x.s.id}">${ic('timer')} โฟกัสวิชานี้</button>
+      ${x.sums.length ? `<a class="btn" href="${href('summary', x.sums[0].id)}" data-act="go" data-r="summary" data-a="${x.sums[0].id}">${ic('book')} อ่านสรุป</a>` : `<button class="btn" data-act="summarize-for" data-a="${x.s.id}">${ic('pen')} ทำสรุป</button>`}
+      ${x.due ? `<button class="btn" data-act="rev-start" data-a="subj:${x.s.id}">${ic('cards')} ทบทวน ${x.due} ใบ</button>` : ''}
+    </div></div>`;
+}
+function studyCard() {
+  const days = Study.lastDays(126), week = days.slice(-7);
+  const wMin = week.reduce((a, d) => a + d.min, 0), wCards = week.reduce((a, d) => a + d.cards, 0);
+  const max = Math.max(30, ...week.map(d => d.min));
+  const lvl = m => !m ? 0 : m < 15 ? 1 : m < 30 ? 2 : m < 60 ? 3 : 4;
+  const pad = (days[0].date.getDay() + 6) % 7; // เริ่มคอลัมน์ที่วันจันทร์
+  const cells = '<i class="future"></i>'.repeat(pad) + days.map((d, i) => `<i data-l="${d.cards && !d.min ? 1 : lvl(d.min)}" class="${i === days.length - 1 ? 'today' : ''}" title="${d.date.toLocaleDateString('th-TH', { dateStyle: 'medium' })} · ${d.min} นาที · ${d.cards} การ์ด"></i>`).join('');
+  const wd = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+  return `<div class="card"><div class="card-head"><span class="card-ic">${ic('chart')}</span><h3>สถิติการอ่าน</h3><a class="hint" href="#settings" data-act="go" data-r="settings">ตั้งเป้า ${Number(Study.d.goal) || 60} นาที/วัน</a></div>
+    <div class="mini-stats"><div><b>${cnt(Study.minutes())}</b><span>นาทีวันนี้</span></div><div><b>${cnt(wMin)}</b><span>นาที 7 วัน</span></div><div><b>${cnt(wCards)}</b><span>การ์ด 7 วัน</span></div></div>
+    <div class="week-bars">${week.map((d, i) => `<div class="${i === 6 ? 'today-bar' : ''}"><i style="height:${Math.max(3, Math.round(d.min * 46 / max))}px;animation-delay:${i * 0.05}s" title="${d.min} นาที"></i>${wd[d.date.getDay()]}</div>`).join('')}</div>
+    <div style="margin-top:14px" class="heat-wrap"><div class="heat">${cells}</div></div>
+    <div class="heat-legend">น้อย <i style="background:var(--surface-3)"></i><i style="background:color-mix(in srgb,var(--accent) 28%,var(--surface-3))"></i><i style="background:color-mix(in srgb,var(--accent) 52%,var(--surface-3))"></i><i style="background:color-mix(in srgb,var(--accent) 76%,var(--surface-3))"></i><i style="background:var(--accent)"></i> มาก<span style="margin-left:auto">18 สัปดาห์ล่าสุด</span></div>
+  </div>`;
+}
 
 /** รายการแนะนำ: วิชาที่มีไฟล์แต่ยังไม่มีสรุป และวิชาที่ยังขาดคำบรรยาย */
 function nextSteps() {
@@ -1893,7 +3019,7 @@ async function startUpload() {
         base64: Backend.mode === 'local' ? '' : await fileToBase64(it.file),
         text: it.text || ''
       });
-      S.files.push(res.file);
+      S.files.push(res.file); invalidate();
       it.status = 'done'; ok++;
     } catch (e) {
       it.status = 'error'; it.error = e.message || String(e);
@@ -2030,24 +3156,178 @@ VIEWS.summaries = () => `<div class="page-head"><div class="ph-main"><div class=
   </div>
   <div class="card" id="slList"></div>`;
 
+/* ---------- ทบทวนการ์ด ---------- */
+const REV = { scope: '', queue: [], idx: 0, flipped: false, active: false, done: 0, again: 0, finished: false, building: false };
+function revFilter(scope) {
+  if (!scope) return () => true;
+  const [k, v] = scope.split(':');
+  if (k === 'leg') return c => c.leg === v;
+  if (k === 'sum') return c => c.sid === v;
+  if (k === 'subj') return c => c.subjectId === v;
+  return () => true;
+}
+function scopeLabel(scope) {
+  if (!scope) return 'ทุกขา';
+  const [k, v] = scope.split(':');
+  if (k === 'leg') return (LEG[v] || {}).name || '';
+  if (k === 'sum') { const s = S.summaries.find(x => x.id === v); return s ? s.title : 'สรุปนี้'; }
+  if (k === 'subj') { const s = subj(v); return s ? s.name : ''; }
+  return '';
+}
+function startReview(scope) {
+  const f = revFilter(scope);
+  const now = Date.now();
+  const due = Cards.list().filter(c => f(c) && Cards.isDue(c, now));
+  const old = due.filter(c => c.reps).sort((a, b) => (a.due || 0) - (b.due || 0));
+  const fresh = due.filter(c => !c.reps).sort((a, b) => (a.at || 0) - (b.at || 0));
+  Object.assign(REV, { scope, queue: old.concat(fresh).slice(0, 50), idx: 0, flipped: false, active: true, done: 0, again: 0, finished: false });
+  if (!REV.queue.length) { REV.active = false; toast('ไม่มีการ์ดที่ต้องทบทวนในตอนนี้ 🎉', 'ok'); }
+  if (S.route.name !== 'review') go('review'); else render();
+}
+VIEWS.review = () => {
+  const head = `<div class="page-head"><div class="ph-main"><div class="eyebrow">ทวนซ้ำแบบเว้นระยะ</div><h1>ทบทวนการ์ด</h1>
+    <p class="sub-title">ระบบสร้างการ์ดถาม-ตอบจากหัวข้อ ตารางฎีกา และคำนิยามในสรุป แล้วนัดทบทวนให้พอดีก่อนลืม</p></div>
+    ${REV.active ? `<button class="btn ghost" data-act="rev-end">${ic('x')} จบการทบทวน</button>` : ''}</div>`;
+  if (REV.active) return head + `<div id="revStage"></div>`;
+  const all = Cards.list(), now = Date.now();
+  const f = revFilter(REV.scope);
+  const inScope = all.filter(f);
+  const due = inScope.filter(c => Cards.isDue(c, now));
+  const fresh = inScope.filter(c => !c.reps).length;
+  const strong = inScope.filter(c => (c.ivl || 0) >= 21).length;
+  const today = Study.day();
+  const sums = live(S.summaries).sort((a, b) => b.createdAt - a.createdAt);
+  const bySum = {}; all.forEach(c => { (bySum[c.sid] = bySum[c.sid] || []).push(c); });
+  const withCards = sums.filter(s => bySum[s.id]);
+  const without = sums.filter(s => !bySum[s.id]);
+  const scopes = [['', 'ทุกขา', 'var(--primary)']].concat(LEGS.map(l => ['leg:' + l.id, l.name, l.color]));
+  return head + `
+  <div class="pills">${scopes.map(([v, t, c]) => { const n = all.filter(revFilter(v)).filter(x => Cards.isDue(x, now)).length; return `<button class="pill ${REV.scope === v ? 'active' : ''}" style="--c:${c}" data-act="rev-scope" data-a="${v}">${t} <span class="small">(${n})</span></button>`; }).join('')}
+    ${REV.scope && !REV.scope.startsWith('leg:') ? `<button class="pill active" data-act="rev-scope" data-a="${esc(REV.scope)}">${esc(clip(scopeLabel(REV.scope), 40))}</button>` : ''}</div>
+  <div class="grid c2">
+    <div class="card" style="display:flex;flex-direction:column;gap:16px">
+      <div class="row" style="gap:22px;align-items:flex-end">
+        <div><div class="muted small">ต้องทบทวนตอนนี้</div><div class="big-num grad-text">${cnt(due.length)}</div></div>
+        <div><div class="muted small">การ์ดใหม่</div><div class="stat-value">${cnt(fresh)}</div></div>
+        <div><div class="muted small">จำได้แม่น</div><div class="stat-value">${cnt(strong)}</div></div>
+        <div><div class="muted small">ทั้งหมด</div><div class="stat-value">${cnt(inScope.length)}</div></div>
+      </div>
+      <div class="muted small">วันนี้ทบทวนไปแล้ว ${today.cards || 0} ใบ · สตรีค ${Study.streak()} วัน</div>
+      <div class="row">
+        <button class="btn primary" data-act="rev-start" data-a="${esc(REV.scope)}" ${due.length ? '' : 'disabled'}>${ic('play')} เริ่มทบทวน ${Math.min(due.length, 50)} ใบ</button>
+        ${inScope.length ? `<button class="btn" data-act="cards-csv">${ic('download')} ส่งออก CSV (Anki/Quizlet)</button>` : ''}
+      </div>
+    </div>
+    <div class="card"><div class="card-head"><span class="card-ic">${ic('sparkles')}</span><h3>สร้างการ์ดจากสรุป</h3></div>
+      <p class="small muted" style="margin:0 0 12px">${!sums.length ? 'ยังไม่มีสรุป ทำสรุปก่อนแล้วจึงสร้างการ์ดได้' : without.length ? `มีสรุป ${without.length} เรื่องที่ยังไม่ได้สร้างการ์ด` : 'สร้างการ์ดจากสรุปทุกเรื่องแล้ว'} · เลือกข้อความในหน้าอ่านสรุปแล้วกด <b>ทำการ์ด</b> เพื่อสร้างการ์ดเองได้</p>
+      <div class="row"><button class="btn ${without.length ? 'primary' : ''}" data-act="cards-build-all" ${REV.building || !sums.length ? 'disabled' : ''}>${ic('sparkles')} ${REV.building ? 'กำลังสร้าง…' : without.length ? `สร้างการ์ดจาก ${without.length} สรุป` : 'อัปเดตการ์ดจากสรุปทั้งหมด'}</button></div>
+    </div>
+  </div>
+  <div class="section-head"><h2>ชุดการ์ดตามสรุป</h2><span class="muted">${withCards.length} ชุด</span></div>
+  <div class="card">${withCards.length ? withCards.map(s => {
+    const cs = bySum[s.id], d = cs.filter(c => Cards.isDue(c, now)).length, l = LEG[s.leg] || {}, sub = subj(s.subjectId);
+    const pct = Math.round(cs.filter(c => (c.ivl || 0) >= 7).length * 100 / cs.length);
+    return `<div class="deck-row"><span class="li-icon" style="--c:${l.color || 'var(--muted)'}">${ic('cards')}</span>
+      <div class="grow"><div class="li-title"><span class="ellipsis">${esc(s.title)}</span></div><div class="li-meta ellipsis">${esc(sub ? sub.name : '')} · ${cs.length} ใบ · จำได้ ${pct}%</div></div>
+      ${d ? `<span class="badge warn">รอ ${d}</span>` : `<span class="badge ok">${ic('check')}ครบ</span>`}
+      <button class="btn sm ${d ? 'primary' : ''}" data-act="rev-start" data-a="sum:${s.id}" ${d ? '' : 'disabled'}>ทบทวน</button></div>`;
+  }).join('') : emptyBox('cards', 'ยังไม่มีการ์ด — กด "สร้างการ์ดจากสรุป" ด้านบน หรือทำสรุปก่อน', `<a class="btn sm" href="#summarize" data-act="go" data-r="summarize">${ic('pen')} ทำสรุป</a>`)}</div>`;
+};
+function renderRevStage() {
+  const st = $('#revStage'); if (!st) return;
+  if (REV.finished || REV.idx >= REV.queue.length) {
+    REV.finished = true;
+    st.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto;text-align:center;padding:40px 28px">
+      <div style="font-size:54px;line-height:1">🎉</div><h2 style="margin:14px 0 6px">ทบทวนเสร็จแล้ว!</h2>
+      <p class="muted">ทบทวน ${REV.done} ใบ${REV.again ? ` · ต้องทวนซ้ำ ${REV.again} ครั้ง` : ''} · วันนี้รวม ${Study.day().cards || 0} ใบ · สตรีค ${Study.streak()} วัน</p>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn primary" data-act="rev-end">${ic('cards')} กลับหน้าการ์ด</button><a class="btn" href="#home" data-act="go" data-r="home">${ic('home')} หน้าภาพรวม</a></div></div>`;
+    return;
+  }
+  const c = REV.queue[REV.idx], sum = S.summaries.find(x => x.id === c.sid), sub = subj(c.subjectId), l = LEG[c.leg] || {};
+  const pct = Math.round(REV.idx * 100 / REV.queue.length);
+  st.innerHTML = `<div class="fc-progress"><span class="num">${REV.idx + 1}/${REV.queue.length}</span>${bar(pct, 'var(--accent)')}<span>${esc(scopeLabel(REV.scope))}</span></div>
+    <div class="fc-stage"><div class="fc ${REV.flipped ? 'flipped' : ''}" id="fcCard" data-act="rev-flip" role="button" tabindex="0" aria-label="พลิกการ์ด">
+      <div class="fc-face fc-front">
+        <div class="fc-meta"><span class="leg-dot" style="background:${l.color || 'var(--muted)'}"></span>${esc(l.name || '')}${sub ? ' · ' + esc(sub.name) : ''}${c.reps ? '' : '<span class="badge info" style="margin-left:auto">ใหม่</span>'}${c.src === 'manual' ? '<span class="badge gold">สร้างเอง</span>' : ''}</div>
+        <div class="fc-q">${esc(c.f)}</div>
+        <div class="fc-hint">แตะการ์ดหรือกด <kbd>Space</kbd> เพื่อดูคำตอบ</div>
+      </div>
+      <div class="fc-face fc-back">
+        <div class="fc-bq">${esc(c.f)}</div>
+        <div class="md">${renderMarkdown(c.b)}</div>
+        ${sum ? `<div class="fc-hint" style="margin-top:auto;padding-top:10px">จาก: <a href="${href('summary', sum.id)}" data-act="go" data-r="summary" data-a="${sum.id}">${esc(clip(sum.title, 60))}</a></div>` : ''}
+      </div></div></div>
+    <div class="rate ${REV.flipped ? '' : 'hidden'}" id="revRate">
+      ${[['r0', 'จำไม่ได้'], ['r1', 'ยาก'], ['r2', 'ดี'], ['r3', 'ง่าย']].map(([k, t], q) => `<button class="${k}" data-act="rev-rate" data-a="${q}">${t}<small>${Cards.label(c, q)}</small><kbd>${q + 1}</kbd></button>`).join('')}
+    </div>
+    ${REV.flipped ? '' : `<div class="row" style="justify-content:center;margin-top:18px"><button class="btn primary" data-act="rev-flip">${ic('eye')} ดูคำตอบ</button></div>`}`;
+}
+function revFlip() {
+  if (!REV.active || REV.finished) return;
+  REV.flipped = !REV.flipped;
+  const card = $('#fcCard'); if (card) card.classList.toggle('flipped', REV.flipped);
+  if (REV.flipped) renderRevStage();
+}
+function revRate(q) {
+  if (!REV.active || !REV.flipped || REV.finished) return;
+  const c = REV.queue[REV.idx]; if (!c) return;
+  Cards.rate(c.id, q);
+  Study.add(0, null, { cards: 1 });
+  REV.done++;
+  if (q === 0) { REV.again++; REV.queue.push(Cards.d[c.id]); }
+  REV.idx++; REV.flipped = false;
+  if (REV.idx >= REV.queue.length) { REV.finished = true; confetti(); }
+  renderRevStage();
+  renderSidebar(); renderBottomNav();
+}
+async function buildAllCards() {
+  if (REV.building) return;
+  REV.building = true; render();
+  let added = 0, n = 0, fail = 0;
+  try {
+    await ensureMd();
+    const sums = live(S.summaries);
+    for (let i = 0; i < sums.length; i++) {
+      setActivity(`กำลังสร้างการ์ด ${i + 1}/${sums.length}`);
+      try { const md = await getSummaryContent(sums[i].id); const r = Cards.syncFrom(sums[i], md); added += r.added; n++; } catch (e) { fail++; }
+    }
+    toast(`สร้างการ์ดใหม่ ${added} ใบ จาก ${n} สรุป${fail ? ` (โหลดไม่ได้ ${fail} เรื่อง)` : ''}`, added ? 'ok' : '');
+    if (added) confetti(80);
+  } catch (e) { toast('สร้างการ์ดไม่สำเร็จ: ' + (e.message || e), 'err'); }
+  finally { REV.building = false; setActivity(''); render(); }
+}
+
 /* ---------- อ่านสรุป ---------- */
 VIEWS.summary = id => {
   const s = S.summaries.find(x => x.id === id);
   if (!s) return emptyBox('doc', 'ไม่พบสรุปนี้ (อาจถูกลบไปแล้ว)', `<a class="btn sm" href="#summaries" data-act="go" data-r="summaries">กลับไปคลังสรุป</a>`);
   const sub = subj(s.subjectId); const l = LEG[s.leg] || {}; const m = Marks.get(s.id);
   const sources = String(s.fileIds || '').split(',').map(fid => S.files.find(f => f.id === fid)).filter(Boolean);
+  const nCards = Cards.ofSummary(s.id).length, nDue = Cards.ofSummary(s.id).filter(c => Cards.isDue(c)).length;
   return `<div class="reader-bar no-print">
     <button class="btn sm ghost" data-act="go" data-r="leg" data-a="${s.leg}" data-b="${s.subjectId}">${ic('arrowLeft')}<span class="lbl">${esc(sub ? sub.name : 'กลับ')}</span></button>
+    <button class="btn sm zen-exit" data-act="zen" title="ออกจากโหมดเต็มจอ (Esc)">${ic('minimize')}<span class="lbl">ออกจากโหมดเต็มจอ</span></button>
     <span class="spacer"></span>
     <div class="btn-group"><button class="btn sm" data-act="font" data-a="-1" title="ลดขนาดตัวอักษร">A−</button><button class="btn sm" data-act="font" data-a="1" title="เพิ่มขนาดตัวอักษร">A+</button></div>
+    ${TTS.ok ? `<button class="btn sm tts-main ${TTS.on ? 'on' : ''}" data-act="tts-toggle" title="อ่านออกเสียง">${ic('volume')}<span class="lbl">ฟัง</span></button>` : ''}
+    <button class="btn sm" data-act="zen" title="โหมดอ่านเต็มจอ (Z)">${ic('maximize')}<span class="lbl">เต็มจอ</span></button>
     <button class="btn sm ${m.star ? 'on' : ''}" data-act="sum-star" data-id="${s.id}" title="ติดดาว">${ic('star')}<span class="lbl">${m.star ? 'ติดดาวแล้ว' : 'ติดดาว'}</span></button>
     <button class="btn sm ${m.read ? 'on' : ''}" data-act="sum-read" data-id="${s.id}" title="ทำเครื่องหมายว่าอ่านแล้ว">${ic('check')}<span class="lbl">${m.read ? 'อ่านแล้ว' : 'อ่านจบแล้ว'}</span></button>
-    <button class="btn sm icon" data-act="sum-copy" data-id="${s.id}" title="คัดลอก Markdown">${ic('copy')}</button>
-    <button class="btn sm icon" data-act="sum-download" data-id="${s.id}" title="ดาวน์โหลด .md">${ic('download')}</button>
-    <button class="btn sm icon" data-act="print" title="พิมพ์ / บันทึกเป็น PDF">${ic('printer')}</button>
-    <button class="btn sm icon danger" data-act="sum-delete" data-id="${s.id}" title="ลบสรุป">${ic('trash')}</button></div>
+    <button class="btn sm gold" data-act="gn-open" data-id="${s.id}" title="ส่งไป GoodNotes (PDF มีช่องจดโน้ต)">${ic('tablet')}<span class="lbl">GoodNotes</span></button>
+    <div class="menu-anchor">
+      <button class="btn sm icon" data-act="export-menu" title="ส่งออกอื่น ๆ">${ic('more')}</button>
+      <div class="menu hidden" id="exportMenu" style="min-width:260px">
+        <button class="m-item" data-act="gn-open" data-id="${s.id}"><span class="ic-box">${ic('tablet')}</span><span>ส่งไป GoodNotes<small>PDF พร้อมช่องจดโน้ต + คำถามทบทวน</small></span></button>
+        <button class="m-item" data-act="print"><span class="ic-box">${ic('printer')}</span><span>พิมพ์ / บันทึกเป็น PDF<small>ข้อความค้นหาได้</small></span></button>
+        <button class="m-item" data-act="sum-download" data-id="${s.id}"><span class="ic-box">${ic('download')}</span><span>ดาวน์โหลด .md<small>ใช้กับ Notion / Obsidian ได้</small></span></button>
+        <button class="m-item" data-act="sum-copy" data-id="${s.id}"><span class="ic-box">${ic('copy')}</span><span>คัดลอกข้อความ<small>วางใน GoodNotes / แอปจดโน้ตได้</small></span></button>
+        <div class="m-sep"></div>
+        <button class="m-item" data-act="sum-delete" data-id="${s.id}"><span class="ic-box" style="background:var(--err-soft);color:var(--err)">${ic('trash')}</span><span>ลบสรุป<small>นำออกจากคลังสรุปในทุกเครื่อง</small></span></button>
+      </div>
+    </div></div>
   <div class="reader">
     <article class="card paper">
+      <div class="tts-bar hidden no-print" id="ttsBar"></div>
       <div class="eyebrow" style="color:${l.color || 'var(--gold)'}"><span class="leg-dot" style="background:${l.color || 'var(--muted)'}"></span>${esc(l.name || '')}${sub ? ' · ' + esc(sub.name) : ''}</div>
       <h1 class="doc-title">${esc(s.title)}</h1>
       <div class="meta-row"><span class="badge gold">${esc(styleName(s.style))}</span><span class="badge outline">ปีการศึกษา ${s.year} · สมัยที่ ${s.term}</span><span class="badge outline">${ic('clock')}${fmtTime(s.createdAt)}</span>${s.model ? `<span class="badge outline">${esc(s.model)}</span>` : ''}</div>
@@ -2055,7 +3335,15 @@ VIEWS.summary = id => {
       <div class="doc-rule"></div>
       <div class="md" id="sumBody"><div class="skeleton"><i style="width:60%"></i><i></i><i style="width:92%"></i><i style="width:80%"></i><i style="width:40%"></i></div></div>
     </article>
-    <aside class="toc no-print" id="toc"></aside>
+    <aside class="reader-side no-print">
+      <nav class="toc" id="toc"></nav>
+      <div class="side-card"><h4>${ic('cards')}การ์ดทบทวน</h4>
+        <div class="small muted" style="margin-bottom:8px">${nCards ? `${nCards} ใบ · รอทบทวน ${nDue} ใบ` : 'ยังไม่ได้สร้างการ์ดจากสรุปนี้'}</div>
+        <div class="row">${nCards ? `<button class="btn sm primary" data-act="rev-start" data-a="sum:${s.id}" ${nDue ? '' : 'disabled'}>${ic('play')} ทบทวน</button>` : ''}<button class="btn sm" data-act="cards-build" data-id="${s.id}">${ic('sparkles')} ${nCards ? 'อัปเดต' : 'สร้างการ์ด'}</button></div></div>
+      <div class="side-card"><h4>${ic('highlighter')}ไฮไลต์ <span class="muted" style="font-weight:400">· เลือกข้อความเพื่อไฮไลต์</span></h4><div class="hl-list" id="hlList"></div></div>
+      <div class="side-card"><h4>${ic('note')}โน้ตของฉัน <span class="muted" style="font-weight:400">· บันทึกอัตโนมัติ</span></h4>
+        <textarea id="sumNote" data-id="${s.id}" placeholder="จดสิ่งที่ต้องจำ คำถามที่สงสัย หรือเทคนิคจำ…">${esc(Notes.get(s.id))}</textarea></div>
+    </aside>
   </div>`;
 };
 
@@ -2075,13 +3363,30 @@ async function getSummaryContent(id) {
 }
 async function loadSummaryContent(id) {
   try {
-    const md = await getSummaryContent(id);
-    const el = $('#sumBody');
-    if (el && S.route.a === id) { el.innerHTML = renderMarkdown(md || '_ไม่มีเนื้อหา_'); buildToc(); }
+    const [md] = await Promise.all([getSummaryContent(id), ensureMd().catch(() => {})]);
+    if ($('#sumBody') && S.route.a === id) paintSummary(id, md);
   } catch (e) {
     const el = $('#sumBody');
     if (el) el.innerHTML = `<div class="notice err">${ic('alert')}<div class="n-body">โหลดเนื้อหาไม่สำเร็จ: ${esc(e.message || e)}</div></div>`;
   }
+}
+/** วาดเนื้อหาสรุป + ไฮไลต์ + สารบัญ + คำที่ค้นหา */
+function paintSummary(id, md) {
+  const el = $('#sumBody'); if (!el) return;
+  el.innerHTML = renderMarkdown(md || '_ไม่มีเนื้อหา_');
+  applyHighlights(id, el);
+  buildToc();
+  renderHlList(id);
+  if (S.find) {
+    const m = wrapText(el, S.find, () => { const x = document.createElement('mark'); x.className = 'find'; return x; });
+    S.find = '';
+    if (m) setTimeout(() => m.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+  }
+}
+function renderHlList(id) {
+  const box = $('#hlList'); if (!box) return;
+  const hs = HL.of(id);
+  box.innerHTML = hs.length ? hs.map((h, i) => `<a href="#" data-act="hl-goto" data-a="${i}" style="--c:${HL_COLORS[h.c] || '#fbbf24'}">${esc(h.t)}</a>`).join('') : '<div class="small muted">ยังไม่มีไฮไลต์</div>';
 }
 /** สารบัญจากหัวข้อในสรุป */
 function buildToc() {
@@ -2128,6 +3433,23 @@ VIEWS.settings = () => {
       <div class="form-row"><label for="exLabel">ชื่อการสอบ</label><input type="text" id="exLabel" value="${esc(ex.label || 'สอบข้อเขียน')}"></div>
       <div class="form-row"><label for="exDate">วันสอบ</label><input type="date" id="exDate" value="${esc(ex.date || '')}"></div>
       <div class="row"><button class="btn primary" data-act="exam-save">${ic('save')} บันทึกวันสอบ</button>${ex.date ? '<button class="btn danger" data-act="exam-clear">ล้าง</button>' : ''}</div>
+    </div>
+  </div>
+  <div class="section-head"><h2>การเรียน</h2></div>
+  <div class="grid c2">
+    <div class="card">
+      <div class="card-head"><span class="card-ic">${ic('target')}</span><h3>เป้าหมายและการแจ้งเตือน</h3><span class="hint">เก็บในเครื่องนี้</span></div>
+      <div class="form-row"><label for="goalMin">อ่านวันละ (นาที)</label><input type="number" id="goalMin" min="5" max="600" step="5" value="${Number(Study.d.goal) || 60}" style="width:110px"></div>
+      <div class="row"><button class="btn primary" data-act="goal-save">${ic('save')} บันทึกเป้าหมาย</button>
+        ${window.Notification ? (Notification.permission === 'granted' ? `<span class="badge ok">${ic('bell')}เปิดการแจ้งเตือนแล้ว</span>` : `<button class="btn" data-act="notif">${ic('bell')} เปิดการแจ้งเตือนตัวจับเวลา</button>`) : ''}</div>
+      <p class="small muted" style="margin:14px 0 0">สตรีคนับวันที่อ่านอย่างน้อย 1 นาทีหรือทบทวนการ์ดอย่างน้อย 1 ใบ · เวลาอ่านนับอัตโนมัติขณะเปิดหน้าอ่านสรุป/ทบทวนการ์ด และขณะเปิดตัวจับเวลาโฟกัส</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-ic">${ic('tablet')}</span><h3>GoodNotes และแอปอื่น</h3></div>
+      <p class="small muted" style="margin:0 0 10px">ในหน้าอ่านสรุป กดปุ่ม <b>GoodNotes</b> เพื่อสร้าง PDF ที่มีช่องจดโน้ตด้านขวา หน้าเส้นท้ายเล่ม และคำถามทบทวน แล้วส่งเข้า GoodNotes ได้ทันที (iPad/iPhone ผ่านเมนูแชร์)</p>
+      ${isStandalone() ? `<span class="badge ok">${ic('check')}เปิดแบบแอปอยู่</span>` : installPrompt ? `<button class="btn primary" data-act="install">${ic('download')} ติดตั้งเป็นแอป</button>` : `<p class="small muted" style="margin:0"><b>ติดตั้งเป็นแอปบน iPad:</b> เปิดใน Safari → ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดคู่กับ GoodNotes แบบ Split View ได้</p>`}
+      <div class="row mt"><button class="btn" data-act="study-export">${ic('download')} ส่งออกข้อมูลการเรียน</button><label class="btn">${ic('upload')} นำเข้า<input type="file" id="studyImport" accept=".json,application/json" class="hidden"></label></div>
+      <p class="small muted" style="margin:8px 0 0">ใช้ย้าย การ์ด โน้ต ไฮไลต์ ดาว และสถิติการอ่าน ไปอีกเครื่อง (ข้อมูลเหล่านี้ไม่ซิงค์ไป Google Sheet)</p>
     </div>
   </div>
   <div class="section-head"><h2>วิชาในแต่ละขา</h2></div>
@@ -2243,6 +3565,11 @@ function showShortcuts() {
       <span>ผังข้อสอบ 10 ข้อ</span>${k('E')}
       <span>ทำสรุป</span>${k('S')}
       <span>คลังสรุป</span>${k('L')}
+      <span>ทบทวนการ์ด</span>${k('R')}
+      <span>ตัวจับเวลาโฟกัส</span>${k('P')}
+      <span>พลิกการ์ด (หน้าทบทวน)</span>${k('Space')}
+      <span>ให้คะแนน: จำไม่ได้ · ยาก · ดี · ง่าย</span>${k('1', '2', '3', '4')}
+      <span>โหมดอ่านเต็มจอ (หน้าอ่านสรุป)</span>${k('Z')}
       <span>เปิดขาแพ่ง / อาญา / วิแพ่ง / วิอาญา</span>${k('1', '2', '3', '4')}
       <span>แสดงคีย์ลัด</span>${k('?')}
       <span>ปิดหน้าต่าง</span>${k('Esc')}
@@ -2251,19 +3578,48 @@ function showShortcuts() {
 }
 
 /* ---------- ค้นหา (command palette) ---------- */
-const PAL = { open: false, idx: 0, items: [] };
+const PAL = { open: false, idx: 0, items: [], docs: [] };
+const PAL_CMDS = [
+  { t: 'เริ่มจับเวลาโฟกัส', s: 'Pomodoro 25/5 นาที · คีย์ลัด P', i: 'timer', cmd: () => { if (!Timer.st.running) Timer.start(); toggleTimerMenu(true); } },
+  { t: 'ทบทวนการ์ดที่ถึงกำหนด', s: 'ทวนซ้ำแบบเว้นระยะ', i: 'cards', cmd: () => startReview('') },
+  { t: 'สร้างการ์ดจากสรุปทั้งหมด', s: 'ดึงหัวข้อ ตารางฎีกา และคำนิยามมาเป็นการ์ด', i: 'sparkles', cmd: () => { go('review'); buildAllCards(); } },
+  { t: 'ซิงค์ข้อมูลตอนนี้', s: 'ส่งการแก้ไขและดึงข้อมูลล่าสุด', i: 'refresh', cmd: () => Sync.run() },
+  { t: 'โหมดมืด', s: 'เปลี่ยนการแสดงผล', i: 'sun', cmd: () => { themeMode = applyTheme('dark'); LS.set('nati.theme', themeMode); } },
+  { t: 'โหมดสว่าง', s: 'เปลี่ยนการแสดงผล', i: 'sun', cmd: () => { themeMode = applyTheme('light'); LS.set('nati.theme', themeMode); } },
+  { t: 'โหมดถนอมสายตา', s: 'โทนกระดาษอุ่น', i: 'sun', cmd: () => { themeMode = applyTheme('sepia'); LS.set('nati.theme', themeMode); } },
+  { t: 'ดูคีย์ลัดทั้งหมด', s: 'กด ? ได้ทุกหน้า', i: 'keyboard', cmd: () => showShortcuts() }
+];
+/** เนื้อหาสรุปที่เคยเปิดอ่าน (อยู่ในเครื่อง) ใช้ค้นหาข้อความในสรุป */
+function paletteDocs() {
+  return live(S.summaries).map(s => {
+    const c = S.summaryContent[s.id] != null ? S.summaryContent[s.id] : LS.get('nati.sum.' + s.id, null);
+    return c ? { s, raw: c, n: thaiDigits(c).toLowerCase() } : null;
+  }).filter(Boolean);
+}
 function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ตั้งค่า', 'settings', 'sliders']]
+  [['ภาพรวม', 'home', 'home'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
+  PAL_CMDS.forEach(c => all.push(Object.assign({ g: 'คำสั่ง' }, c)));
   LEGS.forEach(l => all.push({ g: 'ขา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
   subjects().forEach(s => { const l = LEG[s.leg] || {}; all.push({ g: 'วิชา', t: s.name, s: l.name, hay: s.keywords, i: 'book', c: l.color, r: 'leg', a: s.leg, b: s.id }); });
   live(S.summaries).sort((a, b) => b.createdAt - a.createdAt).forEach(s => { const sub = subj(s.subjectId); all.push({ g: 'สรุป', t: s.title, s: `${sub ? sub.name : ''} · ${styleName(s.style)} · สมัยที่ ${s.term}`, i: 'doc', c: (LEG[s.leg] || {}).color, r: 'summary', a: s.id }); });
   live(S.files).sort((a, b) => b.uploadedAt - a.uploadedAt).forEach(f => { const sub = subj(f.subjectId); all.push({ g: 'ไฟล์คำบรรยาย', t: (f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : '') + (f.title || f.fileName), s: `${sub ? sub.name : ''} · สมัยที่ ${f.term}`, hay: f.fileName, i: 'file', c: (LEG[f.leg] || {}).color, r: 'leg', a: f.leg, b: f.subjectId }); });
-  if (!terms.length) return all.filter(x => x.g === 'หน้า' || x.g === 'ขา').concat(all.filter(x => x.g === 'สรุป').slice(0, 5));
-  return all.filter(x => { const h = norm(x.t + ' ' + (x.s || '') + ' ' + (x.hay || '')); return terms.every(t => h.includes(t)); }).slice(0, 50);
+  if (!terms.length) return all.filter(x => x.g === 'หน้า' || x.g === 'ขา').concat(all.filter(x => x.g === 'คำสั่ง').slice(0, 2), all.filter(x => x.g === 'สรุป').slice(0, 5));
+  const hits = all.filter(x => { const h = norm(x.t + ' ' + (x.s || '') + ' ' + (x.hay || '')); return terms.every(t => h.includes(t)); }).slice(0, 40);
+  // ค้นในเนื้อหาสรุป
+  if (norm(query).trim().length >= 2) {
+    PAL.docs.forEach(d => {
+      if (hits.length > 60 || !terms.every(t => d.n.includes(t))) return;
+      const i = d.n.indexOf(terms[0]);
+      const snip = d.raw.slice(Math.max(0, i - 30), i + terms[0].length + 50).replace(/[#*>|`_]/g, '').replace(/\s+/g, ' ').trim();
+      const sub = subj(d.s.subjectId);
+      hits.push({ g: 'พบในเนื้อหาสรุป', t: d.s.title, s: '…' + snip + '…', i: 'search', c: (LEG[d.s.leg] || {}).color, r: 'summary', a: d.s.id, find: d.raw.substr(i, terms[0].length) || terms[0], hay: sub ? sub.name : '' });
+    });
+  }
+  return hits;
 }
 function renderPalette() {
   PAL.items = paletteItems($('#palQ').value);
@@ -2277,6 +3633,7 @@ function renderPalette() {
 }
 function openPalette() {
   PAL.open = true; PAL.idx = 0;
+  PAL.docs = paletteDocs();
   $('#palette').classList.remove('hidden');
   $('#palQ').value = '';
   renderPalette();
@@ -2286,6 +3643,8 @@ function closePalette() { PAL.open = false; $('#palette').classList.add('hidden'
 function choosePalette(i) {
   const x = PAL.items[i]; if (!x) return;
   closePalette();
+  if (x.cmd) { x.cmd(); return; }
+  if (x.find) S.find = x.find;
   go(x.r, x.a, x.b);
 }
 
@@ -2296,6 +3655,24 @@ function closeSidebar() { $('#sidebar').classList.remove('open'); const s = $('.
 
 document.addEventListener('click', async e => {
   if (!e.target.closest('.refresh-wrap')) $('#refreshMenu').classList.add('hidden');
+  if (!e.target.closest('.timer-wrap')) $('#timerMenu').classList.add('hidden');
+  if (!e.target.closest('.menu-anchor')) { const em = $('#exportMenu'); if (em) em.classList.add('hidden'); }
+  const mk = e.target.closest('#sumBody mark.hl');
+  if (mk && getSelection().isCollapsed) {
+    SEL.hl = Number(mk.dataset.hl); SEL.text = (HL.of(S.route.a)[SEL.hl] || {}).t || mk.textContent;
+    showSelTb(mk.getBoundingClientRect(), `<button data-act="hl-del">${ic('trash')}ลบไฮไลต์</button><button data-act="sel-card">${ic('cards')}ทำการ์ด</button><button data-act="sel-copy">${ic('copy')}คัดลอก</button>`);
+    return;
+  }
+  if (!e.target.closest('#selTb') && SEL.hl >= 0) hideSelTb();
+  const tm = e.target.closest('[data-tm-mode]');
+  if (tm) { const [f, b] = tm.dataset.tmMode.split(',').map(Number); Timer.setMode(f, b); renderTimerMenu(); return; }
+  const gs = e.target.closest('[data-gn] button');
+  if (gs) {
+    const key = gs.parentElement.dataset.gn; GN[key] = key === 'extra' ? Number(gs.dataset.v) : gs.dataset.v; LS.set('nati.gn', GN);
+    gs.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === gs));
+    const prev = $('#gnPrev'); if (prev && (key === 'layout' || key === 'extra')) { const sid = ($('[data-act="gn-build"]') || {}).dataset; if (sid) { const keep = { qa: $('#gnQa').checked, notes: $('#gnNotes').checked }; Object.assign(GN, keep); goodNotesDialog(sid.id); } }
+    return;
+  }
   if (e.target.id === 'modal') { closeModal(); return; }
   if (e.target.id === 'palette') { closePalette(); return; }
   const pi = e.target.closest('[data-pal]');
@@ -2325,6 +3702,63 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'reload-page': doReload(''); break;
+    case 'open-menu': $('#btnMenu').click(); break;
+    case 'timer-open': toggleTimerMenu(true); break;
+    case 'timer-start': {
+      if (a) { Timer.st.subjectId = a; Timer.save(); }
+      if (!Timer.st.running) { if (Timer.st.phase !== 'focus') Timer.reset(); Timer.start(); toast(`เริ่มโฟกัส ${Timer.st.mode} นาที${a && subj(a) ? ' · ' + subj(a).name : ''} สู้ ๆ!`, 'ok'); }
+      toggleTimerMenu(true); break;
+    }
+    case 'timer-go': Timer.start(); break;
+    case 'timer-pause': Timer.pause(); break;
+    case 'timer-reset': Timer.reset(); break;
+    case 'timer-skip': Timer.skip(); break;
+    case 'rev-scope': REV.scope = a || ''; render(); break;
+    case 'rev-start': startReview(a || ''); break;
+    case 'rev-end': REV.active = false; REV.finished = false; render(); break;
+    case 'rev-flip': revFlip(); break;
+    case 'rev-rate': revRate(Number(a)); break;
+    case 'cards-build-all': buildAllCards(); break;
+    case 'cards-build': {
+      const s = S.summaries.find(x => x.id === id); if (!s) break;
+      try { await ensureMd(); const r = Cards.syncFrom(s, await getSummaryContent(id)); toast(r.added ? `สร้างการ์ดใหม่ ${r.added} ใบ (รวม ${r.total} ใบ)` : `การ์ดเป็นปัจจุบันแล้ว (${r.total} ใบ)`, 'ok'); if (r.added) confetti(70); refreshReaderBar(); }
+      catch (err) { toast('สร้างการ์ดไม่สำเร็จ: ' + (err.message || err), 'err'); }
+      break;
+    }
+    case 'cards-csv': exportCardsCsv(Cards.list().filter(revFilter(REV.scope))); break;
+    case 'card-save': {
+      const f = ($('#cdF') || {}).value || '', bk = ($('#cdB') || {}).value || '';
+      const s = S.summaries.find(x => x.id === id);
+      if (!f.trim() || !bk.trim() || !s) { toast('กรุณากรอกทั้งคำถามและคำตอบ', 'err'); return; }
+      Cards.addManual(s, f.trim(), bk.trim()); closeModal(); toast('สร้างการ์ดแล้ว', 'ok'); refreshReaderBar(); break;
+    }
+    case 'hl-add': {
+      const sid = S.route.a; if (!SEL.text) break;
+      HL.add(sid, SEL.text, a); getSelection().removeAllRanges(); hideSelTb();
+      paintSummary(sid, await getSummaryContent(sid)); break;
+    }
+    case 'hl-del': { const sid = S.route.a; if (SEL.hl >= 0) { HL.remove(sid, SEL.hl); hideSelTb(); paintSummary(sid, await getSummaryContent(sid)); } break; }
+    case 'hl-goto': { const m = document.querySelector(`#sumBody mark.hl[data-hl="${a}"]`); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); break; }
+    case 'sel-copy': copyText(SEL.text); hideSelTb(); break;
+    case 'sel-card': {
+      const sel = getSelection(); const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : document.querySelector(`#sumBody mark.hl[data-hl="${SEL.hl}"]`);
+      const front = node ? headingBefore(node) : ''; const back = SEL.text;
+      hideSelTb(); cardDialog(S.route.a, front, back); break;
+    }
+    case 'tts-toggle': TTS.toggle(); break;
+    case 'tts-stop': TTS.stop(); break;
+    case 'tts-rate': TTS.setRate(); break;
+    case 'zen': setZen(!document.body.classList.contains('zen')); break;
+    case 'export-menu': $('#exportMenu').classList.toggle('hidden'); break;
+    case 'gn-open': { const em = $('#exportMenu'); if (em) em.classList.add('hidden'); goodNotesDialog(id); break; }
+    case 'gn-build': GN.qa = $('#gnQa').checked; GN.notes = $('#gnNotes').checked; LS.set('nati.gn', GN); buildGoodNotesPdf(id); break;
+    case 'gn-print': printCornell(); break;
+    case 'gn-download': if (gnResult) { const l = document.createElement('a'); l.href = gnResult.url; l.download = gnResult.file.name; document.body.appendChild(l); l.click(); l.remove(); toast('ดาวน์โหลดแล้ว', 'ok'); } break;
+    case 'gn-share': if (gnResult) { try { await navigator.share({ files: [gnResult.file], title: gnResult.file.name }); } catch (err) { if (err.name !== 'AbortError') toast('แชร์ไม่สำเร็จ ลองดาวน์โหลดแทน', 'err'); } } break;
+    case 'goal-save': { const v = Math.max(5, Math.min(600, Number(($('#goalMin') || {}).value) || 60)); Study.d.goal = v; Study.save(); toast(`ตั้งเป้าวันละ ${v} นาทีแล้ว`, 'ok'); render(); break; }
+    case 'notif': if (window.Notification) { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'เปิดการแจ้งเตือนแล้ว' : 'ไม่ได้รับอนุญาตให้แจ้งเตือน', r === 'granted' ? 'ok' : 'err'); render(); } break;
+    case 'install': if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice; installPrompt = null; if (r.outcome === 'accepted') toast('ติดตั้งแอปแล้ว', 'ok'); render(); } break;
+    case 'study-export': exportStudyData(); break;
     case 'upload-for': UP.preset = a; UP.presetLecture = Number(b) || 0; go('upload'); break;
     case 'clear-preset': UP.preset = null; UP.presetLecture = 0; render(); break;
     case 'summarize-for': { const s = subj(a); if (!s) break; SM.leg = s.leg; SM.subjectId = a; SM.selected = new Set(filesOf(a).map(f => f.id)); go('summarize'); break; }
@@ -2382,7 +3816,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'sum-star': { const on = Marks.toggle(id, 'star'); toast(on ? 'ติดดาวแล้ว' : 'เอาดาวออกแล้ว', on ? 'ok' : ''); refreshReaderBar(); break; }
-    case 'sum-read': { const on = Marks.toggle(id, 'read'); toast(on ? 'ทำเครื่องหมายว่าอ่านแล้ว' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); refreshReaderBar(); break; }
+    case 'sum-read': { const on = Marks.toggle(id, 'read'); toast(on ? 'อ่านจบแล้ว เยี่ยมมาก! 🎉' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); if (on) confetti(70); refreshReaderBar(); break; }
     case 'font': readerSize = Math.max(14, Math.min(24, readerSize + Number(a))); LS.set('nati.readerSize', readerSize); applyReaderSize(); break;
     case 'toc': { const h = document.getElementById(a); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
     case 'print': window.print(); break;
@@ -2420,7 +3854,7 @@ document.addEventListener('click', async e => {
     }
     case 'clear-cache': {
       if (!await ask('ล้างแคชในเครื่อง?', Sync.pendingCount() ? 'ยังมีการแก้ไขที่ไม่ได้ซิงค์ ล้างแคชจะทำให้การแก้ไขนั้นหาย' : 'ข้อมูลจะถูกดึงจาก Google Sheet ใหม่ทั้งหมด', { danger: true, ok: 'ล้างแคช' })) return;
-      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb', 'nati.marks', 'nati.exam', 'nati.readerSize', 'nati.blueprint'].includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
+      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb'].concat(STUDY_KEYS).includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
       location.reload();
       break;
     }
@@ -2432,7 +3866,9 @@ function refreshReaderBar() {
   const bar = document.querySelector('.reader-bar'); if (!bar) return;
   const tmp = document.createElement('div'); tmp.innerHTML = VIEWS.summary(S.route.a);
   const fresh = tmp.querySelector('.reader-bar'); if (fresh) bar.replaceWith(fresh);
-  renderSidebar();
+  const side = document.querySelector('.reader-side .side-card'), fs = tmp.querySelector('.reader-side .side-card');
+  if (side && fs) side.replaceWith(fs);
+  renderSidebar(); renderBottomNav();
 }
 
 document.addEventListener('change', e => {
@@ -2460,9 +3896,12 @@ document.addEventListener('change', e => {
     }
   }
   if (el.id === 'fileInput') { addFiles(el.files); el.value = ''; }
+  if (el.id === 'studyImport' && el.files[0]) { importStudyData(el.files[0]); el.value = ''; }
+  if (el.id === 'tmSubj') { Timer.st.subjectId = el.value; Timer.save(); }
 });
 
 document.addEventListener('input', e => {
+  if (e.target.id === 'sumNote') { Notes.set(e.target.dataset.id, e.target.value); return; }
   if (e.target.id === 'smExtra') SM.extra = e.target.value;
   else if (e.target.id === 'slQ') { SL.q = e.target.value; renderSummaryList(); }
   else if (e.target.id === 'palQ') { PAL.idx = 0; renderPalette(); }
@@ -2531,7 +3970,9 @@ function applyTheme(mode) {
   return mode;
 }
 let themeMode = applyTheme(LS.get('nati.theme', 'auto'));
-$('#btnTheme').addEventListener('click', e => { e.stopPropagation(); $('#themeMenu').classList.toggle('hidden'); $('#refreshMenu').classList.add('hidden'); });
+$('#btnTheme').addEventListener('click', e => { e.stopPropagation(); $('#themeMenu').classList.toggle('hidden'); $('#refreshMenu').classList.add('hidden'); $('#timerMenu').classList.add('hidden'); });
+$('#btnTimer').addEventListener('click', () => toggleTimerMenu());
+$('#timerPill').addEventListener('click', () => toggleTimerMenu());
 $('#themeMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-theme-opt]'); if (!b) return;
   themeMode = applyTheme(b.dataset.themeOpt); LS.set('nati.theme', themeMode); $('#themeMenu').classList.add('hidden');
@@ -2539,7 +3980,7 @@ $('#themeMenu').addEventListener('click', e => {
 document.addEventListener('click', e => { if (!e.target.closest('.theme-wrap')) $('#themeMenu').classList.add('hidden'); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (themeMode === 'auto') applyTheme('auto'); });
 
-$('#btnRefresh').addEventListener('click', e => { e.stopPropagation(); $('#refreshMenu').classList.toggle('hidden'); $('#themeMenu').classList.add('hidden'); });
+$('#btnRefresh').addEventListener('click', e => { e.stopPropagation(); $('#refreshMenu').classList.toggle('hidden'); $('#themeMenu').classList.add('hidden'); $('#timerMenu').classList.add('hidden'); });
 $('#btnSearch').addEventListener('click', openPalette);
 $('#btnMenu').addEventListener('click', () => {
   const sb = $('#sidebar');
@@ -2563,13 +4004,28 @@ window.addEventListener('offline', () => setSync('offline'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
 
 // คีย์ลัด
-const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries' };
+const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries', r: 'review' };
 document.addEventListener('keydown', e => {
   const t = e.target;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); PAL.open ? closePalette() : openPalette(); return; }
-  if (e.key === 'Escape') { if (PAL.open) closePalette(); else { closeModal(); closeSidebar(); } return; }
+  if (e.key === 'Escape') {
+    if (PAL.open) closePalette();
+    else if ($('#selTb')) hideSelTb();
+    else if (!$('#timerMenu').classList.contains('hidden')) toggleTimerMenu(false);
+    else if (!$('#modal').classList.contains('hidden')) closeModal();
+    else if (document.body.classList.contains('zen')) setZen(false);
+    else closeSidebar();
+    return;
+  }
   if (typing || e.ctrlKey || e.metaKey || e.altKey || PAL.open || !$('#modal').classList.contains('hidden')) return;
+  // หน้าทบทวนการ์ด: Space/Enter พลิก, 1-4 ให้คะแนน
+  if (S.route.name === 'review' && REV.active && !REV.finished) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!REV.flipped) revFlip(); else revRate(2); return; }
+    if (/^[1-4]$/.test(e.key)) { e.preventDefault(); if (REV.flipped) revRate(Number(e.key) - 1); return; }
+  }
+  if (S.route.name === 'summary' && e.key.toLowerCase() === 'z') { setZen(!document.body.classList.contains('zen')); return; }
+  if (e.key.toLowerCase() === 'p') { toggleTimerMenu(); return; }
   if (e.key === '/') { e.preventDefault(); openPalette(); }
   else if (e.key === '?') showShortcuts();
   else if (KEY_ROUTES[e.key.toLowerCase()]) go(KEY_ROUTES[e.key.toLowerCase()]);
@@ -2581,6 +4037,7 @@ document.addEventListener('keydown', e => {
  * ===================================================================== */
 (async function boot() {
   fillIcons();
+  Timer.ui();
   initTermPicker();
   readHash();
   const hadCache = loadCache();
@@ -2605,7 +4062,23 @@ document.addEventListener('keydown', e => {
   if (CONNECT && !CONNECT.ok) toast('ลิงก์เชื่อมต่อไม่ถูกต้อง', 'err');
   checkStaticVersion();
   setInterval(pingNow, PING_MS);
+  // เตรียมตัวแสดงสรุปไว้ล่วงหน้า เพื่อให้เปิดอ่านได้ทันที
+  idle(() => ensureMd().catch(() => {}));
 })();
+
+// โหลดเนื้อหาสรุปล่วงหน้าเมื่อชี้/แตะลิงก์ (เปิดอ่านได้เร็วขึ้น)
+const prefetched = new Set();
+['pointerover', 'touchstart'].forEach(t => document.addEventListener(t, e => {
+  const a = e.target.closest && e.target.closest('[data-r="summary"][data-a]');
+  if (!a || prefetched.has(a.dataset.a)) return;
+  prefetched.add(a.dataset.a);
+  getSummaryContent(a.dataset.a).catch(() => prefetched.delete(a.dataset.a));
+}, { passive: true }));
+
+// ติดตั้งเป็นแอป + ใช้งานออฟไลน์ (Service Worker)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
