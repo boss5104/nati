@@ -32,6 +32,15 @@ jobs:
           grep -q "const STATIC_VERSION = '[^']*+${SHORT_SHA}';" _site/index.html
           cp -r sw.js manifest.webmanifest icons _site/
           touch _site/.nojekyll
+      - name: Build app icons from icons/source.*
+        run: |
+          SRC=$(ls icons/source.png icons/source.jpg icons/source.jpeg icons/source.webp 2>/dev/null | head -1)
+          if [ -n "$SRC" ]; then
+            pip install --quiet pillow
+            python3 tools/make_icons.py "$SRC" _site/icons _site
+          else
+            echo "ไม่มี icons/source.* ใช้ไอคอนเดิม"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
