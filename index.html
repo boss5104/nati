@@ -448,12 +448,12 @@ body.zen .vw-bar{top:0}
 .vw-bm .pn{font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
 .vw-text-edit{position:absolute;z-index:5;min-width:160px;min-height:40px;padding:4px 6px;border:1.5px dashed #2563eb;border-radius:6px;background:rgba(255,255,255,.92);font-family:var(--font);line-height:1.35;resize:both;outline:none;color:#111}
 .vw-ruler{position:fixed;z-index:24;left:0;top:0;height:68px;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none}
-.vw-ruler .body{position:absolute;inset:0;border-radius:10px;background:rgba(236,242,250,.86);border:1px solid rgba(47,93,140,.45);box-shadow:0 10px 30px -10px rgba(20,40,80,.45);cursor:grab;overflow:hidden}
+.vw-ruler .body{position:absolute;inset:0;border-radius:10px;background:var(--rbg,rgba(236,242,250,.86));border:1px solid var(--rbd,rgba(47,93,140,.45));box-shadow:0 10px 30px -10px rgba(20,40,80,.45);cursor:grab;overflow:hidden}
 .vw-ruler .body:active{cursor:grabbing}
 .vw-ruler .ticks{position:absolute;left:0;right:0;top:0;height:22px;background-image:repeating-linear-gradient(90deg,rgba(31,45,61,.75) 0 1px,transparent 1px 37.8px),repeating-linear-gradient(90deg,rgba(31,45,61,.5) 0 1px,transparent 1px 18.9px),repeating-linear-gradient(90deg,rgba(31,45,61,.3) 0 1px,transparent 1px 3.78px);background-size:100% 22px,100% 14px,100% 8px;background-repeat:no-repeat}
 .vw-ruler .ticks.b{top:auto;bottom:0;transform:scaleY(-1)}
 .vw-ruler .nums{position:absolute;left:0;right:0;top:22px;height:14px;pointer-events:none}
-.vw-ruler .nums span{position:absolute;top:0;transform:translateX(-50%);font:600 9.5px/14px var(--font);color:rgba(31,45,61,.7);font-variant-numeric:tabular-nums}
+.vw-ruler .nums span{position:absolute;top:0;transform:translateX(-50%);font:600 9.5px/14px var(--font);color:var(--rnum,rgba(31,45,61,.7));font-variant-numeric:tabular-nums}
 .vw-ruler .guides{display:none;position:absolute;inset:0;pointer-events:none}
 .vw-ruler .guides i{position:absolute;left:0;right:0;height:0}
 .vw-ruler .g-top{top:14%;border-top:1px dotted rgba(47,93,140,.55)}
@@ -461,12 +461,12 @@ body.zen .vw-bar{top:0}
 .vw-ruler .g-base{top:72%;border-top:2px solid rgba(37,99,235,.75)}
 .vw-ruler .g-low{top:90%;border-top:1px dotted rgba(47,93,140,.55)}
 .vw-ruler .ang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#24364b;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.vw-ruler .hd{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#2f5d8c;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:2}
+.vw-ruler .hd{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:var(--rhd,#2f5d8c);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:2}
 .vw-ruler .hd svg.ic{width:15px;height:15px}
 .vw-ruler .rot{cursor:alias}
 .vw-ruler .rot.r{right:12px} .vw-ruler .rot.l{left:12px}
 .vw-ruler .mv{display:none;cursor:move;left:-38px}
-.vw-ruler .cap{position:absolute;top:50%;width:10px;height:36px;margin-top:-18px;border-radius:6px;background:#2f5d8c;opacity:.75;cursor:ew-resize;z-index:2;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.vw-ruler .cap{position:absolute;top:50%;width:10px;height:36px;margin-top:-18px;border-radius:6px;background:var(--rhd,#2f5d8c);opacity:.75;cursor:ew-resize;z-index:2;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .vw-ruler .cap::before{content:"";position:absolute;inset:-12px -10px}
 .vw-ruler .cap.l{left:-5px} .vw-ruler .cap.r{right:-5px}
 .vw-ruler .cap:hover{opacity:1}
@@ -486,13 +486,61 @@ body.zen .vw-bar{top:0}
 .vw-ruler.write .mv{display:grid}
 .vw-ruler.write .rot.r{right:-38px}
 .vw-ruler.write .rbtns .wo{display:inline-flex}
+.vw-ruler .rbtns svg.rk-ic{width:22px;height:16px}
+.vw-ruler .rbtns .pk{font-weight:700}
+.vw-ruler .rbtns .pk svg.ic:last-child{width:12px;height:12px;opacity:.6}
+.vw-ruler .rinfo{font-size:11.5px;font-weight:600;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums}
+.vw-ruler .rinfo:empty{display:none}
+@media (max-width:640px){.vw-ruler .rbtns .pk .nm,.vw-ruler .rinfo{display:none}.vw-ruler .rbtns button{padding:0 6px}}
+.vw-ruler .shp-w{display:none;position:absolute;inset:0;pointer-events:none}
+.vw-ruler.svgk{pointer-events:none}
+.vw-ruler.svgk .body,.vw-ruler.svgk .cap,.vw-ruler.svgk .rot.l{display:none}
+.vw-ruler.svgk .shp-w{display:block}
+.vw-ruler.svgk .hd,.vw-ruler.svgk .rbtns{pointer-events:auto}
+.vw-ruler.svgk .rot.r{top:auto;bottom:18px;margin-top:0;right:-42px}
+.vw-ruler svg.shp{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(20,40,80,.3))}
+.vw-ruler svg.shp .pl{pointer-events:auto;cursor:grab}
+.vw-ruler svg.shp .pl:active{cursor:grabbing}
+.vw-ruler svg.shp text{font:600 9.5px/1 var(--font);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.vw-ruler svg.shp text.n2{font-size:8px;opacity:.65}
+.vw-ruler svg.shp text.al{font-size:11.5px;font-weight:700}
+.vw-pop.rpop{width:min(350px,calc(100vw - 16px))}
+.vw-pop .rk-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 6px}
+.vw-pop .rk{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;font:inherit;min-width:0}
+.vw-pop .rk:hover{background:var(--surface-2)}
+.vw-pop .rk svg{width:34px;height:26px;flex:none;color:var(--primary)}
+.vw-pop .rk b{display:block;font-size:12.5px;font-weight:600;line-height:1.25}
+.vw-pop .rk small{font-size:10.5px;line-height:1.25}
+.vw-pop .rk.on{border-color:var(--primary);background:var(--primary-soft)}
+.vw-pop .rk.on b{color:var(--primary)}
+.cp-grid .rc-own{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);background:conic-gradient(#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444);cursor:pointer}
+.cp-grid .rc-own.on{box-shadow:0 0 0 2px var(--text)}
+.cp-grid .rc-own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.vw-pop .rs-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 8px}
+.vw-pop .rs{flex:1;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.vw-pop .rs.txt{padding:8px 6px}
+.vw-pop .rs:hover{background:var(--surface-2)}
+.vw-pop .rs.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.vw-pop .rs i{display:block;width:100%;max-width:50px;height:17px;border-radius:4px;border:1px solid}
+.vw-cal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:12px;overflow:auto}
+.vw-cal .cal-box{background:var(--surface);color:var(--text);border-radius:18px;box-shadow:var(--shadow-lg);padding:16px 18px;width:min(700px,100%);max-height:100%;overflow:auto}
+.vw-cal h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}
+.vw-cal h3 svg.ic{width:19px;height:19px;color:var(--primary)}
+.vw-cal .cal-stage{display:grid;place-items:center;padding:14px 0}
+.vw-cal .cal-card{box-sizing:border-box;border:2px dashed var(--primary);background:var(--primary-soft);display:grid;place-items:center;color:var(--primary);font-weight:600;font-size:13px}
+.vw-cal .cal-ctl{display:flex;align-items:center;gap:8px}
+.vw-cal .cal-ctl input{flex:1;accent-color:var(--primary)}
+.vw-cal .cal-ruler{position:relative;height:34px;margin:14px auto 4px;border:1px solid #9ca3af;border-left:0;border-right:0;background-color:#fff;background-size:100% 16px,100% 11px,100% 7px;background-repeat:no-repeat}
+.vw-cal .cal-nums span{position:absolute;top:17px;transform:translateX(-50%);font:600 10px/14px var(--font);color:#1f2937}
+.vw-cal .cal-val{color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.vw-cal .cal-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .vw-pgjump{width:56px;height:32px;text-align:center;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-weight:600}
 .vw-msg{max-width:720px;width:100%}
 .file-open{cursor:pointer}
 .file-open:hover .li-title{color:var(--primary)}
 @media (max-width:1100px){.vw-side{display:none}.vw.side-open .vw-side{display:flex;position:fixed;right:10px;top:calc(var(--topbar-h,65px) + var(--vwbar-h,110px) + 8px);max-height:calc(100vh - var(--topbar-h,65px) - var(--vwbar-h,110px) - 24px);z-index:30;background:var(--surface);padding:12px;border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow-lg);width:min(320px,calc(100vw - 20px))}}
 @media (max-width:860px){.vw-bar{margin:0 -16px 12px;border-radius:0}.vw-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vw-tools::-webkit-scrollbar{display:none}.vw-row:first-child{overflow-x:auto;scrollbar-width:none}.vw-title{min-width:90px}}
-@media print{.vw-bar,.vw-side,.vw-ruler,.vw-zoomtip{display:none!important}.vw-page{box-shadow:none;break-after:page}}
+@media print{.vw-bar,.vw-side,.vw-ruler,.vw-zoomtip,.vw-cal{display:none!important}.vw-page{box-shadow:none;break-after:page}}
 
 /* ---------- top bar ---------- */
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 1px 0 var(--border),0 6px 18px -14px rgba(20,26,46,.35);flex-wrap:nowrap;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -1279,7 +1327,7 @@ body.zen .zen-exit{display:inline-flex}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.2.0';
+const STATIC_VERSION = '2.3.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -2036,6 +2084,7 @@ const ICONS = {
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   sheet: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
@@ -4273,6 +4322,196 @@ function parseColor(v) {
 }
 const fmtDur = sec => { const m = Math.round((sec || 0) / 60); return m < 60 ? `${m} นาที` : `${Math.floor(m / 60)} ชม. ${m % 60} นาที`; };
 
+/* ---------- ไม้บรรทัด: ชนิด สี ลวดลาย และสเกลเท่าขนาดจริง ---------- */
+const RULER_KINDS = {
+  line: { t: 'ไม้บรรทัดตรง', s: 'เขียนชิดขอบได้เส้นตรง' },
+  write: { t: 'แถบเขียนตัวหนังสือ', s: 'เส้นบรรทัด ให้ลายมือตรงแนว' },
+  set45: { t: 'ไม้ฉาก 45°', s: 'สามเหลี่ยม 45-45-90' },
+  set60: { t: 'ไม้ฉาก 30°/60°', s: 'สามเหลี่ยม 30-60-90' },
+  proto: { t: 'โปรแทรกเตอร์', s: 'วัดมุม วาดเส้นโค้ง' },
+  circle: { t: 'แม่แบบวงกลม', s: 'วงกลม 0.5–4 ซม.' },
+  shapes: { t: 'แม่แบบรูปทรง', s: 'สี่เหลี่ยม ดาว หัวใจ ฯลฯ' }
+};
+const RK_ICON = {
+  line: '<rect x="2" y="8" width="28" height="9" rx="1.5"/><path d="M6 8v3M10 8v4.5M14 8v3M18 8v4.5M22 8v3M26 8v4.5"/>',
+  write: '<rect x="2" y="5" width="28" height="15" rx="1.5" stroke-dasharray="2.5 2"/><path d="M4 15.5h24" opacity=".6"/><path d="M6 15c1.5-5 3-5 3.6 0 .6-3.6 2.2-3.6 2.8 0 .8-4 2.6-4 3.4 0 .7-2.6 2-2.6 2.6 0"/>',
+  set45: '<path d="M6 2v20h20Z"/><path d="M9.5 11v7.5H17Z"/>',
+  set60: '<path d="M3 6v15h27Z"/><path d="M6.2 12.4v5.6h9.6Z"/>',
+  proto: '<path d="M3 20a13 13 0 0 1 26 0Z"/><path d="M16 20 9.5 11M16 20V9M16 20l6.5-9" opacity=".55"/>',
+  circle: '<rect x="1.5" y="4" width="29" height="16" rx="2"/><circle cx="8.5" cy="12" r="5"/><circle cx="18.5" cy="12" r="3.3"/><circle cx="25.8" cy="12" r="1.9"/>',
+  shapes: '<rect x="1.5" y="3" width="29" height="18" rx="2"/><rect x="5" y="6" width="5.5" height="5.5"/><path d="M19.5 6l3.2 5.5h-6.4Z"/><circle cx="7.8" cy="16.6" r="2.6"/><path d="M19.5 13.8l2.6 1.4v2.9l-2.6 1.4-2.6-1.4v-2.9Z"/>'
+};
+const RULER_SKINS = { tint: 'พลาสติก', glass: 'ใสมาก', solid: 'สีทึบ', wood: 'ไม้', metal: 'โลหะ' };
+const RULER_COLORS = ['#2f5d8c', '#64748b', '#0ea5e9', '#14b8a6', '#16a34a', '#eab308', '#f97316', '#ef4444', '#ec4899', '#8b5cf6', '#111827', '#ffffff'];
+/** สัดส่วน สูง/กว้าง ของไม้บรรทัดแต่ละชนิด และขนาดจริงเริ่มต้น (ซม.) */
+const RK_TPL = { circle: { w: 15.15, h: 5.3, d: [4, 3, 2, 1.5, 1, .5] }, shapes: { w: 12.65, h: 6.55, list: ['square', 'tri', 'diamond', 'penta', 'hexa', 'star', 'heart', 'oval'] } };
+const RK_ASPECT = { set45: 1, set60: Math.tan(Math.PI / 6), proto: .5, circle: RK_TPL.circle.h / RK_TPL.circle.w, shapes: RK_TPL.shapes.h / RK_TPL.shapes.w };
+const RK_REAL = { line: 15, write: 15, set45: 10, set60: 13, proto: 12, circle: RK_TPL.circle.w, shapes: RK_TPL.shapes.w };
+const rkStraight = k => k === 'line' || k === 'write';
+
+/** พิกเซล (CSS) ต่อ 1 ซม. บนจอจริง — ประมาณจากรุ่นเครื่อง (iPad 264 ppi, iPad mini / iPhone 326–460 ppi) */
+function pxGuess() {
+  const ua = navigator.userAgent, dpr = window.devicePixelRatio || 1, s = Math.min(screen.width, screen.height);
+  const iPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), iPhone = /iPhone|iPod/.test(ua);
+  if (iPhone) return (dpr >= 3 ? 460 / 3 : 326 / 2) / 2.54;
+  if (iPad) return (s === 744 ? 326 / 2 : 264 / 2) / 2.54;
+  if (/Android/.test(ua)) return 160 / 2.54; // Android กำหนด 1 dp ≈ 1/160 นิ้ว
+  return 96 / 2.54;
+}
+/** ใช้ค่าที่ปรับเทียบเองก่อน ถ้ายังไม่ได้ปรับใช้ค่าประมาณ */
+const pxcm = () => Number(VWC.pxcm) || pxGuess();
+
+const hexRgb = h => { h = parseColor(h) || '#2f5d8c'; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const rgbMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgbaS = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al})`;
+const relLum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+/** สีพื้น ขอบ ขีดสเกล และปุ่ม ตามสีและลวดลายที่เลือก */
+function rulerColors(R) {
+  const c = hexRgb(R.color), W = [255, 255, 255], K = [17, 24, 39], skin = R.skin || 'tint', L = relLum(c);
+  let ink = rgbMix(c, K, .72), p;
+  if (skin === 'solid') { ink = L < .4 ? W : rgbMix(c, K, .85); p = { bg: rgbaS(c, .95), svg: rgbaS(c, .95), bd: rgbaS(rgbMix(c, K, .3), .9) }; }
+  else if (skin === 'glass') { ink = rgbMix(c, K, L > .5 ? .7 : .4); p = { bg: rgbaS(c, .1), svg: rgbaS(c, .1), bd: rgbaS(L > .8 ? rgbMix(c, K, .4) : c, .85) }; }
+  else if (skin === 'wood') { ink = [59, 36, 18]; p = { bg: 'linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.06)),repeating-linear-gradient(91deg,#d3a46c 0 9px,#c4925a 9px 12px,#dcb07a 12px 21px,#c99a62 21px 23px)', svg: 'url(#rgWood)', bd: '#8a5a2b' }; }
+  else if (skin === 'metal') { ink = [31, 41, 55]; p = { bg: 'linear-gradient(180deg,#f3f5f8,#cfd5dd 42%,#e8ebef 58%,#b8c0cb)', svg: 'url(#rgMetal)', bd: '#8a94a3' }; }
+  else { const t = rgbMix(c, W, .86); ink = rgbMix(c, K, L > .8 ? .8 : .72); p = { bg: rgbaS(t, .86), svg: rgbaS(t, .86), bd: rgbaS(L > .8 ? rgbMix(c, K, .4) : c, .5) }; }
+  p.k1 = rgbaS(ink, .78); p.k2 = rgbaS(ink, .52); p.k3 = rgbaS(ink, .32); p.num = rgbaS(ink, .78);
+  p.hd = skin === 'wood' ? '#7a4b23' : skin === 'metal' ? '#475569' : L > .55 ? `rgb(${rgbMix(c, K, .55)})` : `rgb(${c})`;
+  return p;
+}
+
+/* เรขาคณิตของขอบไม้บรรทัด (พิกัดในตัวไม้บรรทัด: x ตามความยาว, y ตั้งฉากลงล่าง) */
+const f1 = v => Math.round(v * 10) / 10;
+function mkPath(pts, closed) {
+  const cum = [0], n = pts.length, m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) { const a = pts[i], b = pts[(i + 1) % n]; cum.push(cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  return { pts, closed, cum, L: cum[cum.length - 1] || 1e-9 };
+}
+/** จุดบนเส้นที่ใกล้ P ที่สุด → ระยะตามเส้น s และระยะห่าง d */
+function polyProj(pts, closed, P) {
+  let best = { d: Infinity, s: 0 }, acc = 0; const n = pts.length, m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy || 1e-9, l = Math.sqrt(l2);
+    const t = Math.max(0, Math.min(1, ((P[0] - a[0]) * vx + (P[1] - a[1]) * vy) / l2)), dd = Math.hypot(a[0] + vx * t - P[0], a[1] + vy * t - P[1]);
+    if (dd < best.d) best = { d: dd, s: acc + t * l };
+    acc += l;
+  }
+  return best;
+}
+function polyAt(path, s) {
+  const { pts, cum, L, closed } = path, n = pts.length;
+  s = closed ? ((s % L) + L) % L : Math.max(0, Math.min(L, s));
+  let lo = 0, hi = cum.length - 2;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid - 1; }
+  const a = pts[lo % n], b = pts[(lo + 1) % n], l = cum[lo + 1] - cum[lo] || 1e-9, t = (s - cum[lo]) / l;
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function inPoly(pts, P) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > P[1]) !== (b[1] > P[1]) && P[0] < (b[0] - a[0]) * (P[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }
+  return c;
+}
+/** ขอบตรง: เส้นจะขนานกับขอบ ห่างออกมาครึ่งความหนาเส้นไปทางที่เริ่มเขียน */
+const rSeg = (a, b) => ({ pts: [a, b], off: (d, P) => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], sg = (P[0] - a[0]) * n[0] + (P[1] - a[1]) * n[1] < 0 ? -1 : 1;
+  return [[a[0] + n[0] * d * sg, a[1] + n[1] * d * sg], [b[0] + n[0] * d * sg, b[1] + n[1] * d * sg]];
+} });
+const arcPts = (c, r, t0, t1) => { const n = Math.max(12, Math.ceil(Math.abs(t1 - t0) * r / 3)), o = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; o.push([c[0] + r * Math.cos(t), c[1] - r * Math.sin(t)]); } return o; };
+const rArc = (c, r, t0, t1) => ({ pts: arcPts(c, r, t0, t1), off: (d, P) => arcPts(c, r + (Math.hypot(P[0] - c[0], P[1] - c[1]) >= r ? d : -d), t0, t1) });
+/** ช่องของแม่แบบ: เขียนด้านในช่อง เส้นจะวนตามขอบช่อง (หดเข้าครึ่งความหนาเส้น) */
+const rLoop = (pts, c, ri) => ({ pts, loop: true, off: d => { const k = Math.max(.05, (ri - d) / ri); return pts.map(p => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]); } });
+function stencilPts(k) {
+  const P = [], reg = (n, r, a0, r2) => { const m = r2 ? n * 2 : n; for (let i = 0; i < m; i++) { const rr = r2 && i % 2 ? r2 : r, a = a0 + i * Math.PI * 2 / m; P.push([rr * Math.cos(a), rr * Math.sin(a)]); } };
+  if (k === 'square') P.push([-1, -1], [1, -1], [1, 1], [-1, 1]);
+  else if (k === 'tri') reg(3, 1, -Math.PI / 2);
+  else if (k === 'diamond') P.push([0, -1], [.72, 0], [0, 1], [-.72, 0]);
+  else if (k === 'penta') reg(5, 1, -Math.PI / 2);
+  else if (k === 'hexa') reg(6, 1, 0);
+  else if (k === 'star') reg(5, 1, -Math.PI / 2, .44);
+  else if (k === 'heart') for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2; P.push([16 * Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]); }
+  else for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2; P.push([Math.cos(t), .62 * Math.sin(t)]); }
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  const s = 2 / Math.max(x1 - x0, y1 - y0);
+  return P.map(p => [(p[0] - (x0 + x1) / 2) * s, (p[1] - (y0 + y1) / 2) * s]);
+}
+/** ขีดสเกลตามขอบ A→B (N = ทิศเข้าเนื้อไม้บรรทัด) ใช้ขนาดจริง: ซม. (ขีดมม.) หรือ นิ้ว (ขีด 1/8) */
+function rTicks(A, B, N, pc, unit, o) {
+  o = o || {};
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], inch = unit === 'in', div = inch ? 8 : 10, step = (inch ? pc * 2.54 : pc) / div, H = o.len || 18, stop = L - (o.end || 0);
+  let ang = Math.atan2(u[1], u[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+  let d = '', t = '';
+  for (let i = 0; i * step <= stop + .01; i++) {
+    const lv = i % div === 0 ? 1 : i % (div / 2) === 0 ? .66 : inch && i % 2 === 0 ? .46 : .34, x = A[0] + u[0] * i * step, y = A[1] + u[1] * i * step;
+    d += `M${f1(x)} ${f1(y)}L${f1(x + N[0] * H * lv)} ${f1(y + N[1] * H * lv)}`;
+    if (i && i % div === 0 && o.nums !== false) { const tx = f1(x + N[0] * (H + 8)), ty = f1(y + N[1] * (H + 8)); t += `<text x="${tx}" y="${ty}" transform="rotate(${f1(ang)} ${tx} ${ty})">${i / div}</text>`; }
+  }
+  return { d, t };
+}
+/** สร้างรูปไม้บรรทัด (SVG) และขอบที่เขียนตามได้ */
+function buildRuler(kind, w, h, pc, unit, P) {
+  const E = [], holes = []; let outer = '', d = '', t = '', extra = '';
+  const poly = pts => 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z';
+  const tk = (A, B, N, o) => { const r = rTicks(A, B, N, pc, unit, o); d += r.d; t += r.t; };
+  const plate = () => { const q = Math.min(10, h / 6); outer = `M${q} 0H${f1(w - q)}A${q} ${q} 0 0 1 ${f1(w)} ${q}V${f1(h - q)}A${q} ${q} 0 0 1 ${f1(w - q)} ${f1(h)}H${q}A${q} ${q} 0 0 1 0 ${f1(h - q)}V${q}A${q} ${q} 0 0 1 ${q} 0Z`; E.push(rSeg([0, 0], [w, 0]), rSeg([w, 0], [w, h]), rSeg([w, h], [0, h]), rSeg([0, h], [0, 0])); };
+  const hole = (pts, c) => { holes.push(pts); E.push(rLoop(pts, c, Math.max(2, polyProj(pts, true, c).d))); };
+  if (kind === 'write') return { edges: [], svg: '' };
+  if (kind === 'line') return { edges: [rSeg([0, 0], [w, 0]), rSeg([0, h], [w, h])], svg: '' };
+  if (kind === 'set45' || kind === 'set60') {
+    const A = [0, 0], B = [0, h], C = [w, h], ri = (w + h - Math.hypot(w, h)) / 2, I = [ri, h - ri], k = .42;
+    outer = poly([A, B, C]);
+    E.push(rSeg(A, B), rSeg(B, C), rSeg(A, C));
+    hole([A, B, C].map(p => [I[0] + (p[0] - I[0]) * k, I[1] + (p[1] - I[1]) * k]), I);
+    tk(B, C, [0, -1], { end: w * 30 / h + 6 });
+    tk(B, A, [1, 0], { end: h * 30 / w + 6 });
+    const lab = (V, s) => { const x = f1(V[0] + (I[0] - V[0]) * .45), y = f1(V[1] + (I[1] - V[1]) * .45); extra += `<text class="al" x="${x}" y="${y}">${s}</text>`; };
+    lab(A, kind === 'set45' ? '45°' : '60°'); lab(C, kind === 'set45' ? '45°' : '30°');
+  } else if (kind === 'proto') {
+    const r = w / 2, c = [r, h], every = r * Math.PI / 180 >= 2.4 ? 1 : 2;
+    outer = `M0 ${f1(h)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(w)} ${f1(h)}Z`;
+    E.push(rSeg([0, h], [w, h]), rArc(c, r, 0, Math.PI));
+    for (let g = 0; g <= 180; g += every) {
+      const th = g * Math.PI / 180, co = Math.cos(th), si = Math.sin(th), L = g % 10 === 0 ? 16 : g % 5 === 0 ? 10 : 6;
+      d += `M${f1(c[0] + r * co)} ${f1(c[1] - r * si)}L${f1(c[0] + (r - L) * co)} ${f1(c[1] - (r - L) * si)}`;
+      if (g % 10 === 0 && g > 0 && g < 180 && r > 90) {
+        const lb = (R2, txt, cls) => { const x = f1(c[0] + R2 * co), y = f1(c[1] - R2 * si); t += `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}" transform="rotate(${90 - g} ${x} ${y})">${txt}</text>`; };
+        lb(r - 26, g); if (r > 130) lb(r - 41, 180 - g, 'n2');
+      }
+    }
+    let gd = '';
+    for (let g = 30; g < 180; g += 30) { const th = g * Math.PI / 180; gd += `M${f1(c[0] + r * .16 * Math.cos(th))} ${f1(c[1] - r * .16 * Math.sin(th))}L${f1(c[0] + (r - 50) * Math.cos(th))} ${f1(c[1] - (r - 50) * Math.sin(th))}`; }
+    gd += `M${f1(r * .06)} ${f1(h - 6)}H${f1(w - r * .06)}`;
+    extra += `<path d="${gd}" fill="none" stroke="${P.k3}" stroke-width="1"/><path d="M${f1(r - 12)} ${f1(h)}H${f1(r + 12)}M${f1(r)} ${f1(h)}V${f1(h - 16)}" fill="none" stroke="${P.k1}" stroke-width="1.4"/><circle cx="${f1(r)}" cy="${f1(h - 6)}" r="2.2" fill="none" stroke="${P.k1}"/>`;
+  } else if (kind === 'circle') {
+    const T = RK_TPL.circle, U = w / T.w, cy = (.55 + T.h) / 2 * U; let x = .45;
+    plate();
+    T.d.forEach(dm => {
+      const r = dm / 2 * U, cx = (x + dm / 2) * U, n = Math.max(24, Math.ceil(Math.PI * 2 * r / 3)), pts = [];
+      for (let i = 0; i < n; i++) pts.push([cx + r * Math.cos(i / n * Math.PI * 2), cy + r * Math.sin(i / n * Math.PI * 2)]);
+      hole(pts, [cx, cy]);
+      [0, 1, 2, 3].forEach(q => { const a = q * Math.PI / 2; extra += `<path d="M${f1(cx + (r + 2) * Math.cos(a))} ${f1(cy + (r + 2) * Math.sin(a))}L${f1(cx + (r + 7) * Math.cos(a))} ${f1(cy + (r + 7) * Math.sin(a))}" stroke="${P.k1}" stroke-width="1"/>`; });
+      const real = dm * U / pc, lab = (unit === 'in' ? (real / 2.54).toFixed(2).replace(/0$/, '') + '"' : (Math.round(real * 10) / 10) + '');
+      extra += r * 2 >= 44 ? `<text x="${f1(cx)}" y="${f1(cy)}">Ø${lab}</text>` : `<text class="n2" x="${f1(cx)}" y="${f1(cy + r + 10)}">${lab}</text>`;
+      x += dm + .45;
+    });
+    tk([0, 0], [w, 0], [0, 1], { len: Math.min(12, .42 * U), nums: false });
+  } else if (kind === 'shapes') {
+    const T = RK_TPL.shapes, U = w / T.w, box = 2.6 * U, g = .45 * U;
+    plate();
+    T.list.forEach((k, i) => {
+      const cx = g + (i % 4) * (box + g) + box / 2, cy = g + ((i / 4) | 0) * (box + g) + box / 2;
+      const pts = stencilPts(k).map(p => [cx + p[0] * box * .45, cy + p[1] * box * .45]);
+      const c = [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+      hole(pts, c);
+    });
+    tk([0, h], [w, h], [0, -1], { len: Math.min(11, g * .7), nums: false });
+  }
+  const defs = '<defs><pattern id="rgWood" width="23" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(91)"><rect width="23" height="40" fill="#d3a46c"/><rect x="9" width="3" height="40" fill="#c4925a"/><rect x="12" width="9" height="40" fill="#dcb07a"/><rect x="21" width="2" height="40" fill="#c99a62"/></pattern>' +
+    '<linearGradient id="rgMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f8"/><stop offset=".42" stop-color="#cfd5dd"/><stop offset=".58" stop-color="#e8ebef"/><stop offset="1" stop-color="#b8c0cb"/></linearGradient></defs>';
+  const svg = `<svg class="shp" width="${f1(w)}" height="${f1(h)}" viewBox="0 0 ${f1(w)} ${f1(h)}" aria-hidden="true">${defs}` +
+    `<path class="pl" d="${outer}${holes.map(poly).join('')}" fill="${P.svg}" stroke="${P.bd}" stroke-width="1.2" fill-rule="evenodd"/>` +
+    `<path d="${d}" fill="none" stroke="${P.k1}" stroke-width="1"/><g fill="${P.num}">${t}${extra}</g></svg>`;
+  return { edges: E, svg };
+}
+
 /* ---------- วาดเส้น (พิกัดเทียบความกว้างหน้า: x,y ∈ หน่วยความกว้าง) ---------- */
 function inkPath(ctx, p, W) {
   ctx.beginPath();
@@ -4462,6 +4701,7 @@ const Viewer = {
     this.pages = [];
     this.gen++;
     const r = $('#vwRuler'); if (r) r.remove();
+    const cal = $('#vwCal'); if (cal) cal.remove();
     this.zs = null; this.rp = null; this.rg = null;
     const zt = $('#vwZoomTip'); if (zt) zt.remove();
     this.closePop();
@@ -4629,7 +4869,7 @@ const Viewer = {
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     const tool2 = e.pointerType === 'pen' && (e.buttons & 32) ? 'eraser' : tool; // ปลายยางลบของปากกา Stylus (Surface/Wacom)
     this.act = { pg, tool: tool2, pid: e.pointerId, pts: [p], start: p, before: this.strokes(pg.i).slice(), changed: false, snap: null };
-    if (['pen', 'pencil', 'hl', 'shape'].includes(tool) && this.rulerOn && VWC.snap && VWC.ruler.mode !== 'write') this.act.snap = this.rulerSnap(e, pg);
+    if (['pen', 'pencil', 'hl', 'shape'].includes(tool) && this.rulerOn && VWC.snap) this.act.snap = this.rulerSnap(e, pg);
     if (tool2 === 'eraser') { this.eraseAt(p); return; }
     if (tool === 'laser') { this.laser = { pg, pts: [[p[0], p[1], performance.now()]] }; this.animLaser(); }
     else this.drawLive(e);
@@ -4664,14 +4904,18 @@ const Viewer = {
   makeStroke(a, e) {
     const tool = a.tool, k = VWC.penType, w = vwSize(tool) * (tool === 'pen' ? PEN_TYPES[k].m : 1) / REF_W, c = vwColor(tool);
     let p = a.pts;
-    if (a.snap) { const q = this.rulerProject(a.snap, a.pg, a.lastClient || [e.clientX, e.clientY]); p = [a.snap.p0, q]; }
+    const rnd = q => [Math.round(q[0] * 1e5) / 1e5, Math.round(q[1] * 1e5) / 1e5];
+    if (a.snap) p = this.rulerTrace(a.snap, a.pg, a.lastClient || [e.clientX, e.clientY]);
     if (tool === 'shape') {
-      let b = a.snap ? p[1] : p[p.length - 1];
-      if (e && e.shiftKey && !a.snap) b = this.constrain(a.start, b, VWC.shape);
-      const t = a.snap && (VWC.shape === 'rect' || VWC.shape === 'ellipse') ? 'line' : VWC.shape;
-      return { t, c, w, p: [a.snap ? p[0] : a.start, b].map(q => [q[0], q[1]]) };
+      if (a.snap) { // ตามขอบไม้บรรทัด: ขอบตรง = เส้นตรง/ลูกศร · ขอบโค้ง/ช่องแม่แบบ = เส้นตามรูปทรง
+        if (!a.snap.straight) return { t: 'pen', k: 'fine', c, w, p: p.map(rnd) };
+        return { t: VWC.shape === 'arrow' ? 'arrow' : 'line', c, w, p: [p[0], p[p.length - 1]].map(q => [q[0], q[1]]) };
+      }
+      let b = p[p.length - 1];
+      if (e && e.shiftKey) b = this.constrain(a.start, b, VWC.shape);
+      return { t: VWC.shape, c, w, p: [a.start, b].map(q => [q[0], q[1]]) };
     }
-    const s = a.snap ? { t: tool, c, w, p: p.map(q => [q[0], q[1]]) } : { t: tool, c, w, p: p.map(q => q.map(v => Math.round(v * 1e5) / 1e5)) };
+    const s = a.snap ? { t: tool, c, w, p: a.snap.straight ? p.map(q => [q[0], q[1]]) : p.map(rnd) } : { t: tool, c, w, p: p.map(q => q.map(v => Math.round(v * 1e5) / 1e5)) };
     if (tool === 'pen' && k !== 'ball') s.k = k;
     return s;
   },
@@ -4876,18 +5120,26 @@ const Viewer = {
   paintBookmarks() { this.pages.forEach(pg => { const has = this.ink.bm.includes(pg.i + 1), el = pg.el.querySelector('.pg-bm'); if (has && !el) pg.el.insertAdjacentHTML('beforeend', '<span class="pg-bm"></span>'); if (!has && el) el.remove(); }); },
 
   /* ---------- ไม้บรรทัด ----------
-   * ลากตัวไม้บรรทัด = ย้าย · ลากปุ่มวงกลม = หมุน · ลากขีดที่ปลาย = ย่อ/ขยายความยาว
+   * ชนิด: ไม้บรรทัดตรง · แถบเขียนตัวหนังสือ · ไม้ฉาก 45° และ 30°/60° · โปรแทรกเตอร์ · แม่แบบวงกลม · แม่แบบรูปทรง
+   * เปลี่ยนสี / ลวดลาย (พลาสติก ใสมาก สีทึบ ไม้ โลหะ) / หน่วย ซม.–นิ้ว ได้ · สเกลเท่าขนาดจริงบนจอ (ปรับเทียบกับบัตรได้)
+   * ลากตัวไม้บรรทัด = ย้าย · ลากปุ่มวงกลม = หมุน · ลากขีดที่ปลาย = ย่อ/ขยายความยาว (ไม้บรรทัดตรง)
    * สองนิ้วบนไม้บรรทัด = ย้าย + หมุน + ย่อ/ขยายพร้อมกัน · ปุ่ม − / + = ย่อ/ขยายทั้งอัน
-   * โหมด "เขียนตัวหนังสือ" = แถบเส้นบรรทัดโปร่งใส เขียนทะลุได้ ช่วยให้ลายมือตรงแนว */
+   * เริ่มเขียนชิดขอบ (หรือด้านในช่องของแม่แบบ) → เส้นวิ่งตามขอบ ทั้งเส้นตรง ส่วนโค้ง และรูปทรง */
   toggleRuler(force) {
     this.rulerOn = force != null ? force : !this.rulerOn;
     let r = $('#vwRuler');
     if (!this.rulerOn) { if (r) r.remove(); this.rp = null; this.rg = null; this.updateBar(); return; }
-    if (!VWC.ruler) VWC.ruler = { x: Math.max(20, innerWidth / 2 - 300), y: innerHeight * .55, a: 0, len: Math.min(620, innerWidth - 60) };
-    const R = VWC.ruler; if (!R.mode) R.mode = 'line';
+    const pc = pxcm();
+    if (!VWC.ruler) { const len = Math.min(15 * pc, innerWidth - 60); VWC.ruler = { x: Math.max(20, innerWidth / 2 - len / 2), y: innerHeight * .55, a: 0, len }; }
+    const R = VWC.ruler;
+    if (!RULER_KINDS[R.kind]) R.kind = R.mode === 'write' ? 'write' : 'line';
+    delete R.mode;
+    if (!RULER_SKINS[R.skin]) R.skin = 'tint';
+    R.color = parseColor(R.color) || '#2f5d8c'; R.unit = R.unit === 'in' ? 'in' : 'cm'; R.sz = R.sz || {};
     if (!r) {
       r = document.createElement('div'); r.id = 'vwRuler'; r.className = 'vw-ruler';
       r.innerHTML = `<div class="body"><div class="ticks"></div><div class="ticks b"></div><div class="nums"></div><div class="guides"><i class="g-top"></i><i class="g-mid"></i><i class="g-base"></i><i class="g-low"></i></div><span class="ang"></span></div>
+        <div class="shp-w"></div>
         <span class="hd mv" data-mv="1" title="ลากเพื่อย้าย">${ic('move')}</span>
         <span class="hd rot l" data-rot="l" title="ลากเพื่อหมุน">${ic('rotate')}</span><span class="hd rot r" data-rot="r" title="ลากเพื่อหมุน">${ic('rotate')}</span>
         <span class="cap l" data-cap="l" title="ลากเพื่อย่อ/ขยายความยาว"></span><span class="cap r" data-cap="r" title="ลากเพื่อย่อ/ขยายความยาว"></span>
@@ -4901,65 +5153,122 @@ const Viewer = {
         if (ev.ctrlKey || ev.metaKey) this.scaleRuler(Math.exp(-Math.max(-60, Math.min(60, ev.deltaY)) * .004), true);
         else this.rotateRuler(VWC.ruler.a + (ev.deltaY > 0 ? 1 : -1) * (ev.shiftKey ? 15 : 1));
       }, { passive: false });
-      r.addEventListener('click', ev => { const b = ev.target.closest('[data-ra]'); if (b) this.rulerCmd(b.dataset.ra); });
+      r.addEventListener('click', ev => { const b = ev.target.closest('[data-ra]'); if (b) this.rulerCmd(b.dataset.ra, b); });
     }
-    this.rulerUI(); this.placeRuler(); this.updateBar();
+    this.rm = null;
+    this.rulerUI(); this.placeRuler(); this.fitRuler(); this.updateBar();
+    if (!VWC.rulerTip) { VWC.rulerTip = 1; saveVWC(); toast('กดปุ่มไม้บรรทัดอีกครั้ง เพื่อเลือกชนิด สี และลวดลาย'); }
   },
   rulerUI() {
     const r = $('#vwRuler'), R = VWC.ruler; if (!r) return;
-    const w = R.mode === 'write';
-    r.classList.toggle('write', w);
+    const k = R.kind, w = k === 'write', st = rkStraight(k);
+    r.className = 'vw-ruler k-' + k + (w ? ' write' : '') + (st ? '' : ' svgk');
     r.querySelector('.rbtns').innerHTML =
-      `<button data-ra="m-line" class="${w ? '' : 'on'}" title="เขียนชิดขอบแล้วได้เส้นตรง">${ic('ruler')}เส้นตรง</button>` +
-      `<button data-ra="m-write" class="${w ? 'on' : ''}" title="แถบเส้นบรรทัด เขียนตัวหนังสือทับได้ ให้ลายมือตรงแนว">${ic('pen')}เขียนตัวหนังสือ</button><i></i>` +
-      `<button data-ra="text" title="พิมพ์ข้อความตามแนวไม้บรรทัด">${ic('type')}พิมพ์</button>` +
-      `<button class="wo" data-ra="up" title="ขึ้นไปบรรทัดก่อน">${ic('arrowUp')}</button><button class="wo" data-ra="down" title="บรรทัดถัดไป">${ic('arrowDown')}บรรทัดถัดไป</button><i></i>` +
+      `<button data-ra="pick" class="pk" title="เปลี่ยนชนิด / สี / ลวดลายไม้บรรทัด"><svg class="ic rk-ic" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">${RK_ICON[k]}</svg><span class="nm">${RULER_KINDS[k].t}</span>${ic('chevronDown')}</button><span class="rinfo"></span><i></i>` +
+      (st ? `<button data-ra="text" title="พิมพ์ข้อความตามแนวไม้บรรทัด">${ic('type')}พิมพ์</button>` : '') +
+      (w ? `<button data-ra="up" title="ขึ้นไปบรรทัดก่อน">${ic('arrowUp')}</button><button data-ra="down" title="บรรทัดถัดไป (Enter)">${ic('arrowDown')}บรรทัดถัดไป</button>` : '') + (st ? '<i></i>' : '') +
       `<button data-ra="0">0°</button><button data-ra="45">45°</button><button data-ra="90">90°</button><i></i>` +
-      `<button data-ra="smaller" title="ย่อไม้บรรทัด">${ic('zoomOut')}</button><button data-ra="bigger" title="ขยายไม้บรรทัด">${ic('zoomIn')}</button><i></i>` +
+      `<button data-ra="smaller" title="ย่อไม้บรรทัด">${ic('zoomOut')}</button><button data-ra="bigger" title="ขยายไม้บรรทัด">${ic('zoomIn')}</button>` +
+      (st ? '' : `<button data-ra="real" title="กลับเป็นขนาดจริง (ขนาดเท่าของจริง)">1:1</button>`) + '<i></i>' +
       `<button data-ra="x" title="ปิดไม้บรรทัด (R)">${ic('x')}</button>`;
+    this.rulerPaint();
   },
-  rulerCmd(k) {
+  /** ใส่สีตามสี/ลวดลายที่เลือก */
+  rulerPaint() {
+    const r = $('#vwRuler'), R = VWC.ruler; if (!r) return;
+    const P = rulerColors(R), s = r.style;
+    [['--rbg', P.bg], ['--rbd', P.bd], ['--rk1', P.k1], ['--rk2', P.k2], ['--rk3', P.k3], ['--rnum', P.num], ['--rhd', P.hd]].forEach(([k, v]) => s.setProperty(k, v));
+    this.rm = null;
+  },
+  rulerCmd(k, btn) {
     const R = VWC.ruler;
     if (k === 'x') return this.toggleRuler(false);
-    if (k === 'm-line' || k === 'm-write') {
-      const c = this.rulerCenter(); R.mode = k === 'm-write' ? 'write' : 'line';
-      this.setRuler(c, R.a, R.len); this.rulerUI();
-      toast(R.mode === 'write' ? 'โหมดเขียนตัวหนังสือ: เขียนบนแถบได้เลย ฐานตัวอักษรอยู่ที่เส้นสีน้ำเงิน' : 'โหมดเส้นตรง: เขียนชิดขอบไม้บรรทัดแล้วได้เส้นตรง');
-      return;
-    }
+    if (k === 'pick') { if ($('#rkGrid')) this.closePop(); else this.pop('ruler', btn); return; }
     if (k === 'text') return this.rulerText();
     if (k === 'up' || k === 'down') return this.rulerFeed(k === 'down' ? 1 : -1);
     if (k === 'smaller' || k === 'bigger') return this.scaleRuler(k === 'bigger' ? 1.15 : 1 / 1.15);
+    if (k === 'real') { this.setRuler(this.rulerCenter(), R.a, RK_REAL[R.kind] * pxcm()); this.fitRuler(); saveVWC(); toast('ขนาดจริง 1:1'); return; }
     if (/^-?\d+$/.test(k)) this.rotateRuler(Number(k));
   },
-  rulerH() { const R = VWC.ruler; return R.mode === 'write' ? (R.hw || 76) : (R.h || 68); },
+  setRulerKind(k) {
+    const R = VWC.ruler; if (!RULER_KINDS[k] || R.kind === k) return;
+    const c = this.rulerCenter(), prev = R.kind;
+    R.kind = k;
+    const len = rkStraight(k) && rkStraight(prev) ? R.len : R.sz[k] || Math.min(RK_REAL[k] * pxcm(), innerWidth - 90, rkStraight(k) ? 1e5 : (innerHeight - 200) / RK_ASPECT[k]);
+    this.rulerUI(); this.setRuler(c, R.a, len); this.fitRuler(); saveVWC();
+    toast(k === 'write' ? 'แถบเขียนตัวหนังสือ: เขียนบนแถบได้เลย ฐานตัวอักษรอยู่ที่เส้นสีน้ำเงิน'
+      : k === 'line' ? 'ไม้บรรทัดตรง: เขียนชิดขอบแล้วได้เส้นตรง'
+      : k === 'circle' || k === 'shapes' ? RULER_KINDS[k].t + ': เขียนด้านในช่อง เส้นจะวิ่งตามขอบช่อง' : RULER_KINDS[k].t + ': เขียนชิดขอบแล้วเส้นวิ่งตามขอบ');
+  },
+  setRulerStyle(o) {
+    const R = VWC.ruler; if (!R) return;
+    Object.assign(R, o); saveVWC();
+    const r = $('#vwRuler'); if (!r) return;
+    r.dataset.tk = ''; r.querySelector('.nums').dataset.len = '';
+    this.rulerPaint(); this.placeRuler();
+  },
+  rulerH() { const R = VWC.ruler, k = R.kind; return k === 'write' ? (R.hw || 76) : k === 'line' ? (R.h || 68) : R.len * RK_ASPECT[k]; },
+  /** รูปไม้บรรทัด + ขอบที่เขียนตามได้ (สร้างใหม่เมื่อขนาด/ชนิด/สีเปลี่ยน) */
+  rulerModel() {
+    const R = VWC.ruler, h = this.rulerH(), pc = pxcm();
+    const key = [R.kind, Math.round(R.len * 2), Math.round(h * 2), pc.toFixed(3), R.unit, R.skin, R.color].join('|');
+    if (!this.rm || this.rm.key !== key) { this.rm = buildRuler(R.kind, R.len, h, pc, R.unit, rulerColors(R)); this.rm.key = key; this.rm.fresh = true; }
+    return this.rm;
+  },
   placeRuler() {
     const R = VWC.ruler, r = $('#vwRuler'); if (!r || !R) return;
-    r.style.width = R.len + 'px'; r.style.height = this.rulerH() + 'px';
+    const h = this.rulerH(), pc = pxcm(), k = R.kind, inch = R.unit === 'in', major = inch ? pc * 2.54 : pc;
+    r.style.width = R.len + 'px'; r.style.height = h + 'px';
     r.style.transform = `translate(${R.x}px,${R.y}px) rotate(${R.a}deg)`;
-    r.querySelector('.ang').textContent = (((Math.round(R.a) % 360) + 360) % 360) + '° · ' + Math.round(R.len / 37.8) + ' ซม.';
-    const nums = r.querySelector('.nums');
-    if (nums.dataset.len !== String(Math.round(R.len))) {
-      nums.dataset.len = Math.round(R.len);
-      let h = ''; for (let i = 1; i * 37.8 < R.len - 8; i++) h += `<span style="left:${(i * 37.8).toFixed(1)}px">${i}</span>`;
-      nums.innerHTML = h;
+    const m = this.rulerModel();
+    if (m.fresh) { m.fresh = false; r.querySelector('.shp-w').innerHTML = m.svg; }
+    const deg = (((Math.round(R.a) % 360) + 360) % 360) + '°', un = inch ? ' นิ้ว' : ' ซม.', num = v => Math.round(v * 10) / 10 + un;
+    const info = deg + ' · ' + (rkStraight(k) ? num(R.len / major) : k === 'proto' ? 'รัศมี ' + num(R.len / 2 / major) : k === 'set45' || k === 'set60' ? 'ยาว ' + num(R.len / major)
+      : (Math.abs(R.len / (RK_REAL[k] * pc) - 1) < .01 ? 'ขนาดจริง' : Math.round(R.len / (RK_REAL[k] * pc) * 100) + '%'));
+    r.querySelector('.ang').textContent = info;
+    const ri = r.querySelector('.rinfo'); if (ri) ri.textContent = rkStraight(k) ? '' : info;
+    if (!rkStraight(k)) return;
+    // ขีดสเกลเท่าขนาดจริง: ซม. (ขีดมม.) หรือ นิ้ว (ขีด 1/8 นิ้ว)
+    const tkey = major.toFixed(3) + R.unit;
+    if (r.dataset.tk !== tkey) {
+      r.dataset.tk = tkey;
+      const g = (c, s) => `repeating-linear-gradient(90deg,var(${c}) 0 1px,transparent 1px ${s.toFixed(3)}px)`;
+      r.querySelectorAll('.ticks').forEach(e => { e.style.backgroundImage = [g('--rk1', major), g('--rk2', major / 2), g('--rk3', major / (inch ? 8 : 10))].join(','); });
+    }
+    const nums = r.querySelector('.nums'), nkey = Math.round(R.len) + '|' + tkey;
+    if (nums.dataset.len !== nkey) {
+      nums.dataset.len = nkey;
+      let s = ''; for (let i = 1; i * major < R.len - 8; i++) s += `<span style="left:${(i * major).toFixed(2)}px">${i}</span>`;
+      nums.innerHTML = s;
     }
   },
   rulerGeom() { const R = VWC.ruler, a = R.a * Math.PI / 180; return { O: [R.x, R.y], u: [Math.cos(a), Math.sin(a)], n: [-Math.sin(a), Math.cos(a)], h: this.rulerH(), len: R.len }; },
   rulerCenter() { const g = this.rulerGeom(); return [g.O[0] + g.u[0] * g.len / 2 + g.n[0] * g.h / 2, g.O[1] + g.u[1] * g.len / 2 + g.n[1] * g.h / 2]; },
+  toLocal(g, c) { const dx = c[0] - g.O[0], dy = c[1] - g.O[1]; return [dx * g.u[0] + dy * g.u[1], dx * g.n[0] + dy * g.n[1]]; },
+  toClient(g, p) { return [g.O[0] + g.u[0] * p[0] + g.n[0] * p[1], g.O[1] + g.u[1] * p[0] + g.n[1] * p[1]]; },
   /** วางไม้บรรทัดจากจุดกึ่งกลาง มุม และความยาว */
   setRuler(c, deg, len) {
-    const R = VWC.ruler, h = this.rulerH();
-    R.a = deg; R.len = Math.max(140, Math.min(2600, len));
-    const a = deg * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], n = [-Math.sin(a), Math.cos(a)];
+    const R = VWC.ruler;
+    R.a = deg; R.len = Math.max(rkStraight(R.kind) ? 140 : 110, Math.min(2600, len));
+    if (!rkStraight(R.kind)) R.sz[R.kind] = R.len;
+    const h = this.rulerH(), a = deg * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], n = [-Math.sin(a), Math.cos(a)];
     R.x = c[0] - u[0] * R.len / 2 - n[0] * h / 2; R.y = c[1] - u[1] * R.len / 2 - n[1] * h / 2;
     this.placeRuler();
+  },
+  /** เลื่อนไม้บรรทัดกลับเข้ามาในจอ (ถ้าล้นออกไป) */
+  fitRuler() {
+    const R = VWC.ruler, g = this.rulerGeom(), c = this.rulerCenter();
+    const pts = [[0, 0], [g.len, 0], [0, g.h], [g.len, g.h]].map(p => this.toClient(g, p)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const fit = (lo, hi, a, b) => hi - lo > b - a ? (a + b) / 2 - (lo + hi) / 2 : lo < a ? a - lo : hi > b ? b - hi : 0;
+    const top = (($('.vw-bar') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom || 0) + 8;
+    const dx = fit(Math.min.apply(null, xs), Math.max.apply(null, xs), 8, innerWidth - 8), dy = fit(Math.min.apply(null, ys), Math.max.apply(null, ys), top, innerHeight - 64);
+    if (Math.abs(dx) > .5 || Math.abs(dy) > .5) this.setRuler([c[0] + dx, c[1] + dy], R.a, R.len);
   },
   snapDeg(d) { const near = Math.round(d / 15) * 15; return Math.abs(near - d) < 2.5 ? near : d; },
   rotateRuler(deg) { this.setRuler(this.rulerCenter(), this.snapDeg(deg), VWC.ruler.len); saveVWC(); },
   scaleRuler(f, lenOnly) {
     const R = VWC.ruler, c = this.rulerCenter();
-    if (!lenOnly) { const k = R.mode === 'write' ? 'hw' : 'h', lim = R.mode === 'write' ? [56, 220] : [44, 140]; R[k] = Math.round(Math.max(lim[0], Math.min(lim[1], this.rulerH() * f))); }
+    if (!lenOnly && rkStraight(R.kind)) { const k = R.kind === 'write' ? 'hw' : 'h', lim = R.kind === 'write' ? [56, 220] : [44, 140]; R[k] = Math.round(Math.max(lim[0], Math.min(lim[1], this.rulerH() * f))); }
     this.setRuler(c, R.a, R.len * f); saveVWC();
   },
   rulerDown(ev) {
@@ -4980,6 +5289,8 @@ const Viewer = {
     }
     const t = target && target.closest ? target : null, rot = t && t.closest('[data-rot]'), cap = t && t.closest('[data-cap]');
     this.rg = { kind: rot ? 'rot' : cap ? 'cap' : 'move', side: rot ? rot.dataset.rot : cap ? cap.dataset.cap : '', s: P[0], R0, c0 };
+    // หมุนจากจุดที่จับ (ปุ่มหมุนอยู่ตำแหน่งไหนก็ไม่กระตุก)
+    if (rot) this.rg.off = R.a - Math.atan2(P[0][1] - c0[1], P[0][0] - c0[0]) * 180 / Math.PI;
   },
   rulerMove(ev) {
     if (!this.rp || !this.rp.has(ev.pointerId) || !this.rg) return;
@@ -4992,7 +5303,7 @@ const Viewer = {
       return;
     }
     const dx = ev.clientX - g.s[0], dy = ev.clientY - g.s[1];
-    if (g.kind === 'rot') { let d = Math.atan2(ev.clientY - g.c0[1], ev.clientX - g.c0[0]) * 180 / Math.PI; if (g.side === 'l') d += 180; this.setRuler(g.c0, this.snapDeg(d), R.len); }
+    if (g.kind === 'rot') { const d = Math.atan2(ev.clientY - g.c0[1], ev.clientX - g.c0[0]) * 180 / Math.PI + g.off; this.setRuler(g.c0, this.snapDeg(((d % 360) + 360) % 360), R.len); }
     else if (g.kind === 'cap') {
       const a = g.R0.a * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], dt = dx * u[0] + dy * u[1];
       const len = Math.max(140, Math.min(2600, g.R0.len + (g.side === 'r' ? dt : -dt)));
@@ -5019,7 +5330,7 @@ const Viewer = {
   },
   /** พิมพ์ข้อความตามแนวไม้บรรทัด: ข้อความเอียงตามมุมไม้บรรทัด ฐานตัวอักษรตรงแนวพอดี */
   rulerText() {
-    const g = this.rulerGeom(), R = VWC.ruler, write = R.mode === 'write';
+    const g = this.rulerGeom(), R = VWC.ruler, write = R.kind === 'write';
     _measure = _measure || document.createElement('canvas').getContext('2d');
     _measure.font = `100px ${TEXT_FONT}`; _measure.textBaseline = 'top';
     const mk = _measure.measureText('กขคง'), base = (mk.actualBoundingBoxDescent || 92) / 100, xh = Math.max(.3, ((mk.actualBoundingBoxDescent || 92) + (mk.actualBoundingBoxAscent || -40)) / 100);
@@ -5034,25 +5345,76 @@ const Viewer = {
     const x = g.O[0] + g.u[0] * t0 + g.n[0] * d, y = g.O[1] + g.u[1] * t0 + g.n[1] * d;
     this.openText(pg, [(x - q.left) / q.width, (y - q.top) / q.width], false, { a: R.a * Math.PI / 180, fs: fsPx / q.width });
   },
-  /** เริ่มเขียนใกล้ขอบไม้บรรทัด → เส้นจะวิ่งตามขอบ */
+  /** เริ่มเขียนใกล้ขอบไม้บรรทัด หรือด้านในช่องของแม่แบบ → เส้นจะวิ่งตามขอบนั้น */
   rulerSnap(e, pg) {
-    const g = this.rulerGeom(), P = [e.clientX - g.O[0], e.clientY - g.O[1]];
-    const t = P[0] * g.u[0] + P[1] * g.u[1], d = P[0] * g.n[0] + P[1] * g.n[1];
-    if (t < -24 || t > g.len + 24) return null;
-    const half = vwSize(VWC.tool) / REF_W * pg.el.clientWidth / 2;
-    let off = null;
-    if (d >= -30 && d <= 0) off = -half; else if (d >= g.h && d <= g.h + 30) off = g.h + half;
-    if (off == null) return null;
-    const snap = { g, off };
-    snap.p0 = this.rulerProject(snap, pg, [e.clientX, e.clientY]);
-    return snap;
+    const g = this.rulerGeom(), m = this.rulerModel(), P = this.toLocal(g, [e.clientX, e.clientY]);
+    let best = null;
+    const inHole = m.edges.filter(ed => ed.loop && inPoly(ed.pts, P));
+    (inHole.length ? inHole : m.edges.filter(ed => !ed.loop)).forEach(ed => { const q = polyProj(ed.pts, !!ed.loop, P); if (q.d <= 30 && (!best || q.d < best.d)) best = { ed, d: q.d }; });
+    if (!best) return null;
+    const t = VWC.tool, half = vwSize(t) * (t === 'pen' ? PEN_TYPES[VWC.penType].m : 1) / REF_W * pg.el.clientWidth / 2;
+    const path = mkPath(best.ed.off(half, P), !!best.ed.loop), s = polyProj(path.pts, path.closed, P).s;
+    return { g, path, s0: s, s, straight: !path.closed && path.pts.length === 2 };
   },
-  rulerProject(snap, pg, client) {
-    const { g, off } = snap, P = [client[0] - g.O[0], client[1] - g.O[1]];
-    const t = Math.max(0, Math.min(g.len, P[0] * g.u[0] + P[1] * g.u[1]));
-    const x = g.O[0] + g.u[0] * t + g.n[0] * off, y = g.O[1] + g.u[1] * t + g.n[1] * off;
-    const r = pg.live.getBoundingClientRect();
-    return [(x - r.left) / r.width, (y - r.top) / r.width];
+  /** จุดของเส้นที่วิ่งตามขอบ ตั้งแต่จุดเริ่มถึงตำแหน่งปากกาตอนนี้ (พิกัดหน้ากระดาษ) */
+  rulerTrace(sn, pg, client) {
+    const { g, path } = sn, L = path.L;
+    let s = polyProj(path.pts, path.closed, this.toLocal(g, client)).s;
+    if (path.closed) { // วนรอบช่อง: นับต่อเนื่อง ไม่กระโดดตอนผ่านจุดเริ่ม · ยาวสุดหนึ่งรอบ
+      s += sn.s - (((sn.s % L) + L) % L);
+      if (s - sn.s > L / 2) s -= L; else if (sn.s - s > L / 2) s += L;
+      s = Math.max(sn.s0 - L, Math.min(sn.s0 + L, s));
+    }
+    sn.s = s;
+    const r = pg.live.getBoundingClientRect(), page = q => { const c = this.toClient(g, q); return [(c[0] - r.left) / r.width, (c[1] - r.top) / r.width]; };
+    if (sn.straight) return [page(polyAt(path, sn.s0)), page(polyAt(path, s))];
+    const n = Math.max(1, Math.ceil(Math.abs(s - sn.s0) / 2.5)), out = [];
+    for (let i = 0; i <= n; i++) out.push(page(polyAt(path, sn.s0 + (s - sn.s0) * i / n)));
+    return out;
+  },
+  /** ปรับเทียบสเกลให้เท่าขนาดจริง: ทาบบัตรมาตรฐาน (8.56 × 5.40 ซม.) บนจอ */
+  rulerCalibrate() {
+    this.closePop();
+    const old = $('#vwCal'); if (old) old.remove();
+    const guess = pxGuess(); let v = pxcm();
+    const d = document.createElement('div'); d.className = 'vw-cal'; d.id = 'vwCal';
+    d.innerHTML = `<div class="cal-box" role="dialog" aria-modal="true" aria-label="ปรับไม้บรรทัดให้เท่าขนาดจริง">
+      <h3>${ic('ruler')}ปรับไม้บรรทัดให้เท่าขนาดจริง</h3>
+      <p class="muted small">วาง<b>บัตร ATM / บัตรเครดิต / บัตรประชาชน</b> (ทุกใบกว้าง 8.56 × 5.40 ซม.) ทาบบนกรอบ แล้วเลื่อนแถบจนกรอบพอดีกับขอบบัตร · หรือทาบไม้บรรทัดจริงกับสเกลด้านล่าง</p>
+      <div class="cal-stage"><div class="cal-card" id="calCard"><span>วางบัตรตรงนี้</span></div></div>
+      <div class="cal-ctl"><button class="btn sm" data-cal="-" title="เล็กลง">${ic('minus') || '−'}</button><input type="range" id="calR" min="20" max="100" step="0.02" value="${v}" aria-label="ขนาด"><button class="btn sm" data-cal="+" title="ใหญ่ขึ้น">${ic('plus') || '+'}</button></div>
+      <div class="cal-ruler" id="calRuler"><div class="cal-nums" id="calNums"></div></div>
+      <div class="cal-val small" id="calV"></div>
+      <div class="cal-act"><button class="btn sm" data-cal="auto">ค่าแนะนำของเครื่องนี้</button><span style="flex:1"></span><button class="btn sm" data-cal="x">ยกเลิก</button><button class="btn sm primary" data-cal="ok">${ic('check')}บันทึก</button></div>
+    </div>`;
+    document.body.appendChild(d);
+    const paint = () => {
+      const card = $('#calCard'), avail = Math.min(innerWidth - 60, 640), wide = 8.56 * v <= avail;
+      card.style.width = (wide ? 8.56 : 5.398) * v + 'px'; card.style.height = (wide ? 5.398 : 8.56) * v + 'px'; card.style.borderRadius = .318 * v + 'px';
+      const n = Math.max(1, Math.min(15, Math.floor(avail / v))), cr = $('#calRuler');
+      cr.style.width = n * v + 'px';
+      cr.style.backgroundImage = `repeating-linear-gradient(90deg,#1f2937 0 1px,transparent 1px ${v.toFixed(3)}px),repeating-linear-gradient(90deg,rgba(31,41,55,.55) 0 1px,transparent 1px ${(v / 2).toFixed(3)}px),repeating-linear-gradient(90deg,rgba(31,41,55,.35) 0 1px,transparent 1px ${(v / 10).toFixed(3)}px)`;
+      $('#calNums').innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span style="left:${(i * v).toFixed(2)}px">${i}</span>`).join('');
+      $('#calV').textContent = `1 ซม. = ${v.toFixed(2)} px บนจอนี้ (${Math.round(v * 2.54)} px/นิ้ว)` + (Math.abs(v - guess) < .02 ? ' · ค่าแนะนำ' : '');
+      $('#calR').value = v;
+    };
+    const close = () => d.remove();
+    d.addEventListener('input', ev => { if (ev.target.id === 'calR') { v = Number(ev.target.value); paint(); } });
+    d.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } });
+    d.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-cal]');
+      if (!b) { if (ev.target === d) close(); return; }
+      const k = b.dataset.cal;
+      if (k === '-' || k === '+') { v = Math.max(20, Math.min(100, v + (k === '+' ? .05 : -.05))); paint(); }
+      else if (k === 'auto') { v = guess; paint(); }
+      else if (k === 'x') close();
+      else if (k === 'ok') {
+        VWC.pxcm = Math.abs(v - guess) < .02 ? null : Math.round(v * 100) / 100; saveVWC(); close();
+        const r = $('#vwRuler'); if (r) { r.dataset.tk = ''; this.rm = null; this.placeRuler(); }
+        toast('ปรับเทียบแล้ว — ไม้บรรทัดเท่าขนาดจริง', 'ok');
+      }
+    });
+    paint();
   },
 
   /* ---------- ส่งออก PDF พร้อมโน้ต ---------- */
@@ -5118,7 +5480,7 @@ const Viewer = {
     const zi = VWC.size[tool] != null ? VWC.size[tool] : 1, isX = VWC.sizeX[tool] != null;
     const sizes = T.sizes ? `<div class="vw-seg vw-sz">${T.sizes.map((z, k) => { const d = Math.max(4, Math.min(16, tool === 'hl' || tool === 'eraser' ? z / 2 : tool === 'text' ? z / 1.7 : z * 2.4)); return `<button class="${!isX && zi === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="ขนาด ${k + 1}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('')}<button class="szx ${isX ? 'on' : ''}" data-act="vw" data-a="sizepop" title="ปรับขนาดละเอียด">${isX ? fmtPx(vwSize(tool)) : '···'}</button></div>` : '';
     const n = this.pages.length;
-    bar.innerHTML = `<div class="vw-seg">${tools}</div><div class="vw-seg">${tb('ruler', 'ruler', 'ไม้บรรทัด (R) — เส้นตรง / เขียนตัวหนังสือให้ตรงแนว', this.rulerOn)}</div>` +
+    bar.innerHTML = `<div class="vw-seg">${tools}</div><div class="vw-seg">${tb('ruler', 'ruler', this.rulerOn ? 'ไม้บรรทัด (R) · กดอีกครั้งเพื่อเลือกชนิด สี ลวดลาย' : 'ไม้บรรทัด (R) — ไม้บรรทัดตรง ไม้ฉาก โปรแทรกเตอร์ แม่แบบวงกลม/รูปทรง', this.rulerOn)}</div>` +
       colors + sizes +
       `<div class="vw-seg vw-end">${tb('undo', 'undo', 'เลิกทำ (Ctrl+Z)', false, this.undo.length ? '' : 'disabled')}${tb('redo', 'redo', 'ทำซ้ำ (Ctrl+Shift+Z)', false, this.redo.length ? '' : 'disabled')}</div>`;
     const nav = $('#vwNav');
@@ -5147,7 +5509,7 @@ const Viewer = {
   },
   pop(kind, anchor) {
     this.closePop();
-    const sel = kind === 'more' ? '[data-a="more"]' : kind === 'color' ? '[data-a="colorpop"]' : kind === 'size' ? '[data-a="sizepop"]' : `[data-a="tool"][data-b="${kind}"]`;
+    const sel = kind === 'ruler' ? '[data-a="ruler"]' : kind === 'more' ? '[data-a="more"]' : kind === 'color' ? '[data-a="colorpop"]' : kind === 'size' ? '[data-a="sizepop"]' : `[data-a="tool"][data-b="${kind}"]`;
     const btn = anchor || $(sel);
     const d = document.createElement('div'); d.className = 'vw-pop'; d.id = 'vwPop';
     const it = (a, b, icon, t, s, on) => `<button class="m-item ${on ? 'on' : ''}" data-act="vw" data-a="${a}" data-b="${b || ''}">${ic(icon)}<span>${t}${s ? `<small>${s}</small>` : ''}</span></button>`;
@@ -5169,12 +5531,24 @@ const Viewer = {
         <div class="m-head">จานสี</div>${grid(MORE_COLORS)}
         <div class="cp-row"><label class="btn sm" style="position:relative;overflow:hidden">${ic('palette')}วงล้อสี<input type="color" id="vwColor" value="${cur}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>${window.EyeDropper ? `<button class="btn sm" data-act="vw" data-a="eyedrop">${ic('pipette')}ดูดสี</button>` : ''}<button class="btn sm" data-act="vw" data-a="copyhex">${ic('copy')}คัดลอก</button></div>
         <div class="cp-note">พิมพ์ได้ เช่น <b>1D4ED8</b>, <b>#F00</b>, <b>rgb(220,38,38)</b>, <b>red</b> หรือ <b>แดง</b></div>`;
+    } else if (kind === 'ruler') {
+      d.classList.add('wide', 'rpop');
+      const R = VWC.ruler || {}, cur = R.kind || 'line', col = R.color || '#2f5d8c', pc = pxcm(), skin = R.skin || 'tint', unit = R.unit || 'cm';
+      d.innerHTML = `<div class="m-head">ชนิดไม้บรรทัด</div><div class="rk-grid" id="rkGrid">${Object.keys(RULER_KINDS).map(k => `<button class="rk ${this.rulerOn && cur === k ? 'on' : ''}" data-act="vw" data-a="rkind" data-b="${k}"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${RK_ICON[k]}</svg><span><b>${RULER_KINDS[k].t}</b><small>${RULER_KINDS[k].s}</small></span></button>`).join('')}</div>
+        <div class="m-sep"></div><div class="m-head">สีไม้บรรทัด</div>
+        <div class="cp-grid">${RULER_COLORS.map(c => `<button class="${c === col ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="rcolor" data-b="${c}" title="${c.toUpperCase()}"></button>`).join('')}<label class="rc-own ${RULER_COLORS.includes(col) ? '' : 'on'}" title="เลือกสีเอง"><input type="color" id="vwRColor" value="${col}" aria-label="เลือกสีไม้บรรทัดเอง"></label></div>
+        <div class="m-head">ลวดลาย / วัสดุ</div><div class="rs-row">${Object.keys(RULER_SKINS).map(k => { const P = rulerColors({ color: col, skin: k }); return `<button class="rs ${skin === k ? 'on' : ''}" data-act="vw" data-a="rskin" data-b="${k}"><i style="background:repeating-linear-gradient(90deg,${P.k1} 0 1px,transparent 1px 6px) 0 0/100% 7px no-repeat,${P.bg};border-color:${P.bd}"></i>${RULER_SKINS[k]}</button>`; }).join('')}</div>
+        <div class="m-head">หน่วยบนสเกล</div><div class="rs-row">${[['cm', 'เซนติเมตร / มม.'], ['in', 'นิ้ว']].map(([u, t]) => `<button class="rs txt ${unit === u ? 'on' : ''}" data-act="vw" data-a="runit" data-b="${u}">${t}</button>`).join('')}</div>
+        <div class="m-sep"></div><div class="m-head">สเกลเท่าขนาดจริง</div>
+        <div class="cp-note">${VWC.pxcm ? 'ปรับเทียบแล้ว' : 'ค่าประมาณจากรุ่นเครื่อง'} · 1 ซม. บนจอนี้ = ${pc.toFixed(1)} px${VWC.pxcm ? '' : ' — ปรับเทียบเพื่อความแม่นยำ'}</div>
+        ${it('rcal', '', 'ruler', 'ปรับเทียบขนาดจริง', 'ทาบบัตร ATM / บัตรประชาชน บนจอ')}
+        ${this.rulerOn ? it('roff', '', 'x', 'ปิดไม้บรรทัด', 'หรือกด R') : ''}`;
     } else if (kind === 'shape') d.innerHTML = '<div class="m-head">รูปทรง (กด Shift ค้างเพื่อจัดมุม/ทำวงกลม)</div>' + Object.keys(SHAPES).map(k => it('shape', k, SHAPES[k][1], SHAPES[k][0], '', VWC.shape === k)).join('') + '<div class="m-sep"></div>' + rng('shape');
     else if (kind === 'eraser') d.innerHTML = '<div class="m-head">ยางลบ</div>' + it('eraser', 'stroke', 'eraser', 'ลบทั้งเส้น', 'แตะเส้นไหน เส้นนั้นหายทั้งเส้น', VWC.eraser === 'stroke') + it('eraser', 'partial', 'eraser', 'ลบเฉพาะส่วน', 'ลบเหมือนยางลบจริง', VWC.eraser === 'partial') + '<div class="m-sep"></div>' + rng('eraser') + '<div class="m-sep"></div>' + it('clear', '', 'trash', 'ล้างโน้ตหน้านี้', 'หน้า ' + this.cur);
     else if (SIZE_RANGE[sizeTool]) { d.classList.add('wide'); d.innerHTML = `<div class="m-head">${esc(INK_TOOLS[sizeTool].t)}</div>` + rng(sizeTool) + pv(sizeTool); }
     else d.innerHTML = `<div class="m-head">การเขียน</div>
       ${it('penonly', '', 'penTip', 'เขียนด้วยปากกาเท่านั้น', 'ใช้นิ้วเลื่อนหน้า กันฝ่ามือโดนจอ (iPad + Apple Pencil)', VWC.penOnly)}
-      ${it('snap', '', 'ruler', 'เส้นตรงตามขอบไม้บรรทัด', 'เขียนชิดขอบไม้บรรทัดแล้วเส้นตรงเอง', VWC.snap)}
+      ${it('snap', '', 'ruler', 'เขียนตามขอบไม้บรรทัด', 'เขียนชิดขอบ / ในช่องแม่แบบ แล้วเส้นวิ่งตามขอบเอง', VWC.snap)}
       <div class="m-sep"></div><div class="m-head">สีกระดาษ</div>
       ${Object.keys(PAPERS).map(k => it('paper', k, 'palette', PAPERS[k], '', VWC.paper === k)).join('')}
       <div class="m-sep"></div><div class="m-head">ส่งออก / ไฟล์</div>
@@ -5234,7 +5608,7 @@ const Viewer = {
   },
   closePop() { const p = $('#vwPop'); if (p) p.remove(); },
   async cmd(a, b, el) {
-    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop'].includes(a)) this.closePop();
+    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit'].includes(a)) this.closePop();
     const f = this.file() || {};
     switch (a) {
       case 'back': go('leg', f.leg || 'civil', f.subjectId || ''); break;
@@ -5248,7 +5622,13 @@ const Viewer = {
       case 'copyhex': { const c = vwColor(VWC.tool).toUpperCase(); try { await navigator.clipboard.writeText(c); toast('คัดลอก ' + c + ' แล้ว', 'ok'); } catch (e) { toast(c); } break; }
       case 'shape': VWC.shape = b; VWC.tool = 'shape'; saveVWC(); this.applyClasses(); this.updateBar(); break;
       case 'eraser': VWC.eraser = b; VWC.tool = 'eraser'; saveVWC(); this.applyClasses(); this.updateBar(); toast(b === 'partial' ? 'ยางลบ: ลบเฉพาะส่วน' : 'ยางลบ: ลบทั้งเส้น'); break;
-      case 'ruler': this.toggleRuler(); break;
+      case 'ruler': if ($('#rkGrid')) this.closePop(); else if (this.rulerOn) this.pop('ruler', el); else { this.closePop(); this.toggleRuler(true); } break;
+      case 'rkind': if (!this.rulerOn) this.toggleRuler(true); this.setRulerKind(b); this.pop('ruler'); break;
+      case 'rcolor': this.setRulerStyle({ color: b }); this.pop('ruler'); break;
+      case 'rskin': this.setRulerStyle({ skin: b }); this.pop('ruler'); break;
+      case 'runit': this.setRulerStyle({ unit: b }); this.pop('ruler'); break;
+      case 'rcal': this.rulerCalibrate(); break;
+      case 'roff': this.toggleRuler(false); break;
       case 'undo': this.doUndo(false); break;
       case 'redo': this.doUndo(true); break;
       case 'zin': this.setZoom(this.zoom + .15); break;
@@ -5297,7 +5677,7 @@ const Viewer = {
     if (k === 'r') { this.toggleRuler(); return true; }
     if (k === 'c' && INK_TOOLS[VWC.tool].colors && VWC.tool !== 'laser') { if ($('#cpHex')) this.closePop(); else this.pop('color'); return true; }
     if ((k === '[' || k === ']') && SIZE_RANGE[VWC.tool]) { const R = SIZE_RANGE[VWC.tool]; VWC.sizeX[VWC.tool] = Math.max(R[0], Math.min(R[1], Math.round((vwSize(VWC.tool) * (k === ']' ? 1.15 : 1 / 1.15)) * 10) / 10)); saveVWC(); this.updateBar(); toast('ขนาด ' + fmtPx(vwSize(VWC.tool))); return true; }
-    if (k === 'enter' && this.rulerOn && VWC.ruler.mode === 'write') { this.rulerFeed(e.shiftKey ? -1 : 1); return true; }
+    if (k === 'enter' && this.rulerOn && VWC.ruler.kind === 'write') { this.rulerFeed(e.shiftKey ? -1 : 1); return true; }
     if (k === '+' || k === '=') { this.setZoom(this.zoom + .15, null, true); return true; }
     if (k === '-' || k === '_') { this.setZoom(this.zoom - .15, null, true); return true; }
     if (k === '0') { this.setZoom(1, null, true); return true; }
@@ -5333,7 +5713,7 @@ VIEWS.file = id => {
 };
 
 // อุปกรณ์อินพุตของตัวอ่านไฟล์ (ใช้ pointer events: เมาส์ นิ้ว และปากกา)
-document.addEventListener('pointerdown', e => { if (S.route.name === 'file') { if (!e.target.closest('#vwPop') && !e.target.closest('[data-a="more"],[data-a="tool"],[data-a="colorpop"],[data-a="sizepop"]')) Viewer.closePop(); Viewer.onDown(e); } });
+document.addEventListener('pointerdown', e => { if (S.route.name === 'file') { if (!e.target.closest('#vwPop') && !e.target.closest('[data-a="more"],[data-a="tool"],[data-a="colorpop"],[data-a="sizepop"],[data-a="ruler"],[data-ra="pick"],#vwCal')) Viewer.closePop(); Viewer.onDown(e); } });
 document.addEventListener('pointermove', e => { if (Viewer.act) Viewer.onMove(e); }, { passive: false });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (Viewer.act) Viewer.onUp(e); }));
 document.addEventListener('keydown', e => { if (Viewer.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); } });
@@ -5682,12 +6062,14 @@ document.addEventListener('change', e => {
   if (el.id === 'tmSubj') { Timer.st.subjectId = el.value; Timer.save(); }
   if (el.id === 'vwPage') { Viewer.goPage(el.value); el.blur(); }
   if (el.id === 'vwColor') Viewer.setColor(parseColor(el.value), true);
+  if (el.id === 'vwRColor') { Viewer.setRulerStyle({ color: parseColor(el.value) || '#2f5d8c' }); Viewer.pop('ruler'); }
   if (el.id === 'tmAuto') { Timer.st.auto = el.checked; Timer.save(); }
   if (el.id === 'tmLong') { Timer.st.longEvery = el.checked; Timer.save(); renderTimerMenu(); }
 });
 
 document.addEventListener('input', e => {
   if (e.target.id === 'sumNote' || e.target.id === 'vwNote') { Notes.set(e.target.dataset.id, e.target.value); return; }
+  if (e.target.id === 'vwRColor') { Viewer.setRulerStyle({ color: parseColor(e.target.value) || '#2f5d8c' }); return; }
   if (e.target.id === 'vwRange') { Viewer.onRange(e.target); return; }
   if (e.target.id === 'vwColor') { const b = $('#cpBig'); if (b) b.style.setProperty('--c', e.target.value); const i = $('#cpIn'); if (i) i.value = e.target.value.replace('#', '').toUpperCase(); return; }
   if (e.target.id === 'smExtra') SM.extra = e.target.value;
