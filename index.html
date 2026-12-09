@@ -45,7 +45,7 @@
     --primary:#9aa8ff; --primary-ink:#0b0f24; --primary-soft:#1d2350;
     --accent:#b39dff; --accent-soft:#261d4a;
     --gold:#e3c07e; --gold-soft:#2c2516; --gold-line:#64512c;
-    --ok:#5fd69b; --ok-soft:#10301f; --warn:#f0be63; --warn-soft:#352a10; --err:#ff8f86; --err-soft:#3d1a18;
+    --ok:#5fd69b; --ok-soft:#10301f; --ok-ink:#062a19; --warn:#f0be63; --warn-soft:#352a10; --err:#ff8f86; --err-soft:#3d1a18;
     --civil:#7fb0ff; --criminal:#ff8d84; --civpro:#5fd3a7; --crimpro:#bca2ff;
     --side-bg:#070915; --side-bg-2:#11153a; --side-text:#cfd4ea; --side-muted:#727a9e; --side-line:rgba(255,255,255,.06); --side-accent:#e9cb8f;
     --glass:rgba(10,13,26,.76); --scrim:rgba(0,0,0,.64);
@@ -61,7 +61,7 @@
   --primary:#9aa8ff; --primary-ink:#0b0f24; --primary-soft:#1d2350;
   --accent:#b39dff; --accent-soft:#261d4a;
   --gold:#e3c07e; --gold-soft:#2c2516; --gold-line:#64512c;
-  --ok:#5fd69b; --ok-soft:#10301f; --warn:#f0be63; --warn-soft:#352a10; --err:#ff8f86; --err-soft:#3d1a18;
+  --ok:#5fd69b; --ok-soft:#10301f; --ok-ink:#062a19; --warn:#f0be63; --warn-soft:#352a10; --err:#ff8f86; --err-soft:#3d1a18;
   --civil:#7fb0ff; --criminal:#ff8d84; --civpro:#5fd3a7; --crimpro:#bca2ff;
   --side-bg:#070915; --side-bg-2:#11153a; --side-text:#cfd4ea; --side-muted:#727a9e; --side-line:rgba(255,255,255,.06); --side-accent:#e9cb8f;
   --glass:rgba(10,13,26,.76); --scrim:rgba(0,0,0,.64);
@@ -361,6 +361,16 @@ body.zen .vw-bar{top:0}
 .tb[disabled]:active{transform:none}
 .tb-txt{flex:none;height:38px;padding:0 9px;border:1px solid transparent;border-radius:11px;background:none;cursor:pointer;font-weight:600;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
 .tb-txt:hover{background:var(--surface-2)}
+.vw-hlm .tb-txt{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:10px;font-size:12.5px;color:var(--muted)}
+.vw-hlm .tb-txt svg.ic{width:17px;height:17px}
+.vw-hlm .tb-txt.on{background:var(--surface);color:var(--primary);border-color:var(--border);box-shadow:0 1px 2px rgba(20,26,46,.08),0 4px 12px -6px rgba(30,40,90,.35)}
+@media (max-width:560px){.vw-hlm .tb-txt span{display:none}.vw-hlm .tb-txt{padding:0 8px}}
+button.vw-chip{border:1px dashed color-mix(in srgb,var(--primary) 45%,transparent);cursor:pointer;font-family:inherit}
+button.vw-chip:hover{background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.vw-chip.read{background:var(--ok);color:var(--ok-ink,#fff);border:1px solid var(--ok);box-shadow:0 2px 8px -3px color-mix(in srgb,var(--ok) 70%,transparent)}
+.vw-chip.read:hover{background:color-mix(in srgb,var(--ok) 85%,#000)}
+.vw-chip.read svg.ic{stroke-width:3}
+.vw.is-read .vw-prog i{background:var(--ok)}
 .vw-sw{display:flex;align-items:center;gap:5px;flex:none;padding:0 4px}
 .vw-sw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);cursor:pointer;padding:0;background:var(--c);transition:transform .12s,box-shadow .12s}
 .vw-sw button:hover{transform:scale(1.12)}
@@ -743,6 +753,22 @@ a.stat:hover,.stat[data-act]:hover{border-color:color-mix(in srgb,var(--accent) 
 .li-title{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px}
 .li-meta{font-size:12.5px;color:var(--muted)}
 .li-actions{display:flex;gap:4px;flex:none}
+/* สถานะอ่านแล้ว: แถบสีเขียวด้านซ้าย พื้นเขียวอ่อน ไอคอนติ๊กถูก และป้าย "อ่านแล้ว" */
+.list-item.is-read{background:color-mix(in srgb,var(--ok) 8%,transparent);box-shadow:inset 4px 0 0 var(--ok)}
+.list-item.is-read:hover{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.list-item.is-read .li-icon{--c:var(--ok);background:var(--ok);color:var(--ok-ink,#fff)}
+.list-item.is-read .li-icon svg.ic{stroke-width:2.6}
+.read-tag{display:inline-flex;align-items:center;gap:3px;flex:none;padding:2px 9px 2px 6px;border-radius:99px;background:var(--ok);color:var(--ok-ink,#fff);font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+.read-tag svg.ic{width:12px;height:12px;stroke-width:3}
+.unread-tag{display:inline-flex;flex:none;padding:1px 8px;border-radius:99px;border:1px solid var(--border-strong);color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
+.li-prog{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.li-meta .read-tag,.li-meta .unread-tag{margin-right:4px;vertical-align:1px}
+.li-prog i{flex:0 1 160px;min-width:40px;height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.li-prog i b{display:block;height:100%;border-radius:inherit;background:var(--primary)}
+.btn.read-btn:not(.on){color:var(--faint)}
+.btn.read-btn:not(.on):hover{color:var(--ok);border-color:var(--ok)}
+.btn.read-btn.on{background:var(--ok);border-color:var(--ok);color:var(--ok-ink,#fff)}
+.btn.read-btn.on:hover{background:color-mix(in srgb,var(--ok) 85%,#000)}
 .chev{color:var(--faint);flex:none}
 .star-on{color:var(--gold);display:inline-flex}
 .star-on svg.ic{width:15px;height:15px;fill:currentColor}
@@ -776,6 +802,9 @@ a.stat:hover,.stat[data-act]:hover{border-color:color-mix(in srgb,var(--accent) 
 .chip{min-width:36px;height:32px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;border:1px dashed var(--border-strong);color:var(--muted);background:var(--surface);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s,transform .15s}
 .chip:hover{border-style:solid;border-color:var(--gold);color:var(--gold);background:var(--gold-soft);transform:translateY(-1px)}
 .chip.done{border:1px solid transparent;background:var(--ok-soft);color:var(--ok);font-weight:600;cursor:default;transform:none}
+.chip.done.read{background:var(--ok);color:var(--ok-ink,#fff);cursor:pointer;gap:3px}
+.chip.done.read svg.ic{width:12px;height:12px;stroke-width:3}
+.chip.done[data-act]{cursor:pointer}
 .chip.extra{border-style:solid;background:var(--primary-soft);color:var(--primary);cursor:default}
 
 /* tables */
@@ -1327,7 +1356,7 @@ body.zen .zen-exit{display:inline-flex}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.3.0';
+const STATIC_VERSION = '2.4.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -2156,6 +2185,27 @@ const Marks = {
     return !!m[k];
   }
 };
+/** สถานะการอ่านไฟล์คำบรรยาย (เก็บใน nati.vwdone)
+ *  done = อ่านจบแล้ว (อัตโนมัติเมื่อเลื่อนถึงหน้าสุดท้าย หรือกดทำเครื่องหมายเอง) · max/n = หน้าที่อ่านถึง / จำนวนหน้า
+ *  off = ผู้ใช้ยกเลิกเครื่องหมายเอง (จะไม่ทำเครื่องหมายอัตโนมัติซ้ำ) */
+const FileRead = {
+  all() { return LS.get('nati.vwdone', {}) || {}; },
+  get(id) { return this.all()[id] || {}; },
+  done(id) { return !!this.get(id).done; },
+  set(id, on) {
+    const D = this.all(), d = Object.assign({}, D[id]);
+    if (on) { d.done = Date.now(); delete d.off; } else { delete d.done; d.off = Date.now(); }
+    D[id] = d; LS.set('nati.vwdone', D); return on;
+  },
+  toggle(id) { return this.set(id, !this.done(id)); },
+  /** บันทึกหน้าที่อ่านถึง */
+  seen(id, cur, n) {
+    const D = this.all(), d = D[id] || {};
+    if (d.n === n && (d.max || 0) >= cur) return d;
+    d.n = n; d.max = Math.max(d.max || 0, cur); D[id] = d; LS.set('nati.vwdone', D); return d;
+  },
+  pct(id) { const d = this.get(id); return d.done ? 100 : d.n > 1 && d.max ? Math.min(99, Math.round(d.max * 100 / d.n)) : 0; }
+};
 function examInfo() {
   const e = LS.get('nati.exam', null);
   if (!e || !e.date) return null;
@@ -2922,7 +2972,7 @@ function importStudyData(file) {
         if (!STUDY_KEYS.includes(k)) return;
         const cur = LS.get(k, null), inc = j.data[k];
         if (k === 'nati.study' && cur && inc && inc.days) { Object.keys(inc.days).forEach(d => { const a = cur.days[d], b = inc.days[d]; if (!a || (b.sec || 0) > (a.sec || 0)) cur.days[d] = b; }); LS.set(k, cur); }
-        else if (cur && typeof cur === 'object' && !Array.isArray(cur) && typeof inc === 'object' && ['nati.marks', 'nati.cards', 'nati.notes', 'nati.hl'].includes(k)) LS.set(k, Object.assign({}, cur, inc));
+        else if (cur && typeof cur === 'object' && !Array.isArray(cur) && typeof inc === 'object' && ['nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.vwdone'].includes(k)) LS.set(k, Object.assign({}, cur, inc));
         else LS.set(k, inc);
       });
       for (const k of Object.keys(j.ink || {})) {
@@ -3209,12 +3259,16 @@ function nextSteps() {
 
 function fileRow(f, opts) {
   const s = subj(f.subjectId); const l = LEG[f.leg] || {};
+  const rd = FileRead.get(f.id), done = !!rd.done, pct = FileRead.pct(f.id);
   const open = `data-act="go" data-r="file" data-a="${f.id}" title="เปิดอ่านและจดโน้ตบนไฟล์"`;
-  return `<div class="list-item file-open">
-    <span class="li-icon" style="--c:${l.color || 'var(--muted)'}" ${open}>${ic('file')}</span>
+  const readBtn = `<button class="btn sm icon read-btn ${done ? 'on' : ''}" data-act="file-read" data-id="${f.id}" title="${done ? 'อ่านแล้ว · กดเพื่อยกเลิกเครื่องหมาย' : 'ทำเครื่องหมายว่าอ่านแล้ว'}" aria-pressed="${done}">${ic('check')}</button>`;
+  return `<div class="list-item file-open ${done ? 'is-read' : ''}">
+    <span class="li-icon" style="--c:${l.color || 'var(--muted)'}" ${open}>${ic(done ? 'check' : 'file')}</span>
     <div class="grow" ${open}><div class="li-title"><span class="ellipsis">${f.lectureNo ? `<span style="color:var(--gold)">ครั้งที่ ${f.lectureNo}</span> · ` : ''}${esc(f.title || f.fileName)}</span></div>
-    <div class="li-meta ellipsis">${esc(s ? s.name : 'ไม่ระบุวิชา')} · ${fmtSize(f.size)} · ${fmtTime(f.uploadedAt)}</div></div>
+    <div class="li-meta ellipsis">${done ? `<span class="read-tag">${ic('check')}อ่านแล้ว</span> ` : rd.max ? '' : '<span class="unread-tag">ยังไม่ได้อ่าน</span> '}${esc(s ? s.name : 'ไม่ระบุวิชา')} · ${fmtSize(f.size)} · ${done ? 'อ่านจบ ' + fmtTime(rd.done) : fmtTime(f.uploadedAt)}</div>
+    ${!done && pct ? `<div class="li-prog"><i><b style="width:${pct}%"></b></i>อ่านถึงหน้า ${rd.max}/${rd.n}</div>` : ''}</div>
     ${opts && opts.actions ? `<div class="li-actions no-print">
+      ${readBtn}
       <button class="btn sm" data-act="go" data-r="file" data-a="${f.id}" title="อ่านและจดโน้ต (ปากกา ไฮไลท์ ไม้บรรทัด)">${ic('penTip')}<span class="lbl">อ่าน/จด</span></button>
       ${f.url ? `<a class="btn sm icon ghost" href="${esc(f.url)}" target="_blank" rel="noopener" title="เปิดใน Google Drive">${ic('external')}</a>` : ''}
       <button class="btn sm icon ghost" data-act="edit-file" data-id="${f.id}" title="แก้ไข">${ic('edit')}</button>
@@ -3223,11 +3277,11 @@ function fileRow(f, opts) {
 }
 function summaryRow(s) {
   const sub = subj(s.subjectId); const l = LEG[s.leg] || {}; const m = Marks.get(s.id);
-  return `<a class="list-item" href="${href('summary', s.id)}" data-act="go" data-r="summary" data-a="${s.id}">
-    <span class="li-icon" style="--c:${l.color || 'var(--muted)'}">${ic('doc')}</span>
+  return `<a class="list-item ${m.read ? 'is-read' : ''}" href="${href('summary', s.id)}" data-act="go" data-r="summary" data-a="${s.id}">
+    <span class="li-icon" style="--c:${l.color || 'var(--muted)'}">${ic(m.read ? 'check' : 'doc')}</span>
     <div class="grow"><div class="li-title">${m.star ? `<span class="star-on">${ic('star')}</span>` : ''}<span class="ellipsis">${esc(s.title)}</span></div>
-    <div class="li-meta ellipsis">${esc(sub ? sub.name : '')} · ${esc(styleName(s.style))} · ${fmtTime(s.createdAt)}</div></div>
-    ${m.read ? `<span class="badge ok">${ic('check')}อ่านแล้ว</span>` : ''}
+    <div class="li-meta ellipsis">${esc(sub ? sub.name : '')} · ${esc(styleName(s.style))} · ${m.read ? 'อ่านจบเมื่อ ' + fmtTime(m.read) : fmtTime(s.createdAt)}</div></div>
+    ${m.read ? `<span class="read-tag">${ic('check')}อ่านแล้ว</span>` : ''}
     <span class="chev">${ic('chevron')}</span></a>`;
 }
 
@@ -3261,9 +3315,11 @@ VIEWS.leg = (legId, subjectId) => {
   const p = progress(s);
   const sums = summariesOf(s.id);
   const chips = [];
+  const readN = p.files.filter(f => FileRead.done(f.id)).length;
   for (let i = 1; i <= p.n; i++) {
-    const done = !p.missing.includes(i);
-    chips.push(`<button class="chip ${done ? 'done' : ''}" title="${done ? 'ครั้งที่ ' + i + ' อัปโหลดแล้ว' : 'ครั้งที่ ' + i + ' ยังไม่ได้อัปโหลด — คลิกเพื่ออัปโหลด'}" ${done ? '' : `data-act="upload-for" data-a="${s.id}" data-b="${i}"`}>${i}</button>`);
+    const done = !p.missing.includes(i), fs = done ? p.files.filter(f => Number(f.lectureNo) === i) : [], read = fs.length && fs.every(f => FileRead.done(f.id));
+    const go2 = fs.length ? `data-act="go" data-r="file" data-a="${(fs.find(f => !FileRead.done(f.id)) || fs[0]).id}"` : '';
+    chips.push(`<button class="chip ${done ? 'done' : ''} ${read ? 'read' : ''}" title="${read ? 'ครั้งที่ ' + i + ' อ่านแล้ว ✓' : done ? 'ครั้งที่ ' + i + ' อัปโหลดแล้ว ยังไม่ได้อ่าน — คลิกเพื่อเปิดอ่าน' : 'ครั้งที่ ' + i + ' ยังไม่ได้อัปโหลด — คลิกเพื่ออัปโหลด'}" ${done ? go2 : `data-act="upload-for" data-a="${s.id}" data-b="${i}"`}>${read ? ic('check') : ''}${i}</button>`);
   }
   p.extra.forEach(i => chips.push(`<span class="chip extra" title="เกินจำนวนครั้งที่ตั้งไว้">${i}</span>`));
   return head + pills + `
@@ -3271,16 +3327,16 @@ VIEWS.leg = (legId, subjectId) => {
     <div class="row" style="gap:18px;align-items:center">
       <div style="color:${l.color}">${ring(p.pct, 76, l.color, 7)}</div>
       <div style="flex:1;min-width:200px"><h2 style="margin:0">${esc(s.name)}</h2>
-        <div class="muted small">อัปโหลดแล้ว ${p.done}/${p.n} ครั้ง${p.unnumbered ? ` · ไม่ระบุครั้ง ${p.unnumbered} ไฟล์` : ''} · สรุป ${sums.length} เรื่อง</div>
+        <div class="muted small">อัปโหลดแล้ว ${p.done}/${p.n} ครั้ง${p.unnumbered ? ` · ไม่ระบุครั้ง ${p.unnumbered} ไฟล์` : ''} · <b style="color:var(--ok)">อ่านแล้ว ${readN}/${p.files.length} ไฟล์</b> · สรุป ${sums.length} เรื่อง</div>
         ${(qs => qs.length ? `<div style="margin-top:6px"><a class="badge gold" href="${href('exam')}" data-act="go" data-r="exam" title="ดูผังข้อสอบ">${ic('exam')} ออกสอบ${l.name} ${qList(qs)}</a></div>` : '')(Blueprint.questionsOf(s.id))}</div>
       <div class="row">
         <button class="btn" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลดวิชานี้</button>
         <button class="btn primary" data-act="summarize-for" data-a="${s.id}">${ic('pen')} ทำสรุปวิชานี้</button></div>
     </div>
-    <h3 style="margin-top:22px">เช็คลิสต์คำบรรยาย</h3><div class="chips">${chips.join('') || '<span class="muted">ยังไม่ได้กำหนดจำนวนครั้งบรรยาย (ตั้งค่าได้ที่หน้าตั้งค่า)</span>'}</div>
+    <h3 style="margin-top:22px">เช็คลิสต์คำบรรยาย <span class="muted small" style="font-weight:400">· สีเขียวอ่อน = อัปโหลดแล้ว · เขียวเข้ม ✓ = อ่านแล้ว</span></h3><div class="chips">${chips.join('') || '<span class="muted">ยังไม่ได้กำหนดจำนวนครั้งบรรยาย (ตั้งค่าได้ที่หน้าตั้งค่า)</span>'}</div>
   </div>
   <div class="grid c2 mt">
-    <div class="card"><div class="card-head"><span class="card-ic">${ic('file')}</span><h3>ไฟล์คำบรรยาย</h3><span class="hint">${p.files.length} ไฟล์</span></div>${p.files.length ? p.files.map(f => fileRow(f, { actions: true })).join('') : emptyBox('file', 'ยังไม่มีไฟล์ในสมัยนี้', `<button class="btn sm" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลด</button>`)}</div>
+    <div class="card"><div class="card-head"><span class="card-ic">${ic('file')}</span><h3>ไฟล์คำบรรยาย</h3><span class="hint">อ่านแล้ว ${readN}/${p.files.length} ไฟล์</span></div>${p.files.length ? p.files.map(f => fileRow(f, { actions: true })).join('') : emptyBox('file', 'ยังไม่มีไฟล์ในสมัยนี้', `<button class="btn sm" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลด</button>`)}</div>
     <div class="card"><div class="card-head"><span class="card-ic">${ic('library')}</span><h3>สรุปของวิชานี้</h3><span class="hint">${sums.length} เรื่อง</span></div>${sums.length ? sums.map(summaryRow).join('') : emptyBox('doc', 'ยังไม่มีสรุป', p.files.length ? `<button class="btn sm primary" data-act="summarize-for" data-a="${s.id}">${ic('pen')} ทำสรุป</button>` : '')}</div>
   </div>`;
 };
@@ -4298,8 +4354,15 @@ const MORE_COLORS = ['#000000', '#374151', '#6b7280', '#9ca3af', '#7f1d1d', '#b9
   '#eab308', '#84cc16', '#16a34a', '#047857', '#0d9488', '#06b6d4', '#0284c7', '#2563eb', '#1e3a8a',
   '#4f46e5', '#7c3aed', '#a21caf', '#db2777', '#f472b6', '#92400e', '#a16207', '#c2a878', '#ffffff'];
 const THAI_COLORS = { 'ดำ': '#111827', 'ขาว': '#ffffff', 'แดง': '#dc2626', 'ส้ม': '#ea580c', 'เหลือง': '#eab308', 'เขียว': '#16a34a', 'ฟ้า': '#0ea5e9', 'น้ำเงิน': '#1d4ed8', 'คราม': '#3730a3', 'ม่วง': '#7c3aed', 'ชมพู': '#ec4899', 'น้ำตาล': '#92400e', 'เทา': '#6b7280', 'ทอง': '#b07d2e' };
-const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null }, LS.get('nati.vw', {}) || {});
+const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null, hlMode: 'line', hlFit: true }, LS.get('nati.vw', {}) || {});
 if (!PEN_TYPES[VWC.penType]) VWC.penType = 'ball';
+if (VWC.hlMode !== 'free') VWC.hlMode = 'line';
+/** แบบการลากปากกาไฮไลท์ */
+const HL_LINE_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="8" rx="1.2" fill="currentColor" fill-opacity=".28" stroke="none"/><path d="M5 11h14M5 19h9" /></svg>';
+const HL_MODES = {
+  line: { t: 'ตามตัวหนังสือ', s: 'ลากเป็นเส้นตรงจับแนวบรรทัด ตัวหนังสืออยู่กลางแถบ · ลากลงได้หลายบรรทัด' },
+  free: { t: 'ลากอิสระ', s: 'แถบไฮไลท์วิ่งตามมือที่ลาก' }
+};
 ['sizeX', 'color', 'size'].forEach(k => { if (!VWC[k] || typeof VWC[k] !== 'object') VWC[k] = {}; });
 if (!Array.isArray(VWC.recent)) VWC.recent = [];
 const saveVWC = () => LS.set('nati.vw', VWC);
@@ -4529,7 +4592,7 @@ function drawStroke(ctx, s, W) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = s.c;
   const lw = Math.max(.5, s.w * W), p = s.p;
-  if (s.t === 'hl') { ctx.globalAlpha = .4; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); }
+  if (s.t === 'hl') { ctx.globalAlpha = .4; ctx.lineWidth = lw; if (s.q) ctx.lineCap = 'butt'; inkPath(ctx, p, W); ctx.stroke(); }
   else if (s.t === 'pencil') {
     ctx.globalAlpha = .82; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke();
     ctx.globalAlpha = .16; ctx.lineWidth = lw * 2.3; inkPath(ctx, p, W); ctx.stroke();
@@ -4629,13 +4692,98 @@ function eraseSplit(s, x, y, r) {
   return out.map(p => Object.assign({}, s, { p }));
 }
 
+/* ---------- ไฮไลท์ตามตัวหนังสือ: หาแนวบรรทัดของข้อความบนหน้า ----------
+ * บรรทัด = { x0, x1, y0, y1, fs, cuts } พิกัดเทียบความกว้างหน้า (เหมือนพิกัดเส้นหมึก)
+ * y0–y1 = กรอบตัวอักษร (เหนือสระบน–ใต้สระล่าง) · cuts = ขอบตัวอักษรแต่ละตัว ใช้จับปลายแถบให้ตรงตัวหนังสือ */
+const TH_MARKS = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u200B-\u200D\uFEFF]/g, TH_MARK1 = new RegExp(TH_MARKS.source);
+function groupLines(items) {
+  const lines = [];
+  items.sort((a, b) => a.c - b.c || a.x0 - b.x0).forEach(it => {
+    const h = it.y1 - it.y0;
+    const L = lines.find(l => { const lh = l.y1 - l.y0; return Math.abs(l.c - it.c) < .4 * Math.min(lh, h) && it.x0 < l.x1 + 2.5 * Math.max(lh, h) && it.x1 > l.x0 - 2.5 * Math.max(lh, h); });
+    if (L) { L.x0 = Math.min(L.x0, it.x0); L.x1 = Math.max(L.x1, it.x1); L.y0 = Math.min(L.y0, it.y0); L.y1 = Math.max(L.y1, it.y1); L.fs = Math.max(L.fs, it.fs || 0); L.parts.push(it); }
+    else lines.push({ x0: it.x0, x1: it.x1, y0: it.y0, y1: it.y1, c: it.c, fs: it.fs || 0, parts: [it] });
+  });
+  lines.forEach(L => { L.c = (L.y0 + L.y1) / 2; });
+  return lines.sort((a, b) => a.c - b.c || a.x0 - b.x0);
+}
+/** PDF: อ่านตำแหน่งข้อความจาก pdf.js (ข้ามข้อความแนวตั้ง/เอียง) */
+function pdfLines(tc, vp) {
+  const W = vp.width || 1, items = [];
+  (tc.items || []).forEach(it => {
+    const str = it.str || '', base = str.replace(TH_MARKS, '');
+    if (!base.trim()) return;
+    const m = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(m[2], m[3]);
+    if (!fs || m[0] <= 0 || Math.abs(m[1]) > Math.abs(m[0]) * .08) return;
+    const st = (tc.styles && tc.styles[it.fontName]) || {};
+    let asc = Number(st.ascent), desc = Number(st.descent);
+    if (!(asc > .5 && asc < 1.25)) asc = .86;
+    if (!(desc < 0 && desc > -.6)) desc = -.26;
+    const x0 = m[4], x1 = m[4] + Math.max(0, it.width || 0) * (vp.scale || 1), y0 = m[5] - asc * fs, y1 = m[5] - desc * fs;
+    if (x1 - x0 < .5) return;
+    const n = Math.max(1, Array.from(base).length), cuts = [];
+    for (let k = 0; k <= n; k++) cuts.push((x0 + (x1 - x0) * k / n) / W);
+    items.push({ x0: x0 / W, x1: x1 / W, y0: y0 / W, y1: y1 / W, c: (y0 + y1) / 2 / W, fs: fs / W, cuts });
+  });
+  const lines = groupLines(items);
+  lines.forEach(L => { L.cuts = [].concat.apply([], L.parts.map(p => p.cuts)).sort((a, b) => a - b); delete L.parts; });
+  return lines;
+}
+/** Word / ข้อความ: อ่านกรอบบรรทัดจากตัวหนังสือที่แสดงบนจอ */
+function domLines(root, pgEl) {
+  const R = pgEl.getBoundingClientRect(), W = R.width || 1, items = [], rg = document.createRange();
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.replace(TH_MARKS, '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    rg.selectNodeContents(n);
+    Array.from(rg.getClientRects()).forEach(r => { if (r.width > .5 && r.height > .5) items.push({ x0: (r.left - R.left) / W, x1: (r.right - R.left) / W, y0: (r.top - R.top) / W, y1: (r.bottom - R.top) / W, c: ((r.top + r.bottom) / 2 - R.top) / W, n }); });
+  }
+  const lines = groupLines(items);
+  lines.forEach(L => { L.nodes = Array.from(new Set(L.parts.map(p => p.n))); L.dom = true; delete L.parts; });
+  return lines;
+}
+/** ขอบตัวอักษรในบรรทัด (Word/ข้อความ) — คำนวณเมื่อใช้ครั้งแรก */
+function domCuts(L, pgEl) {
+  if (L.cuts) return L.cuts;
+  const R = pgEl.getBoundingClientRect(), W = R.width || 1, rg = document.createRange(), cuts = [L.x0, L.x1];
+  L.nodes.forEach(n => {
+    const s = n.nodeValue;
+    for (let i = 0; i < s.length; i++) {
+      const cp = s.codePointAt(i), len = cp > 0xffff ? 2 : 1, ch = s.substr(i, len);
+      if (!TH_MARK1.test(ch) && ch.trim()) {
+        rg.setStart(n, i); rg.setEnd(n, i + len);
+        Array.from(rg.getClientRects()).forEach(r => { const cy = ((r.top + r.bottom) / 2 - R.top) / W; if (r.width > .1 && cy >= L.y0 && cy <= L.y1) cuts.push((r.left - R.left) / W, (r.right - R.left) / W); });
+      }
+      i += len - 1;
+    }
+  });
+  return (L.cuts = cuts.sort((a, b) => a - b));
+}
+/** บรรทัดที่อยู่ใต้จุด P (ถ้า near = หาบรรทัดใกล้สุดแม้ไม่ทับพอดี) */
+function lineAt(lines, P, near) {
+  let best = null, bd = Infinity;
+  lines.forEach(L => {
+    const h = L.y1 - L.y0, padX = Math.max(h * 2, .02);
+    if (P[0] < L.x0 - padX || P[0] > L.x1 + padX) return;
+    const d = Math.abs(P[1] - L.c);
+    if (d <= h * (near ? 1.6 : .75) && d < bd) { bd = d; best = L; }
+  });
+  return best;
+}
+/** จับปลายแถบไฮไลท์เข้าขอบตัวอักษรที่ใกล้ที่สุด */
+function lineSnap(cuts, x) {
+  if (!cuts.length) return x;
+  let b = cuts[0];
+  for (const c of cuts) if (Math.abs(c - x) < Math.abs(b - x)) b = c;
+  return b;
+}
+
 const Viewer = {
   id: '', kind: '', src: null, pdf: null, html: '', note: '', pages: [], zoom: 1, ink: null,
   undo: [], redo: [], io: null, act: null, saveT: 0, gen: 0, cur: 1, laser: null, rulerOn: false, penSeen: false, textEd: null, zs: null, rp: null, rg: null,
 
   file() { return S.files.find(f => f.id === this.id); },
   async open(id) {
-    if (this.id !== id) { await this.close(); Object.assign(this, { id, kind: '', src: null, pdf: null, dims: null, img: null, html: '', note: '', undo: [], redo: [], cur: 1, ink: null, scrolled: false, zoom: 1 }); }
+    if (this.id !== id) { await this.close(); Object.assign(this, { id, kind: '', src: null, pdf: null, dims: null, tlc: null, img: null, html: '', note: '', noTextSaid: false, endSeen: false, undo: [], redo: [], cur: 1, ink: null, scrolled: false, zoom: 1 }); }
     const gen = ++this.gen;
     document.body.classList.add('vw-mode');
     this.setTopbarH();
@@ -4752,6 +4900,7 @@ const Viewer = {
     this.renderSide();
     const last = (LS.get('nati.vwpos', {}) || {})[this.id];
     if (last > 1 && this.pages.length > 1 && !this.scrolled) { this.scrolled = true; setTimeout(() => this.goPage(last, true), 60); }
+    FileRead.seen(this.id, this.cur, this.pages.length);
     this.updateBar();
   },
   layout() {
@@ -4816,6 +4965,7 @@ const Viewer = {
       }).catch(() => {});
     } else if (this.kind === 'img') pg.base.getContext('2d').drawImage(this.img, 0, 0, w, h);
     this.drawInk(pg);
+    if (VWC.tool === 'hl' && VWC.hlMode === 'line' && this.kind === 'pdf') this.linesNow(pg);
   },
   free(pg) {
     if (!pg.on) return;
@@ -4837,6 +4987,7 @@ const Viewer = {
     if (this.textEd) this.commitText();
     if (VWC.tool === t && t !== 'hand' && t !== 'laser') { this.pop(t); return; } // กดซ้ำ = ตั้งค่าเครื่องมือ (ชนิดปากกา ขนาด ฯลฯ)
     VWC.tool = t; saveVWC(); this.applyClasses(); this.updateBar();
+    if (t === 'hl' && VWC.hlMode === 'line') this.pages.forEach(pg => { if (pg.on) this.linesNow(pg); });
   },
   pt(e, pg) {
     const r = pg.live.getBoundingClientRect();
@@ -4896,15 +5047,19 @@ const Viewer = {
     ctx.clearRect(0, 0, a.pg.live.width, a.pg.live.height);
     const s = this.makeStroke(a, e);
     if (!s) return;
-    if (s.t !== 'pen' && s.t !== 'pencil' && s.t !== 'hl' && Math.hypot(s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]) < .004) return;
-    this.ink.pages[a.pg.i] = a.before.concat([s]);
-    drawStroke(a.pg.ink.getContext('2d'), s, a.pg.ink.width);
+    if (!Array.isArray(s) && s.t !== 'pen' && s.t !== 'pencil' && s.t !== 'hl' && Math.hypot(s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]) < .004) return;
+    const list = [].concat(s);
+    if (a.noText && !this.noTextSaid) { this.noTextSaid = true; toast('หน้านี้ไม่มีชั้นตัวหนังสือ (ไฟล์สแกน/รูปภาพ) — ไฮไลท์เป็นเส้นตรงแนวนอนแทน'); }
+    if (!list.length) return;
+    this.ink.pages[a.pg.i] = a.before.concat(list);
+    list.forEach(x => drawStroke(a.pg.ink.getContext('2d'), x, a.pg.ink.width));
     this.pushUndo(a.pg.i, a.before);
   },
   makeStroke(a, e) {
     const tool = a.tool, k = VWC.penType, w = vwSize(tool) * (tool === 'pen' ? PEN_TYPES[k].m : 1) / REF_W, c = vwColor(tool);
     let p = a.pts;
     const rnd = q => [Math.round(q[0] * 1e5) / 1e5, Math.round(q[1] * 1e5) / 1e5];
+    if (tool === 'hl' && VWC.hlMode === 'line' && !a.snap) return this.hlStraight(a, c, w);
     if (a.snap) p = this.rulerTrace(a.snap, a.pg, a.lastClient || [e.clientX, e.clientY]);
     if (tool === 'shape') {
       if (a.snap) { // ตามขอบไม้บรรทัด: ขอบตรง = เส้นตรง/ลูกศร · ขอบโค้ง/ช่องแม่แบบ = เส้นตามรูปทรง
@@ -4930,7 +5085,55 @@ const Viewer = {
     if (e) a.lastClient = [e.clientX, e.clientY];
     ctx.clearRect(0, 0, cv.width, cv.height);
     const s = this.makeStroke(a, e);
-    if (s) drawStroke(ctx, s, cv.width);
+    if (s) [].concat(s).forEach(x => drawStroke(ctx, x, cv.width));
+  },
+  /** บรรทัดข้อความของหน้า — PDF โหลดแบบไม่รอ (คืน null ระหว่างโหลด) · Word/ข้อความคำนวณจากจอ · รูปภาพไม่มีข้อความ */
+  linesNow(pg) {
+    if (this.kind === 'pdf' && this.pdf) {
+      const c = this.tlc || (this.tlc = {});
+      if (!c[pg.i]) {
+        const rec = c[pg.i] = { v: null };
+        this.pdf.getPage(pg.i + 1).then(p => p.getTextContent().then(tc => pdfLines(tc, p.getViewport({ scale: 1 }))))
+          .catch(() => []).then(v => { rec.v = v; if (this.act && this.act.pg === pg && this.act.tool === 'hl') this.drawLive(); });
+      }
+      return c[pg.i].v;
+    }
+    if (pg.doc) {
+      const key = pg.W + ':' + pg.H;
+      if (!pg.tl || pg.tl.key !== key) pg.tl = { key, v: domLines(pg.doc, pg.el) };
+      return pg.tl.v;
+    }
+    return [];
+  },
+  /** ไฮไลท์ตามตัวหนังสือ: แถบตรงตามแนวบรรทัด ตัวหนังสืออยู่กลางแถบ ปลายแถบจับขอบตัวอักษร
+   *  ลากข้ามบรรทัด = ไฮไลท์ต่อเนื่องหลายบรรทัดแบบเลือกข้อความ · ไม่พบตัวหนังสือ = เส้นตรงแนวนอน */
+  hlStraight(a, c, w) {
+    const P0 = a.start, P1 = a.pts[a.pts.length - 1], lines = this.linesNow(a.pg);
+    const r5 = v => Math.round(v * 1e5) / 1e5;
+    const mk = (xa, xb, y, th, q) => {
+      if (xb - xa < .001) return null;
+      const n = Math.max(1, Math.ceil((xb - xa) / .01)), p = [];
+      for (let k = 0; k <= n; k++) p.push([r5(xa + (xb - xa) * k / n), r5(y)]);
+      const s = { t: 'hl', c, w: r5(th), p }; if (q) s.q = 1;
+      return s;
+    };
+    a.noText = !!lines && !lines.length;
+    const L0 = lines && lines.length ? lineAt(lines, P0) : null;
+    if (!L0) { const s = mk(Math.min(P0[0], P1[0]), Math.max(P0[0], P1[0]), P0[1], w); return s ? [s] : []; }
+    const cuts = L => L.dom ? domCuts(L, a.pg.el) : L.cuts;
+    const snap = (L, x) => lineSnap(cuts(L), Math.max(L.x0, Math.min(L.x1, x)));
+    let L1 = lineAt(lines, P1, true) || L0, segs;
+    if (L1 === L0 || Math.abs(P1[1] - L0.c) <= (L0.y1 - L0.y0) * .6) segs = [[L0, snap(L0, Math.min(P0[0], P1[0])), snap(L0, Math.max(P0[0], P1[0]))]];
+    else {
+      let A = L0, B = L1, xa = P0[0], xb = P1[0];
+      if (B.c < A.c) { [A, B] = [B, A]; [xa, xb] = [xb, xa]; }
+      const lo = Math.min(A.x0, B.x0) - .01, hi = Math.max(A.x1, B.x1) + .01;
+      segs = [[A, snap(A, xa), A.x1]].concat(lines.filter(L => L !== A && L !== B && L.c > A.c && L.c < B.c && L.x1 > lo && L.x0 < hi).map(L => [L, L.x0, L.x1]), [[B, B.x0, snap(B, xb)]]);
+    }
+    // ความหนา: พอดีความสูงตัวอักษร (ไม่ทับบรรทัดข้าง ๆ) หรือใช้ขนาดที่ตั้งไว้
+    const th = segs.map(([L]) => VWC.hlFit ? (L.y1 - L.y0) * 1.06 : w);
+    if (VWC.hlFit) for (let k = 1; k < segs.length; k++) { const gap = segs[k][0].c - segs[k - 1][0].c; th[k] = Math.min(th[k], gap); th[k - 1] = Math.min(th[k - 1], gap); }
+    return segs.map(([L, xa, xb], k) => { const pad = Math.min(th[k] * .08, .003); return mk(xa - pad, xb + pad, L.c, th[k], 1); }).filter(Boolean);
   },
   eraseAt(p) {
     const a = this.act, list = this.strokes(a.pg.i), r = vwSize('eraser') / REF_W / 2;
@@ -5038,6 +5241,16 @@ const Viewer = {
     const mid = innerHeight * .4;
     let cur = 1;
     for (const pg of this.pages) { const r = pg.el.getBoundingClientRect(); if (r.top <= mid) cur = pg.i + 1; else break; }
+    // ไฟล์ Word / ข้อความ (หน้าเดียวยาว ๆ): เลื่อนถึงท้ายเอกสารแล้ว = อ่านจบ
+    const one = this.pages.length === 1 && this.pages[0].doc;
+    if (one && !this.endSeen) {
+      const r = one.getBoundingClientRect();
+      if (r.height > innerHeight * 2 && r.bottom <= innerHeight + 30) {
+        this.endSeen = true;
+        const d = FileRead.get(this.id);
+        if (!d.done && !d.off) { FileRead.set(this.id, true); confetti(110); toast('อ่านจบเอกสารแล้ว เก่งมาก! 🎉', 'ok'); this.updateBar(); this.renderSide(); }
+      }
+    }
     if (cur !== this.cur) {
       this.cur = cur;
       const inp = $('#vwPage'); if (inp && document.activeElement !== inp) inp.value = cur;
@@ -5053,9 +5266,11 @@ const Viewer = {
   },
   /** กำลังใจระหว่างอ่าน: ครึ่งทาง / อ่านจบไฟล์ (แจ้งครั้งเดียวต่อไฟล์) */
   milestone(cur) {
-    const n = this.pages.length; if (n < 3 || !this.id) return;
+    const n = this.pages.length; if (!this.id || !n) return;
+    FileRead.seen(this.id, cur, n);
+    if (n < 3) return;
     const D = LS.get('nati.vwdone', {}) || {}, d = D[this.id] || {};
-    if (cur >= n && !d.done) { d.done = Date.now(); d.half = d.half || d.done; D[this.id] = d; LS.set('nati.vwdone', D); confetti(110); toast('อ่านถึงหน้าสุดท้ายแล้ว เก่งมาก! 🎉 ลองทบทวนหน้าที่คั่นไว้อีกรอบ', 'ok'); this.updateBar(); }
+    if (cur >= n && !d.done && !d.off) { d.done = Date.now(); d.half = d.half || d.done; D[this.id] = d; LS.set('nati.vwdone', D); confetti(110); toast('อ่านถึงหน้าสุดท้ายแล้ว เก่งมาก! 🎉 ลองทบทวนหน้าที่คั่นไว้อีกรอบ', 'ok'); this.updateBar(); }
     else if (n >= 6 && cur >= Math.ceil(n / 2) && !d.half) { d.half = Date.now(); D[this.id] = d; LS.set('nati.vwdone', D); toast(`ครึ่งทางแล้ว (${cur}/${n}) สู้ ๆ อีกนิดเดียว 💪`, 'ok'); }
   },
   /** นับเวลาที่อ่านไฟล์นี้ (เรียกทุก 15 วินาทีขณะเปิดอ่าน) */
@@ -5479,13 +5694,15 @@ const Viewer = {
     const colors = T.colors ? `<div class="vw-seg vw-sw">${T.colors.map(c => `<button class="${cur === c ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${c.toUpperCase()}"></button>`).join('')}${tool !== 'laser' ? `<button class="cc ${custom ? 'on' : ''}" style="--c:${cur}" data-act="vw" data-a="colorpop" title="เลือกสีเอง / ใส่รหัสสี (C)"><i></i>${cur.replace('#', '')}</button>` : ''}</div>` : '';
     const zi = VWC.size[tool] != null ? VWC.size[tool] : 1, isX = VWC.sizeX[tool] != null;
     const sizes = T.sizes ? `<div class="vw-seg vw-sz">${T.sizes.map((z, k) => { const d = Math.max(4, Math.min(16, tool === 'hl' || tool === 'eraser' ? z / 2 : tool === 'text' ? z / 1.7 : z * 2.4)); return `<button class="${!isX && zi === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="ขนาด ${k + 1}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('')}<button class="szx ${isX ? 'on' : ''}" data-act="vw" data-a="sizepop" title="ปรับขนาดละเอียด">${isX ? fmtPx(vwSize(tool)) : '···'}</button></div>` : '';
+    const hlm = tool === 'hl' ? `<div class="vw-seg vw-hlm" title="แบบการลากไฮไลท์">${Object.keys(HL_MODES).map(k => `<button class="tb-txt ${VWC.hlMode === k ? 'on' : ''}" data-act="vw" data-a="hlmode" data-b="${k}" title="${esc(HL_MODES[k].s)}">${k === 'line' ? HL_LINE_IC : ic('highlighter')}<span>${HL_MODES[k].t}</span></button>`).join('')}</div>` : '';
     const n = this.pages.length;
     bar.innerHTML = `<div class="vw-seg">${tools}</div><div class="vw-seg">${tb('ruler', 'ruler', this.rulerOn ? 'ไม้บรรทัด (R) · กดอีกครั้งเพื่อเลือกชนิด สี ลวดลาย' : 'ไม้บรรทัด (R) — ไม้บรรทัดตรง ไม้ฉาก โปรแทรกเตอร์ แม่แบบวงกลม/รูปทรง', this.rulerOn)}</div>` +
-      colors + sizes +
+      hlm + colors + sizes +
       `<div class="vw-seg vw-end">${tb('undo', 'undo', 'เลิกทำ (Ctrl+Z)', false, this.undo.length ? '' : 'disabled')}${tb('redo', 'redo', 'ทำซ้ำ (Ctrl+Shift+Z)', false, this.redo.length ? '' : 'disabled')}</div>`;
     const nav = $('#vwNav');
     const T2 = (LS.get('nati.vwtime', {}) || {})[this.id] || 0, done = ((LS.get('nati.vwdone', {}) || {})[this.id] || {}).done;
-    if (nav) nav.innerHTML = `${done ? `<span class="vw-chip gold" title="อ่านถึงหน้าสุดท้ายแล้ว">${ic('check')}อ่านจบแล้ว</span>` : ''}<span class="vw-chip" id="vwTime" title="เวลาที่ใช้อ่านไฟล์นี้ (นับขณะเปิดอ่านอยู่)">${ic('clock')}<span>${fmtDur(T2)}</span></span>` +
+    const vw = $('#vw'); if (vw) vw.classList.toggle('is-read', !!done);
+    if (nav) nav.innerHTML = `<button class="vw-chip ${done ? 'read' : ''}" data-act="vw" data-a="readmark" title="${done ? 'อ่านไฟล์นี้จบแล้ว · กดเพื่อยกเลิกเครื่องหมาย' : 'ทำเครื่องหมายว่าอ่านไฟล์นี้แล้ว'}">${ic('check')}${done ? 'อ่านแล้ว' : 'อ่านจบแล้ว?'}</button><span class="vw-chip" id="vwTime" title="เวลาที่ใช้อ่านไฟล์นี้ (นับขณะเปิดอ่านอยู่)">${ic('clock')}<span>${fmtDur(T2)}</span></span>` +
       (n > 1 ? `<span class="sep"></span><input class="vw-pgjump" id="vwPage" type="number" min="1" max="${n}" value="${this.cur}" title="ไปหน้า"><span class="small muted" style="flex:none">/ ${n}</span>` : '') +
       `<span class="sep"></span><div class="vw-seg">${tb('zout', 'zoomOut', 'ซูมออก (−) · จีบนิ้วเพื่อย่อ')}<button class="tb-txt" data-act="vw" data-a="zfit" title="พอดีหน้าจอ (0)">${Math.round(this.zoom * 100)}%</button>${tb('zin', 'zoomIn', 'ซูมเข้า (+) · กางนิ้วเพื่อขยาย')}</div>` +
       `<span class="sep"></span>${tb('bookmark', 'bookmark', 'คั่นหน้านี้', this.ink && this.ink.bm.includes(this.cur))}${tb('side', 'panelRight', 'แผงโน้ตและที่คั่นหน้า', this.sideOn())}${tb('zen', document.body.classList.contains('zen') ? 'minimize' : 'maximize', 'เต็มจอ')}${tb('more', 'more', 'ตัวเลือกเพิ่มเติม')}`;
@@ -5505,7 +5722,7 @@ const Viewer = {
         <textarea id="vwNote" data-id="file:${esc(this.id)}" placeholder="จดประเด็นสำคัญ มาตรา ฎีกา หรือคำถามที่สงสัย…">${esc(Notes.get('file:' + this.id))}</textarea></div>
       <div class="side-card"><h4>${ic('bookmark')}ที่คั่นหน้า</h4><div class="vw-bm" id="vwBm">${bmHtml}</div></div>
       ${this.pages.length > 1 ? `<div class="side-card"><h4>${ic('pen')}หน้าที่จดไว้</h4><div class="vw-bm" id="vwInked">${inkHtml}</div></div>` : ''}
-      ${others.length ? `<div class="side-card"><h4>${ic('file')}ไฟล์อื่นของวิชานี้</h4><div class="vw-bm">${others.map(x => `<button data-act="go" data-r="file" data-a="${x.id}">${x.lectureNo ? `<span class="pn">${x.lectureNo}</span>` : ''}<span class="ellipsis">${esc(x.title || x.fileName)}</span></button>`).join('')}</div></div>` : ''}`;
+      ${others.length ? `<div class="side-card"><h4>${ic('file')}ไฟล์อื่นของวิชานี้</h4><div class="vw-bm">${others.map(x => `<button data-act="go" data-r="file" data-a="${x.id}">${x.lectureNo ? `<span class="pn">${x.lectureNo}</span>` : ''}<span class="ellipsis">${esc(x.title || x.fileName)}</span>${FileRead.done(x.id) ? `<span class="read-tag" style="margin-left:auto">${ic('check')}อ่านแล้ว</span>` : ''}</button>`).join('')}</div></div>` : ''}`;
   },
   pop(kind, anchor) {
     this.closePop();
@@ -5544,6 +5761,13 @@ const Viewer = {
         ${it('rcal', '', 'ruler', 'ปรับเทียบขนาดจริง', 'ทาบบัตร ATM / บัตรประชาชน บนจอ')}
         ${this.rulerOn ? it('roff', '', 'x', 'ปิดไม้บรรทัด', 'หรือกด R') : ''}`;
     } else if (kind === 'shape') d.innerHTML = '<div class="m-head">รูปทรง (กด Shift ค้างเพื่อจัดมุม/ทำวงกลม)</div>' + Object.keys(SHAPES).map(k => it('shape', k, SHAPES[k][1], SHAPES[k][0], '', VWC.shape === k)).join('') + '<div class="m-sep"></div>' + rng('shape');
+    else if (kind === 'hl') {
+      d.classList.add('wide');
+      d.innerHTML = '<div class="m-head">แบบการลากไฮไลท์</div>' + Object.keys(HL_MODES).map(k => `<button class="m-item ${VWC.hlMode === k ? 'on' : ''}" data-act="vw" data-a="hlmode" data-b="${k}">${k === 'line' ? HL_LINE_IC : ic('highlighter')}<span>${HL_MODES[k].t}<small>${HL_MODES[k].s}</small></span></button>`).join('') +
+        (VWC.hlMode === 'line' ? '<div class="m-sep"></div>' + it('hlfit', '', 'type', 'ความหนาพอดีตัวหนังสือ', VWC.hlFit ? 'เปิดอยู่ · แถบสูงเท่าตัวอักษรอัตโนมัติ' : 'ปิดอยู่ · ใช้ความหนาที่ตั้งไว้ด้านล่าง', VWC.hlFit) +
+          '<div class="cp-note">PDF ที่มีตัวหนังสือ และไฟล์ Word/ข้อความ จะจับแนวบรรทัดได้ · ไฟล์สแกน/รูปภาพ จะได้เส้นตรงแนวนอน</div>' : '') +
+        '<div class="m-sep"></div>' + rng('hl') + pv('hl');
+    }
     else if (kind === 'eraser') d.innerHTML = '<div class="m-head">ยางลบ</div>' + it('eraser', 'stroke', 'eraser', 'ลบทั้งเส้น', 'แตะเส้นไหน เส้นนั้นหายทั้งเส้น', VWC.eraser === 'stroke') + it('eraser', 'partial', 'eraser', 'ลบเฉพาะส่วน', 'ลบเหมือนยางลบจริง', VWC.eraser === 'partial') + '<div class="m-sep"></div>' + rng('eraser') + '<div class="m-sep"></div>' + it('clear', '', 'trash', 'ล้างโน้ตหน้านี้', 'หน้า ' + this.cur);
     else if (SIZE_RANGE[sizeTool]) { d.classList.add('wide'); d.innerHTML = `<div class="m-head">${esc(INK_TOOLS[sizeTool].t)}</div>` + rng(sizeTool) + pv(sizeTool); }
     else d.innerHTML = `<div class="m-head">การเขียน</div>
@@ -5608,7 +5832,7 @@ const Viewer = {
   },
   closePop() { const p = $('#vwPop'); if (p) p.remove(); },
   async cmd(a, b, el) {
-    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit'].includes(a)) this.closePop();
+    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit', 'hlmode', 'hlfit'].includes(a)) this.closePop();
     const f = this.file() || {};
     switch (a) {
       case 'back': go('leg', f.leg || 'civil', f.subjectId || ''); break;
@@ -5620,6 +5844,19 @@ const Viewer = {
       case 'pentype': VWC.penType = PEN_TYPES[b] ? b : 'ball'; VWC.tool = 'pen'; saveVWC(); this.applyClasses(); this.updateBar(); this.pop('pen'); break;
       case 'eyedrop': try { const r = await new window.EyeDropper().open(); this.setColor(parseColor(r.sRGBHex), true); } catch (e) { /* ยกเลิก */ } break;
       case 'copyhex': { const c = vwColor(VWC.tool).toUpperCase(); try { await navigator.clipboard.writeText(c); toast('คัดลอก ' + c + ' แล้ว', 'ok'); } catch (e) { toast(c); } break; }
+      case 'hlmode': {
+        VWC.hlMode = b === 'free' ? 'free' : 'line'; VWC.tool = 'hl'; saveVWC(); this.applyClasses(); this.updateBar();
+        if (el && el.closest('#vwPop')) this.pop('hl'); else this.closePop();
+        if (VWC.hlMode === 'line') this.pages.forEach(pg => { if (pg.on) this.linesNow(pg); });
+        toast(VWC.hlMode === 'line' ? 'ไฮไลท์ตามตัวหนังสือ — ลากเป็นเส้นตรงตามบรรทัด' : 'ไฮไลท์แบบลากอิสระ');
+        break;
+      }
+      case 'readmark': {
+        const on = FileRead.toggle(this.id); this.updateBar(); this.renderSide();
+        toast(on ? 'ทำเครื่องหมายว่าอ่านแล้ว เก่งมาก! 🎉' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); if (on) confetti(70);
+        break;
+      }
+      case 'hlfit': VWC.hlFit = !VWC.hlFit; saveVWC(); this.pop('hl'); break;
       case 'shape': VWC.shape = b; VWC.tool = 'shape'; saveVWC(); this.applyClasses(); this.updateBar(); break;
       case 'eraser': VWC.eraser = b; VWC.tool = 'eraser'; saveVWC(); this.applyClasses(); this.updateBar(); toast(b === 'partial' ? 'ยางลบ: ลบเฉพาะส่วน' : 'ยางลบ: ลบทั้งเส้น'); break;
       case 'ruler': if ($('#rkGrid')) this.closePop(); else if (this.rulerOn) this.pop('ruler', el); else { this.closePop(); this.toggleRuler(true); } break;
@@ -5660,7 +5897,7 @@ const Viewer = {
   async attach(file) {
     if (!file) return;
     await cacheFileBlob(this.id, file.name, file.type, file);
-    const id = this.id; this.kind = ''; this.note = ''; this.pdf = null; this.dims = null;
+    const id = this.id; this.kind = ''; this.note = ''; this.pdf = null; this.dims = null; this.tlc = null;
     toast('แนบไฟล์ต้นฉบับแล้ว', 'ok');
     this.gen++; await this.open(id);
   },
@@ -5930,6 +6167,7 @@ document.addEventListener('click', async e => {
       closeModal(); render(); toast('บันทึกแล้ว กำลังซิงค์…', 'ok');
       break;
     }
+    case 'file-read': { const on = FileRead.toggle(id); toast(on ? 'ทำเครื่องหมายว่าอ่านแล้ว 🎉' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); if (on) confetti(50); render(); break; }
     case 'del-file': {
       const f = S.files.find(x => x.id === id);
       if (f && await ask('ลบไฟล์ออกจากรายการ?', `"${f.title || f.fileName}"\nไฟล์ต้นฉบับใน Google Drive จะยังอยู่`, { danger: true, ok: 'ลบไฟล์' })) {
