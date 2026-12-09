@@ -385,6 +385,22 @@ button.vw-chip:hover{background:color-mix(in srgb,var(--primary) 16%,transparent
 .vw-sz button.on{background:var(--surface)}
 .vw-sz button.on i{opacity:1}
 .vw-sz .szx{font:600 11px/1 var(--font);color:var(--primary);padding:0 6px;width:auto;font-variant-numeric:tabular-nums}
+/* ปากกาไฮไลท์: ขนาดแบบแถบ + แถบเลื่อนบนแถบเครื่องมือ · สีพาสเทล */
+.vw-hlsz{gap:4px;padding:0 6px 0 2px}
+.vw-hlsz .hb{width:34px;height:30px;border-radius:9px;transition:background .15s,transform .12s}
+.vw-hlsz .hb i{width:20px;border-radius:99px;background:var(--c);opacity:1;box-shadow:inset 0 0 0 1px rgba(17,24,39,.12)}
+.vw-hlsz .hb:hover{background:var(--surface-3)}
+.vw-hlsz .hb.on{background:var(--surface);box-shadow:0 1px 2px rgba(20,26,46,.08),0 4px 12px -6px rgba(30,40,90,.35)}
+.vw-hlsz .hb.on i{box-shadow:inset 0 0 0 1px rgba(17,24,39,.22)}
+.vw-hlsz input[type=range]{-webkit-appearance:none;appearance:none;width:96px;height:6px;margin:0 2px 0 4px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,var(--text) 30%) 0 var(--p,50%),var(--surface-3) var(--p,50%) 100%);box-shadow:inset 0 0 0 1px var(--border)}
+.vw-hlsz input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong),0 2px 6px rgba(20,26,46,.25)}
+.vw-hlsz input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong),0 2px 6px rgba(20,26,46,.25)}
+.vw-hlsz output{min-width:38px;font:600 11px/1 var(--font);color:var(--primary);font-variant-numeric:tabular-nums;text-align:right}
+@media (max-width:560px){.vw-hlsz input[type=range]{width:68px}}
+.vw-sw.pastel button,.cp-grid.pastel button{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,#475569 45%)}
+.vw-sw.pastel button.on,.cp-grid.pastel button.on{box-shadow:0 0 0 2px var(--text)}
+.cp-grid.pastel{grid-template-columns:repeat(6,1fr);gap:8px}
 .vw-pop{position:fixed;z-index:60;overflow:auto;overscroll-behavior:contain;min-width:230px;padding:8px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);animation:menuIn .14s ease-out}
 .vw-pop button.m-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;background:none;border-radius:9px;cursor:pointer;font-weight:500}
 .vw-pop button.m-item:hover{background:var(--surface-2)}
@@ -407,12 +423,12 @@ button.vw-chip:hover{background:color-mix(in srgb,var(--primary) 16%,transparent
 .vw-pop .pv canvas{display:block;width:100%;height:58px}
 .cp-top{display:flex;align-items:center;gap:10px;padding:4px 6px 10px}
 .cp-big{width:46px;height:46px;border-radius:14px;flex:none;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 6px 16px -8px var(--c)}
-.cp-hex{flex:1;display:flex;align-items:center;height:40px;border:1.5px solid var(--border-strong);border-radius:11px;background:var(--surface);padding:0 4px 0 10px;transition:border-color .12s,box-shadow .12s}
+.cp-hex{flex:1;min-width:0;display:flex;align-items:center;height:40px;border:1.5px solid var(--border-strong);border-radius:11px;background:var(--surface);padding:0 4px 0 10px;overflow:hidden;transition:border-color .12s,box-shadow .12s}
 .cp-hex:focus-within{border-color:var(--primary);box-shadow:var(--ring)}
 .cp-hex.bad{border-color:var(--err)}
 .cp-hex span{color:var(--muted);font:600 14px ui-monospace,Menlo,monospace}
 .cp-hex input,.cp-hex input:focus{flex:1;min-width:0;min-height:0;border:0;outline:0;background:none;box-shadow:none;font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;padding:0 2px;color:var(--text);box-shadow:none}
-.cp-hex button{height:30px;padding:0 10px;border:0;border-radius:8px;background:var(--primary);color:var(--primary-ink);font-weight:600;font-size:12.5px;cursor:pointer}
+.cp-hex button{flex:none;white-space:nowrap;height:30px;padding:0 10px;border:0;border-radius:8px;background:var(--primary);color:var(--primary-ink);font-weight:600;font-size:12.5px;cursor:pointer}
 .cp-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;padding:2px 6px 8px}
 .cp-grid button{aspect-ratio:1;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);background:var(--c);cursor:pointer;padding:0;transition:transform .12s}
 .cp-grid button:hover{transform:scale(1.15)}
@@ -1356,7 +1372,7 @@ body.zen .zen-exit{display:inline-flex}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.4.0';
+const STATIC_VERSION = '2.5.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -4332,7 +4348,7 @@ const INK_TOOLS = {
   hand: { t: 'เลื่อน / เลือกข้อความ', i: 'hand', key: 'v' },
   pen: { t: 'ปากกา', i: 'penTip', key: 'p', sizes: [1.4, 2.4, 4.2], colors: PEN_COLORS },
   pencil: { t: 'ดินสอ', i: 'pencil', key: 'b', sizes: [1, 1.7, 2.8], colors: ['#374151', '#6b7280', '#1e3a8a', '#7f1d1d', '#14532d', '#92400e'] },
-  hl: { t: 'ปากกาไฮไลท์', i: 'highlighter', key: 'h', sizes: [10, 16, 26], colors: ['#facc15', '#4ade80', '#f472b6', '#60a5fa', '#fb923c', '#c084fc'] },
+  hl: { t: 'ปากกาไฮไลท์', i: 'highlighter', key: 'h', sizes: [10, 16, 24], colors: ['#fde68a', '#bbf7d0', '#fbcfe8', '#bfdbfe', '#fed7aa', '#ddd6fe'] },
   eraser: { t: 'ยางลบ', i: 'eraser', key: 'e', sizes: [8, 18, 34] },
   shape: { t: 'เส้นตรง / ลูกศร / รูปทรง', i: 'shapes', key: 's', sizes: [1.4, 2.4, 4.2], colors: PEN_COLORS },
   text: { t: 'พิมพ์ข้อความ', i: 'type', key: 't', sizes: [13, 18, 26], colors: PEN_COLORS },
@@ -4357,6 +4373,28 @@ const THAI_COLORS = { 'ดำ': '#111827', 'ขาว': '#ffffff', 'แดง': 
 const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null, hlMode: 'line', hlFit: true }, LS.get('nati.vw', {}) || {});
 if (!PEN_TYPES[VWC.penType]) VWC.penType = 'ball';
 if (VWC.hlMode !== 'free') VWC.hlMode = 'line';
+/** สีพาสเทลสำหรับไฮไลท์ (อ่อน สบายตา ตัวหนังสือยังชัด) */
+const HL_PASTELS = { '#fde68a': 'เหลืองนวล', '#fef08a': 'เหลืองมะนาว', '#fed7aa': 'พีช', '#fecaca': 'ชมพูกุหลาบ', '#fbcfe8': 'ชมพูอ่อน', '#f5d0fe': 'บานเย็นอ่อน',
+  '#ddd6fe': 'ลาเวนเดอร์', '#bfdbfe': 'ฟ้าอ่อน', '#a5f3fc': 'ฟ้าน้ำทะเล', '#99f6e4': 'เขียวมิ้นต์', '#bbf7d0': 'เขียวอ่อน', '#d9f99d': 'เขียวมะนาว' };
+{ // ผู้ใช้เดิม: เปลี่ยนสีไฮไลท์สีจัดชุดเก่าเป็นสีพาสเทลที่คู่กัน
+  const old = { '#facc15': '#fde68a', '#4ade80': '#bbf7d0', '#f472b6': '#fbcfe8', '#60a5fa': '#bfdbfe', '#fb923c': '#fed7aa', '#c084fc': '#ddd6fe' };
+  if (VWC.color && old[VWC.color.hl]) VWC.color.hl = old[VWC.color.hl];
+}
+/** ความเข้มของไฮไลท์ตามความอ่อนของสี — สีพาสเทลทึบขึ้นจึงยังเห็นชัด สีจัดโปร่งขึ้นจึงไม่กลบตัวหนังสือ */
+function hlAlpha(c) {
+  const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return .42;
+  const n = parseInt(m[1], 16), lo = Math.min(n >> 16, (n >> 8) & 255, n & 255) / 255;
+  return Math.min(.9, .4 + .6 * lo);
+}
+/** ความหนาแถบไฮไลท์เมื่อพอดีตัวหนังสือ = ความสูงตัวอักษร × ตัวคูณจากขนาดที่ตั้ง (16 px = 100%) */
+const hlFitK = () => Math.max(.5, Math.min(1.6, vwSize('hl') / 16));
+const hlFitOn = () => VWC.hlMode === 'line' && VWC.hlFit;
+/** สี่เหลี่ยมมุมโค้ง (ใช้แทน ctx.roundRect เพื่อรองรับเบราว์เซอร์เก่า) */
+function rrPath(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
 /** แบบการลากปากกาไฮไลท์ */
 const HL_LINE_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="8" rx="1.2" fill="currentColor" fill-opacity=".28" stroke="none"/><path d="M5 11h14M5 19h9" /></svg>';
 const HL_MODES = {
@@ -4369,6 +4407,8 @@ const saveVWC = () => LS.set('nati.vw', VWC);
 const vwColor = t => VWC.color[t] || (INK_TOOLS[t].colors || ['#111'])[0];
 const vwSize = t => { if (VWC.sizeX[t] != null) return Number(VWC.sizeX[t]); const z = INK_TOOLS[t].sizes; return z ? z[VWC.size[t] != null ? VWC.size[t] : 1] : 0; };
 const fmtPx = v => (v < 10 ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)) + ' px';
+/** ป้ายขนาด — ไฮไลท์ที่พอดีตัวหนังสือแสดงเป็น % ของความสูงตัวอักษร */
+const fmtInk = t => t === 'hl' && hlFitOn() ? Math.round(hlFitK() * 100) + '%' : fmtPx(vwSize(t));
 /** แปลงรหัสสีที่พิมพ์ (1D4ED8, #f00, rgb(…), hsl(…), red, แดง) เป็น #rrggbb — ไม่ถูกต้องคืน '' */
 function parseColor(v) {
   v = String(v || '').trim().toLowerCase();
@@ -4592,7 +4632,13 @@ function drawStroke(ctx, s, W) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = s.c;
   const lw = Math.max(.5, s.w * W), p = s.p;
-  if (s.t === 'hl') { ctx.globalAlpha = .4; ctx.lineWidth = lw; if (s.q) ctx.lineCap = 'butt'; inkPath(ctx, p, W); ctx.stroke(); }
+  if (s.t === 'hl') {
+    ctx.globalAlpha = hlAlpha(s.c);
+    if (s.q) { // แถบตามตัวหนังสือ: แถบตรงมุมโค้งมน ขอบบน-ล่างนุ่มเล็กน้อย
+      const xs = p.map(q => q[0] * W), x0 = Math.min(...xs), x1 = Math.max(...xs), y = p[0][1] * W;
+      rrPath(ctx, x0, y - lw / 2, Math.max(lw * .3, x1 - x0), lw, lw * .42); ctx.fill();
+    } else { ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); }
+  }
   else if (s.t === 'pencil') {
     ctx.globalAlpha = .82; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke();
     ctx.globalAlpha = .16; ctx.lineWidth = lw * 2.3; inkPath(ctx, p, W); ctx.stroke();
@@ -5119,7 +5165,7 @@ const Viewer = {
     };
     a.noText = !!lines && !lines.length;
     const L0 = lines && lines.length ? lineAt(lines, P0) : null;
-    if (!L0) { const s = mk(Math.min(P0[0], P1[0]), Math.max(P0[0], P1[0]), P0[1], w); return s ? [s] : []; }
+    if (!L0) { const s = mk(Math.min(P0[0], P1[0]), Math.max(P0[0], P1[0]), P0[1], w, 1); return s ? [s] : []; }
     const cuts = L => L.dom ? domCuts(L, a.pg.el) : L.cuts;
     const snap = (L, x) => lineSnap(cuts(L), Math.max(L.x0, Math.min(L.x1, x)));
     let L1 = lineAt(lines, P1, true) || L0, segs;
@@ -5131,9 +5177,9 @@ const Viewer = {
       segs = [[A, snap(A, xa), A.x1]].concat(lines.filter(L => L !== A && L !== B && L.c > A.c && L.c < B.c && L.x1 > lo && L.x0 < hi).map(L => [L, L.x0, L.x1]), [[B, B.x0, snap(B, xb)]]);
     }
     // ความหนา: พอดีความสูงตัวอักษร (ไม่ทับบรรทัดข้าง ๆ) หรือใช้ขนาดที่ตั้งไว้
-    const th = segs.map(([L]) => VWC.hlFit ? (L.y1 - L.y0) * 1.06 : w);
+    const fk = hlFitK(), th = segs.map(([L]) => VWC.hlFit ? (L.y1 - L.y0) * 1.06 * fk : w);
     if (VWC.hlFit) for (let k = 1; k < segs.length; k++) { const gap = segs[k][0].c - segs[k - 1][0].c; th[k] = Math.min(th[k], gap); th[k - 1] = Math.min(th[k - 1], gap); }
-    return segs.map(([L, xa, xb], k) => { const pad = Math.min(th[k] * .08, .003); return mk(xa - pad, xb + pad, L.c, th[k], 1); }).filter(Boolean);
+    return segs.map(([L, xa, xb], k) => { const pad = Math.min(th[k] * .2, .006); return mk(xa - pad, xb + pad, L.c, th[k], 1); }).filter(Boolean);
   },
   eraseAt(p) {
     const a = this.act, list = this.strokes(a.pg.i), r = vwSize('eraser') / REF_W / 2;
@@ -5691,9 +5737,12 @@ const Viewer = {
       const name = t === 'pen' ? PEN_TYPES[VWC.penType].t : x.t;
       return `<button class="tb ${tool === t ? 'on' : ''}" data-act="vw" data-a="tool" data-b="${t}" title="${esc(name)} (${x.key.toUpperCase()})${t !== 'hand' && t !== 'laser' ? ' · กดซ้ำเพื่อตั้งค่า' : ''}" style="--tc:${x.colors ? vwColor(t) : 'transparent'}">${ic(icon)}${x.colors && t !== 'laser' ? '<span class="tb-c"></span>' : ''}${t === 'pen' && VWC.penType !== 'ball' ? '<span class="tb-dot"></span>' : ''}</button>`; }).join('');
     const cur = T.colors ? vwColor(tool) : '', custom = T.colors && !T.colors.includes(cur);
-    const colors = T.colors ? `<div class="vw-seg vw-sw">${T.colors.map(c => `<button class="${cur === c ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${c.toUpperCase()}"></button>`).join('')}${tool !== 'laser' ? `<button class="cc ${custom ? 'on' : ''}" style="--c:${cur}" data-act="vw" data-a="colorpop" title="เลือกสีเอง / ใส่รหัสสี (C)"><i></i>${cur.replace('#', '')}</button>` : ''}</div>` : '';
+    const colors = T.colors ? `<div class="vw-seg vw-sw ${tool === 'hl' ? 'pastel' : ''}">${T.colors.map(c => `<button class="${cur === c ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${HL_PASTELS[c] && tool === 'hl' ? HL_PASTELS[c] + ' · ' : ''}${c.toUpperCase()}"></button>`).join('')}${tool !== 'laser' ? `<button class="cc ${custom ? 'on' : ''}" style="--c:${cur}" data-act="vw" data-a="colorpop" title="เลือกสีเอง / ใส่รหัสสี (C)"><i></i>${cur.replace('#', '')}</button>` : ''}</div>` : '';
     const zi = VWC.size[tool] != null ? VWC.size[tool] : 1, isX = VWC.sizeX[tool] != null;
-    const sizes = T.sizes ? `<div class="vw-seg vw-sz">${T.sizes.map((z, k) => { const d = Math.max(4, Math.min(16, tool === 'hl' || tool === 'eraser' ? z / 2 : tool === 'text' ? z / 1.7 : z * 2.4)); return `<button class="${!isX && zi === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="ขนาด ${k + 1}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('')}<button class="szx ${isX ? 'on' : ''}" data-act="vw" data-a="sizepop" title="ปรับขนาดละเอียด">${isX ? fmtPx(vwSize(tool)) : '···'}</button></div>` : '';
+    const R = SIZE_RANGE.hl, hv = vwSize('hl');
+    const sizes = tool === 'hl' ? `<div class="vw-seg vw-sz vw-hlsz" title="ขนาดปากกาไฮไลท์${hlFitOn() ? ' (เทียบกับความสูงตัวอักษร)' : ''}">${T.sizes.map((z, k) => `<button class="hb ${!isX && zi === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="${['บาง', 'กลาง', 'หนา'][k]}" style="--c:${vwColor('hl')}"><i style="height:${Math.round(z / 2.6)}px"></i></button>`).join('')}` +
+        `<input type="range" id="vwHlRange" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${hv}" aria-label="ปรับขนาดปากกาไฮไลท์" style="--p:${((hv - R[0]) / (R[1] - R[0]) * 100).toFixed(1)}%;--c:${vwColor('hl')}"><output id="vwHlOut">${fmtInk('hl')}</output></div>`
+      : T.sizes ? `<div class="vw-seg vw-sz">${T.sizes.map((z, k) => { const d = Math.max(4, Math.min(16, tool === 'eraser' ? z / 2 : tool === 'text' ? z / 1.7 : z * 2.4)); return `<button class="${!isX && zi === k ? 'on' : ''}" data-act="vw" data-a="size" data-b="${k}" title="ขนาด ${k + 1}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('')}<button class="szx ${isX ? 'on' : ''}" data-act="vw" data-a="sizepop" title="ปรับขนาดละเอียด">${isX ? fmtPx(vwSize(tool)) : '···'}</button></div>` : '';
     const hlm = tool === 'hl' ? `<div class="vw-seg vw-hlm" title="แบบการลากไฮไลท์">${Object.keys(HL_MODES).map(k => `<button class="tb-txt ${VWC.hlMode === k ? 'on' : ''}" data-act="vw" data-a="hlmode" data-b="${k}" title="${esc(HL_MODES[k].s)}">${k === 'line' ? HL_LINE_IC : ic('highlighter')}<span>${HL_MODES[k].t}</span></button>`).join('')}</div>` : '';
     const n = this.pages.length;
     bar.innerHTML = `<div class="vw-seg">${tools}</div><div class="vw-seg">${tb('ruler', 'ruler', this.rulerOn ? 'ไม้บรรทัด (R) · กดอีกครั้งเพื่อเลือกชนิด สี ลวดลาย' : 'ไม้บรรทัด (R) — ไม้บรรทัดตรง ไม้ฉาก โปรแทรกเตอร์ แม่แบบวงกลม/รูปทรง', this.rulerOn)}</div>` +
@@ -5733,7 +5782,7 @@ const Viewer = {
     const f = this.file() || {};
     const sizeTool = kind === 'size' ? VWC.tool : kind;
     const rng = t => { const R = SIZE_RANGE[t]; if (!R) return ''; const v = vwSize(t);
-      return `<div class="m-head">${t === 'text' ? 'ขนาดตัวอักษร' : t === 'eraser' ? 'ขนาดยางลบ' : 'ความหนาเส้น'}</div><div class="rng"><input type="range" id="vwRange" data-t="${t}" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${v}"><output id="vwRangeOut">${fmtPx(v)}</output></div>`; };
+      return `<div class="m-head">${t === 'text' ? 'ขนาดตัวอักษร' : t === 'eraser' ? 'ขนาดยางลบ' : t === 'hl' ? 'ขนาดปากกาไฮไลท์' + (hlFitOn() ? ' · เทียบกับความสูงตัวอักษร' : '') : 'ความหนาเส้น'}</div><div class="rng"><input type="range" id="vwRange" data-t="${t}" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${v}"><output id="vwRangeOut">${fmtInk(t)}</output></div>`; };
     const pv = t => t === 'eraser' || t === 'laser' ? '' : `<div class="pv"><canvas data-pv="${t}"></canvas></div>`;
     if (kind === 'pen') {
       d.classList.add('wide');
@@ -5744,8 +5793,9 @@ const Viewer = {
       const grid = list => `<div class="cp-grid">${list.map(c => `<button class="${c === cur ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${c.toUpperCase()}"></button>`).join('')}</div>`;
       d.innerHTML = `<div class="m-head">สีของ${esc(t === 'pen' ? PEN_TYPES[VWC.penType].t : x.t)} · ใส่รหัสสีได้</div>
         <div class="cp-top"><div class="cp-big" id="cpBig" style="--c:${cur}"></div><form class="cp-hex" id="cpHex" autocomplete="off"><span>#</span><input id="cpIn" value="${cur.replace('#', '').toUpperCase()}" maxlength="40" placeholder="RRGGBB" spellcheck="false" autocapitalize="characters" enterkeyhint="done" aria-label="รหัสสี"><button type="submit">ใช้สี</button></form></div>
+        ${t === 'hl' ? '<div class="m-head">สีพาสเทล · เหมาะกับการไฮไลท์</div>' + `<div class="cp-grid pastel">${Object.keys(HL_PASTELS).map(c => `<button class="${c === cur ? 'on' : ''}" style="--c:${c}" data-act="vw" data-a="color" data-b="${c}" title="${HL_PASTELS[c]} · ${c.toUpperCase()}"></button>`).join('')}</div>` : ''}
         ${VWC.recent.length ? '<div class="m-head">สีที่ใช้ล่าสุด</div>' + grid(VWC.recent.slice(0, 9)) : ''}
-        <div class="m-head">จานสี</div>${grid(MORE_COLORS)}
+        <div class="m-head">${t === 'hl' ? 'สีอื่น ๆ' : 'จานสี'}</div>${grid(MORE_COLORS)}
         <div class="cp-row"><label class="btn sm" style="position:relative;overflow:hidden">${ic('palette')}วงล้อสี<input type="color" id="vwColor" value="${cur}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>${window.EyeDropper ? `<button class="btn sm" data-act="vw" data-a="eyedrop">${ic('pipette')}ดูดสี</button>` : ''}<button class="btn sm" data-act="vw" data-a="copyhex">${ic('copy')}คัดลอก</button></div>
         <div class="cp-note">พิมพ์ได้ เช่น <b>1D4ED8</b>, <b>#F00</b>, <b>rgb(220,38,38)</b>, <b>red</b> หรือ <b>แดง</b></div>`;
     } else if (kind === 'ruler') {
@@ -5764,7 +5814,7 @@ const Viewer = {
     else if (kind === 'hl') {
       d.classList.add('wide');
       d.innerHTML = '<div class="m-head">แบบการลากไฮไลท์</div>' + Object.keys(HL_MODES).map(k => `<button class="m-item ${VWC.hlMode === k ? 'on' : ''}" data-act="vw" data-a="hlmode" data-b="${k}">${k === 'line' ? HL_LINE_IC : ic('highlighter')}<span>${HL_MODES[k].t}<small>${HL_MODES[k].s}</small></span></button>`).join('') +
-        (VWC.hlMode === 'line' ? '<div class="m-sep"></div>' + it('hlfit', '', 'type', 'ความหนาพอดีตัวหนังสือ', VWC.hlFit ? 'เปิดอยู่ · แถบสูงเท่าตัวอักษรอัตโนมัติ' : 'ปิดอยู่ · ใช้ความหนาที่ตั้งไว้ด้านล่าง', VWC.hlFit) +
+        (VWC.hlMode === 'line' ? '<div class="m-sep"></div>' + it('hlfit', '', 'type', 'ความหนาพอดีตัวหนังสือ', VWC.hlFit ? 'เปิดอยู่ · แถบสูงตามตัวอักษร ปรับหนา-บางเป็น % ได้ด้านล่าง' : 'ปิดอยู่ · ใช้ความหนาที่ตั้งไว้ด้านล่าง (px)', VWC.hlFit) +
           '<div class="cp-note">PDF ที่มีตัวหนังสือ และไฟล์ Word/ข้อความ จะจับแนวบรรทัดได้ · ไฟล์สแกน/รูปภาพ จะได้เส้นตรงแนวนอน</div>' : '') +
         '<div class="m-sep"></div>' + rng('hl') + pv('hl');
     }
@@ -5808,6 +5858,17 @@ const Viewer = {
       cv.width = w * dpr; cv.height = h * dpr;
       const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
       let [t, k] = cv.dataset.pv.split(':'); k = k || VWC.penType;
+      if (t === 'hl') { // ตัวอย่างไฮไลท์: แถบบนข้อความจริง
+        const fit = hlFitOn(), fs = H * .36, th = fit ? fs * 1.25 * hlFitK() : Math.min(H * .9, vwSize('hl') * dpr * 1.15);
+        ctx.fillStyle = '#374151'; ctx.font = `600 ${fs}px ${TEXT_FONT}`; ctx.textBaseline = 'middle';
+        const tx = 'ไฮไลท์ประเด็นสำคัญ มาตรา 420', x0 = 14 * dpr, tw = Math.min(W - x0 * 2, ctx.measureText(tx).width);
+        ctx.fillText(tx, x0, H / 2, W - x0 * 2);
+        ctx.globalCompositeOperation = 'multiply';
+        const xs = VWC.hlMode === 'line' ? [x0 - th * .25, x0 + tw + th * .25] : null;
+        drawStroke(ctx, xs ? { t: 'hl', q: 1, c: vwColor('hl'), w: th / W, p: [[xs[0] / W, H / 2 / W], [xs[1] / W, H / 2 / W]] }
+          : { t: 'hl', c: vwColor('hl'), w: th / W, p: Array.from({ length: 25 }, (_, i) => [(x0 + tw * i / 24) / W, (H / 2 + Math.sin(i / 24 * Math.PI * 1.6) * H * .08) / W]) }, W);
+        ctx.globalCompositeOperation = 'source-over'; return;
+      }
       if (t === 'text') { ctx.fillStyle = vwColor('text'); ctx.font = `${Math.min(H * .7, vwSize('text') * dpr * 1.1)}px ${TEXT_FONT}`; ctx.textBaseline = 'middle'; ctx.fillText('ตัวอย่าง ข้อความ Aa 123', 10 * dpr, H / 2); return; }
       const pts = []; const N = 48;
       for (let i = 0; i <= N; i++) { const q = i / N; pts.push([.06 + .88 * q, (H / 2 + Math.sin(q * Math.PI * 2.1) * H * .26) / W, Math.round((.3 + .65 * Math.sin(q * Math.PI)) * 100) / 100]); }
@@ -5819,16 +5880,25 @@ const Viewer = {
   setColor(c, close) {
     const t = VWC.tool; if (!INK_TOOLS[t].colors || !c) return;
     VWC.color[t] = c;
-    if (!INK_TOOLS[t].colors.includes(c)) VWC.recent = [c].concat(VWC.recent.filter(x => x !== c)).slice(0, 18);
+    if (!INK_TOOLS[t].colors.includes(c) && !(t === 'hl' && HL_PASTELS[c])) VWC.recent = [c].concat(VWC.recent.filter(x => x !== c)).slice(0, 18);
     saveVWC(); this.updateBar();
     if (close) { this.closePop(); toast('ใช้สี ' + c.toUpperCase() + ' แล้ว', 'ok'); }
   },
   onRange(el) {
     const t = el.dataset.t, v = Number(el.value);
     VWC.sizeX[t] = v; saveVWC();
-    const o = $('#vwRangeOut'); if (o) o.textContent = fmtPx(v);
+    const o = $('#vwRangeOut'); if (o) o.textContent = fmtInk(t);
     this.paintPreviews();
     clearTimeout(this.rngT); this.rngT = setTimeout(() => { if (VWC.tool === t) this.updateBar(); }, 200);
+  },
+  /** แถบเลื่อนขนาดไฮไลท์บนแถบเครื่องมือ — อัปเดตเฉพาะป้าย ไม่วาดแถบเครื่องมือใหม่ (ลากต่อเนื่องได้) */
+  onHlRange(el) {
+    const R = SIZE_RANGE.hl, v = Number(el.value);
+    VWC.sizeX.hl = v; saveVWC();
+    el.style.setProperty('--p', ((v - R[0]) / (R[1] - R[0]) * 100).toFixed(1) + '%');
+    const o = $('#vwHlOut'); if (o) o.textContent = fmtInk('hl');
+    document.querySelectorAll('.vw-hlsz .hb').forEach(b => b.classList.remove('on'));
+    const r2 = $('#vwRange'); if (r2 && r2.dataset.t === 'hl') { r2.value = v; const o2 = $('#vwRangeOut'); if (o2) o2.textContent = fmtInk('hl'); this.paintPreviews(); }
   },
   closePop() { const p = $('#vwPop'); if (p) p.remove(); },
   async cmd(a, b, el) {
@@ -5856,7 +5926,7 @@ const Viewer = {
         toast(on ? 'ทำเครื่องหมายว่าอ่านแล้ว เก่งมาก! 🎉' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); if (on) confetti(70);
         break;
       }
-      case 'hlfit': VWC.hlFit = !VWC.hlFit; saveVWC(); this.pop('hl'); break;
+      case 'hlfit': VWC.hlFit = !VWC.hlFit; saveVWC(); this.updateBar(); this.pop('hl'); break;
       case 'shape': VWC.shape = b; VWC.tool = 'shape'; saveVWC(); this.applyClasses(); this.updateBar(); break;
       case 'eraser': VWC.eraser = b; VWC.tool = 'eraser'; saveVWC(); this.applyClasses(); this.updateBar(); toast(b === 'partial' ? 'ยางลบ: ลบเฉพาะส่วน' : 'ยางลบ: ลบทั้งเส้น'); break;
       case 'ruler': if ($('#rkGrid')) this.closePop(); else if (this.rulerOn) this.pop('ruler', el); else { this.closePop(); this.toggleRuler(true); } break;
@@ -6309,6 +6379,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'sumNote' || e.target.id === 'vwNote') { Notes.set(e.target.dataset.id, e.target.value); return; }
   if (e.target.id === 'vwRColor') { Viewer.setRulerStyle({ color: parseColor(e.target.value) || '#2f5d8c' }); return; }
   if (e.target.id === 'vwRange') { Viewer.onRange(e.target); return; }
+  if (e.target.id === 'vwHlRange') { Viewer.onHlRange(e.target); return; }
   if (e.target.id === 'vwColor') { const b = $('#cpBig'); if (b) b.style.setProperty('--c', e.target.value); const i = $('#cpIn'); if (i) i.value = e.target.value.replace('#', '').toUpperCase(); return; }
   if (e.target.id === 'smExtra') SM.extra = e.target.value;
   else if (e.target.id === 'slQ') { SL.q = e.target.value; renderSummaryList(); }
