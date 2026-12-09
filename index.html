@@ -450,6 +450,64 @@ button.vw-chip:hover{background:color-mix(in srgb,var(--primary) 16%,transparent
 .vw.paper-night .vw-page canvas.base,.vw.paper-night .vw-doc{filter:invert(.9) hue-rotate(180deg)}
 .vw.paper-night .vw-page{background:#1a1a1a}
 .vw.paper-night .vw-page canvas.ink{mix-blend-mode:normal}
+/* ---------- โหมดหนังสือ ---------- */
+.vw.book .vw-stage{padding:6px 0 10px;border-radius:18px;background:radial-gradient(120% 90% at 50% 32%,#f1ebe0 0%,#e0d6c4 58%,#cfc2ab 100%);touch-action:pan-y}
+:root[data-theme="dark"] .vw.book .vw-stage,.vw.book.paper-night .vw-stage{background:radial-gradient(120% 90% at 50% 32%,#2c2823 0%,#1d1a17 65%,#151311 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) .vw.book .vw-stage{background:radial-gradient(120% 90% at 50% 32%,#2c2823 0%,#1d1a17 65%,#151311 100%)}}
+.vw.book .vw-stage > *{margin:0 auto}
+.bk{position:relative;margin:26px auto 6px!important;perspective:2600px;perspective-origin:50% 45%;--el:4px;--er:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.bk-cover{position:absolute;top:-9px;bottom:-9px;left:calc(-10px - var(--el));right:calc(-12px - var(--er));border-radius:7px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.07) 2%,transparent 6%,transparent 94%,rgba(0,0,0,.22)),linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.12)),var(--bk-c);
+  box-shadow:0 30px 50px -24px rgba(0,0,0,.65),0 8px 16px -8px rgba(0,0,0,.4)}
+.bk.two .bk-cover{background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 3%,transparent 48%,rgba(0,0,0,.38) 50%,transparent 52%,transparent 97%,rgba(0,0,0,.22)),linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.12)),var(--bk-c)}
+.bk.one .bk-cover{left:-9px;border-radius:4px 8px 8px 4px}
+.bk-edge{position:absolute;top:3px;bottom:3px;pointer-events:none;background:repeating-linear-gradient(90deg,#fbfaf6 0 1px,#d6d0c3 1px 2px);transition:width .3s}
+.bk-edge.l{right:100%;width:var(--el);border-radius:3px 0 0 3px}
+.bk-edge.r{left:100%;width:var(--er);border-radius:0 3px 3px 0}
+.bk.one .bk-edge.l{display:none}
+.bk-title{display:none;position:absolute;left:0;top:0;bottom:0;width:50%;padding:12% 9%;flex-direction:column;justify-content:center;gap:10px;text-align:center;color:rgba(255,255,255,.92);text-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
+.bk.two.at-start .bk-title{display:flex}
+.bk-title b{font-family:var(--font-display);font-size:clamp(16px,2.2vw,26px);line-height:1.35;padding:14px 8px;border-top:1px solid rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.45)}
+.bk-title small{font-size:13px;letter-spacing:.04em;opacity:.85}
+.bk-sheet{position:absolute;inset:0;background:#fff;border-radius:0 3px 3px 0;pointer-events:none}
+.vw.paper-sepia .bk-sheet{background:#f6efdf}
+.vw.paper-night .bk-sheet{background:#1a1a1a}
+.vw.book .vw-page{position:absolute;margin:0;border-radius:0;box-shadow:0 0 0 .5px rgba(0,0,0,.1);-webkit-backface-visibility:hidden;backface-visibility:hidden;touch-action:pan-y}
+.vw.book .vw-page.bk-hide{visibility:hidden}
+.vw.book .vw-page.bk-l{border-radius:3px 0 0 3px}
+.vw.book .vw-page.bk-r,.vw.book .vw-page.bk-s{border-radius:0 3px 3px 0}
+.vw.book .vw-page::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(rgba(0,0,0,var(--shade,0)),rgba(0,0,0,var(--shade,0)))}
+.vw.book .vw-page.bk-r::after,.vw.book .vw-page.bk-s::after{background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,.07) 2.5%,transparent 8%,transparent 97%,rgba(0,0,0,.05)),linear-gradient(rgba(0,0,0,var(--shade,0)),rgba(0,0,0,var(--shade,0)))}
+.vw.book .vw-page.bk-l::after{background:linear-gradient(270deg,rgba(0,0,0,.2),rgba(0,0,0,.07) 2.5%,transparent 8%,transparent 97%,rgba(0,0,0,.05)),linear-gradient(rgba(0,0,0,var(--shade,0)),rgba(0,0,0,var(--shade,0)))}
+.vw.book .vw-page.bk-s::after{background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 4%),linear-gradient(rgba(0,0,0,var(--shade,0)),rgba(0,0,0,var(--shade,0)))}
+.bk.flipping .vw-page{will-change:transform}
+.bk.flipping .vw-page[style*="z-index: 10"]{box-shadow:0 0 22px rgba(0,0,0,.25)}
+.vw.book .bk-l .pg-no{right:auto;left:10px}
+.vw.book .vw-page .pg-no{z-index:5}
+.vw.book.drawing.pen-only .vw-page canvas.live{touch-action:pan-y}
+.bk-spine{display:none}
+.bk.two .bk-spine{display:block;position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.2),rgba(0,0,0,.08))}
+.bk-corner{position:absolute;bottom:0;z-index:8;width:60px;height:60px;border:0;padding:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.bk-corner.r{right:0}.bk-corner.l{left:0}
+.bk-corner::before{content:'';position:absolute;bottom:0;width:15px;height:15px;transition:width .2s,height .2s;filter:drop-shadow(-1px -1px 2px rgba(0,0,0,.18))}
+.bk-corner.r::before{right:0;background:linear-gradient(135deg,#fbf9f4 0%,#e2dccf 47%,transparent 50%);border-top-left-radius:3px}
+.bk-corner.l::before{left:0;background:linear-gradient(225deg,#fbf9f4 0%,#e2dccf 47%,transparent 50%);border-top-right-radius:3px;filter:drop-shadow(1px -1px 2px rgba(0,0,0,.18))}
+.bk-corner:hover::before,.bk-corner:focus-visible::before{width:34px;height:34px}
+.bk.no-prev .bk-corner.l,.bk.no-next .bk-corner.r,.bk.flipping .bk-corner{display:none}
+.bk.one .bk-corner.l{display:none}
+.bk.one:not(.no-prev) .bk-corner.l{display:block}
+.vw.paper-night .bk-corner::before{filter:brightness(.35) drop-shadow(-1px -1px 2px rgba(0,0,0,.4))}
+@keyframes bkBumpR{0%,100%{transform:none}35%{transform:translateX(-9px)}70%{transform:translateX(4px)}}
+@keyframes bkBumpL{0%,100%{transform:none}35%{transform:translateX(9px)}70%{transform:translateX(-4px)}}
+.bk.bump-r{animation:bkBumpR .35s ease-out}.bk.bump-l{animation:bkBumpL .35s ease-out}
+@keyframes bkJump{from{opacity:.25;transform:scale(.985)}to{opacity:1;transform:none}}
+.bk.jump .vw-page:not(.bk-hide){animation:bkJump .28s ease-out}
+.bk-nav{display:flex;align-items:center;gap:8px;max-width:560px;margin:18px auto 2px!important;padding:4px 8px;border-radius:99px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--border);box-shadow:0 6px 18px -12px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bk-nav .tb{width:34px;height:34px;border-radius:50%}
+.bk-nav .tb.flipx svg.ic{transform:scaleX(-1)}
+.bk-nav input[type=range]{flex:1;min-width:60px;accent-color:var(--primary)}
+.bk-info{flex:none;min-width:92px;text-align:center;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+@media (max-width:560px){.bk{margin-top:18px!important}.bk-info{min-width:0}}
 .vw-side{width:300px;flex:none;position:sticky;top:calc(var(--topbar-h,65px) + 70px);max-height:calc(100vh - var(--topbar-h,65px) - 90px);overflow:auto;display:flex;flex-direction:column;gap:12px}
 .vw-side .side-card textarea{min-height:200px}
 .vw-bm{display:flex;flex-direction:column;gap:4px}
@@ -1356,7 +1414,7 @@ body.zen .zen-exit{display:inline-flex}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.4.0';
+const STATIC_VERSION = '2.5.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -4202,6 +4260,7 @@ function showShortcuts() {
       <span><b>ตัวอ่านไฟล์:</b> เลื่อน · ปากกา · ดินสอ · ไฮไลท์</span>${k('V', 'P', 'B', 'H')}
       <span><b>ตัวอ่านไฟล์:</b> ยางลบ · ข้อความ · เลเซอร์ · ไม้บรรทัด</span>${k('E', 'T', 'L', 'R')}
       <span><b>ตัวอ่านไฟล์:</b> เลิกทำ · ทำซ้ำ</span>${k('Ctrl', 'Z')}${''}
+      <span><b>ตัวอ่านไฟล์:</b> โหมดหนังสือ · พลิกหน้า</span>${k('K', '←', '→')}
       <span><b>ตัวอ่านไฟล์:</b> ซูม · พอดีหน้าจอ</span>${k('+', '−', '0')}
       <span><b>ตัวอ่านไฟล์:</b> เลือกสี / ใส่รหัสสี</span>${k('C')}
       <span><b>ตัวอ่านไฟล์:</b> เส้นบางลง · หนาขึ้น</span>${k('[', ']')}
@@ -4354,7 +4413,7 @@ const MORE_COLORS = ['#000000', '#374151', '#6b7280', '#9ca3af', '#7f1d1d', '#b9
   '#eab308', '#84cc16', '#16a34a', '#047857', '#0d9488', '#06b6d4', '#0284c7', '#2563eb', '#1e3a8a',
   '#4f46e5', '#7c3aed', '#a21caf', '#db2777', '#f472b6', '#92400e', '#a16207', '#c2a878', '#ffffff'];
 const THAI_COLORS = { 'ดำ': '#111827', 'ขาว': '#ffffff', 'แดง': '#dc2626', 'ส้ม': '#ea580c', 'เหลือง': '#eab308', 'เขียว': '#16a34a', 'ฟ้า': '#0ea5e9', 'น้ำเงิน': '#1d4ed8', 'คราม': '#3730a3', 'ม่วง': '#7c3aed', 'ชมพู': '#ec4899', 'น้ำตาล': '#92400e', 'เทา': '#6b7280', 'ทอง': '#b07d2e' };
-const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null, hlMode: 'line', hlFit: true }, LS.get('nati.vw', {}) || {});
+const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null, hlMode: 'line', hlFit: true, book: false, bkSpread: 'auto', bkSound: true }, LS.get('nati.vw', {}) || {});
 if (!PEN_TYPES[VWC.penType]) VWC.penType = 'ball';
 if (VWC.hlMode !== 'free') VWC.hlMode = 'line';
 /** แบบการลากปากกาไฮไลท์ */
@@ -4783,7 +4842,7 @@ const Viewer = {
 
   file() { return S.files.find(f => f.id === this.id); },
   async open(id) {
-    if (this.id !== id) { await this.close(); Object.assign(this, { id, kind: '', src: null, pdf: null, dims: null, tlc: null, img: null, html: '', note: '', noTextSaid: false, endSeen: false, undo: [], redo: [], cur: 1, ink: null, scrolled: false, zoom: 1 }); }
+    if (this.id !== id) { await this.close(); Object.assign(this, { id, kind: '', src: null, pdf: null, dims: null, tlc: null, img: null, html: '', note: '', noTextSaid: false, endSeen: false, bk: null, bd: null, undo: [], redo: [], cur: 1, ink: null, scrolled: false, zoom: 1 }); }
     const gen = ++this.gen;
     document.body.classList.add('vw-mode');
     this.setTopbarH();
@@ -4864,7 +4923,7 @@ const Viewer = {
   },
   applyClasses() {
     const v = $('#vw'); if (!v) return;
-    v.className = 'vw ' + [VWC.tool !== 'hand' ? 'drawing' : '', 't-' + VWC.tool, VWC.penOnly ? 'pen-only' : '', VWC.paper ? 'paper-' + VWC.paper : '', this.sideOn() ? 'side-open' : ''].filter(Boolean).join(' ');
+    v.className = 'vw ' + [VWC.tool !== 'hand' ? 'drawing' : '', 't-' + VWC.tool, VWC.penOnly ? 'pen-only' : '', VWC.paper ? 'paper-' + VWC.paper : '', this.sideOn() ? 'side-open' : '', VWC.book ? 'book' : ''].filter(Boolean).join(' ');
     const side = $('#vwSide'); if (side) side.classList.toggle('hidden', !this.sideOn());
   },
   /** จอแคบ (มือถือ / iPad แนวตั้ง) แผงโน้ตลอยทับหน้า จึงปิดไว้ก่อนจนกว่าจะกดเปิด */
@@ -4873,9 +4932,10 @@ const Viewer = {
   stageW() { const s = $('#vwStage'); return Math.max(280, Math.min((s ? s.clientWidth : 800) - 8, 900)); },
 
   /* ---------- สร้างหน้า ---------- */
-  async mount() {
+  async mount(keep) {
     const stage = $('#vwStage'); if (!stage) return;
-    if (this.io) this.io.disconnect();
+    if (this.io) { this.io.disconnect(); this.io = null; }
+    if (this.ro) { this.ro.disconnect(); this.ro = null; }
     this.pages.forEach(pg => this.free(pg));
     this.pages = [];
     const gen = this.gen;
@@ -4889,21 +4949,41 @@ const Viewer = {
       dims = Object.keys(this.dims).map(k => this.dims[k]);
     } else if (this.kind === 'img') dims = [[this.img.naturalWidth, this.img.naturalHeight]];
     else dims = [[REF_W, 0]];
+    const book = this.bookOn(), isDoc = this.kind === 'html' || this.kind === 'text', fl = this.file() || {};
+    const pagesHtml = dims.map((d, i) => `<div class="vw-page" data-pg="${i}">${isDoc ? `<div class="vw-doc ${this.kind === 'text' ? 'plain' : ''}">${this.html}</div>` : '<canvas class="base"></canvas>'}<canvas class="ink"></canvas><canvas class="live" data-pg="${i}"></canvas>${this.kind === 'pdf' ? `<span class="pg-no">${i + 1}</span>` : ''}</div>`).join('');
+    this.bk = book ? { s: 0 } : null; this.bd = null;
     stage.innerHTML = (this.note ? `<div class="notice warn vw-msg">${ic('info')}<div class="n-body">${esc(this.note)}</div></div>` : '') +
-      dims.map((d, i) => `<div class="vw-page" data-pg="${i}">${this.kind === 'html' || this.kind === 'text' ? `<div class="vw-doc ${this.kind === 'text' ? 'plain' : ''}">${this.html}</div>` : '<canvas class="base"></canvas>'}<canvas class="ink"></canvas><canvas class="live" data-pg="${i}"></canvas>${this.kind === 'pdf' ? `<span class="pg-no">${i + 1}</span>` : ''}</div>`).join('');
+      (book ? `<div class="bk" id="vwBook" style="--bk-c:${(LEG[fl.leg] || {}).color || '#2f5d8c'}"><div class="bk-cover"></div><div class="bk-title"><small>${esc((subj(fl.subjectId) || {}).name || '')}</small><b>${fl.lectureNo ? `ครั้งที่ ${fl.lectureNo}<br>` : ''}${esc(fl.title || fl.fileName || '')}</b></div><i class="bk-edge l"></i><i class="bk-edge r"></i>${isDoc ? '<div class="bk-sheet"></div>' : ''}${pagesHtml}<i class="bk-spine"></i>
+        <button class="bk-corner l" title="ลากหรือแตะเพื่อพลิกกลับ" aria-label="หน้าก่อน"></button><button class="bk-corner r" title="ลากหรือแตะเพื่อพลิกหน้า" aria-label="หน้าถัดไป"></button></div>
+        <div class="bk-nav no-print"><button class="tb" data-act="vw" data-a="bkprev" title="หน้าก่อน (←)">${ic('arrowLeft')}</button><input type="range" id="vwBkRange" min="0" max="0" value="0" step="1" aria-label="เลื่อนไปหน้า"><span class="bk-info" id="vwBkInfo"></span><button class="tb flipx" data-act="vw" data-a="bknext" title="หน้าถัดไป (→)">${ic('arrowLeft')}</button></div>` : pagesHtml);
     const els = stage.querySelectorAll('.vw-page');
     this.pages = dims.map((d, i) => ({ i, w0: d[0], h0: d[1], el: els[i], base: els[i].querySelector('canvas.base'), ink: els[i].querySelector('canvas.ink'), live: els[i].querySelector('canvas.live'), doc: els[i].querySelector('.vw-doc'), on: false, task: null }));
     this.layout();
-    this.io = new IntersectionObserver(ents => ents.forEach(en => { const pg = this.pages[Number(en.target.dataset.pg)]; if (!pg) return; if (en.isIntersecting) this.show(pg); else this.free(pg); }), { rootMargin: '700px 0px' });
-    this.pages.forEach(pg => this.io.observe(pg.el));
     this.paintBookmarks();
     this.renderSide();
-    const last = (LS.get('nati.vwpos', {}) || {})[this.id];
-    if (last > 1 && this.pages.length > 1 && !this.scrolled) { this.scrolled = true; setTimeout(() => this.goPage(last, true), 60); }
+    const POS = LS.get('nati.vwpos', {}) || {}, last = POS[this.id];
+    if (book) {
+      const rg = $('#vwBkRange');
+      if (rg) {
+        rg.addEventListener('input', () => { const i = $('#vwBkInfo'); if (i) i.textContent = this.bkLabel(Number(rg.value)); });
+        rg.addEventListener('change', () => this.bkGo(Number(rg.value)));
+      }
+      let s0 = 0;
+      if (this.bkDoc()) { const fr = POS[this.id + '#bk'] || 0, pg = this.pages[0]; (this.bk.offs || [0]).forEach((o, k) => { if (o <= fr * pg.H + 2) s0 = k; }); }
+      else { const pn = keep || (!this.scrolled ? last : 0) || 1; s0 = this.bkSpreadOf(pn - 1); }
+      this.scrolled = true;
+      this.bkApply(s0);
+    } else {
+      this.io = new IntersectionObserver(ents => ents.forEach(en => { const pg = this.pages[Number(en.target.dataset.pg)]; if (!pg) return; if (en.isIntersecting) this.show(pg); else this.free(pg); }), { rootMargin: '700px 0px' });
+      this.pages.forEach(pg => this.io.observe(pg.el));
+      if (keep > 1 && this.pages.length > 1) setTimeout(() => this.goPage(keep, true), 60);
+      else if (last > 1 && this.pages.length > 1 && !this.scrolled) { this.scrolled = true; setTimeout(() => this.goPage(last, true), 60); }
+    }
     FileRead.seen(this.id, this.cur, this.pages.length);
     this.updateBar();
   },
   layout() {
+    if (this.bk && $('#vwBook')) { this.bkLayout(); return; }
     const W = Math.round(this.stageW() * this.zoom);
     this.pages.forEach(pg => {
       pg.W = W;
@@ -4935,6 +5015,16 @@ const Viewer = {
   },
   relayout(anchor) {
     if (!this.pages.length) return;
+    if (this.bk && $('#vwBook')) {
+      if (this.bk.anim) return;
+      const doc = this.bkDoc(), fr = doc ? (this.bk.offs[this.bk.s] || 0) / (this.pages[0].H || 1) : 0, cur = this.cur;
+      this.pages.forEach(pg => this.free(pg));
+      this.bkLayout();
+      let s = 0;
+      if (doc) this.bk.offs.forEach((o, k) => { if (o <= fr * this.pages[0].H + 2) s = k; }); else s = this.bkSpreadOf(cur - 1);
+      this.bkApply(s); this.updateBar();
+      return;
+    }
     anchor = anchor || this.defaultAnchor();
     this.pages.forEach(pg => this.free(pg));
     this.layout();
@@ -4996,6 +5086,8 @@ const Viewer = {
     return p;
   },
   onDown(e) {
+    if (this.bk && !this.act && this.bkDown(e)) return;
+    if (this.bk && this.bk.anim) return;
     const cv = e.target.closest && e.target.closest('canvas.live'); if (!cv) return;
     const tool = VWC.tool; if (tool === 'hand') return;
     if (this.act) { // นิ้วที่สองแตะลงมา = ไม่ใช่การเขียน (เช่น แตะสองนิ้วเพื่อเลิกทำ) → ยกเลิกเส้นที่กำลังลาก
@@ -5237,7 +5329,7 @@ const Viewer = {
 
   /* ---------- หน้า / ซูม ---------- */
   onScroll() {
-    if (!this.pages.length) return;
+    if (!this.pages.length || this.bk) return;
     const mid = innerHeight * .4;
     let cur = 1;
     for (const pg of this.pages) { const r = pg.el.getBoundingClientRect(); if (r.top <= mid) cur = pg.i + 1; else break; }
@@ -5245,11 +5337,7 @@ const Viewer = {
     const one = this.pages.length === 1 && this.pages[0].doc;
     if (one && !this.endSeen) {
       const r = one.getBoundingClientRect();
-      if (r.height > innerHeight * 2 && r.bottom <= innerHeight + 30) {
-        this.endSeen = true;
-        const d = FileRead.get(this.id);
-        if (!d.done && !d.off) { FileRead.set(this.id, true); confetti(110); toast('อ่านจบเอกสารแล้ว เก่งมาก! 🎉', 'ok'); this.updateBar(); this.renderSide(); }
-      }
+      if (r.height > innerHeight * 2 && r.bottom <= innerHeight + 30) this.markEnd();
     }
     if (cur !== this.cur) {
       this.cur = cur;
@@ -5262,7 +5350,10 @@ const Viewer = {
   },
   paintProgress() {
     const n = this.pages.length, b = $('#vwProg');
-    if (b) b.style.setProperty('--p', (n > 1 ? Math.round(this.cur / n * 100) : 100) + '%');
+    let p = n > 1 ? Math.round(this.cur / n * 100) : 100;
+    if (this.bk && this.bk.offs && this.bkDoc()) p = Math.round((this.bk.s + 1) / this.bkSpreads() * 100);
+    else if (this.bk && this.bk.last) p = Math.round(this.bk.last / n * 100);
+    if (b) b.style.setProperty('--p', p + '%');
   },
   /** กำลังใจระหว่างอ่าน: ครึ่งทาง / อ่านจบไฟล์ (แจ้งครั้งเดียวต่อไฟล์) */
   milestone(cur) {
@@ -5281,6 +5372,7 @@ const Viewer = {
   },
   goPage(n, instant) {
     n = Math.max(1, Math.min(this.pages.length, Number(n) || 1));
+    if (this.bk && $('#vwBook')) { if (!this.bkDoc()) this.bkGo(this.bkSpreadOf(n - 1)); return; }
     const pg = this.pages[n - 1]; if (!pg) return;
     const bar = $('.vw-bar'), off = (bar ? bar.getBoundingClientRect().bottom : 120) + 8;
     window.scrollTo({ top: pg.el.getBoundingClientRect().top + scrollY - off, behavior: instant ? 'auto' : 'smooth' });
@@ -5333,6 +5425,279 @@ const Viewer = {
     this.paintBookmarks(); this.changed();
   },
   paintBookmarks() { this.pages.forEach(pg => { const has = this.ink.bm.includes(pg.i + 1), el = pg.el.querySelector('.pg-bm'); if (has && !el) pg.el.insertAdjacentHTML('beforeend', '<span class="pg-bm"></span>'); if (!has && el) el.remove(); }); },
+
+  /* ---------- โหมดหนังสือ: เปิดอ่านแล้วพลิกหน้าซ้าย-ขวาแบบหนังสือจริง ----------
+   * PDF / รูปภาพ: หน้าคู่ (จอกว้าง) หรือทีละหน้า · หน้าแรกอยู่ขวามือเหมือนเปิดปกหนังสือ
+   * Word / ข้อความ: แบ่งเป็นหน้า ๆ ตามความสูงจอ (ไม่ตัดกลางบรรทัด) แสดงทีละหน้า
+   * พลิกหน้า: ปัดนิ้ว / ลากมุมกระดาษ (หน้าตามนิ้ว) · แตะขอบซ้าย-ขวา · ปุ่ม ‹ › · ← → · PageUp / PageDown
+   * ยังเขียน ไฮไลท์ และใช้ไม้บรรทัดบนหน้าได้เหมือนเดิม (iPad: Pencil เขียน นิ้วปัดพลิกหน้า) */
+  bookOn() { return !!VWC.book && !!this.kind; },
+  bkDoc() { return !!(this.pages[0] && this.pages[0].doc); },
+  bkLayout() {
+    const st = $('#vwStage'), bk = $('#vwBook'); if (!st || !bk) return;
+    const B = this.bk || (this.bk = { s: 0 });
+    const bar = $('.vw-bar'), bn = $('#bottomNav');
+    const top = Math.max(bar ? bar.getBoundingClientRect().bottom + 30 : 120, bk.getBoundingClientRect().top);
+    const bottom = bn && bn.offsetHeight && getComputedStyle(bn).display !== 'none' ? bn.offsetHeight : 0;
+    const avH = Math.max(260, innerHeight - top - bottom - 84), avW = Math.max(240, st.clientWidth - 48);
+    const doc = this.bkDoc(), n = this.pages.length;
+    B.two = !doc && n > 1 && (VWC.bkSpread === '2' || (VWC.bkSpread !== '1' && avW >= 720 && avW > avH * 1.1));
+    const cols = B.two ? 2 : 1;
+    let maxW = 0, maxH = 0;
+    if (doc) {
+      const pg = this.pages[0], W = Math.round(Math.min(avW, 820) * this.zoom);
+      pg.W = W; pg.el.style.width = W + 'px'; pg.doc.style.fontSize = (16 * W / REF_W) + 'px';
+      pg.H = pg.doc.offsetHeight; pg.el.style.height = pg.H + 'px';
+      B.sh = Math.round(avH); maxW = W; maxH = B.sh;
+      this.bkSlices();
+      if (window.ResizeObserver) {
+        if (this.ro) this.ro.disconnect();
+        this.ro = new ResizeObserver(() => { if (Math.abs(pg.doc.offsetHeight - pg.H) > 2 && !B.anim) { clearTimeout(this.bkRoT); this.bkRoT = setTimeout(() => this.relayout(), 150); } });
+        this.ro.observe(pg.doc);
+      }
+    } else this.pages.forEach(pg => {
+      const fit = Math.min(avW / cols, avH * pg.w0 / pg.h0);
+      pg.W = Math.round(fit * this.zoom); pg.H = Math.round(pg.W * pg.h0 / pg.w0);
+      pg.el.style.width = pg.W + 'px'; pg.el.style.height = pg.H + 'px';
+      maxW = Math.max(maxW, pg.W); maxH = Math.max(maxH, pg.H);
+    });
+    B.pw = maxW; B.ph = maxH;
+    bk.style.width = maxW * cols + 'px'; bk.style.height = maxH + 'px';
+    bk.classList.toggle('two', B.two); bk.classList.toggle('one', !B.two); bk.classList.toggle('doc', doc);
+  },
+  /** แบ่งเอกสาร Word/ข้อความเป็นหน้า: ตัดใต้บรรทัดสุดท้ายที่อยู่ในหน้าได้ทั้งบรรทัด */
+  bkSlices() {
+    const B = this.bk, pg = this.pages[0], W = pg.W, H = pg.H, m = Math.round(W * .05);
+    const lines = domLines(pg.doc, pg.el).map(L => [L.y0 * W, L.y1 * W]);
+    const offs = [0];
+    for (let g = 0; g < 3000; g++) {
+      const off = offs[offs.length - 1], room = B.sh - (offs.length > 1 ? 2 : 1) * m, lim = off + room;
+      if (lim >= H - 1) break;
+      let cut = 0;
+      lines.forEach(([a, b]) => { if (a >= off - 1 && b <= lim && b > cut) cut = b; });
+      if (cut < off + room * .35) cut = lim;
+      cut = Math.ceil(cut);
+      if (!lines.some(([a]) => a >= cut - 1) && cut > H - room * .5) break; // ที่เหลือมีแต่ขอบกระดาษว่าง
+      offs.push(cut);
+    }
+    B.m = m; B.offs = offs;
+  },
+  bkN() { return this.bkDoc() ? (this.bk.offs || [0]).length : this.pages.length; },
+  bkSpreads() { const n = this.bkN(); return this.bk.two ? Math.floor(n / 2) + 1 : n; },
+  bkPages(s) { return this.bk.two ? [2 * s - 1, 2 * s].map(i => i >= 0 && i < this.pages.length ? i : -1) : [s]; },
+  bkSpreadOf(i) { return this.bk.two ? Math.floor((i + 1) / 2) : i; },
+  bkSlot(i) { return !this.bk.two ? 's' : i % 2 ? 'l' : 'r'; },
+  bkPlace(pg, slot) {
+    const B = this.bk;
+    pg.el.classList.remove('bk-l', 'bk-r', 'bk-s'); pg.el.classList.add('bk-' + slot);
+    pg.el.style.left = (slot === 'l' ? B.pw - pg.W : slot === 'r' ? B.pw : Math.round((B.pw - pg.W) / 2)) + 'px';
+    pg.el.style.top = Math.round((B.ph - pg.H) / 2) + 'px';
+  },
+  /** เอกสาร Word/ข้อความ: เลื่อนหน้ายาวให้ส่วนของหน้าที่ s อยู่ในกรอบกระดาษ แล้วซ่อนส่วนอื่น */
+  bkDocPos(s) {
+    const B = this.bk, pg = this.pages[0], off = B.offs[s] || 0, end = s + 1 < B.offs.length ? B.offs[s + 1] : pg.H;
+    pg.el.classList.add('bk-s');
+    pg.el.style.left = '0px'; pg.el.style.top = (s ? B.m - off : 0) + 'px';
+    pg.el.style.clipPath = `inset(${off}px 0 ${Math.max(0, pg.H - end)}px 0)`;
+  },
+  bkApply(s) {
+    const B = this.bk, bk = $('#vwBook'); if (!B || !bk) return;
+    const N = this.bkSpreads(); s = Math.max(0, Math.min(N - 1, s | 0)); B.s = s;
+    if (this.bkDoc()) {
+      const pg = this.pages[0];
+      this.bkDocPos(s); this.show(pg);
+      const pos = LS.get('nati.vwpos', {}) || {}; pos[this.id + '#bk'] = Math.round((B.offs[s] || 0) / (pg.H || 1) * 1e4) / 1e4; LS.set('nati.vwpos', pos);
+      if (s === N - 1 && N >= 3) this.markEnd();
+    } else {
+      const vis = this.bkPages(s), near = new Set([].concat(s > 0 ? this.bkPages(s - 1) : [], s < N - 1 ? this.bkPages(s + 1) : []));
+      this.pages.forEach(pg => {
+        pg.el.style.transform = ''; pg.el.style.transformOrigin = ''; pg.el.style.zIndex = ''; pg.el.style.removeProperty('--shade');
+        const v = vis.includes(pg.i);
+        if (v || near.has(pg.i)) { this.bkPlace(pg, this.bkSlot(pg.i)); pg.el.classList.toggle('bk-hide', !v); this.show(pg); }
+        else { pg.el.classList.add('bk-hide'); this.free(pg); }
+      });
+      const shown = vis.filter(i => i >= 0), cur = shown[0] + 1; B.last = shown[shown.length - 1] + 1;
+      this.cur = cur;
+      const inp = $('#vwPage'); if (inp && document.activeElement !== inp) inp.value = cur;
+      const bm = $('[data-a="bookmark"]'); if (bm) bm.classList.toggle('on', this.ink.bm.includes(cur));
+      const pos = LS.get('nati.vwpos', {}) || {}; pos[this.id] = cur; LS.set('nati.vwpos', pos);
+      this.milestone(B.last);
+    }
+    // สันหนังสือ: ความหนาของกระดาษฝั่งที่อ่านแล้ว / ที่ยังไม่อ่าน
+    const fr = N > 1 ? s / (N - 1) : 0, tot = Math.min(12, 3 + N / 5);
+    bk.style.setProperty('--el', Math.round(tot * fr) + 'px'); bk.style.setProperty('--er', Math.max(s < N - 1 ? 1 : 0, Math.round(tot * (1 - fr))) + 'px');
+    bk.classList.toggle('no-prev', s === 0); bk.classList.toggle('no-next', s === N - 1); bk.classList.toggle('at-start', s === 0);
+    const info = $('#vwBkInfo'), rg = $('#vwBkRange');
+    if (info) info.textContent = this.bkLabel(s);
+    if (rg) { rg.max = N - 1; rg.value = s; rg.disabled = N < 2; }
+    const pv = $('[data-a="bkprev"]'), nx = $('[data-a="bknext"]'); if (pv) pv.disabled = s === 0; if (nx) nx.disabled = s === N - 1;
+    this.paintProgress();
+  },
+  bkLabel(s) {
+    if (this.bkDoc()) return `หน้า ${s + 1} / ${this.bkSpreads()}`;
+    const v = this.bkPages(s).filter(i => i >= 0).map(i => i + 1);
+    return `หน้า ${v.length > 1 ? v[0] + '–' + v[1] : v[0]} / ${this.pages.length}`;
+  },
+  bkGo(s) {
+    const B = this.bk; if (!B || B.anim) return;
+    s = Math.max(0, Math.min(this.bkSpreads() - 1, s));
+    if (s === B.s) return;
+    if (Math.abs(s - B.s) === 1) { this.bkFlip(s > B.s ? 1 : -1); return; }
+    this.bkSoundPlay();
+    this.bkApply(s);
+    const bk = $('#vwBook'); if (bk) { bk.classList.remove('jump'); void bk.offsetWidth; bk.classList.add('jump'); }
+  },
+  /** เตรียมพลิกหน้า dir = 1 ถัดไป / -1 ย้อนกลับ → { set(องศา 0–180), finish(พลิกจริงไหม) } หรือ null ถ้าพลิกไม่ได้ */
+  bkBegin(dir) {
+    const B = this.bk, bk = $('#vwBook'); if (!B || !bk || B.anim) return null;
+    const s = B.s, t = s + dir; if (t < 0 || t >= this.bkSpreads()) return null;
+    if (this.textEd) this.commitText();
+    B.anim = true;
+    const parts = [], clones = [], P = i => (i >= 0 ? this.pages[i] : null);
+    // ใบที่พลิก: f(φ) = มุม rotateY · o = แกนหมุน (l = ขอบซ้าย, r = ขอบขวา) · front = ด้านที่หันออกตอนเริ่ม
+    const leaf = (el, o, f, front) => { if (!el) return; el.style.zIndex = 10; el.style.transformOrigin = o === 'l' ? '0 50%' : '100% 50%'; parts.push({ el, f, front }); };
+    const unhide = (pg, z) => { if (!pg) return; this.bkPlace(pg, this.bkSlot(pg.i)); pg.el.classList.remove('bk-hide'); pg.el.style.zIndex = z; this.show(pg); };
+    if (this.bkDoc()) {
+      const pg = this.pages[0], cl = pg.el.cloneNode(true);
+      cl.querySelectorAll('canvas.live,textarea').forEach(x => x.remove());
+      const ci = cl.querySelector('canvas.ink'); if (ci && pg.ink.width) try { ci.getContext('2d').drawImage(pg.ink, 0, 0); } catch (e) { /* ignore */ }
+      cl.removeAttribute('data-pg'); cl.classList.add('bk-clone');
+      pg.el.after(cl); clones.push(cl);
+      this.bkDocPos(t);
+      if (dir > 0) leaf(cl, 'l', p => -p, true); // หน้าเดิม (สำเนา) พลิกออกไป เผยหน้าใหม่ด้านล่าง
+      else { cl.style.zIndex = 2; leaf(pg.el, 'l', p => p - 180, false); } // หน้าก่อนหน้าพลิกกลับมาทับ
+    } else if (B.two) {
+      const [L, R] = this.bkPages(s).map(P), [L2, R2] = this.bkPages(t).map(P);
+      if (dir > 0) { unhide(R2, 1); unhide(L2, 10); leaf(R && R.el, 'l', p => -p, true); leaf(L2 && L2.el, 'r', p => 180 - p, false); }
+      else { unhide(L2, 1); unhide(R2, 10); leaf(L && L.el, 'r', p => p, true); leaf(R2 && R2.el, 'l', p => p - 180, false); }
+    } else {
+      const c = P(s), o = P(t);
+      if (dir > 0) { unhide(o, 1); leaf(c && c.el, 'l', p => -p, true); }
+      else { unhide(o, 10); leaf(o && o.el, 'l', p => p - 180, false); }
+    }
+    bk.classList.add('flipping');
+    const set = p => parts.forEach(x => {
+      x.el.style.transform = `rotateY(${x.f(p).toFixed(2)}deg)`;
+      x.el.style.setProperty('--shade', (x.front ? .3 * Math.min(1, p / 90) : .3 * Math.min(1, Math.max(0, (180 - p) / 90))).toFixed(3));
+    });
+    set(0);
+    return {
+      set,
+      finish: ok => {
+        parts.forEach(x => { x.el.style.transform = ''; x.el.style.transformOrigin = ''; x.el.style.zIndex = ''; x.el.style.removeProperty('--shade'); });
+        clones.forEach(c => c.remove());
+        bk.classList.remove('flipping');
+        B.anim = false;
+        this.bkApply(ok ? t : s);
+      }
+    };
+  },
+  /** เล่นแอนิเมชันพลิกหน้าจากมุม from ไป to (องศา) */
+  bkRun(fl, from, to, done) {
+    const dur = Math.max(140, Math.abs(to - from) / 180 * 640), t0 = performance.now(), full = from === 0 && to === 180;
+    const ease = k => full ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+    const step = now => { const k = Math.min(1, (now - t0) / dur); fl.set(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(step); else done(); };
+    requestAnimationFrame(step);
+  },
+  bkFlip(dir) {
+    const fl = this.bkBegin(dir);
+    if (!fl) { if (!(this.bk && this.bk.anim)) this.bkBump(dir); return false; }
+    this.bkSoundPlay();
+    this.bkRun(fl, 0, 180, () => fl.finish(true));
+    return true;
+  },
+  /** พลิกต่อไม่ได้ (หน้าแรก/หน้าสุดท้าย): ขยับหนังสือเบา ๆ */
+  bkBump(dir) {
+    const bk = $('#vwBook'); if (!bk) return;
+    bk.classList.remove('bump-l', 'bump-r'); void bk.offsetWidth; bk.classList.add(dir > 0 ? 'bump-r' : 'bump-l');
+    clearTimeout(this.bumpT); this.bumpT = setTimeout(() => bk.classList.remove('bump-l', 'bump-r'), 400);
+    toast(dir > 0 ? 'หน้าสุดท้ายแล้ว' : 'หน้าแรกแล้ว');
+  },
+  /* ลากพลิกหน้า: นิ้ว (โหมดเขียนด้วยปากกาเท่านั้น) / เครื่องมือเลื่อน / มุมกระดาษ (ทุกเครื่องมือ) */
+  bkDown(e) {
+    const B = this.bk; if (!B || !$('#vwBook')) return false;
+    if (this.bd) { this.bkCancel(); return false; }
+    if (B.anim) return !!(e.target.closest && e.target.closest('#vwBook'));
+    const corner = e.target.closest && e.target.closest('.bk-corner');
+    if (!corner) {
+      if (!e.target.closest || !e.target.closest('#vwBook')) return false;
+      if (e.pointerType === 'mouse' && e.button !== 0) return false;
+      if (!(VWC.tool === 'hand' || (e.pointerType === 'touch' && VWC.penOnly))) return false;
+    } else e.preventDefault();
+    const now = performance.now();
+    this.bd = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, t0: now, hist: [[e.clientX, now]], fl: null, phi: 0, dir: corner ? (corner.classList.contains('r') ? 1 : -1) : 0, corner: !!corner, touch: e.pointerType === 'touch' };
+    return true;
+  },
+  bkMove(e) {
+    const d = this.bd; if (!d || e.pointerId !== d.pid) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0, now = performance.now();
+    d.hist.push([e.clientX, now]); if (d.hist.length > 6) d.hist.shift();
+    if (!d.fl) {
+      if (d.dead) return;
+      if (!d.corner && Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) { d.dead = true; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const dir = d.dir || (dx < 0 ? 1 : -1);
+      if (d.corner && dx * dir > 0) return; // ลากมุมผิดทาง
+      d.fl = this.bkBegin(dir); d.dir = dir;
+      if (!d.fl) { d.dead = true; this.bkBump(dir); return; }
+      this.bkSoundPlay();
+      try { getSelection().removeAllRanges(); } catch (er) { /* ignore */ }
+    }
+    e.preventDefault();
+    const pw = (this.bk && this.bk.pw) || 400;
+    d.phi = Math.max(0, Math.min(178, -dx * d.dir / (pw * 1.2) * 180 + (d.corner ? 10 : 0)));
+    d.fl.set(d.phi);
+  },
+  bkUp(e) {
+    const d = this.bd; if (!d || e.pointerId !== d.pid) return;
+    this.bd = null;
+    if (d.fl) {
+      const h = d.hist, v = h.length > 1 ? (h[h.length - 1][0] - h[0][0]) / Math.max(1, h[h.length - 1][1] - h[0][1]) : 0; // px/ms
+      const go = e.type !== 'pointercancel' && (d.phi > 75 || -v * d.dir > .3) && !(v * d.dir > .2);
+      this.bkRun(d.fl, d.phi, go ? 180 : 0, () => d.fl.finish(go));
+      return;
+    }
+    if (d.dead || e.type === 'pointercancel') return;
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 10 || performance.now() - d.t0 > 400) return;
+    if (d.corner) { this.bkFlip(d.dir); return; }
+    const r = $('#vwBook').getBoundingClientRect(), fx = (e.clientX - r.left) / (r.width || 1);
+    if (fx > .8) this.bkFlip(1); else if (fx < .2) this.bkFlip(-1);
+  },
+  bkCancel() {
+    const d = this.bd; this.bd = null;
+    if (d && d.fl) this.bkRun(d.fl, d.phi, 0, () => d.fl.finish(false));
+  },
+  /** เสียงกระดาษพลิก (สังเคราะห์ ไม่ต้องโหลดไฟล์) */
+  bkSoundPlay() {
+    if (!VWC.bkSound) return;
+    try {
+      const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)());
+      if (A.state === 'suspended') A.resume();
+      const dur = .42, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) { const k = i / n; ch[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.min(1, k * 1.1)), 1.6) * (.55 + .45 * Math.random()); }
+      const src = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), t = A.currentTime;
+      src.buffer = buf; f.type = 'bandpass'; f.Q.value = .8;
+      f.frequency.setValueAtTime(800, t); f.frequency.exponentialRampToValueAtTime(3400, t + dur * .65);
+      g.gain.value = .12;
+      src.connect(f); f.connect(g); g.connect(A.destination); src.start(t);
+    } catch (e) { /* ไม่มีเสียงก็อ่านได้ */ }
+  },
+  /** เปิด/ปิดโหมดหนังสือ (คงหน้าที่อ่านอยู่ไว้) */
+  setBook(on) {
+    if (this.textEd) this.commitText();
+    const keep = this.cur;
+    VWC.book = !!on; saveVWC(); this.zoom = 1; this.applyClasses();
+    if (this.kind) { window.scrollTo(0, 0); this.mount(keep); }
+    this.updateBar();
+    toast(on ? 'โหมดหนังสือ — ปัดนิ้ว ลากมุมกระดาษ หรือกด ← → เพื่อพลิกหน้า' : 'กลับเป็นโหมดเลื่อนอ่าน', on ? 'ok' : '');
+  },
+  /** อ่านถึงท้ายเอกสาร Word/ข้อความ = อ่านจบ */
+  markEnd() {
+    if (this.endSeen) return;
+    this.endSeen = true;
+    const d = FileRead.get(this.id);
+    if (!d.done && !d.off) { FileRead.set(this.id, true); confetti(110); toast('อ่านจบเอกสารแล้ว เก่งมาก! 🎉', 'ok'); this.updateBar(); this.renderSide(); }
+  },
 
   /* ---------- ไม้บรรทัด ----------
    * ชนิด: ไม้บรรทัดตรง · แถบเขียนตัวหนังสือ · ไม้ฉาก 45° และ 30°/60° · โปรแทรกเตอร์ · แม่แบบวงกลม · แม่แบบรูปทรง
@@ -5705,7 +6070,7 @@ const Viewer = {
     if (nav) nav.innerHTML = `<button class="vw-chip ${done ? 'read' : ''}" data-act="vw" data-a="readmark" title="${done ? 'อ่านไฟล์นี้จบแล้ว · กดเพื่อยกเลิกเครื่องหมาย' : 'ทำเครื่องหมายว่าอ่านไฟล์นี้แล้ว'}">${ic('check')}${done ? 'อ่านแล้ว' : 'อ่านจบแล้ว?'}</button><span class="vw-chip" id="vwTime" title="เวลาที่ใช้อ่านไฟล์นี้ (นับขณะเปิดอ่านอยู่)">${ic('clock')}<span>${fmtDur(T2)}</span></span>` +
       (n > 1 ? `<span class="sep"></span><input class="vw-pgjump" id="vwPage" type="number" min="1" max="${n}" value="${this.cur}" title="ไปหน้า"><span class="small muted" style="flex:none">/ ${n}</span>` : '') +
       `<span class="sep"></span><div class="vw-seg">${tb('zout', 'zoomOut', 'ซูมออก (−) · จีบนิ้วเพื่อย่อ')}<button class="tb-txt" data-act="vw" data-a="zfit" title="พอดีหน้าจอ (0)">${Math.round(this.zoom * 100)}%</button>${tb('zin', 'zoomIn', 'ซูมเข้า (+) · กางนิ้วเพื่อขยาย')}</div>` +
-      `<span class="sep"></span>${tb('bookmark', 'bookmark', 'คั่นหน้านี้', this.ink && this.ink.bm.includes(this.cur))}${tb('side', 'panelRight', 'แผงโน้ตและที่คั่นหน้า', this.sideOn())}${tb('zen', document.body.classList.contains('zen') ? 'minimize' : 'maximize', 'เต็มจอ')}${tb('more', 'more', 'ตัวเลือกเพิ่มเติม')}`;
+      `<span class="sep"></span>${tb('book', 'book', VWC.book ? 'โหมดหนังสือ (K) · กดเพื่อกลับเป็นเลื่อนอ่าน' : 'เปิดอ่านแบบหนังสือ (K) — พลิกหน้าซ้าย-ขวา', VWC.book)}${tb('bookmark', 'bookmark', 'คั่นหน้านี้', this.ink && this.ink.bm.includes(this.cur))}${tb('side', 'panelRight', 'แผงโน้ตและที่คั่นหน้า', this.sideOn())}${tb('zen', document.body.classList.contains('zen') ? 'minimize' : 'maximize', 'เต็มจอ')}${tb('more', 'more', 'ตัวเลือกเพิ่มเติม')}`;
     this.paintProgress();
     requestAnimationFrame(() => this.setTopbarH());
   },
@@ -5773,6 +6138,9 @@ const Viewer = {
     else d.innerHTML = `<div class="m-head">การเขียน</div>
       ${it('penonly', '', 'penTip', 'เขียนด้วยปากกาเท่านั้น', 'ใช้นิ้วเลื่อนหน้า กันฝ่ามือโดนจอ (iPad + Apple Pencil)', VWC.penOnly)}
       ${it('snap', '', 'ruler', 'เขียนตามขอบไม้บรรทัด', 'เขียนชิดขอบ / ในช่องแม่แบบ แล้วเส้นวิ่งตามขอบเอง', VWC.snap)}
+      <div class="m-sep"></div><div class="m-head">โหมดหนังสือ</div>
+      ${it('book', '', 'book', 'เปิดอ่านแบบหนังสือ', 'พลิกหน้าซ้าย-ขวา · ปัดนิ้วหรือลากมุมกระดาษ (K)', VWC.book)}
+      ${VWC.book ? [['auto', 'หน้าคู่อัตโนมัติ', 'จอกว้าง/แนวนอน = หน้าคู่ · จอแคบ = ทีละหน้า'], ['2', 'หน้าคู่เสมอ', 'กางหนังสือ ซ้าย-ขวา'], ['1', 'ทีละหน้า', 'หน้าใหญ่ อ่านง่ายบนมือถือ']].map(([k, t, s2]) => it('bkspread', k, 'layers', t, s2, (VWC.bkSpread || 'auto') === k)).join('') + it('bksound', '', 'volume', 'เสียงพลิกกระดาษ', VWC.bkSound ? 'เปิดอยู่' : 'ปิดอยู่', VWC.bkSound) : ''}
       <div class="m-sep"></div><div class="m-head">สีกระดาษ</div>
       ${Object.keys(PAPERS).map(k => it('paper', k, 'palette', PAPERS[k], '', VWC.paper === k)).join('')}
       <div class="m-sep"></div><div class="m-head">ส่งออก / ไฟล์</div>
@@ -5856,6 +6224,11 @@ const Viewer = {
         toast(on ? 'ทำเครื่องหมายว่าอ่านแล้ว เก่งมาก! 🎉' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); if (on) confetti(70);
         break;
       }
+      case 'book': this.setBook(!VWC.book); break;
+      case 'bkspread': VWC.bkSpread = b === '1' || b === '2' ? b : 'auto'; saveVWC(); if (this.bk) this.relayout(); break;
+      case 'bksound': VWC.bkSound = !VWC.bkSound; saveVWC(); toast(VWC.bkSound ? 'เปิดเสียงพลิกกระดาษ' : 'ปิดเสียงพลิกกระดาษ'); break;
+      case 'bkprev': this.bkFlip(-1); break;
+      case 'bknext': this.bkFlip(1); break;
       case 'hlfit': VWC.hlFit = !VWC.hlFit; saveVWC(); this.pop('hl'); break;
       case 'shape': VWC.shape = b; VWC.tool = 'shape'; saveVWC(); this.applyClasses(); this.updateBar(); break;
       case 'eraser': VWC.eraser = b; VWC.tool = 'eraser'; saveVWC(); this.applyClasses(); this.updateBar(); toast(b === 'partial' ? 'ยางลบ: ลบเฉพาะส่วน' : 'ยางลบ: ลบทั้งเส้น'); break;
@@ -5919,6 +6292,8 @@ const Viewer = {
     if (k === '-' || k === '_') { this.setZoom(this.zoom - .15, null, true); return true; }
     if (k === '0') { this.setZoom(1, null, true); return true; }
     if (/^[1-6]$/.test(k) && INK_TOOLS[VWC.tool].colors) { const c = INK_TOOLS[VWC.tool].colors[Number(k) - 1]; if (c) this.setColor(c); return true; }
+    if (this.bk && ['arrowright', 'arrowleft', 'pagedown', 'pageup'].includes(k)) { this.bkFlip(k === 'arrowright' || k === 'pagedown' ? 1 : -1); return true; }
+    if (k === 'k' && this.kind) { this.setBook(!VWC.book); return true; }
     if (k === 'arrowright' && this.pages.length > 1) { this.goPage(this.cur + 1); return true; }
     if (k === 'arrowleft' && this.pages.length > 1) { this.goPage(this.cur - 1); return true; }
     if (k === 'escape' && $('#vwPop')) { this.closePop(); return true; }
@@ -5951,8 +6326,8 @@ VIEWS.file = id => {
 
 // อุปกรณ์อินพุตของตัวอ่านไฟล์ (ใช้ pointer events: เมาส์ นิ้ว และปากกา)
 document.addEventListener('pointerdown', e => { if (S.route.name === 'file') { if (!e.target.closest('#vwPop') && !e.target.closest('[data-a="more"],[data-a="tool"],[data-a="colorpop"],[data-a="sizepop"],[data-a="ruler"],[data-ra="pick"],#vwCal')) Viewer.closePop(); Viewer.onDown(e); } });
-document.addEventListener('pointermove', e => { if (Viewer.act) Viewer.onMove(e); }, { passive: false });
-['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (Viewer.act) Viewer.onUp(e); }));
+document.addEventListener('pointermove', e => { if (Viewer.act) Viewer.onMove(e); else if (Viewer.bd) Viewer.bkMove(e); }, { passive: false });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (Viewer.act) Viewer.onUp(e); else if (Viewer.bd) Viewer.bkUp(e); }));
 document.addEventListener('keydown', e => { if (Viewer.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); } });
 // iPad + Apple Pencil: Safari จะเลื่อนหน้าเมื่อลาก Pencil ถ้าไม่กันไว้ (touchType = 'stylus')
 // นิ้วยังเลื่อน/ซูมหน้าได้ตามปกติในโหมด "เขียนด้วยปากกาเท่านั้น"
