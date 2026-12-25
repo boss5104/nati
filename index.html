@@ -307,6 +307,10 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 .tm-custom .btn{height:36px}
 .tm-opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;font-size:12.5px}
 
+.bk-list{max-height:230px;overflow:auto}
+.bk-list .ver-row{padding:8px 0;border-bottom:1px solid var(--border)}
+.bk-list .ver-row:last-child{border-bottom:0}
+.resume-chip{margin:0 0 12px}
 /* ---------- อ้างอิง + ผลตรวจกับต้นฉบับ + แก้ไขสรุป ---------- */
 .md .cite,.cite{display:inline-block;padding:0 7px;border-radius:99px;font-size:.76em;font-weight:600;line-height:1.7;white-space:nowrap;text-decoration:none;color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,transparent);vertical-align:.08em}
 .md .cite:hover,.cite:hover{background:color-mix(in srgb,var(--primary) 18%,transparent);text-decoration:none}
@@ -1744,7 +1748,8 @@ const termOfYear = y => Number(y) - 2490; // ปีการศึกษา 2569
 
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  onSet: null,
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (this.onSet) this.onSet(k, true); return true; } catch (e) { if (this.onSet) this.onSet(k, false); return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 };
 
@@ -1955,7 +1960,7 @@ const S = {
   sync: { status: 'syncing', detail: '' },
   activity: '',
   bootForceToken: null,
-  summaryContent: {}, sumRev: LS.get('nati.sumrev', {}) || {}, back: null,
+  summaryContent: {}, sumRev: {}, back: null,
   find: ''
 };
 
@@ -2083,6 +2088,7 @@ const Sync = {
         saveCache();
         setSync(Backend.mode === 'local' ? 'local' : (this.pendingCount() ? 'pending' : 'synced'));
         checkVersion(snap.meta);
+        if (StudySync.on() && !StudySync.sh) StudySync.run();
         return true;
       } catch (e) {
         this.retry++;
@@ -2203,6 +2209,7 @@ async function pingNow() {
     checkVersion(p);
     await checkStaticVersion();
     if (forcing) return;
+    if (StudySync.on() && StudySync.sh && Number(p.studyRev) && Number(p.studyRev) !== StudySync.sh.since) StudySync.run();
     if (String(p.dataRev) !== String(S.meta.dataRev) || Sync.pendingCount()) Sync.run();
     else if (S.sync.status === 'error' || S.sync.status === 'offline') setSync(Backend.mode === 'local' ? 'local' : 'synced');
   } catch (e) {
@@ -3261,7 +3268,7 @@ const revOf = id => { const s = S.summaries.find(x => x.id === id); return Numbe
 /** เก็บเนื้อหาฉบับล่าสุดในเครื่องพร้อมเลขฉบับ */
 function cacheSummary(id, md, rev) {
   S.summaryContent[id] = md; S.sumRev[id] = Number(rev) || 0;
-  if (Backend.mode !== 'local') { LS.set('nati.sum.' + id, md); LS.set('nati.sumrev', S.sumRev); }
+  if (Backend.mode !== 'local') DataDB.put('texts', 'sum:' + id, { rev: S.sumRev[id], text: md }).catch(() => {});
 }
 /** ใส่ผลลัพธ์จากเซิร์ฟเวอร์ลงในรายการสรุป */
 function applySummary(sum) {
@@ -3614,6 +3621,8 @@ const FileRead = {
   },
   pct(id) { const d = this.get(id); return d.done ? 100 : d.n > 1 && d.max ? Math.min(99, Math.round(d.max * 100 / d.n)) : 0; }
 };
+/** เวลาอ่านไฟล์รวมทุกเครื่อง (วินาที) */
+const fileSec = id => { const own = (LS.get('nati.vwtime', {}) || {})[id] || 0; return [...new Set([own].concat((LS.get('nati.vwtimeo', {}) || {})[id] || []))].reduce((a, x) => a + x, 0); };
 function examInfo() {
   const e = LS.get('nati.exam', null);
   if (!e || !e.date) return null;
@@ -3715,20 +3724,28 @@ const DAY = 86400000;
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const startOfDay = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const Study = {
-  d: Object.assign({ days: {}, goal: 60 }, LS.get('nati.study', {}) || {}),
+  d: Object.assign({ days: {}, goal: 60 }, LS.get('nati.study', {}) || {}), // ของเครื่องนี้
+  oth: LS.get('nati.studyo', {}) || {},                                  // ของเครื่องอื่นที่ซิงค์มา { วัน: [รายการ] }
   save() { LS.set('nati.study', this.d); },
-  day(k) { return this.d.days[k || dayKey()] || { sec: 0, cards: 0, focus: 0, s: {} }; },
+  /** รวมทุกเครื่อง (รายการที่เหมือนกันทุกตัวเลขมาจากการนำเข้าไฟล์แบบเดิม นับครั้งเดียว) */
+  day(k) {
+    k = k || dayKey(); const own = this.d.days[k], l = this.oth[k], out = { sec: 0, cards: 0, focus: 0, s: {} };
+    if (!l || !l.length) return own || out;
+    const seen = new Set();
+    [own].concat(l).forEach(d => { if (!d) return; const j = JSON.stringify([d.sec, d.cards, d.focus, d.s]); if (seen.has(j)) return; seen.add(j); Object.keys(d).forEach(x => { if (x === 's') Object.keys(d.s || {}).forEach(i => { out.s[i] = (out.s[i] || 0) + d.s[i]; }); else out[x] = (out[x] || 0) + (Number(d[x]) || 0); }); });
+    return out;
+  },
   add(sec, subjectId, extra) {
     const k = dayKey();
     const d = this.d.days[k] || (this.d.days[k] = { sec: 0, cards: 0, focus: 0, s: {} });
-    const before = d.sec;
+    const before = this.day(k).sec;
     sec = Math.max(0, Math.round(sec || 0));
     d.sec += sec;
     if (subjectId && sec) d.s[subjectId] = (d.s[subjectId] || 0) + sec;
     if (extra) Object.keys(extra).forEach(x => { d[x] = (d[x] || 0) + extra[x]; });
     this.save();
     const g = (Number(this.d.goal) || 0) * 60;
-    if (g && before < g && d.sec >= g) { confetti(); toast(`ถึงเป้าหมายวันนี้ ${this.d.goal} นาทีแล้ว เก่งมาก! 🎉`, 'ok'); }
+    if (g && before < g && this.day(k).sec >= g) { confetti(); toast(`ถึงเป้าหมายวันนี้ ${this.d.goal} นาทีแล้ว เก่งมาก! 🎉`, 'ok'); }
   },
   minutes(k) { return Math.round(this.day(k).sec / 60); },
   active(k) { const d = this.day(k); return d.sec >= 60 || d.cards > 0; },
@@ -4015,7 +4032,8 @@ const Notes = {
   d: LS.get('nati.notes', {}) || {},
   timer: null,
   get(sid) { return this.d[sid] || ''; },
-  set(sid, text) { if (text.trim()) this.d[sid] = text; else delete this.d[sid]; clearTimeout(this.timer); this.timer = setTimeout(() => LS.set('nati.notes', this.d), 400); }
+  set(sid, text) { if (text.trim()) this.d[sid] = text; else delete this.d[sid]; clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 400); },
+  flush() { if (!this.timer) return; clearTimeout(this.timer); this.timer = null; LS.set('nati.notes', this.d); }
 };
 /** ครอบข้อความ needle (ไม่สนช่องว่าง/ขึ้นบรรทัด) ด้วย element จาก mk() — ข้ามหลาย node ได้ */
 function wrapText(root, needle, mk) {
@@ -4367,14 +4385,419 @@ function exportCardsCsv(list) {
 }
 
 /* =====================================================================
+ * ซิงค์ข้อมูลการเรียนทุกเครื่อง (แท็บ Study ใน Sheet / ก้อนใหญ่เก็บใน Drive)
+ *
+ * ข้อมูลแบ่งเป็น "ก้อน" (doc) เช่น card:<สรุป>, note:<สรุป>, ink:<ไฟล์> แต่ละก้อนมีหลายรายการ
+ * แต่ละรายการมี u = updatedAt · เทียบข้อมูลในเครื่องกับ "เงา" (สำเนาที่ซิงค์แล้วใน IndexedDB) เพื่อหาว่าอะไรเปลี่ยน
+ * รายการที่แก้คนละเครื่อง: ใหม่กว่าชนะ ยกเว้นโน้ต ลายเส้น ผลฝึก และตัวเลขสะสม ที่รวมกันโดยไม่ทิ้งของใคร
+ * ===================================================================== */
+const J = JSON.stringify;
+const DEV = LS.get('nati.dev', '') || (() => { const d = Math.random().toString(36).slice(2, 10); LS.set('nati.dev', d); return d; })();
+const CARD_SRS = ['due', 'ivl', 'ease', 'reps', 'lapses', 'last'];
+const NOTE_SEP = '\n\n— จากอีกเครื่อง —\n';
+// พื้นที่เบราว์เซอร์เต็มจนบันทึกคีย์นั้นไม่ได้: ใช้ค่าในหน่วยความจำแทน และห้ามตีความของที่หายว่าผู้ใช้ลบ
+const MEM = { 'nati.cards': () => Cards.d, 'nati.hl': () => HL.d, 'nati.notes': () => Notes.d, 'nati.marks': () => Marks.data, 'nati.study': () => Study.d, 'nati.practice': () => Practice.hist, 'nati.blueprint': () => Blueprint.custom, 'nati.seen': () => Seen.d };
+const obj = k => { const v = StudySync.over.has(k) && MEM[k] ? clone(MEM[k]()) : LS.get(k, null); return v && typeof v === 'object' ? v : {}; };
+const newer = (a, b, k) => (Number(a && a[k]) || 0) >= (Number(b && b[k]) || 0) ? a : b;
+/**
+ * keys = ที่เก็บใน localStorage · out() = { ก้อน: { รายการ: ค่า } } · put(ก้อน, รายการ) = เขียนกลับลงเครื่อง
+ * del = หายจากเครื่องแปลว่าผู้ใช้ลบ · ts = เวลาของค่าเมื่อยังไม่เคยซิงค์ · merge = รวมเมื่อแก้ชนกัน
+ */
+const STUDY_KINDS = {
+  card: {
+    keys: ['nati.cards'], del: true, ts: v => v.at,
+    out() { const o = {}; Object.values(obj('nati.cards')).forEach(c => { if (c && c.id && c.sid) (o['card:' + c.sid] = o['card:' + c.sid] || {})[c.id] = { f: c.f, b: c.b, src: c.src, s: c.subjectId, l: c.leg, at: c.at }; }); return o; },
+    put(id, it) {
+      const sid = id.slice(5);
+      Object.keys(it).forEach(k => {
+        const v = it[k].v, cur = Cards.d[k];
+        if (it[k].x) { if (cur && cur.sid === sid) delete Cards.d[k]; return; }
+        const n = { id: k, sid, subjectId: v.s, leg: v.l, f: v.f, b: v.b, src: v.src, at: v.at };
+        if (cur) Object.assign(cur, n); else { Cards.d[k] = Object.assign(n, { due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0 }); const s = StudySync.item('srs:' + sid, k); if (s && s.v) CARD_SRS.forEach((x, i) => { Cards.d[k][x] = s.v[i]; }); }
+      });
+    },
+    done() { Cards.save(); }
+  },
+  srs: {
+    keys: ['nati.cards'], ts: v => v[5], merge: (a, b) => (a[5] || 0) >= (b[5] || 0) ? a : b,
+    out() { const o = {}; Object.values(obj('nati.cards')).forEach(c => { if (c && c.sid && (c.reps || c.last)) (o['srs:' + c.sid] = o['srs:' + c.sid] || {})[c.id] = CARD_SRS.map(k => c[k] || 0); }); return o; },
+    put(id, it) { Object.keys(it).forEach(k => { const c = Cards.d[k], v = it[k].v; if (c && v) CARD_SRS.forEach((x, i) => { c[x] = v[i]; }); }); },
+    done() { Cards.save(); }
+  },
+  hl: {
+    keys: ['nati.hl'], del: true, ts: v => v.at,
+    out() { const o = {}, d = obj('nati.hl'); Object.keys(d).forEach(sid => { const x = o['hl:' + sid] = {}; (d[sid] || []).forEach(h => { x[hashStr(h.t) + '.' + (h.at || 0).toString(36)] = { t: h.t, c: h.c, at: h.at }; }); }); return o; },
+    put(id, it) { const a = Object.values(StudySync.items(id)).filter(x => !x.x).map(x => x.v).sort((p, q) => (p.at || 0) - (q.at || 0)); if (a.length) HL.d[id.slice(3)] = a; else delete HL.d[id.slice(3)]; },
+    done() { HL.save(); }
+  },
+  note: {
+    keys: ['nati.notes'], del: true,
+    merge: (a, b) => a.includes(b) ? a : b.includes(a) ? b : b + NOTE_SEP + a,
+    out() { Notes.flush(); const o = {}, d = obj('nati.notes'); Object.keys(d).forEach(k => { if (d[k]) o['note:' + k] = { t: String(d[k]) }; }); return o; },
+    put(id, it) {
+      const k = id.slice(5), v = it.t && !it.t.x ? it.t.v : ''; if (v) Notes.d[k] = v; else delete Notes.d[k];
+      ['#sumNote', '#vwNote'].forEach(q => { const el = $(q); if (el && el.dataset.id === k && el.value !== v) { const p = el.selectionStart; el.value = v; if (document.activeElement === el) el.setSelectionRange(p, p); } });
+    },
+    done() { LS.set('nati.notes', Notes.d); }
+  },
+  marks: {
+    keys: ['nati.marks'], del: true, ts: v => v,
+    out() { const x = {}, d = obj('nati.marks'); Object.keys(d).forEach(id => Object.keys(d[id] || {}).forEach(k => { x[id + '|' + k] = d[id][k]; })); return { marks: x }; },
+    put(id, it) { Object.keys(it).forEach(k => { const [i, f] = k.split('|'), m = Object.assign({}, Marks.data[i]); if (it[k].x) delete m[f]; else m[f] = it[k].v; if (Object.keys(m).length) Marks.data[i] = m; else delete Marks.data[i]; }); },
+    done() { LS.set('nati.marks', Marks.data); }
+  },
+  // เวลาอ่านรายวันแยกตามเครื่อง แล้วบวกกันตอนแสดง จึงไม่มีเครื่องไหนทับเครื่องไหน
+  days: {
+    keys: ['nati.study'], merge: (a, b) => newer(a, b, 'sec'),
+    out() { const o = {}, d = obj('nati.study').days || {}; Object.keys(d).forEach(k => { (o[`days:${DEV}:${k.slice(0, 7)}`] = o[`days:${DEV}:${k.slice(0, 7)}`] || {})[k] = d[k]; }); return o; },
+    put(id, it) { if (id.split(':')[1] === DEV) Object.keys(it).forEach(k => { const v = it[k].v; if (v) Study.d.days[k] = newer(Study.d.days[k], v, 'sec') || v; }); else this.oth = true; },
+    done() {
+      Study.save(); if (!this.oth) return; this.oth = false;
+      const o = {}, cut = dayKey(new Date(Date.now() - 400 * DAY)); StudySync.each('days', (id, it) => { if (id.split(':')[1] !== DEV) Object.keys(it).forEach(k => { if (it[k].v && k >= cut) (o[k] = o[k] || []).push(it[k].v); }); });
+      Study.oth = o; LS.set('nati.studyo', o);
+    }
+  },
+  vt: {
+    keys: ['nati.vwtime'], merge: (a, b) => Math.max(a, b),
+    out() { return { ['vt:' + DEV]: obj('nati.vwtime') }; },
+    put(id, it) { if (id === 'vt:' + DEV) { const T = obj('nati.vwtime'); Object.keys(it).forEach(k => { T[k] = Math.max(T[k] || 0, it[k].v || 0); }); LS.set('nati.vwtime', T); } else this.oth = true; },
+    done() { if (!this.oth) return; this.oth = false; const o = {}; StudySync.each('vt', (id, it) => { if (id !== 'vt:' + DEV) Object.keys(it).forEach(k => { if (it[k].v) (o[k] = o[k] || []).push(it[k].v); }); }); LS.set('nati.vwtimeo', o); }
+  },
+  px: {
+    keys: ['nati.practice'], ts: v => v.at, merge: (a, b) => a.a || !b.a ? a : b,
+    // เครื่องตัดคำตอบเต็มของข้อเก่าออกเพื่อประหยัดที่ ไม่นับเป็นการแก้ไข
+    same: (sh, v) => sh.a && !v.a && J(Object.assign({}, sh, { a: 0 })) === J(Object.assign({}, v, { a: 0 })) || (sh.a && !v.a && sh.score === v.score && sh.at === v.at),
+    out() { const o = {}, l = obj('nati.practice'); (Array.isArray(l) ? l : []).forEach(h => { const m = 'px:' + dayKey(new Date(h.at)).slice(0, 7); (o[m] = o[m] || {})[h.at + '.' + (h.id || h.qid || '')] = h; }); return o; },
+    put() { this.all = true; },
+    done() { if (!this.all) return; this.all = false; const m = new Map(Practice.hist.map(h => [h.at + '.' + (h.id || h.qid || ''), h])); StudySync.each('px', (id, it) => Object.keys(it).forEach(k => { if (it[k].v) m.set(k, Object.assign({}, it[k].v)); })); Practice.setHist([...m.values()].sort((a, b) => a.at - b.at)); }
+  },
+  prefs: {
+    keys: ['nati.exam', 'nati.crimMap'], // เป้าหมายรายวันอยู่ใน nati.study
+    out() { const x = {}, e = LS.get('nati.exam', null), g = Number(obj('nati.study').goal) || 60, c = LS.get('nati.crimMap', ''); if (e) x.exam = e; if (g !== 60 || StudySync.item('prefs', 'goal')) x.goal = g; if (c) x.crimMap = c; return { prefs: x }; },
+    put(id, it) { if (it.exam && it.exam.v) LS.set('nati.exam', it.exam.v); if (it.goal && it.goal.v) { Study.d.goal = it.goal.v; Study.save(); } if (it.crimMap && it.crimMap.v) LS.set('nati.crimMap', it.crimMap.v); }
+  },
+  bp: {
+    keys: ['nati.blueprint'], del: true,
+    out() { return { bp: obj('nati.blueprint') }; },
+    put(id, it) { Object.keys(it).forEach(k => { if (it[k].x) delete Blueprint.custom[k]; else Blueprint.custom[k] = it[k].v; }); },
+    done() { LS.set('nati.blueprint', Blueprint.custom); }
+  },
+  // สถานะการอ่านไฟล์และหน้าที่อ่านค้าง
+  read: {
+    keys: ['nati.vwdone', 'nati.vwpos'], ts: v => Math.max(v.done || 0, v.off || 0, v.half || 0),
+    merge(a, b) {
+      const n = (a.done || a.off || 0) >= (b.done || b.off || 0) ? a : b, o = Object.assign({}, b, a); ['done', 'off'].forEach(k => { delete o[k]; if (n[k]) o[k] = n[k]; });
+      if (a.n === b.n) o.max = Math.max(a.max || 0, b.max || 0) || undefined;
+      if (a.pos && b.pos) o.pos = Math.max(a.pos, b.pos); // ไม่รู้ว่าเครื่องไหนอ่านทีหลัง ใช้หน้าที่ไปไกลกว่า
+      return JSON.parse(J(o));
+    },
+    out() {
+      const x = {}, d = obj('nati.vwdone'), p = obj('nati.vwpos');
+      Object.keys(d).forEach(k => { x[k] = Object.assign({}, d[k]); });
+      Object.keys(p).forEach(k => { const b = k.endsWith('#bk'), id = b ? k.slice(0, -3) : k; (x[id] = x[id] || {})[b ? 'bk' : 'pos'] = p[k]; });
+      return { read: x };
+    },
+    put(id, it) {
+      const D = obj('nati.vwdone'), P = obj('nati.vwpos');
+      Object.keys(it).forEach(k => { const v = Object.assign({}, it[k].v); if (v.pos) P[k] = v.pos; if (v.bk != null) P[k + '#bk'] = v.bk; delete v.pos; delete v.bk; if (Object.keys(v).length) D[k] = v; });
+      LS.set('nati.vwdone', D); LS.set('nati.vwpos', P);
+    }
+  },
+  // เปิดอะไรล่าสุด และสรุปอ่านค้างที่หัวข้อไหน
+  seen: {
+    keys: ['nati.seen'], ts: v => v.at, merge: (a, b) => newer(a, b, 'at'),
+    out() { return { seen: obj('nati.seen') }; },
+    put(id, it) { Object.keys(it).forEach(k => { if (it[k].v) Seen.d[k] = newer(it[k].v, Seen.d[k], 'at'); }); },
+    done() { LS.set('nati.seen', Seen.d); }
+  }
+};
+
+/* ---------- เปิดล่าสุด / อ่านค้าง ---------- */
+const Seen = {
+  d: LS.get('nati.seen', {}) || {}, t: 0,
+  mark(id, extra) { this.d[id] = Object.assign({}, this.d[id], extra, { at: Date.now() }); const k = Object.keys(this.d); if (k.length > 400) k.sort((a, b) => this.d[a].at - this.d[b].at).slice(0, 50).forEach(x => delete this.d[x]); LS.set('nati.seen', this.d); },
+  /** จำหัวข้อที่กำลังอ่านในสรุป (เรียกตอนเลื่อนหน้า) */
+  scroll() {
+    clearTimeout(this.t); this.t = setTimeout(() => {
+      const b = $('#sumBody'); if (S.route.name !== 'summary' || !b || !b.querySelector('h2')) return;
+      const p = Math.round(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) * 1000) / 1000;
+      let h = ''; for (const x of b.querySelectorAll('h2,h3')) { if (!x.offsetParent) continue; if (x.getBoundingClientRect().top > innerHeight * .35) break; h = x.textContent.trim(); }
+      this.mark(S.route.a, { p, h });
+    }, 900);
+  },
+  /** ปุ่มกลับไปหัวข้อที่อ่านค้าง (ไม่เลื่อนให้เอง เผื่ออยากเริ่มจากต้น) */
+  chip(id, el) {
+    const old = $('#resumeChip'); if (old) old.remove();
+    const s = this.d[id]; if (!s || !(s.p > .04 && s.p < .97) || S.back || S.find) return;
+    const b = document.createElement('button'); b.id = 'resumeChip'; b.className = 'btn sm no-print resume-chip'; b.dataset.act = 'sum-resume'; b.dataset.id = id;
+    b.innerHTML = `${ic('book')} อ่านต่อจากที่ค้าง${s.h ? ': ' + esc(clip(s.h, 40)) : ` ${Math.round(s.p * 100)}%`}`; el.before(b);
+  },
+  resume(id) {
+    const s = this.d[id] || {}, h = [...document.querySelectorAll('#sumBody h2,#sumBody h3')].find(x => x.offsetParent && x.textContent.trim() === s.h);
+    if (h) window.scrollTo({ top: scrollY + h.getBoundingClientRect().top - 90, behavior: 'smooth' });
+    else window.scrollTo({ top: (s.p || 0) * (document.documentElement.scrollHeight - innerHeight), behavior: 'smooth' });
+    const c = $('#resumeChip'); if (c) c.remove();
+  }
+};
+
+/* ---------- ลายเส้นบนไฟล์: รวมเป็นรายเส้น ---------- */
+const Ink = {
+  empty: v => !v || (!Object.keys(v.pages || {}).some(k => (v.pages[k] || []).length) && !(v.bm || []).length),
+  /** รวมสามทาง: เส้นที่ฝั่งใดเพิ่มหลัง base เก็บไว้ทั้งคู่ เส้นที่ฝั่งใดลบถือว่าลบ */
+  merge(base, a, b) {
+    const three = (B, X, Y) => { const kb = new Set((B || []).map(J)), kx = new Set((X || []).map(J)), ky = new Set((Y || []).map(J)); return (Y || []).filter(s => { const k = J(s); return !kb.has(k) || kx.has(k); }).concat((X || []).filter(s => { const k = J(s); return !kb.has(k) && !ky.has(k); })); };
+    const p = o => (o && o.pages) || {}, out = { v: 1, pages: {}, bm: three(base && base.bm, a.bm, b.bm).sort((x, y) => x - y), updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) };
+    new Set([...Object.keys(p(a)), ...Object.keys(p(b))]).forEach(k => { const l = three(p(base)[k], p(a)[k], p(b)[k]); if (l.length) out.pages[k] = l; });
+    return out;
+  },
+  pack: v => ({ v: 1, pages: v.pages || {}, bm: v.bm || [], updatedAt: v.updatedAt || 0 }),
+  same: (a, b) => J([a.pages, a.bm]) === J([b.pages, b.bm]),
+  /** เขียนผลรวมลงเครื่อง และวาดใหม่ถ้ากำลังเปิดไฟล์นั้นอยู่ */
+  async write(id, v) {
+    if (Viewer.id === id && Viewer.ink) {
+      Object.assign(Viewer.ink, { pages: v.pages, bm: v.bm, updatedAt: v.updatedAt }); Viewer.undo = []; Viewer.redo = [];
+      Viewer.pages.forEach(pg => Viewer.drawInk(pg)); Viewer.paintBookmarks(); Viewer.updateBar(true); Viewer.renderSide(true);
+    }
+    await FileDB.put('ink', id, Object.assign({ v: 1 }, v));
+  }
+};
+
+/* ---------- สำรองข้อมูลการเรียนไว้ในเครื่อง ---------- */
+const Backup = {
+  KEEP: 8,
+  async make(why, withInk) {
+    const data = {}; Notes.flush(); STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
+    const ink = {}; if (withInk) (await FileDB.entries('ink')).forEach(([k, v]) => { if (!Ink.empty(v)) ink[k] = v; });
+    const at = Date.now(), n = Object.keys(data['nati.cards'] || {}).length;
+    await DataDB.put('kv', 'bk:' + at, { at, why, data, ink, hasInk: !!withInk, n: { cards: n, notes: Object.keys(data['nati.notes'] || {}).length, hl: Object.values(data['nati.hl'] || {}).reduce((a, x) => a + x.length, 0), ink: Object.keys(ink).length } });
+    // เก็บฉบับก่อนซิงค์ครั้งแรกไว้เสมอ ที่เหลือเก็บเฉพาะล่าสุด
+    const l = await this.list(); for (const b of l.filter(b => !b.first).slice(this.KEEP)) await DataDB.del('kv', b.key);
+    return at;
+  },
+  async list() { return (await DataDB.entries('kv')).filter(([k]) => String(k).startsWith('bk:')).map(([key, v]) => ({ key, at: v.at, why: v.why, n: v.n, first: /ครั้งแรก/.test(v.why) })).sort((a, b) => b.at - a.at); },
+  async restore(key) {
+    const b = await DataDB.get('kv', key); if (!b) { toast('ไม่พบข้อมูลสำรองนี้', 'err'); return; }
+    if (!await ask('กู้คืนข้อมูลการเรียน?', `ใช้ข้อมูลที่สำรองเมื่อ ${fmtTime(b.at)} สิ่งที่เพิ่มหลังจากนั้นยังอยู่ และระบบจะสำรองข้อมูลตอนนี้ไว้ก่อน`, { ok: 'กู้คืน', icon: 'undo' })) return;
+    try { await this.make('ก่อนกู้คืน', true); await mergeStudyData(b.data, b.ink); } catch (e) { toast('กู้คืนไม่สำเร็จ: ' + (e.message || e), 'err'); return; }
+    toast('กู้คืนแล้ว กำลังโหลดใหม่…', 'ok'); setTimeout(() => location.reload(), 700);
+  },
+  async download(key) { const b = await DataDB.get('kv', key); if (b) downloadFile(`nati-study-${dayKey(new Date(b.at))}.json`, J({ app: 'สรุปเนติบัณฑิต', kind: 'study', version: CLIENT_VERSION, exportedAt: new Date(b.at).toISOString(), data: b.data, ink: b.ink }), 'application/json'); }
+};
+
+const StudySync = {
+  sh: null, over: new Set(), running: null, again: false, timer: 0, first: 0, due: 0, err: '', last: 0, retry: 0, busy: '', applying: false, raw: {}, stamp: 0,
+  // คีย์ที่ว่างตั้งแต่เปิดหน้า = เครื่องใหม่หรือข้อมูลหาย ไม่ใช่ผู้ใช้ลบ
+  lost: new Set(Object.values(STUDY_KINDS).flatMap(k => k.keys).filter(k => { try { return localStorage.getItem(k) == null; } catch (e) { return true; } })),
+  on: () => Backend.mode === 'http' && apiV() >= 4,
+  ns: () => 'sd:' + hashStr(settings.apiUrl || '') + ':',
+  items(id) { return (this.sh.docs[id] || {}).it || {}; },
+  item(id, k) { return this.sh ? this.items(id)[k] : null; },
+  each(kind, fn) { Object.keys(this.sh.docs).forEach(id => { if (id.split(':')[0] === kind) fn(id, this.items(id)); }); },
+  /** มีการแก้ไขในเครื่อง: รอให้หยุดแก้สักครู่แล้วค่อยส่ง · passive = ตำแหน่งและเวลาอ่าน ส่งรวมทุก 4 นาทีหรือตอนออกจากหน้า (ประหยัดโควตา Apps Script) */
+  touch(ms, passive) {
+    if (this.applying || !this.on()) return; const now = Date.now();
+    if (passive) { if (this.due) return; this.due = now + 240000; }
+    else { this.first = this.first || now; this.due = Math.min(now + (ms || 6000), Math.max(now + 500, this.first + 45000)); }
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), this.due - now);
+  },
+  async load() {
+    const ns = this.ns(), stamp = await DataDB.get('kv', ns + '#') || { since: 0, n: 0 };
+    if (this.sh && this.sh.ns === ns && this.stamp === stamp.n) return;
+    const docs = {}; (await DataDB.entries('kv')).forEach(([k, v]) => { k = String(k); if (k.startsWith(ns) && k !== ns + '#') docs[k.slice(ns.length)] = v; });
+    this.sh = { ns, since: stamp.since, docs }; this.stamp = stamp.n; this.raw = {}; (stamp.over || []).forEach(k => this.lost.add(k));
+  },
+  async store(ids) {
+    const ns = this.sh.ns; for (const id of ids) await DataDB.put('kv', ns + id, this.sh.docs[id]);
+    this.stamp++; await DataDB.put('kv', ns + '#', { since: this.sh.since, n: this.stamp, over: [...this.over] });
+  },
+  /** เทียบข้อมูลในเครื่องกับเงา คืนชื่อก้อนที่เปลี่ยน */
+  collect() {
+    const now = Date.now(), dirty = new Set();
+    Object.keys(STUDY_KINDS).forEach(name => {
+      const K = STUDY_KINDS[name], raw = K.keys.concat(name === 'prefs' ? ['nati.study'] : []).map(k => localStorage.getItem(k));
+      if (this.raw[name] && !K.keys.some(k => this.over.has(k)) && raw.every((r, i) => r === this.raw[name][i]) && name !== 'note') return;
+      this.raw[name] = raw;
+      const out = K.out(), gone = K.del && !K.keys.some(k => this.lost.has(k) || this.over.has(k)) && raw.some(r => r != null);
+      Object.keys(out).forEach(id => {
+        const D = this.sh.docs[id] || (this.sh.docs[id] = { rev: 0, it: {} });
+        Object.keys(out[id]).forEach(k => {
+          const v = out[id][k], l = D.it[k];
+          if (v === undefined || (l && !l.x && (J(l.v) === J(v) || (K.same && K.same(l.v, v))))) return;
+          D.it[k] = l ? { u: Math.max(now, l.u + 1), v, d: 1, bu: l.d ? l.bu : l.u } : { u: Math.min(now, Number(K.ts && K.ts(v)) || (this.sh.since ? now : 1)), v, d: 1, bu: 0 };
+          dirty.add(id);
+        });
+      });
+      if (gone) Object.keys(this.sh.docs).forEach(id => {
+        if (id.split(':')[0] !== name) return; const D = this.sh.docs[id], o = out[id] || {};
+        Object.keys(D.it).forEach(k => { const l = D.it[k]; if (l.x || k in o) return; D.it[k] = { u: Math.max(now, l.u + 1), x: 1, d: 1, bu: l.d ? l.bu : l.u }; dirty.add(id); });
+      });
+    });
+    return dirty;
+  },
+  /** รวมก้อนจากเซิร์ฟเวอร์เข้ากับเงา คืนเฉพาะรายการที่ต้องเขียนลงเครื่อง */
+  merge(id, rev, remote) {
+    const K = STUDY_KINDS[id.split(':')[0]] || {}, D = this.sh.docs[id] || (this.sh.docs[id] = { rev: 0, it: {} }), ch = {};
+    const take = (k, r) => { const n = r.length > 1 ? { u: r[0], v: r[1] } : { u: r[0], x: 1 }; if (!D.it[k] || J(D.it[k].v) !== J(n.v) || !!D.it[k].x !== !!n.x) ch[k] = n; D.it[k] = n; };
+    Object.keys(remote).forEach(k => {
+      const r = remote[k], l = D.it[k], rv = r[1], rx = r.length < 2;
+      if (!l || !l.d) { take(k, r); return; }
+      if (r[0] === l.bu) return;                                   // เซิร์ฟเวอร์ยังเป็นค่าเดิม ของเครื่องนี้ใหม่กว่า
+      if (!!l.x === rx && J(l.v) === J(rv)) { take(k, r); return; }
+      if (K.merge && !l.x && !rx) {
+        const m = K.merge(l.v, rv); if (J(m) === J(rv)) { take(k, r); return; }
+        const n = { u: Math.max(l.u, r[0] + 1), v: m, d: 1, bu: r[0] }; if (J(m) !== J(l.v)) ch[k] = n; D.it[k] = n; return;
+      }
+      if (r[0] > l.u || (r[0] === l.u && J(rv) > J(l.v))) take(k, r); else l.bu = r[0];
+    });
+    Object.keys(D.it).forEach(k => { if (!(k in remote) && !D.it[k].d) Object.assign(D.it[k], { d: 1, bu: 0 }); }); // ฝั่งเซิร์ฟเวอร์หาย: ส่งขึ้นไปใหม่
+    D.rev = rev; return ch;
+  },
+  apply(changes) {
+    this.applying = true; const kinds = new Set();
+    try {
+      Object.keys(changes).sort().forEach(id => { const n = id.split(':')[0], K = STUDY_KINDS[n]; if (!K || !Object.keys(changes[id]).length) return; K.put(id, changes[id]); kinds.add(n); });
+      kinds.forEach(n => { if (STUDY_KINDS[n].done) STUDY_KINDS[n].done(); });
+    } finally { this.applying = false; }
+    return kinds;
+  },
+  pack(id) { const it = this.sh.docs[id].it, o = {}; Object.keys(it).forEach(k => { o[k] = it[k].x ? [it[k].u] : [it[k].u, it[k].v]; }); return J(o); },
+  run() {
+    clearTimeout(this.timer); this.first = this.due = 0;
+    if (!this.on() || accessBlocked()) return Promise.resolve(false);
+    if (this.running) { this.again = true; return this.running; }
+    const lock = navigator.locks && navigator.locks.request ? fn => navigator.locks.request('nati-study', fn) : fn => fn(); // หลายแท็บผลัดกันซิงค์
+    this.running = lock(() => this._run()).then(() => { this.err = ''; this.retry = 0; this.last = Date.now(); LS.set('nati.studyat', this.last); return true; }, e => {
+      this.err = e.message || String(e); console.warn('ซิงค์ข้อมูลการเรียนไม่สำเร็จ', e);
+      this.retry++; if (navigator.onLine !== false) this.timer = setTimeout(() => this.run(), Math.min(600, 15 * Math.pow(2, this.retry)) * 1000);
+      return false;
+    }).finally(() => { this.running = null; this.busy = ''; const el = $('#studyState'); if (el) el.innerHTML = this.state(); if (this.again) { this.again = false; this.touch(1500); } });
+    return this.running;
+  },
+  async _run() {
+    await this.load();
+    const firstTime = !this.sh.since;
+    if (firstTime && !Object.keys(this.sh.docs).length) {
+      const has = STUDY_KEYS.some(k => localStorage.getItem(k) != null) || (await FileDB.entries('ink')).length;
+      LS.set('nati.bkat', Date.now()); if (has) await Backup.make('ก่อนซิงค์ครั้งแรก', true); // สำรองไม่ได้ = ไม่เริ่มซิงค์ (error จะแสดงในหน้าตั้งค่า)
+    } else if (Date.now() - LS.get('nati.bkat', 0) > DAY) { LS.set('nati.bkat', Date.now()); await Backup.make('อัตโนมัติรายวัน').catch(() => {}); }
+    if (this.lost.size) { // ข้อมูลในเบราว์เซอร์หาย: เอาคืนจากเงาก่อน แล้วค่อยหาว่าอะไรเปลี่ยน
+      const c = {}; Object.keys(this.sh.docs).forEach(id => { const K = STUDY_KINDS[id.split(':')[0]]; if (K && K.keys.some(k => this.lost.has(k))) c[id] = this.items(id); });
+      this.apply(c); this.lost.clear(); this.raw = {};
+    }
+    const touched = new Set(), kinds = new Set(); let pull = true;
+    for (let n = 0; n < 40; n++) {
+      this.collect().forEach(id => touched.add(id));
+      const push = [], sent = {}; let size = 0;
+      if (!(firstTime && n === 0)) for (const id of Object.keys(this.sh.docs)) {
+        const it = this.items(id); if (!Object.values(it).some(x => x.d)) continue;
+        const data = this.pack(id); if (size && size + data.length > 1500000) break; size += data.length;
+        sent[id] = Object.keys(it).filter(k => it[k].d).map(k => [k, it[k].u]);
+        push.push({ id, kind: id.split(':')[0], base: this.sh.docs[id].rev, updatedAt: Math.max(...Object.values(it).map(x => x.u)), data });
+      }
+      if (!push.length && !pull) break;
+      const r = await Backend.call('studySync', { since: this.sh.since, push });
+      if (r.rev < this.sh.since || r.count < Object.values(this.sh.docs).filter(d => d.rev).length) { this.sh.since = 0; Object.values(this.sh.docs).forEach(d => { d.rev = 0; Object.values(d.it).forEach(x => { x.d = 1; x.bu = 0; }); }); pull = true; continue; } // Sheet ถูกเปลี่ยนหรือล้าง: เริ่มรวมใหม่ทั้งหมด
+      this.collect().forEach(id => touched.add(id)); // ระหว่างรอเซิร์ฟเวอร์อาจมีการแก้ในเครื่อง
+      Object.keys(r.saved).forEach(id => { const D = this.sh.docs[id]; D.rev = r.saved[id]; (sent[id] || []).forEach(([k, u]) => { const x = D.it[k]; if (x && x.u === u) { delete x.d; delete x.bu; } else if (x) x.bu = u; }); touched.add(id); });
+      const ch = {};
+      for (const d of r.docs) {
+        if (d.id.startsWith('ink:')) { await this.inkIn(d); continue; }
+        let j = {}; try { j = JSON.parse(d.data || '{}'); } catch (e) { console.warn('อ่านก้อนข้อมูลไม่ได้', d.id); }
+        ch[d.id] = this.merge(d.id, d.syncedAt, j); touched.add(d.id);
+      }
+      this.sh.since = r.rev; this.apply(ch).forEach(k => kinds.add(k));
+      await this.store(touched); touched.clear();
+      pull = !!r.more;
+    }
+    await this.inkOut();
+    if (kinds.size) this.repaint(kinds);
+  },
+  /* ลายเส้น: เงาคือสำเนาที่ซิงค์ล่าสุด (base) ใช้รวมสามทาง */
+  async inkIn(d) {
+    let R; try { R = JSON.parse(d.data); } catch (e) { return; }
+    const id = d.id.slice(4), sh = this.sh.docs[d.id]; if (Viewer.id === id) { if (Viewer.act) await sleep(400); Viewer.flushSave(); }
+    const L = Viewer.id === id && Viewer.ink ? Ink.pack(Viewer.ink) : await FileDB.get('ink', id).catch(() => null), B = sh && sh.base;
+    const m = Ink.empty(L) && !B ? R : B && L && Ink.same(L, B) ? R : Ink.merge(B, Ink.pack(L || {}), R);
+    if (!L || !Ink.same(Ink.pack(L), m)) await Ink.write(id, m);
+    this.sh.docs[d.id] = { rev: d.syncedAt, base: R, it: {} }; await this.store([d.id]);
+  },
+  async inkOut() {
+    for (const [id, v] of await FileDB.entries('ink')) {
+      const k = 'ink:' + id, sh = this.sh.docs[k], L = Ink.pack(v); if (sh ? Ink.same(L, sh.base) : Ink.empty(L)) continue;
+      const r = await Backend.call('studySync', { since: this.sh.since, push: [{ id: k, kind: 'ink', base: sh ? sh.rev : 0, updatedAt: L.updatedAt, data: J(L) }] });
+      if (r.saved[k]) { this.sh.docs[k] = { rev: r.saved[k], base: L, it: {} }; await this.store([k]); }
+      else { const d = r.docs.find(x => x.id === k); if (d) { await this.inkIn(d); this.again = true; } }
+    }
+  },
+  /** วาดเฉพาะส่วนที่เปลี่ยน ไม่รบกวนสิ่งที่กำลังทำ */
+  repaint(kinds) {
+    const busy = !$('#modal').classList.contains('hidden') || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    if (S.route.name === 'summary') { if (kinds.has('hl') && !busy) refreshSummary(); return; }
+    if (S.route.name === 'exam' && EX.edit || S.route.name === 'practice' || busy) return;
+    const y = scrollY; render({ soft: true }); window.scrollTo(0, y);
+  },
+  counts() { const n = { ink: 0 }; if (this.sh) Object.keys(this.sh.docs).forEach(id => { const k = id.split(':')[0]; if (k === 'ink') n.ink++; else n[k] = (n[k] || 0) + Object.values(this.items(id)).filter(x => !x.x).length; }); return n; },
+  state() {
+    if (Backend.mode !== 'http') return '<span class="badge outline">โหมดทดลอง: ข้อมูลอยู่ในเครื่องนี้เท่านั้น</span>';
+    if (!this.on()) return '<span class="badge warn">ต้องอัปเดต Code.gs ก่อนจึงจะซิงค์ได้</span>';
+    if (this.running) return `<span class="badge info">${ic('refresh')}กำลังซิงค์</span>`;
+    if (this.err) return `<span class="badge warn">${ic('alert')}ยังซิงค์ไม่สำเร็จ</span> <span class="small muted">${esc(this.err)} · ข้อมูลยังอยู่ในเครื่องและจะลองใหม่เอง</span>`;
+    const n = this.counts(), t = this.last || LS.get('nati.studyat', 0); if (!t) return '<span class="badge outline">ยังไม่ได้ซิงค์</span>';
+    return `<span class="badge ok">${ic('check')}ซิงค์แล้ว</span> <span class="small muted">${fmtTime(t)} · การ์ด ${(n.card || 0).toLocaleString()} · โน้ต ${n.note || 0} · ไฮไลต์ ${n.hl || 0} · ไฟล์ที่จด ${n.ink}</span>`;
+  }
+};
+const accessBlocked = () => { const b = $('#verBanner'); return !!(b && /ACCESS_KEY/.test(b.textContent)); };
+// ทุกครั้งที่บันทึกข้อมูลการเรียนลงเครื่อง ให้นัดซิงค์
+const STUDY_SYNCED = new Set(Object.values(STUDY_KINDS).flatMap(k => k.keys));
+const STUDY_PASSIVE = new Set(['nati.vwpos', 'nati.vwdone', 'nati.vwtime', 'nati.seen', 'nati.study']);
+LS.onSet = (k, ok) => {
+  if (!STUDY_SYNCED.has(k)) return;
+  if (ok) StudySync.over.delete(k); else if (!StudySync.over.has(k)) { StudySync.over.add(k); if (StudySync.sh) StudySync.store([]).catch(() => {}); }
+  StudySync.touch(6000, STUDY_PASSIVE.has(k));
+};
+// แท็บอื่นของเบราว์เซอร์นี้แก้ข้อมูล: อ่านค่าใหม่มาแทนของที่ค้างในหน่วยความจำ
+addEventListener('storage', e => {
+  const v = (k, d) => LS.get(k, d) || d;
+  if (e.key === 'nati.cards') { const n = v(e.key, {}); Object.keys(Cards.d).forEach(k => { if (!n[k]) delete Cards.d[k]; }); Object.keys(n).forEach(k => { if (Cards.d[k]) Object.assign(Cards.d[k], n[k]); else Cards.d[k] = n[k]; }); }
+  else if (e.key === 'nati.hl') HL.d = v(e.key, {});
+  else if (e.key === 'nati.notes') Notes.d = v(e.key, {});
+  else if (e.key === 'nati.marks') Marks.data = v(e.key, {});
+  else if (e.key === 'nati.study') Study.d = Object.assign({ days: {}, goal: 60 }, v(e.key, {}));
+  else if (e.key === 'nati.studyo') Study.oth = v(e.key, {});
+  else if (e.key === 'nati.practice') Practice.hist = v(e.key, []);
+  else if (e.key === 'nati.blueprint') Blueprint.custom = v(e.key, {});
+  else if (e.key === 'nati.seen') Seen.d = v(e.key, {});
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Notes.flush(); if (StudySync.due) StudySync.run(); } });
+
+/* =====================================================================
  * ย้ายข้อมูลการเรียนระหว่างเครื่อง (ดาว อ่านแล้ว การ์ด โน้ต ไฮไลต์ สถิติ ผังข้อสอบ)
  * ===================================================================== */
-const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate', 'nati.practice', 'nati.px', 'nati.crimMap'];
+const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate', 'nati.practice', 'nati.px', 'nati.crimMap', 'nati.seen'];
+const KEEP_KEYS = ['nati.dev', 'nati.studyo', 'nati.vwtimeo', 'nati.studyat', 'nati.sdraft', 'nati.dgrun']; // ไม่ลบตอนล้างแคช
 async function exportStudyData() {
   const data = {}; STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
   let ink = {}; try { (await FileDB.entries('ink')).forEach(([k, v]) => { if (v && (Object.keys(v.pages || {}).length || (v.bm || []).length)) ink[k] = v; }); } catch (e) { ink = {}; }
   downloadFile(`nati-study-${stamp()}.json`, JSON.stringify({ app: 'สรุปเนติบัณฑิต', kind: 'study', version: CLIENT_VERSION, exportedAt: new Date().toISOString(), data, ink }, null, 2), 'application/json');
   toast('ส่งออกข้อมูลการเรียนแล้ว', 'ok');
+}
+/** รวมข้อมูลจากไฟล์หรือฉบับสำรองเข้ากับเครื่องนี้: ค่าที่นำเข้ามาก่อน สิ่งที่มีเพิ่มในเครื่องยังอยู่ */
+async function mergeStudyData(data, ink) {
+  Object.keys(data).forEach(k => {
+    if (!STUDY_KEYS.includes(k)) return;
+    const cur = LS.get(k, null), inc = data[k];
+    if (k === 'nati.study' && cur && inc && inc.days) { cur.days = cur.days || {}; Object.keys(inc.days).forEach(d => { const a = cur.days[d], b = inc.days[d]; if (!a || (b.sec || 0) > (a.sec || 0)) cur.days[d] = b; }); if (inc.goal) cur.goal = inc.goal; LS.set(k, cur); }
+    else if (k === 'nati.practice' && Array.isArray(cur) && Array.isArray(inc)) { const has = new Set(cur.map(h => h.at)); LS.set(k, cur.concat(inc.filter(h => !has.has(h.at))).sort((a, b) => a.at - b.at).slice(-400)); }
+    else if (k === 'nati.px' && cur) return; // ชุดที่กำลังทำอยู่ในเครื่องนี้มาก่อน
+    else if (k === 'nati.vwtime' && cur && inc) { Object.keys(inc).forEach(x => { cur[x] = Math.max(cur[x] || 0, inc[x] || 0); }); LS.set(k, cur); }
+    else if (k === 'nati.hl' && cur && inc) { Object.keys(inc).forEach(x => { const has = new Set((cur[x] || []).map(h => h.t + h.at)); cur[x] = (cur[x] || []).concat((inc[x] || []).filter(h => !has.has(h.t + h.at))); }); LS.set(k, cur); }
+    else if (cur && typeof cur === 'object' && !Array.isArray(cur) && inc && typeof inc === 'object' && ['nati.marks', 'nati.cards', 'nati.notes', 'nati.vwdone', 'nati.vwpos', 'nati.seen', 'nati.blueprint'].includes(k)) LS.set(k, Object.assign({}, cur, inc));
+    else LS.set(k, inc);
+  });
+  for (const k of Object.keys(ink || {})) {
+    const cur = await FileDB.get('ink', k).catch(() => null);
+    await FileDB.put('ink', k, Ink.empty(cur) ? ink[k] : Object.assign(Ink.merge(null, Ink.pack(ink[k]), Ink.pack(cur)), { updatedAt: Date.now() })).catch(() => {});
+  }
 }
 function importStudyData(file) {
   const r = new FileReader();
@@ -4383,19 +4806,8 @@ function importStudyData(file) {
       const j = JSON.parse(r.result);
       if (!j || j.kind !== 'study' || !j.data) throw new Error('ไม่ใช่ไฟล์ข้อมูลการเรียน');
       if (!await ask('นำเข้าข้อมูลการเรียน?', 'ข้อมูลการ์ด โน้ต ไฮไลต์ และสถิติจะถูกรวมกับข้อมูลในเครื่องนี้', { ok: 'นำเข้า', icon: 'download' })) return;
-      Object.keys(j.data).forEach(k => {
-        if (!STUDY_KEYS.includes(k)) return;
-        const cur = LS.get(k, null), inc = j.data[k];
-        if (k === 'nati.study' && cur && inc && inc.days) { Object.keys(inc.days).forEach(d => { const a = cur.days[d], b = inc.days[d]; if (!a || (b.sec || 0) > (a.sec || 0)) cur.days[d] = b; }); LS.set(k, cur); }
-        else if (k === 'nati.practice' && Array.isArray(cur) && Array.isArray(inc)) { const has = new Set(cur.map(h => h.at)); LS.set(k, cur.concat(inc.filter(h => !has.has(h.at))).sort((a, b) => a.at - b.at).slice(-400)); }
-        else if (k === 'nati.px' && cur) return; // ชุดที่กำลังทำอยู่ในเครื่องนี้มาก่อน
-        else if (cur && typeof cur === 'object' && !Array.isArray(cur) && typeof inc === 'object' && ['nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.vwdone'].includes(k)) LS.set(k, Object.assign({}, cur, inc));
-        else LS.set(k, inc);
-      });
-      for (const k of Object.keys(j.ink || {})) {
-        const cur = await FileDB.get('ink', k).catch(() => null), inc = j.ink[k];
-        if (!cur || Number(inc.updatedAt || 0) > Number(cur.updatedAt || 0)) await FileDB.put('ink', k, inc).catch(() => {});
-      }
+      await Backup.make('ก่อนนำเข้าไฟล์', true).catch(() => {});
+      await mergeStudyData(j.data, j.ink);
       toast('นำเข้าแล้ว กำลังโหลดใหม่…', 'ok');
       setTimeout(() => location.reload(), 700);
     } catch (e) { toast('นำเข้าไม่สำเร็จ: ' + (e.message || e), 'err'); }
@@ -4465,6 +4877,7 @@ function render(opts) {
   if (S.route.name === 'file') Viewer.open(S.route.a, Number(S.route.b) || 0);
   else if (Viewer.pages.length || document.body.classList.contains('vw-mode')) Viewer.close();
   if (S.route.name === 'summary') loadSummaryContent(S.route.a);
+  if (S.route.name === 'settings') paintBackups();
   if (S.route.name === 'news' && !soft) {
     if (News.stale() || (!News.st.fetchedAt && !News.err)) News.load();
     News.st.seen = Date.now(); News.save(); setTimeout(renderSidebar, 4000);
@@ -5451,16 +5864,28 @@ function renderMarkdown(md) {
 
 async function getSummaryContent(id) {
   if (Drafts.d[id]) return Drafts.d[id].content;
+  if (S.warm) await S.warm;
   const rev = revOf(id), same = (S.sumRev[id] || 0) === rev;
   if (S.summaryContent[id] != null && same) return S.summaryContent[id];
-  const cached = LS.get('nati.sum.' + id, null);
-  if (cached != null && same) return (S.summaryContent[id] = cached);
+  const hit = await DataDB.get('texts', 'sum:' + id).catch(() => null), cached = hit ? hit.text : S.summaryContent[id];
+  if (hit && Number(hit.rev) === rev) { S.sumRev[id] = rev; return (S.summaryContent[id] = hit.text); }
   try {
     const full = await Backend.call('getSummary', { id });
     cacheSummary(id, full.content || '', full.rev);
     const s = S.summaries.find(x => x.id === id); if (s && Number(full.rev) > rev) Object.assign(s, full, { content: '' });
     return S.summaryContent[id];
   } catch (e) { if (cached != null) return cached; throw e; } // ออฟไลน์: ใช้ฉบับก่อนหน้าที่มีในเครื่อง
+}
+/** สรุปที่เคยเปิดเก็บใน IndexedDB (localStorage เล็กเกินไป): โหลดเข้าหน่วยความจำตอนเปิดหน้า และย้ายของรุ่นเก่ามา */
+async function warmSummaries() {
+  if (Backend.mode === 'local') return;
+  for (const k of Object.keys(localStorage).filter(k => k.startsWith('nati.sum.'))) {
+    const id = k.slice(9), text = LS.get(k, null);
+    if (typeof text === 'string' && !(await DataDB.get('texts', 'sum:' + id))) await DataDB.put('texts', 'sum:' + id, { rev: 0, text });
+    LS.del(k);
+  }
+  LS.del('nati.sumrev');
+  (await DataDB.entries('texts', 'sum:')).forEach(([k, v]) => { const id = k.slice(4); if (S.summaryContent[id] == null) { S.summaryContent[id] = v.text; S.sumRev[id] = Number(v.rev) || 0; } });
 }
 async function loadSummaryContent(id) {
   try {
@@ -5479,10 +5904,11 @@ function paintSummary(id, md) {
   S.shownRev = id + ':' + revOf(id);
   Edit.pencils(id, md, el);
   Smart.enhance(id, el);
+  Seen.chip(id, el);
   Verify.paint(S.summaries.find(x => x.id === id) || {}, el);
   applyHighlights(id, el);
   buildToc();
-  renderHlList(id);
+  renderHlList(id); if (!Seen.d[id]) Seen.mark(id);
   if (S.back && S.back.hash === location.hash) { const y = S.back.y; S.back = null; window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
   if (S.find) {
     const m = wrapText(el, S.find, () => { const x = document.createElement('mark'); x.className = 'find'; return x; });
@@ -5912,8 +6338,11 @@ const Practice = {
   ofSubject(id) { return this.hist.filter(h => h.sid === id).sort((a, b) => b.at - a.at); },
   avg(id) { const h = this.ofSubject(id).slice(0, 5); return h.length ? h.reduce((a, x) => a + x.score, 0) / h.length : null; },
   add(h) {
-    this.hist.push(h); if (this.hist.length > 400) this.hist = this.hist.slice(-400);
-    this.hist.slice(0, -40).forEach(x => { delete x.a; }); // เก็บคำตอบเต็มไว้ 40 ข้อล่าสุด
+    this.setHist(this.hist.concat(h));
+  },
+  setHist(l) {
+    this.hist = l.slice(-400);
+    this.hist.slice(0, -40).forEach(x => { delete x.a; }); // เก็บคำตอบเต็มไว้ 40 ข้อล่าสุด (ฉบับเต็มอยู่ใน Sheet)
     LS.set('nati.practice', this.hist);
   },
   /** แยกโจทย์–ธงคำตอบจาก Markdown ของสรุป */
@@ -6263,7 +6692,7 @@ VIEWS.settings = () => {
         <div style="margin-top:8px"><button class="btn sm" data-act="copy-connect">${ic('copy')} คัดลอกลิงก์เชื่อมต่อ</button></div></div></div>` : ''}
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>วันสอบ</h3><span class="hint">เก็บในเครื่องนี้</span></div>
+      <div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>วันสอบ</h3></div>
       <p class="small muted" style="margin:0 0 14px">ใช้แสดงนับถอยหลังที่หน้าภาพรวม</p>
       <div class="form-row"><label for="exLabel">ชื่อการสอบ</label><input type="text" id="exLabel" value="${esc(ex.label || 'สอบข้อเขียน')}"></div>
       <div class="form-row"><label for="exDate">วันสอบ</label><input type="date" id="exDate" value="${esc(ex.date || '')}"></div>
@@ -6273,7 +6702,7 @@ VIEWS.settings = () => {
   <div class="section-head"><h2>การเรียน</h2></div>
   <div class="grid c2">
     <div class="card">
-      <div class="card-head"><span class="card-ic">${ic('target')}</span><h3>เป้าหมายและการแจ้งเตือน</h3><span class="hint">เก็บในเครื่องนี้</span></div>
+      <div class="card-head"><span class="card-ic">${ic('target')}</span><h3>เป้าหมายและการแจ้งเตือน</h3></div>
       <div class="form-row"><label for="goalMin">อ่านวันละ (นาที)</label><input type="number" id="goalMin" min="5" max="600" step="5" value="${Number(Study.d.goal) || 60}" style="width:110px"></div>
       <div class="row"><button class="btn primary" data-act="goal-save">${ic('save')} บันทึกเป้าหมาย</button>
         ${window.Notification ? (Notification.permission === 'granted' ? `<span class="badge ok">${ic('bell')}เปิดการแจ้งเตือนแล้ว</span>` : `<button class="btn" data-act="notif">${ic('bell')} เปิดการแจ้งเตือนตัวจับเวลา</button>`) : ''}</div>
@@ -6283,9 +6712,17 @@ VIEWS.settings = () => {
       <div class="card-head"><span class="card-ic">${ic('tablet')}</span><h3>GoodNotes และแอปอื่น</h3></div>
       <p class="small muted" style="margin:0 0 10px">ในหน้าอ่านสรุป กดปุ่ม <b>GoodNotes</b> เพื่อสร้าง PDF ที่มีช่องจดโน้ตด้านขวา หน้าเส้นท้ายเล่ม และคำถามทบทวน แล้วส่งเข้า GoodNotes ได้ทันที (iPad/iPhone ผ่านเมนูแชร์)</p>
       ${isStandalone() ? `<span class="badge ok">${ic('check')}เปิดแบบแอปอยู่</span>` : installPrompt ? `<button class="btn primary" data-act="install">${ic('download')} ติดตั้งเป็นแอป</button>` : `<p class="small muted" style="margin:0"><b>ติดตั้งเป็นแอปบน iPad:</b> เปิดใน Safari → ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดคู่กับ GoodNotes แบบ Split View ได้</p>`}
-      <div class="row mt"><button class="btn" data-act="study-export">${ic('download')} ส่งออกข้อมูลการเรียน</button><label class="btn">${ic('upload')} นำเข้า<input type="file" id="studyImport" accept=".json,application/json" class="hidden"></label></div>
-      <p class="small muted" style="margin:8px 0 0">ใช้ย้าย การ์ด โน้ต ไฮไลต์ ดาว และสถิติการอ่าน ไปอีกเครื่อง (ข้อมูลเหล่านี้ไม่ซิงค์ไป Google Sheet)</p>
     </div>
+  </div>
+  <div class="section-head"><h2>ข้อมูลการเรียนทุกเครื่อง</h2></div>
+  <div class="grid c2">
+    <div class="card"><div class="card-head"><span class="card-ic">${ic('refresh')}</span><h3>ซิงค์ข้อมูลการเรียน</h3></div>
+      <p style="margin:0 0 10px" id="studyState">${StudySync.state()}</p>
+      <p class="small muted" style="margin:0 0 14px">การ์ด ไฮไลต์ โน้ต ดาว/อ่านแล้ว สถิติ ผลฝึกเขียนตอบ วันสอบ ผังข้อสอบ ตำแหน่งที่อ่านค้าง และลายเส้นบนไฟล์ ซิงค์เองผ่าน Google Sheet และ Drive ของคุณ ใช้ออฟไลน์ได้ แล้วจะรวมให้เมื่อมีเน็ต</p>
+      <div class="row"><button class="btn primary" data-act="study-sync" ${StudySync.on() ? '' : 'disabled'}>${ic('refresh')} ซิงค์ตอนนี้</button></div></div>
+    <div class="card"><div class="card-head"><span class="card-ic">${ic('undo')}</span><h3>สำรองและกู้คืน</h3><span class="hint">เก็บในเครื่องนี้</span></div>
+      <div id="bkList" class="bk-list"><p class="small muted">กำลังโหลด</p></div>
+      <div class="row mt"><button class="btn" data-act="bk-make">${ic('save')} สำรองตอนนี้</button><button class="btn" data-act="study-export">${ic('download')} ส่งออกไฟล์</button><label class="btn">${ic('upload')} นำเข้า<input type="file" id="studyImport" accept=".json,application/json" class="hidden"></label></div></div>
   </div>
   <div class="section-head"><h2>วิชาในแต่ละขา</h2></div>
   <p class="muted small" style="margin-top:-6px">แก้ชื่อวิชา จำนวนครั้งบรรยาย (ใช้ทำเช็คลิสต์) คำสำคัญและช่วงมาตรา (ใช้จัดหมวดหมู่อัตโนมัติ) แล้วกดบันทึก — ข้อมูลจะถูกรวมเข้ากับแท็บ Subjects ใน Google Sheet</p>
@@ -6310,6 +6747,11 @@ VIEWS.settings = () => {
   </div>`;
 };
 
+async function paintBackups() {
+  const el = $('#bkList'); if (!el) return;
+  let l = []; try { l = await Backup.list(); } catch (e) { el.innerHTML = '<p class="small muted">เบราว์เซอร์นี้เก็บข้อมูลสำรองไม่ได้ ใช้ปุ่มส่งออกไฟล์แทน</p>'; return; }
+  el.innerHTML = l.length ? l.map(b => `<div class="ver-row"><div class="grow"><b>${fmtTime(b.at)}</b><div class="small muted">${esc(b.why)} · การ์ด ${b.n.cards} · โน้ต ${b.n.notes} · ไฮไลต์ ${b.n.hl}${b.n.ink ? ` · ไฟล์ที่จด ${b.n.ink}` : ''}</div></div><button class="btn sm icon ghost" data-act="bk-dl" data-a="${esc(b.key)}" title="ดาวน์โหลด" aria-label="ดาวน์โหลด">${ic('download')}</button><button class="btn sm" data-act="bk-restore" data-a="${esc(b.key)}">กู้คืน</button></div>`).join('') : '<p class="small muted" style="margin:0">ยังไม่มีข้อมูลสำรอง ระบบจะสำรองให้ก่อนซิงค์ครั้งแรกและวันละครั้ง</p>';
+}
 function saveSubjectEdits() {
   const now = Date.now();
   let n = 0;
@@ -6335,7 +6777,7 @@ function downloadFile(name, text, type) {
 const stamp = () => new Date().toISOString().slice(0, 10);
 function exportJson() {
   const sums = live(S.summaries).map(s => {
-    const c = S.summaryContent[s.id] != null ? S.summaryContent[s.id] : LS.get('nati.sum.' + s.id, null);
+    const c = S.summaryContent[s.id];
     return Object.assign({}, s, c != null ? { content: c } : {});
   });
   downloadFile(`nati-backup-${stamp()}.json`, JSON.stringify({ app: 'สรุปเนติบัณฑิต', version: CLIENT_VERSION, exportedAt: new Date().toISOString(), subjects: live(S.subjects), files: live(S.files), summaries: sums }, null, 2), 'application/json');
@@ -6444,7 +6886,7 @@ const PAL_CMDS = [
 /** เนื้อหาสรุปที่เคยเปิดอ่าน (อยู่ในเครื่อง) ใช้ค้นหาข้อความในสรุป */
 function paletteDocs() {
   return live(S.summaries).map(s => {
-    const c = S.summaryContent[s.id] != null ? S.summaryContent[s.id] : LS.get('nati.sum.' + s.id, null);
+    const c = S.summaryContent[s.id];
     return c ? { s, raw: c, n: thaiDigits(c).toLowerCase() } : null;
   }).filter(Boolean);
 }
@@ -6527,11 +6969,11 @@ function makeDB(name, stores) { return {
   get(store, key) { return this.tx(store, 'readonly', s => s.get(key)); },
   put(store, key, val) { return this.tx(store, 'readwrite', s => s.put(val, key)); },
   del(store, key) { return this.tx(store, 'readwrite', s => s.delete(key)); },
-  async entries(store) {
-    const d = await this.open();
+  async entries(store, prefix) {
+    const d = await this.open(), range = prefix ? IDBKeyRange.bound(prefix, prefix + '\uffff') : null;
     return new Promise((res, rej) => {
       const out = [], t = d.transaction(store, 'readonly');
-      t.objectStore(store).openCursor().onsuccess = e => { const c = e.target.result; if (c) { out.push([c.key, c.value]); c.continue(); } };
+      t.objectStore(store).openCursor(range).onsuccess = e => { const c = e.target.result; if (c) { out.push([c.key, c.value]); c.continue(); } };
       t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
     });
   }
@@ -7031,6 +7473,7 @@ const Viewer = {
   file() { return S.files.find(f => f.id === this.id); },
   async open(id, page) {
     if (this.id !== id) { await this.close(); Object.assign(this, { id, kind: '', src: null, pdf: null, dims: null, tlc: null, img: null, html: '', note: '', noTextSaid: false, endSeen: false, bk: null, bd: null, undo: [], redo: [], cur: 1, ink: null, scrolled: false, zoom: 1 }); }
+    if (this.file()) Seen.mark(id);
     this.want = page || 0; if (page) this.scrolled = false; // เปิดจากอ้างอิง: ไปหน้านั้นแทนตำแหน่งที่อ่านค้าง
     const gen = ++this.gen;
     document.body.classList.add('vw-mode');
@@ -7514,7 +7957,7 @@ const Viewer = {
     if (!this.saveT || !this.id || !this.ink) return;
     clearTimeout(this.saveT); this.saveT = 0;
     Object.keys(this.ink.pages).forEach(k => { if (!this.ink.pages[k].length) delete this.ink.pages[k]; });
-    FileDB.put('ink', this.id, this.ink).catch(() => toast('บันทึกโน้ตบนไฟล์ไม่สำเร็จ (พื้นที่เครื่องเต็ม?)', 'err'));
+    FileDB.put('ink', this.id, this.ink).then(() => StudySync.touch(15000)).catch(() => toast('บันทึกโน้ตบนไฟล์ไม่สำเร็จ (พื้นที่เครื่องเต็ม?)', 'err'));
   },
 
   /* ---------- หน้า / ซูม ---------- */
@@ -7558,7 +8001,7 @@ const Viewer = {
   addTime(sec) {
     if (!this.id) return;
     const T = LS.get('nati.vwtime', {}) || {}; T[this.id] = (T[this.id] || 0) + sec; LS.set('nati.vwtime', T);
-    const el = $('#vwTime'); if (el) el.lastChild.textContent = fmtDur(T[this.id]);
+    const el = $('#vwTime'); if (el) el.lastChild.textContent = fmtDur(fileSec(this.id));
   },
   goPage(n, instant) {
     n = Math.max(1, Math.min(this.pages.length, Number(n) || 1));
@@ -8258,7 +8701,7 @@ const Viewer = {
       hlm + colors + sizes +
       `<div class="vw-seg vw-end">${tb('undo', 'undo', 'เลิกทำ (Ctrl+Z)', false, this.undo.length ? '' : 'disabled')}${tb('redo', 'redo', 'ทำซ้ำ (Ctrl+Shift+Z)', false, this.redo.length ? '' : 'disabled')}</div>`;
     const nav = $('#vwNav');
-    const T2 = (LS.get('nati.vwtime', {}) || {})[this.id] || 0, done = ((LS.get('nati.vwdone', {}) || {})[this.id] || {}).done;
+    const T2 = fileSec(this.id), done = ((LS.get('nati.vwdone', {}) || {})[this.id] || {}).done;
     const vw = $('#vw'); if (vw) vw.classList.toggle('is-read', !!done);
     if (nav) nav.innerHTML = `<button class="vw-chip ${done ? 'read' : ''}" data-act="vw" data-a="readmark" title="${done ? 'อ่านไฟล์นี้จบแล้ว · กดเพื่อยกเลิกเครื่องหมาย' : 'ทำเครื่องหมายว่าอ่านไฟล์นี้แล้ว'}">${ic('check')}${done ? 'อ่านแล้ว' : 'อ่านจบแล้ว?'}</button><span class="vw-chip" id="vwTime" title="เวลาที่ใช้อ่านไฟล์นี้ (นับขณะเปิดอ่านอยู่)">${ic('clock')}<span>${fmtDur(T2)}</span></span>` +
       (n > 1 ? `<span class="sep"></span><input class="vw-pgjump" id="vwPage" type="number" min="1" max="${n}" value="${this.cur}" title="ไปหน้า"><span class="small muted" style="flex:none">/ ${n}</span>` : '') +
@@ -8674,7 +9117,7 @@ document.addEventListener('click', async e => {
       try {
         const snap = await Backend.call('bootstrap');
         S.summaryContent = {};
-        Object.keys(localStorage).filter(k => k.startsWith('nati.sum.')).forEach(k => LS.del(k));
+        S.sumRev = {}; for (const [k] of await DataDB.entries('texts', 'sum:').catch(() => [])) await DataDB.del('texts', k);
         applySnapshot(snap); S.lastSync = Date.now(); saveCache();
         setSync(Backend.mode === 'local' ? 'local' : (Sync.pendingCount() ? 'pending' : 'synced'));
         render(); checkVersion(snap.meta); toast('โหลดข้อมูลใหม่แล้ว', 'ok');
@@ -8803,6 +9246,11 @@ document.addEventListener('click', async e => {
     case 'sm-run': runSummarize(); break;
     case 'sm-engine': SM.extra = ($('#smExtra') || {}).value || SM.extra; SM.engine = a; render(); break;
     case 'sum-copy': copyText(plainCites(await getSummaryContent(id))); break;
+    case 'sum-resume': Seen.resume(id); break;
+    case 'study-sync': el.disabled = true; $('#studyState').innerHTML = StudySync.state(); await StudySync.run(); el.disabled = false; toast(StudySync.err ? 'ซิงค์ไม่สำเร็จ: ' + StudySync.err : 'ซิงค์ข้อมูลการเรียนแล้ว', StudySync.err ? 'err' : 'ok'); break;
+    case 'bk-make': try { await Backup.make('สำรองเอง', true); toast('สำรองไว้ในเครื่องนี้แล้ว', 'ok'); paintBackups(); } catch (er) { toast('สำรองไม่สำเร็จ: ' + (er.message || er), 'err'); } break;
+    case 'bk-restore': Backup.restore(a); break;
+    case 'bk-dl': Backup.download(a); break;
     case 'ed-open': Edit.open(id, -1); break;
     case 'ed-sec': Edit.open(id, Number(a)); break;
     case 'ed-fmt': Edit.fmt(a); break;
@@ -8846,7 +9294,7 @@ document.addEventListener('click', async e => {
       toast('บันทึกวันสอบแล้ว', 'ok'); render();
       break;
     }
-    case 'exam-clear': LS.del('nati.exam'); toast('ล้างวันสอบแล้ว'); render(); break;
+    case 'exam-clear': LS.set('nati.exam', {}); toast('ล้างวันสอบแล้ว'); render(); break;
     case 'export-json': exportJson(); break;
     case 'export-csv': exportCsv(); break;
     case 'copy-connect': copyText(location.origin + location.pathname + '#connect?api=' + encodeURIComponent(settings.apiUrl) + (settings.accessKey ? '&key=' + encodeURIComponent(settings.accessKey) : '')); break;
@@ -8871,7 +9319,7 @@ document.addEventListener('click', async e => {
     }
     case 'clear-cache': {
       if (!await ask('ล้างแคชในเครื่อง?', Sync.pendingCount() ? 'ยังมีการแก้ไขที่ไม่ได้ซิงค์ ล้างแคชจะทำให้การแก้ไขนั้นหาย' : 'ข้อมูลจะถูกดึงจาก Google Sheet ใหม่ทั้งหมด', { danger: true, ok: 'ล้างแคช' })) return;
-      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb'].concat(STUDY_KEYS).includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
+      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb'].concat(STUDY_KEYS, KEEP_KEYS).includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
       location.reload();
       break;
     }
@@ -9026,6 +9474,7 @@ $('#btnMenu').addEventListener('click', () => {
 $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 let scrollTick = false;
 window.addEventListener('scroll', () => {
+  if (S.route.name === 'summary') Seen.scroll();
   if (scrollTick) return;
   scrollTick = true;
   requestAnimationFrame(() => {
@@ -9036,7 +9485,7 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 window.addEventListener('popstate', () => { readHash(); render(); });
-window.addEventListener('online', () => { Sync.run(); Drafts.flush(); if (DG.run && DG.run.net) resumeDigest(); });
+window.addEventListener('online', () => { Sync.run(); Drafts.flush(); StudySync.run(); if (DG.run && DG.run.net) resumeDigest(); });
 window.addEventListener('offline', () => setSync('offline'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
 
@@ -9080,8 +9529,10 @@ document.addEventListener('keydown', e => {
   initTermPicker();
   readHash();
   const hadCache = loadCache();
+  S.warm = warmSummaries().catch(() => {});
   render();
   setSync('syncing');
+  await S.warm;
   try {
     const snap = await Backend.call('bootstrap');
     applySnapshot(snap);
@@ -9091,6 +9542,7 @@ document.addEventListener('keydown', e => {
     setSync(Backend.mode === 'local' ? 'local' : 'synced');
     render();
     if (Sync.pendingCount()) Sync.run();
+    Drafts.flush(); StudySync.run();
     if (CONNECT && CONNECT.ok) toast('เชื่อมต่อ Google Sheet แล้ว', 'ok');
   } catch (e) {
     const msg = e.message || String(e);

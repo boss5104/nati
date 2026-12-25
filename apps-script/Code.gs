@@ -48,11 +48,14 @@ const SCHEMA = {
   // ประวัติฉบับของสรุป (kind: ai = ฉบับที่ระบบเขียน, edit = ผู้ใช้แก้, merge = รวมฉบับใหม่กับส่วนที่ผู้ใช้แก้, old = ก่อนมีประวัติ)
   Versions: ['id', 'summaryId', 'rev', 'kind', 'note', 'content', 'contentFileId', 'model', 'createdAt'],
   // บันทึกที่ AI สกัดจากไฟล์แต่ละช่วงหน้า (ตัวบันทึกอยู่ใน Drive) เก็บไว้เพื่อไม่ต้องอ่านซ้ำ
-  Extracts: ['id', 'fileId', 'driveId', 'chars', 'model', 'createdAt']
+  Extracts: ['id', 'fileId', 'driveId', 'chars', 'model', 'createdAt'],
+  // ข้อมูลการเรียนที่ซิงค์ทุกเครื่อง (การ์ด ไฮไลต์ โน้ต ดาว สถิติ ผลฝึก วันสอบ ผังข้อสอบ ตำแหน่งที่อ่าน ลายเส้น)
+  // data เป็น JSON ถ้ายาวเกินช่องเซลล์จะเก็บเป็นไฟล์ใน Drive แล้วใส่รหัสไฟล์ไว้ที่ dataFileId
+  Study: ['id', 'kind', 'updatedAt', 'syncedAt', 'dataFileId', 'data']
 };
 
 // ฟิลด์ที่เป็นตัวเลข (ที่เหลือเป็นข้อความ)
-const NUMERIC = { year: 1, term: 1, lectureNo: 1, size: 1, textChars: 1, uploadedAt: 1, updatedAt: 1, createdAt: 1, lectures: 1, order: 1, deleted: 1, pages: 1, chars: 1, rev: 1, edited: 1 };
+const NUMERIC = { year: 1, term: 1, lectureNo: 1, size: 1, textChars: 1, uploadedAt: 1, updatedAt: 1, createdAt: 1, lectures: 1, order: 1, deleted: 1, pages: 1, chars: 1, rev: 1, edited: 1, syncedAt: 1 };
 
 // ฟิลด์ที่ฝั่งหน้าเว็บแก้ไขผ่านการซิงค์ได้ (ฟิลด์อื่นเซิร์ฟเวอร์เป็นผู้กำหนด)
 const EDITABLE = {
@@ -157,6 +160,7 @@ function rpc_(action, args) {
     bootstrap: bootstrap_,
     ping: ping_,
     sync: sync_,
+    studySync: studySync_,
     uploadFile: uploadFile_,
     getTexts: getTexts_,
     updateText: updateText_,
@@ -334,6 +338,7 @@ function meta_() {
     apiVersion: API_VERSION,
     forceToken: getConfig_('forceToken'),
     dataRev: getConfig_('dataRev'),
+    studyRev: getConfig_('studyRev'),
     serverTime: Date.now(),
     hasApiKey: !!props.getProperty('ANTHROPIC_API_KEY'),
     model: props.getProperty('CLAUDE_MODEL') || DEFAULT_MODEL,
@@ -368,6 +373,7 @@ function ping_() {
     apiVersion: API_VERSION,
     forceToken: getConfig_('forceToken'),
     dataRev: getConfig_('dataRev'),
+    studyRev: getConfig_('studyRev'),
     serverTime: Date.now()
   };
 }
@@ -405,6 +411,70 @@ function sync_(args) {
   const snap = snapshot_();
   snap.result = { applied: applied, skipped: skipped };
   return snap;
+}
+
+// ------------------------------------------------------------------
+// ข้อมูลการเรียน: เซิร์ฟเวอร์เก็บเป็นก้อนตาม id และกันการเขียนทับด้วย base
+// (syncedAt ที่เครื่องนั้นเห็นล่าสุด) ถ้าอีกเครื่องเขียนไปก่อน จะไม่บันทึก แต่ส่งของล่าสุดกลับไปให้หน้าเว็บรวมแล้วส่งใหม่
+// ------------------------------------------------------------------
+const STUDY_ID = /^[a-z]{1,8}(?::[\w.:-]{1,90})?$/;
+const STUDY_PULL = 2500000; // ตัวอักษรต่อหนึ่งคำตอบ ที่เหลือขอต่อด้วย since
+
+function studyFolder_() { return subFolder_(folder_(), 'ข้อมูลการเรียน'); }
+
+/** args: { since, push: [{ id, kind, base, updatedAt, data }] } → { rev, count, saved: {id: syncedAt}, docs: [{id, syncedAt, data}], more } */
+function studySync_(args) {
+  ensureSetup_();
+  const push = (args.push || []).filter(function (p) { return p && STUDY_ID.test(p.id || '') && typeof p.data === 'string'; });
+  const work = function () {
+    const sh = sheet_('Study'), head = header_(sh), col = {}, n = Math.max(0, sh.getLastRow() - 1);
+    head.forEach(function (h, i) { col[h] = i; });
+    // อ่านทุกคอลัมน์ยกเว้น data ก่อน (data ของทุกแถวรวมกันใหญ่มาก)
+    const meta = n ? sh.getRange(2, 1, n, col.data).getValues() : [], rows = {};
+    let rev = 0;
+    meta.forEach(function (r, i) {
+      if (!r[col.id]) return;
+      const x = { id: String(r[col.id]), syncedAt: Number(r[col.syncedAt]) || 0, dataFileId: String(r[col.dataFileId] || ''), row: i + 2 };
+      rows[x.id] = x; rev = Math.max(rev, x.syncedAt);
+    });
+    const saved = {}, need = {}, write = [];
+    let next = Math.max(Date.now(), rev + 1);
+    push.forEach(function (p) {
+      const cur = rows[p.id];
+      if (cur && cur.syncedAt !== (Number(p.base) || 0)) { need[p.id] = 1; return; }
+      let fileId = cur ? cur.dataFileId : '';
+      const big = p.data.length > MAX_CELL_CHARS;
+      if (big) {
+        let f = null;
+        if (fileId) { try { f = DriveApp.getFileById(fileId); if (f.isTrashed()) f = null; } catch (e) { f = null; } }
+        if (f) f.setContent(p.data);
+        else fileId = studyFolder_().createFile(Utilities.newBlob(p.data, 'application/json', p.id.replace(/[^\w.-]/g, '_') + '.json')).getId();
+      }
+      const at = next++;
+      write.push({ id: p.id, kind: p.kind || '', updatedAt: Number(p.updatedAt) || at, syncedAt: at, dataFileId: fileId, data: big ? '' : p.data });
+      saved[p.id] = at; rev = at;
+    });
+    if (write.length) { writeRows_('Study', write); setConfig_('studyRev', String(rev)); }
+
+    // ของที่ใหม่กว่า since (ไม่รวมที่เครื่องนี้เพิ่งส่งมา) เรียงตามเวลา ส่งจนเต็มโควตาแล้วบอกให้ขอต่อ
+    const since = Number(args.since) || 0, docs = [];
+    const list = Object.keys(rows).map(function (id) { return rows[id]; }).filter(function (x) { return need[x.id] || (x.syncedAt > since && !saved[x.id]); })
+      .sort(function (a, b) { return (need[b.id] ? 1 : 0) - (need[a.id] ? 1 : 0) || a.syncedAt - b.syncedAt; });
+    const all = list.length > 25 ? sh.getRange(2, col.data + 1, n, 1).getValues() : null;
+    let size = 0, more = false, upto = 0;
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i];
+      if (size > STUDY_PULL) { more = true; break; }
+      let data = String((all ? all[x.row - 2][0] : sh.getRange(x.row, col.data + 1).getValue()) || '');
+      if (!data && x.dataFileId) { try { data = DriveApp.getFileById(x.dataFileId).getBlob().getDataAsString('UTF-8'); } catch (e) { console.error('Study ' + x.id, e); } }
+      size += data.length;
+      docs.push({ id: x.id, syncedAt: x.syncedAt, data: data });
+      if (!need[x.id]) upto = x.syncedAt;
+    }
+    // rev = จุดที่เครื่องนี้ตามทันแล้ว ใช้เป็น since ครั้งต่อไป
+    return { rev: more ? Math.max(since, upto) : rev, saved: saved, docs: docs, more: more, count: Object.keys(rows).length + write.filter(function (w) { return !rows[w.id]; }).length };
+  };
+  return push.length ? withLock_(work) : work();
 }
 
 function folder_() {
