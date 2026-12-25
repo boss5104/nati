@@ -307,6 +307,18 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 .tm-custom .btn{height:36px}
 .tm-opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;font-size:12.5px}
 
+/* ---------- ผลการอ่านไฟล์ ---------- */
+.rd-tag{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:0;border-radius:99px;font-size:11.5px;font-weight:600;line-height:1.6;cursor:pointer;vertical-align:1px;background:var(--ok-soft);color:var(--ok)}
+.li-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:3px 0 2px}
+.rd-tag.warn{background:var(--warn-soft);color:var(--warn)}
+.rd-tag svg.ic{width:11px;height:11px}
+.rd-tag:hover{text-decoration:underline;text-underline-offset:2px}
+.rr-list{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:12px}
+.rr{display:flex;gap:14px;justify-content:space-between;padding:9px 14px;font-size:14px;border-bottom:1px solid var(--border)}
+.rr:last-child{border-bottom:0}
+.rr span{color:var(--muted);flex:none}
+.rr b{font-weight:600;text-align:right;overflow-wrap:anywhere;max-height:140px;overflow-y:auto}
+
 /* ---------- ประกาศ / ข่าว ---------- */
 .news-list{display:flex;flex-direction:column}
 .news-item{display:flex;gap:14px;padding:14px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none!important}
@@ -1552,10 +1564,10 @@ button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;curs
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.7.0';
+const STATIC_VERSION = '3.0.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
-const REQUIRED_API = 1;
+const REQUIRED_API = 4;
 const PING_MS = 30000;
 // Apps Script รับข้อมูลได้ราว 50 MB ต่อครั้ง และไฟล์ที่ส่งเป็น base64 จะใหญ่ขึ้น ~33%
 const MAX_UPLOAD_BYTES = 35 * 1024 * 1024;
@@ -1567,7 +1579,8 @@ const LIBS = {
   marked: 'https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js',
   purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js',
   h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
-  jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+  jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  pdflib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
 };
 const PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
@@ -1769,6 +1782,7 @@ const CONNECT = (function readConnectLink() {
 function rpcError(r) {
   const e = new Error((r && r.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
   e.code = r && r.code;
+  e.data = r && r.data;
   return e;
 }
 
@@ -1834,11 +1848,24 @@ const Local = {
       }
       case 'uploadFile': {
         const m = args.meta, now = Date.now(), id = uid('f'), text = String(args.text || '');
+        const same = m.hash && !args.allowDuplicate && db.Files.find(f => f.hash === m.hash && !f.deleted);
+        if (same) throw Object.assign(new Error('มีไฟล์เนื้อหาเดียวกันนี้อยู่แล้ว: ' + (same.title || same.fileName)), { code: 'DUPLICATE', data: { id: same.id } });
         // เก็บข้อความเต็มใน IndexedDB (localStorage จุได้แค่ราว 5 ล้านตัวอักษร)
         await FileDB.put('blobs', 'txt:' + id, text).catch(() => LS.set('nati.localtext.' + id, text));
-        const row = Object.assign({}, m, { id, size: m.size || 0, driveId: '', url: '', textFileId: '', textChars: text.length, excerpt: text.slice(0, 1500), uploadedAt: now, updatedAt: now, deleted: 0 });
+        const row = Object.assign({}, m, { id, size: m.size || 0, driveId: '', url: '', textFileId: '', textChars: text.length, excerpt: text.slice(0, 1500).replace(/\f/g, '\n\n'), uploadedAt: now, updatedAt: now, deleted: 0 });
         db.Files.push(row); this.bump(); this.save();
         return { file: row, meta: this.meta() };
+      }
+      case 'updateText': {
+        const f = db.Files.find(x => x.id === args.id && !x.deleted), text = String(args.text || '');
+        if (!f) throw new Error('ไม่พบไฟล์นี้');
+        if (text.trim()) {
+          await FileDB.put('blobs', 'txt:' + f.id, text).catch(() => LS.set('nati.localtext.' + f.id, text));
+          Object.assign(f, { textChars: text.length, excerpt: text.slice(0, 1500).replace(/\f/g, '\n\n') });
+        }
+        Object.assign(f, { pages: args.pages || 0, readInfo: args.readInfo || '', hash: args.hash || f.hash || '', updatedAt: Date.now() });
+        this.bump(); this.save();
+        return { file: Object.assign({}, f), meta: this.meta() };
       }
       case 'getTexts':
         return Promise.all(db.Files.filter(f => (args.fileIds || []).includes(f.id))
@@ -2046,7 +2073,7 @@ function checkVersion(meta) {
   if (S.bootForceToken == null) S.bootForceToken = meta.forceToken || '';
   // หน้าเว็บกับ Code.gs อัปเดตแยกกันได้ แจ้งเตือนเฉพาะเมื่อ Code.gs เก่าเกินกว่าที่หน้าเว็บนี้ต้องใช้
   if (Backend.mode === 'http' && Number(meta.apiVersion || 1) < REQUIRED_API) {
-    showBanner('Code.gs ใน Apps Script เป็นเวอร์ชันเก่า — คัดลอก apps-script/Code.gs จาก GitHub ไปวางแทน แล้ว Deploy เวอร์ชันใหม่');
+    showBanner('Code.gs ใน Apps Script เป็นเวอร์ชันเก่า — คัดลอก apps-script/Code.gs จาก GitHub ไปวางแทน แล้ว Deploy เวอร์ชันใหม่ (ระหว่างนี้ยังอ่านและทบทวนของเดิมได้ แต่ฟีเจอร์ใหม่จะยังไม่ทำงาน)');
   }
   if (meta.forceToken && S.bootForceToken && meta.forceToken !== S.bootForceToken) {
     return forceRefresh('ผู้ดูแลระบบสั่งให้รีเฟรชหน้าเว็บทุกเครื่อง', 'ft:' + meta.forceToken);
@@ -2107,6 +2134,14 @@ function showBanner(text) {
   $('#legbar').before(d);
 }
 
+/** เซิร์ฟเวอร์ปฏิเสธเพราะรหัส: บอกวิธีแก้ให้ตรงสาเหตุ */
+function accessProblem(err) {
+  const code = err && err.code, msg = String(err && err.message || err || '');
+  if (code === 'NO_ACCESS_KEY') { showBanner('เซิร์ฟเวอร์ยังไม่ได้ตั้งรหัส ACCESS_KEY จึงไม่ส่งข้อมูลให้ — เปิด Google Sheet แล้วรีเฟรช → เมนู “สรุปเนติบัณฑิต” → “ตั้งรหัสเข้าใช้ (ACCESS_KEY)” แล้วกดลิงก์ที่ได้ (ข้อมูลในเครื่องนี้ยังเปิดอ่านได้)'); return true; }
+  if (code === 'BAD_ACCESS_KEY' || /ACCESS_KEY/.test(msg)) { showBanner('รหัส ACCESS_KEY ในเครื่องนี้ไม่ตรงกับเซิร์ฟเวอร์ — ใส่รหัสใหม่ในหน้าตั้งค่า หรือเปิดลิงก์จากเมนู “ตั้งรหัสเข้าใช้” ใน Google Sheet'); return true; }
+  return false;
+}
+
 async function pingNow() {
   if (document.hidden || forcing) return;
   try {
@@ -2124,29 +2159,210 @@ async function pingNow() {
 /* =====================================================================
  * ดึงข้อความจากไฟล์ + จัดหมวดหมู่อัตโนมัติ
  * ===================================================================== */
-async function extractText(file) {
-  const name = file.name.toLowerCase();
-  if (name.endsWith('.pdf') || file.type === 'application/pdf') {
+/** ตัวคั่นหน้าในข้อความของ PDF: หน้า n คือส่วนที่ n (ไฟล์เก่าที่อ่านไว้ก่อนมีระบบนี้จะไม่มีตัวคั่น) */
+const PAGE_BREAK = '\f';
+const isPdf = f => /pdf$/i.test(f.mimeType || f.type || '') || /\.pdf$/i.test(f.fileName || f.name || '');
+const packPages = list => list.reduce((o, n) => { const l = o[o.length - 1]; if (l && l[1] === n - 1) l[1] = n; else o.push([n, n]); return o; }, []).map(([a, b]) => a === b ? String(a) : a + '-' + b).join(',');
+const pagesText = str => String(str || '').replace(/-/g, '–').replace(/,/g, ', ');
+const countPages = str => parseRanges(str).reduce((n, [a, b]) => n + b - a + 1, 0);
+
+function openPdf(data) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
+  return pdfjsLib.getDocument({ data }).promise;
+}
+/** หน้านี้ใช้ข้อความที่ดึงได้ไหม: ว่าง หรืออักขระเพี้ยนเกือบทั้งหน้า = ต้องอ่านจากภาพ */
+function pageUnreadable(t) {
+  const s = t.replace(/\s/g, '');
+  if (s.length < 12) return true;
+  if (s.length < 60) return false;
+  return (s.match(/[ก-๛A-Za-z0-9.,()“”"'/:;\-–%]/g) || []).length / s.length < .6;
+}
+/**
+ * อ่านไฟล์ให้ครบทุกหน้า คืน { text, info }
+ * info = { v, k: ชนิด, n: จำนวนหน้า, bad: หน้าที่ไม่มีข้อความ, blank: หน้าว่างจริง, err: หน้าที่อ่านผิดพลาด, at }
+ */
+async function readDocument(file, onPage) {
+  const name = file.name.toLowerCase(), info = { v: 2, k: 'text', n: 0, at: Date.now() };
+  if (isPdf(file)) {
     await loadLib('pdf');
     if (!window.pdfjsLib) throw new Error('โหลดตัวอ่าน PDF ไม่สำเร็จ');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
-    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-    const out = [];
-    const pages = Math.min(pdf.numPages, 400);
-    for (let i = 1; i <= pages; i++) {
-      const tc = await (await pdf.getPage(i)).getTextContent();
-      out.push(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join(''));
-    }
-    return fixThai(out.join('\n\n'));
+    const pdf = await openPdf(await file.arrayBuffer());
+    const out = [], bad = [], err = [], blank = [];
+    try {
+      for (let i = 1; i <= pdf.numPages; i++) {
+        let t = '';
+        try {
+          const pg = await pdf.getPage(i), tc = await pg.getTextContent();
+          t = fixThai(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join('').replace(/[\u0000-\u0009\u000B-\u001F]/g, c => c === '\t' || c === '\f' || c === '\r' ? ' ' : ''));
+          pg.cleanup();
+        } catch (e) { err.push(i); console.warn('อ่านหน้า ' + i + ' ไม่ได้', e); }
+        if (pageUnreadable(t)) bad.push(i);
+        out.push(t);
+        if (onPage) onPage(i, pdf.numPages);
+        if (i % 25 === 0) await sleep(0); // ไฟล์หลายร้อยหน้า: ปล่อยให้หน้าจอตอบสนองระหว่างอ่าน
+      }
+      // แยกหน้าว่างจริงออกจากหน้าที่เป็นภาพ (ตรวจเฉพาะไฟล์ที่มีไม่กี่หน้า เพราะต้องเปิดภาพในหน้านั้น)
+      if (bad.length <= 40 && bad.length < pdf.numPages) {
+        for (const i of bad.slice()) {
+          if (err.includes(i) || out[i - 1].trim()) continue;
+          try {
+            const pg = await pdf.getPage(i), ops = await pg.getOperatorList(), O = pdfjsLib.OPS;
+            if (!ops.fnArray.some(x => [O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject, O.constructPath, O.showText, O.paintFormXObjectBegin].includes(x))) { blank.push(i); bad.splice(bad.indexOf(i), 1); }
+            pg.cleanup();
+          } catch (e) { /* ถือว่าอ่านไม่ได้ */ }
+        }
+      }
+      Object.assign(info, { k: 'pdf', n: pdf.numPages, bad: packPages(bad), blank: packPages(blank), err: packPages(err) });
+    } finally { pdf.destroy(); }
+    return { text: out.some(t => t.trim()) ? out.join(PAGE_BREAK) : '', info };
   }
   if (name.endsWith('.docx')) {
     await loadLib('mammoth');
     if (!window.mammoth) throw new Error('โหลดตัวอ่าน Word ไม่สำเร็จ');
-    return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+    info.k = 'docx';
+    return { text: (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value, info };
   }
-  if (/\.(txt|md|markdown|csv)$/.test(name) || file.type.startsWith('text/')) return await file.text();
-  return '';
+  if (/\.(txt|md|markdown|csv)$/.test(name) || String(file.type).startsWith('text/')) return { text: (await file.text()).replace(/\f/g, '\n\n'), info };
+  info.k = 'other';
+  return { text: '', info };
 }
+const extractText = async file => (await readDocument(file)).text;
+
+/** ลายนิ้วมือของไฟล์ (SHA-256) ใช้หาไฟล์ซ้ำจากเนื้อหา ไม่ใช่จากชื่อ */
+async function fileHash(file) {
+  if (!window.crypto || !crypto.subtle) return '';
+  const h = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const textSig = t => String(t || '').replace(/[\s\u200B-\u200D\uFEFF]+/g, '').slice(0, 700);
+/** ไฟล์ที่มีเนื้อหาเดียวกันในระบบ: ไฟล์เดียวกันเป๊ะ หรือไฟล์เก่า/ไฟล์ที่บันทึกใหม่ซึ่งข้อความเหมือนกัน */
+function findSameContent(hash, text) {
+  const all = live(S.files), exact = hash && all.find(f => f.hash === hash);
+  if (exact) return { f: exact, exact: true };
+  const sig = textSig(text), len = String(text || '').length;
+  if (sig.length < 300) return null;
+  const f = all.find(x => Math.abs(Number(x.textChars) - len) <= Math.max(40, len * .02) && textSig(x.excerpt) === sig.slice(0, textSig(x.excerpt).length) && textSig(x.excerpt).length >= 300);
+  return f ? { f, exact: false } : null;
+}
+
+/* ---------- ผลการอ่านไฟล์ ---------- */
+function readInfoOf(f) { try { return JSON.parse(f && f.readInfo || '{}') || {}; } catch (e) { return {}; } }
+const hasPages = f => Number(f && f.pages) > 0 && readInfoOf(f).v >= 2;
+/** s: ok อ่านครบ · part อ่านไม่ได้บางหน้า · scan สแกนทั้งไฟล์ · old ยังไม่มีเลขหน้า · none ไม่มีข้อความ */
+function readState(f) {
+  const r = readInfoOf(f), n = Number(f.pages) || 0, bad = countPages(r.bad);
+  if (!isPdf(f)) return Number(f.textChars) ? { s: 'ok', t: 'อ่านครบทั้งไฟล์', cls: 'ok' } : { s: 'none', t: 'ไม่พบข้อความ', cls: 'warn' };
+  if (!(r.v >= 2) || !n) return { s: 'old', t: 'ยังไม่มีเลขหน้า', cls: 'warn' };
+  if (bad >= n - countPages(r.blank)) return { s: 'scan', t: `สแกน ${n} หน้า · ไม่มีข้อความ`, cls: 'warn', n, bad };
+  if (bad) return { s: 'part', t: `อ่านได้ ${n - bad}/${n} หน้า`, cls: 'warn', n, bad };
+  return { s: 'ok', t: `อ่านครบ ${n} หน้า`, cls: 'ok', n, bad: 0 };
+}
+const readTag = f => { const r = readState(f); return `<button class="rd-tag ${r.cls}" data-act="file-report" data-id="${f.id}" title="ดูผลการอ่านไฟล์">${ic(r.cls === 'ok' ? 'check' : 'alert')}${r.t}</button>`; };
+function fileReport(id) {
+  const f = S.files.find(x => x.id === id); if (!f) return;
+  const r = readInfoOf(f), st = readState(f), row = (k, v) => `<div class="rr"><span>${k}</span><b>${v}</b></div>`;
+  const tips = {
+    old: 'ไฟล์นี้อ่านไว้ก่อนมีระบบเลขหน้า และถ้าเกิน 400 หน้าอาจถูกตัดท้าย กด “อ่านใหม่จากต้นฉบับ” ได้เลย ไม่ต้องอัปโหลดซ้ำ',
+    scan: 'ไฟล์นี้เป็นภาพสแกน ค้นหาและตรวจเลขมาตราอัตโนมัติไม่ได้ แต่ AI อ่านจากภาพทีละช่วงหน้าให้ตอนทำสรุป',
+    part: 'หน้าที่ไม่มีข้อความมักเป็นภาพสแกน ตอนทำสรุปด้วย AI ระบบจะส่งเฉพาะหน้าเหล่านี้ให้ AI อ่านจากภาพ',
+    none: 'ไม่พบข้อความในไฟล์นี้ ลองแปลงเป็น PDF หรือ Word (.docx) แล้วอัปโหลดใหม่', ok: ''
+  };
+  openModal(`<div class="dlg-icon">${ic(st.cls === 'ok' ? 'check' : 'file')}</div><h3>ผลการอ่านไฟล์</h3><p class="muted small" style="margin:0 0 14px">${esc(f.title || f.fileName)}</p>
+    <div class="rr-list">${row('สถานะ', esc(st.t))}
+      ${st.n ? row('จำนวนหน้า', st.n) + row('หน้าที่มีข้อความ', st.n - st.bad - countPages(r.blank)) : isPdf(f) ? '' : row('จำนวนหน้า', 'ไฟล์ชนิดนี้ไม่มีเลขหน้า')}
+      ${r.bad ? row('หน้าที่ไม่มีข้อความ', esc(pagesText(r.bad))) : ''}${r.err ? row('หน้าที่เปิดไม่ได้', esc(pagesText(r.err))) : ''}${r.blank ? row('หน้าว่าง', esc(pagesText(r.blank))) : ''}
+      ${row('ข้อความที่ได้', (Number(f.textChars) || 0).toLocaleString() + ' ตัวอักษร')}${r.at ? row('อ่านเมื่อ', fmtTime(r.at)) : ''}</div>
+    ${tips[st.s] ? `<p class="small muted">${tips[st.s]}</p>` : ''}
+    <div class="modal-actions"><button class="btn" data-act="modal-close">ปิด</button>${isPdf(f) || /\.docx$/i.test(f.fileName || '') ? `<button class="btn ${st.s === 'old' ? 'primary' : ''}" data-act="file-reread" data-id="${f.id}">${ic('refresh')} อ่านใหม่จากต้นฉบับ</button>` : ''}</div>`);
+}
+
+/** ต้นฉบับของไฟล์: สำเนาในเครื่องก่อน ถ้าไม่มีจึงดึงจาก Google Drive */
+async function originalFile(id) {
+  const f = S.files.find(x => x.id === id) || {};
+  let rec = await FileDB.get('blobs', id).catch(() => null);
+  if (!rec) {
+    const r = await Backend.call('getFile', { id });
+    const bin = atob(r.base64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    rec = { name: r.fileName, type: r.mimeType, blob: new Blob([u8], { type: r.mimeType }) };
+    cacheFileBlob(id, rec.name, rec.type, rec.blob);
+  }
+  return new File([rec.blob], rec.name || f.fileName || 'file', { type: rec.type || f.mimeType || '' });
+}
+
+/** อ่านไฟล์เดิมใหม่จากต้นฉบับเพื่อให้ได้เลขหน้า (ไม่ต้องอัปโหลดซ้ำ) */
+const Reread = {
+  busy: false,
+  todo(files) { return files.filter(f => readState(f).s === 'old'); },
+  async one(f, label) {
+    const file = await originalFile(f.id);
+    const [d, hash] = [await readDocument(file, (i, n) => setActivity(`${label}หน้า ${i}/${n}`)), await fileHash(file).catch(() => '')];
+    const res = await Backend.call('updateText', { id: f.id, text: d.text, pages: d.info.n, hash, readInfo: JSON.stringify(d.info) });
+    const cur = S.files.find(x => x.id === f.id); if (cur) Object.assign(cur, res.file);
+    return d.info;
+  },
+  async run(ids) {
+    if (this.busy) return;
+    if (Backend.mode === 'http' && Number(S.meta.apiVersion || 1) < 4) { toast('ต้องอัปเดต Code.gs ใน Apps Script เป็นเวอร์ชันใหม่ก่อน', 'err'); return; }
+    this.busy = true; let ok = 0; const fail = [];
+    try {
+      for (let i = 0; i < ids.length; i++) {
+        const f = S.files.find(x => x.id === ids[i]); if (!f) continue;
+        const label = `อ่านใหม่ ${i + 1}/${ids.length}: ${f.title || f.fileName} · `;
+        setActivity(label + 'กำลังโหลดต้นฉบับ');
+        try { await this.one(f, label); ok++; } catch (e) { fail.push(`${f.title || f.fileName}: ${e.code === 'NO_SERVER' ? 'ไม่มีต้นฉบับในเครื่องนี้' : e.message || e}`); }
+      }
+    } finally { this.busy = false; setActivity(''); invalidate(); saveCache(); }
+    toast(ok ? `อ่านใหม่แล้ว ${ok} ไฟล์${fail.length ? ` · ไม่สำเร็จ ${fail.length}` : ' มีเลขหน้าครบ'}` : 'อ่านใหม่ไม่สำเร็จ: ' + (fail[0] || ''), fail.length ? 'err' : 'ok');
+    render({ soft: true }); if (S.route.name === 'digest') paintDigest();
+    if (ids.length === 1 && ok) fileReport(ids[0]);
+  }
+};
+function rereadNotice(files) {
+  const t = Reread.todo(files);
+  return t.length ? `<div class="notice gold">${ic('file')}<div class="n-body"><b>${t.length} ไฟล์ยังไม่มีเลขหน้า</b> เพราะอ่านไว้ก่อนมีระบบนี้ — ระบบอ่านใหม่จากต้นฉบับให้ได้ ไม่ต้องอัปโหลดซ้ำ</div><button class="btn sm" data-act="files-reread" data-ids="${t.map(f => f.id).join(',')}" ${Reread.busy ? 'disabled' : ''}>${ic('refresh')} อ่านใหม่ทั้งหมด</button></div>` : '';
+}
+
+/**
+ * ตัด PDF เฉพาะช่วงหน้าที่ต้องให้ AI อ่านจากภาพ (Apps Script ตัด PDF เองไม่ได้)
+ * ถ้าตัดตรง ๆ แล้วยังใหญ่เกินไป หรือไฟล์เข้ารหัส จะวาดหน้าเป็นภาพ JPEG แล้วประกอบเป็น PDF ใหม่
+ */
+const PdfSlice = {
+  id: '', file: null, doc: null, MAX: 13 * 1024 * 1024,
+  async base64(id, pages) {
+    if (this.id !== id) { this.free(); this.file = await originalFile(id); this.id = id; }
+    let bytes = null;
+    try {
+      await loadLib('pdflib');
+      if (!this.doc) this.doc = await PDFLib.PDFDocument.load(await this.file.arrayBuffer());
+      const out = await PDFLib.PDFDocument.create();
+      (await out.copyPages(this.doc, pages.map(p => p - 1))).forEach(p => out.addPage(p));
+      bytes = await out.save();
+    } catch (e) { console.warn('ตัด PDF ไม่ได้ จะวาดเป็นภาพแทน', e); }
+    if (!bytes || bytes.length > this.MAX) bytes = await this.raster(pages);
+    if (bytes.length > this.MAX * 1.5) throw new Error('ช่วงหน้านี้ใหญ่เกินไป');
+    return fileToBase64(new Blob([bytes]));
+  },
+  async raster(pages) {
+    await loadLib('pdf'); await loadLib('jspdf');
+    const pdf = await openPdf(await this.file.arrayBuffer()), q = pages.length > 20 ? .6 : .72, W = pages.length > 20 ? 1240 : 1500;
+    let out = null;
+    try {
+      for (const n of pages) {
+        const pg = await pdf.getPage(n), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: W / v0.width });
+        const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: g, viewport: v }).promise;
+        const o = v0.width > v0.height ? 'l' : 'p', size = [v0.width, v0.height];
+        if (!out) out = new jspdf.jsPDF({ unit: 'pt', format: size, orientation: o }); else out.addPage(size, o);
+        out.addImage(c.toDataURL('image/jpeg', q), 'JPEG', 0, 0, size[0], size[1]);
+        c.width = c.height = 0; pg.cleanup();
+      }
+    } finally { pdf.destroy(); }
+    return new Uint8Array(out.output('arraybuffer'));
+  },
+  free() { this.id = ''; this.file = this.doc = null; }
+};
 
 function parseRanges(str) {
   return String(str || '').split(',').map(x => x.trim()).filter(Boolean).map(r => {
@@ -2222,7 +2438,7 @@ function extractiveSummary(texts, subject, style, extra) {
   const cue = ['หลัก', 'ข้อสังเกต', 'สรุป', 'สำคัญ', 'ออกสอบ', 'เว้นแต่', 'ถือว่า', 'ย่อม', 'ต้อง', 'ไม่ได้', 'วินิจฉัย'];
   let md = `# ${subject ? subject.name : 'สรุปคำบรรยาย'}\n\n> สรุปอัตโนมัติแบบดึงประเด็น (ไม่ใช้ API) — เลือก “สรุปด้วย AI” หากต้องการสรุปที่เรียบเรียงแล้ว\n\n`;
   texts.forEach(t => {
-    const text = thaiDigits(t.text || '');
+    const text = thaiDigits(t.text || '').replace(/\f/g, '\n\n');
     md += `## ${t.lectureNo ? 'ครั้งที่ ' + t.lectureNo + ' — ' : ''}${t.title || ''}\n\n`;
     if (!text.trim()) { md += '_ไม่มีข้อความ (อาจเป็นไฟล์สแกน)_\n\n'; return; }
     const secs = {};
@@ -2376,7 +2592,7 @@ function clipTh(s, n) {
 }
 /** ข้อความดิบ → ย่อหน้า: ตัดหัว/ท้ายกระดาษที่ซ้ำทุกหน้า เลขหน้า และต่อบรรทัดที่ถูกตัดกลางประโยค */
 function toParagraphs(raw) {
-  const text = thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n');
+  const text = thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n').replace(/\f/g, '\n\n');
   const lines = text.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim());
   const key = l => l.replace(/\d+/g, '#').replace(/\s+/g, '');
   const freq = new Map();
@@ -3931,7 +4147,8 @@ function fileRow(f, opts) {
   return `<div class="list-item file-open ${done ? 'is-read' : ''}">
     <span class="li-icon" style="--c:${l.color || 'var(--muted)'}" ${open}>${ic(done ? 'check' : 'file')}</span>
     <div class="grow" ${open}><div class="li-title"><span class="ellipsis">${f.lectureNo ? `<span style="color:var(--gold)">ครั้งที่ ${f.lectureNo}</span> · ` : ''}${esc(f.title || f.fileName)}</span></div>
-    <div class="li-meta ellipsis">${done ? `<span class="read-tag">${ic('check')}อ่านแล้ว</span> ` : rd.max ? '' : '<span class="unread-tag">ยังไม่ได้อ่าน</span> '}${esc(s ? s.name : 'ไม่ระบุวิชา')} · ${fmtSize(f.size)} · ${done ? 'อ่านจบ ' + fmtTime(rd.done) : fmtTime(f.uploadedAt)}</div>
+    <div class="li-meta li-tags">${done ? `<span class="read-tag">${ic('check')}อ่านแล้ว</span>` : rd.max ? '' : '<span class="unread-tag">ยังไม่ได้อ่าน</span>'}${readTag(f)}</div>
+    <div class="li-meta ellipsis">${esc(s ? s.name : 'ไม่ระบุวิชา')} · ${fmtSize(f.size)} · ${done ? 'อ่านจบ ' + fmtTime(rd.done) : fmtTime(f.uploadedAt)}</div>
     ${!done && pct ? `<div class="li-prog"><i><b style="width:${pct}%"></b></i>อ่านถึงหน้า ${rd.max}/${rd.n}</div>` : ''}</div>
     ${opts && opts.actions ? `<div class="li-actions no-print">
       ${readBtn}
@@ -4001,6 +4218,7 @@ VIEWS.leg = (legId, subjectId) => {
     </div>
     <h3 style="margin-top:22px">เช็คลิสต์คำบรรยาย <span class="muted small" style="font-weight:400">· สีเขียวอ่อน = อัปโหลดแล้ว · เขียวเข้ม ✓ = อ่านแล้ว</span></h3><div class="chips">${chips.join('') || '<span class="muted">ยังไม่ได้กำหนดจำนวนครั้งบรรยาย (ตั้งค่าได้ที่หน้าตั้งค่า)</span>'}</div>
   </div>
+  <div class="mt">${rereadNotice(p.files)}</div>
   <div class="grid c2 mt">
     <div class="card"><div class="card-head"><span class="card-ic">${ic('file')}</span><h3>ไฟล์คำบรรยาย</h3><span class="hint">อ่านแล้ว ${readN}/${p.files.length} ไฟล์</span></div>${p.files.length ? p.files.map(f => fileRow(f, { actions: true })).join('') : emptyBox('file', 'ยังไม่มีไฟล์ในสมัยนี้', `<button class="btn sm" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลด</button>`)}</div>
     <div class="card"><div class="card-head"><span class="card-ic">${ic('library')}</span><h3>สรุปของวิชานี้</h3><span class="hint">${sums.length} เรื่อง</span></div>${sums.length ? sums.map(summaryRow).join('') : emptyBox('doc', 'ยังไม่มีสรุป', p.files.length ? `<button class="btn sm primary" data-act="summarize-for" data-a="${s.id}">${ic('pen')} ทำสรุป</button>` : '')}</div>
@@ -4235,12 +4453,20 @@ function subjectOptions(selected) {
   return `<option value="">— เลือกวิชา —</option>` + LEGS.map(l => `<optgroup label="${l.name}">${subjects(l.id).map(s => `<option value="${s.id}" ${s.id === selected ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
 }
 
+/** ผลการอ่านของไฟล์ในรายการอัปโหลด: กี่หน้า หน้าไหนอ่านไม่ได้ ครบหรือไม่ */
+function upReadText(it) {
+  if (it.status === 'reading' || !it.info) return it.readErr ? ` · <span style="color:var(--err)">อ่านเนื้อหาไม่สำเร็จ: ${esc(it.readErr)}</span>` : '';
+  const f = { fileName: it.name, mimeType: it.file && it.file.type, pages: it.info.n, readInfo: JSON.stringify(it.info), textChars: it.textChars }, r = readState(f);
+  return ` · <span style="color:var(--${r.cls})">${r.t}</span>${r.s === 'part' ? ` (ไม่มีข้อความหน้า ${esc(pagesText(it.info.bad))})` : r.s === 'scan' ? ' (AI อ่านจากภาพได้ตอนทำสรุป)' : ''}`;
+}
+
 function renderUploadList() {
   const el = $('#uploadList');
   if (!el) return;
   if (!UP.items.length) { el.innerHTML = ''; return; }
   const statusBadge = it => ({
-    reading: '<span class="badge info">กำลังอ่านไฟล์…</span>',
+    reading: `<span class="badge info" id="up-${it.key}">${esc(it.prog || 'กำลังอ่านไฟล์…')}</span>`,
+    dup: `<span class="badge warn">${ic('copy')}ซ้ำ ไม่อัปโหลด</span><button class="btn sm" style="margin-top:6px" data-act="up-anyway" data-key="${it.key}">อัปโหลดอยู่ดี</button>`,
     ready: '<span class="badge">พร้อมอัปโหลด</span>',
     uploading: '<span class="badge info">กำลังอัปโหลด…</span>',
     done: `<span class="badge ok">${ic('check')}อัปโหลดแล้ว</span>`,
@@ -4253,7 +4479,8 @@ function renderUploadList() {
     const conf = it.cls ? (it.preset ? '<span class="badge info">กำหนดเอง</span>' : it.cls.confidence >= 60 ? `<span class="badge ok">อัตโนมัติ ${it.cls.confidence}%</span>` : it.cls.subjectId ? `<span class="badge warn">ไม่แน่ใจ ${it.cls.confidence}% — โปรดตรวจ</span>` : '<span class="badge err">จัดหมวดหมู่ไม่ได้ — โปรดเลือก</span>') : '';
     const locked = it.status === 'uploading' || it.status === 'done';
     return `<tr>
-      <td style="max-width:300px"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="li-icon" style="--c:var(--gold)">${ic('file')}</span><div style="min-width:0"><div class="ellipsis" style="font-weight:600">${esc(it.name)}</div><div class="muted small">${fmtSize(it.size)}${it.textChars ? ' · อ่านได้ ' + it.textChars.toLocaleString() + ' ตัวอักษร' : it.status !== 'reading' ? ' · ไม่พบข้อความ (ไฟล์สแกน?)' : ''}${it.dup ? ' · <span class="badge warn">มีไฟล์ชื่อนี้แล้ว</span>' : ''}</div>
+      <td style="max-width:300px"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="li-icon" style="--c:var(--gold)">${ic('file')}</span><div style="min-width:0"><div class="ellipsis" style="font-weight:600">${esc(it.name)}</div><div class="muted small">${fmtSize(it.size)}${upReadText(it)}${it.dup && !it.same ? ' · <span class="badge warn">มีไฟล์ชื่อนี้แล้ว</span>' : ''}</div>
+        ${it.same ? `<div class="small" style="color:var(--warn)">${it.same.exact ? 'เนื้อหาเดียวกับ' : 'ข้อความเหมือนกับ'} “${esc(it.same.name)}”</div>` : ''}
         ${it.termNote ? `<div class="small" style="color:var(--warn)">${esc(it.termNote)}</div>` : ''}</div></div></td>
       <td style="min-width:230px"><select data-up="subjectId" data-key="${it.key}" ${locked ? 'disabled' : ''} style="width:100%">${subjectOptions(it.subjectId)}</select><select class="kind-sel" data-up="kind" data-key="${it.key}" aria-label="ประเภทเอกสาร" ${locked ? 'disabled' : ''}>${Object.keys(KINDS).map(k => `<option value="${k}" ${(it.kind || 'lecture') === k ? 'selected' : ''}>${KINDS[k].t}</option>`).join('')}</select><div style="margin-top:6px">${conf}</div></td>
       <td><input type="number" min="0" max="60" style="width:76px" data-up="lectureNo" data-key="${it.key}" value="${it.lectureNo || ''}" placeholder="-" ${locked ? 'disabled' : ''}></td>
@@ -4273,14 +4500,20 @@ async function addFiles(fileList) {
     UP.items.push(it);
     renderUploadList();
     if (file.size > MAX_UPLOAD_BYTES) { it.status = 'error'; it.error = 'ไฟล์ใหญ่เกิน ' + fmtSize(MAX_UPLOAD_BYTES); renderUploadList(); continue; }
-    try { it.text = await extractText(file); } catch (e) { it.text = ''; console.warn(e); }
+    try {
+      const d = await readDocument(file, (i, n) => { it.prog = `อ่านหน้า ${i}/${n}`; const el = document.getElementById('up-' + it.key); if (el) el.textContent = it.prog; });
+      it.text = d.text; it.info = d.info;
+    } catch (e) { it.text = ''; it.readErr = e.message || String(e); console.warn(e); }
+    it.hash = await fileHash(file).catch(() => '');
     it.textChars = (it.text || '').length;
     it.cls = classify(file.name, it.text || '');
     if (!it.preset) it.subjectId = it.cls.subjectId;
     if (!it.lectureNo) it.lectureNo = it.cls.lectureNo;
     it.kind = detectKind(file.name, it.text, it.lectureNo);
     if (it.cls.term && it.cls.term !== Number(S.sel.term)) it.termNote = `เอกสารระบุสมัยที่ ${it.cls.term} แต่จะอัปโหลดเข้าสมัยที่ ${S.sel.term} ตามที่เลือกไว้`;
-    it.status = 'ready';
+    const same = findSameContent(it.hash, it.text), twin = !same && it.hash && UP.items.find(x => x !== it && x.hash === it.hash && x.status !== 'error');
+    if (same) it.same = { name: same.f.title || same.f.fileName, exact: same.exact }; else if (twin) it.same = { name: twin.name, exact: true };
+    it.status = it.same ? 'dup' : 'ready';
     renderUploadList();
   }
   if (S.route.name === 'digest' && UP.preset) { UP.preset = null; paintDigest(); } // วิชาที่กดไว้ใช้กับไฟล์ชุดนี้เท่านั้น
@@ -4308,7 +4541,9 @@ async function startUpload() {
     try {
       const s = subj(it.subjectId);
       const res = await Backend.call('uploadFile', {
-        meta: { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, lectureNo: Number(it.lectureNo) || 0, title: (KINDS[it.kind] && KINDS[it.kind].tag ? `[${KINDS[it.kind].tag}] ` : '') + it.name.replace(/\.[^.]+$/, ''), fileName: it.name, mimeType: it.file.type || (it.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'), size: it.size },
+        meta: { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, lectureNo: Number(it.lectureNo) || 0, title: (KINDS[it.kind] && KINDS[it.kind].tag ? `[${KINDS[it.kind].tag}] ` : '') + it.name.replace(/\.[^.]+$/, ''), fileName: it.name, mimeType: it.file.type || (it.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'), size: it.size,
+          pages: (it.info && it.info.n) || 0, hash: it.hash || '', readInfo: it.info ? JSON.stringify(it.info) : '' },
+        allowDuplicate: !!it.allowDup,
         base64: Backend.mode === 'local' ? '' : await fileToBase64(it.file),
         text: it.text || ''
       });
@@ -4316,7 +4551,10 @@ async function startUpload() {
       cacheFileBlob(res.file.id, it.name, it.file.type || res.file.mimeType || '', it.file);
       it.status = 'done'; ok++;
     } catch (e) {
-      it.status = 'error'; it.error = e.message || String(e);
+      // ครั้งก่อนเน็ตหลุดหลังเซิร์ฟเวอร์รับไฟล์ไปแล้ว → ถือว่าอัปโหลดสำเร็จ ไม่สร้างไฟล์ซ้ำ
+      if (e.code === 'DUPLICATE' && it.tried) { it.status = 'done'; ok++; }
+      else if (e.code === 'DUPLICATE') { it.status = 'dup'; it.same = { name: e.message.replace(/^.*?: /, ''), exact: true }; }
+      else { it.status = 'error'; it.error = e.message || String(e); it.tried = true; }
     }
     renderUploadList();
   }
@@ -4718,6 +4956,7 @@ const DG = Object.assign({ leg: '', auto: true, engine: '', allTerms: false }, L
 const saveDG = () => LS.set('nati.dg', { leg: DG.leg, auto: DG.auto, engine: DG.engine, allTerms: DG.allTerms });
 const isSmart = s => !!s && (s.style === 'smart' || /^สรุปเนื้อหา /.test(s.title || ''));
 const aiReady = () => Backend.mode === 'http' && !!(S.meta && S.meta.hasApiKey);
+const apiV = () => Number(S.meta && S.meta.apiVersion || 1);
 const aiV3 = () => aiReady() && Number(S.meta.apiVersion || 1) >= 3;
 const dgEngine = () => aiReady() && DG.engine !== 'local' ? 'ai' : 'local';
 const digestFiles = s => filesOf(s.id, DG.allTerms);
@@ -4758,6 +4997,7 @@ VIEWS.digest = () => {
     </div>
     <div class="small muted">${eng === 'ai' ? 'AI อ่านทีละไฟล์จนครบแล้วเรียบเรียงใหม่ อ่าน PDF ที่เป็นภาพสแกนได้ มีค่าใช้จ่ายตามการใช้ API' + (aiV3() ? '' : ' · <b>วาง Code.gs เวอร์ชัน 1.5.0 ใน Apps Script</b> เพื่อให้ AI อ่านทีละไฟล์และตรวจคำตอบได้ ตอนนี้อ่านรวมครั้งเดียว ถ้าไฟล์เยอะอาจไม่สำเร็จ') : 'คัดประโยคสำคัญจากไฟล์ตรง ๆ ในเครื่องนี้ ฟรีและไม่แต่งเนื้อหาเพิ่ม แต่อ่านไฟล์ที่เป็นภาพสแกนไม่ได้'}</div>
   </div>
+  <div id="dgRe"></div>
   <div id="dgRun"></div>
   <div id="dgList"></div>`;
 };
@@ -4765,6 +5005,7 @@ function paintDigest() {
   const list = $('#dgList'), run = $('#dgRun'); if (!list) return;
   const todo = digestTodo(), ps = UP.preset && subj(UP.preset);
   $('#dgPre').innerHTML = ps ? `<div class="notice gold">${ic('target')}<div class="n-body">ไฟล์ชุดถัดไปจะเข้าวิชา <b>${esc(ps.name)}</b></div><button class="btn sm" data-act="clear-preset">ให้ระบบเลือกวิชาเอง</button></div>` : '';
+  $('#dgRe').innerHTML = rereadNotice(live(S.files).filter(f => DG.allTerms || inSel(f)));
   run.innerHTML = DG.busy ? `<div class="card dg-prog"><div class="row" style="flex-wrap:nowrap"><span class="dg-spin">${ic('refresh')}</span><div class="grow" style="flex:1;min-width:0"><b>${esc((subj(DG.cur) || {}).name || '')}</b><div class="small muted ellipsis" id="dgMsg">${esc(DG.msg)}</div></div>
       <button class="btn sm" data-act="dg-stop" ${DG.stop ? 'disabled' : ''}>${DG.stop ? 'จะหยุดหลังวิชานี้' : 'หยุดหลังวิชานี้'}</button></div><div id="dgBar">${bar(DG.pct)}</div></div>`
     : DG.log.length ? `<div class="card dg-log">${DG.log.map(x => `<div class="${x.err ? 'bad' : ''}">${ic(x.err ? 'alert' : 'check')}<span>${esc(x.t)}</span>${x.id ? `<a class="btn sm" href="${href('summary', x.id)}" data-act="go" data-r="summary" data-a="${x.id}">อ่าน</a>` : ''}</div>`).join('')}</div>` : '';
@@ -4814,7 +5055,22 @@ function orderSections(md) {
 async function digestAI(s, files, base, prog) {
   if (!aiV3()) { prog('AI กำลังอ่านและสรุปทุกไฟล์ (1–3 นาที)', .4); return Backend.call('summarize', Object.assign({}, base, { extra: smartExtra(s) })); }
   const fail = [], cut = []; let firstErr = null;
-  for (let i = 0; i < files.length; i++) {
+  const plans = apiV() >= 4 ? await Backend.call('filePlan', { fileIds: files.map(f => f.id) }) : null;
+  if (plans) for (let i = 0; i < files.length; i++) {
+    const p = plans.find(x => x.id === files[i].id) || { parts: [] }, n = p.parts.length;
+    try {
+      if (!n) throw new Error(p.error || 'อ่านไฟล์นี้ไม่ได้');
+      for (let k = 0; k < n; k++) {
+        const part = p.parts[k], where = part.mode === 'pdf' ? (part.pages.length ? ` ภาพสแกนหน้า ${pagesText(packPages(part.pages))}` : ' (ภาพสแกน)') : part.from ? ` หน้า ${part.from}–${part.to}` : '';
+        prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${files[i].title || files[i].fileName}${where}`, (i + k / n) / (files.length + 3));
+        if (part.done) continue;
+        const base64 = part.mode === 'pdf' && part.pages.length ? await PdfSlice.base64(files[i].id, part.pages) : '';
+        const r = await Backend.call('extractFile', { id: files[i].id, key: part.key, base64, subjectName: s.name });
+        if (r.truncated) cut.push(files[i]);
+      }
+    } catch (e) { if (e.code === 'NO_KEY' || /NO_KEY|API_KEY/.test(e.message)) throw e; firstErr = firstErr || e; fail.push(files[i]); }
+    PdfSlice.free();
+  } else for (let i = 0; i < files.length; i++) {
     const say = (k, n) => prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${files[i].title || files[i].fileName}`, (i + k / n) / (files.length + 3));
     try { for (let k = 0, n = 1; k < n; k++) { say(k, n); const r = await Backend.call('extractFile', { id: files[i].id, part: k, subjectName: s.name }); n = Number(r.parts) || 1; if (r.truncated) cut.push(files[i]); } }
     catch (e) { if (e.code === 'NO_KEY' || /NO_KEY|API_KEY/.test(e.message)) throw e; firstErr = firstErr || e; fail.push(files[i]); }
@@ -6119,11 +6375,7 @@ const Viewer = {
     if (!rec && Backend.mode === 'http') {
       try {
         setActivity('กำลังโหลดไฟล์จาก Google Drive…'); this.status('กำลังโหลดไฟล์จาก Google Drive…');
-        const r = await Backend.call('getFile', { id });
-        const bin = atob(r.base64), u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        rec = { name: r.fileName, type: r.mimeType, blob: new Blob([u8], { type: r.mimeType }) };
-        cacheFileBlob(id, rec.name, rec.type, rec.blob);
+        const o = await originalFile(id); rec = { name: o.name, type: o.type, blob: o };
       } catch (e) {
         const m = e.message || String(e);
         this.note = e.code === 'TOO_BIG' ? m : /ไม่รู้จักคำสั่ง/.test(m) ? 'Code.gs ใน Apps Script ยังเป็นเวอร์ชันเก่า จึงเปิดไฟล์ต้นฉบับไม่ได้ — อัปเดต Code.gs แล้ว Deploy ใหม่ (ตอนนี้แสดงเป็นข้อความแทน)' : 'โหลดไฟล์ต้นฉบับไม่สำเร็จ (' + m + ') — แสดงเป็นข้อความแทน';
@@ -6151,6 +6403,7 @@ const Viewer = {
     // สำรอง: ใช้ข้อความที่ระบบอ่านไว้ตอนอัปโหลด
     let text = '';
     try { const r = await Backend.call('getTexts', { fileIds: [id] }); text = (r[0] && r[0].text) || ''; } catch (e) { text = f.excerpt || ''; }
+    if (hasPages(f)) text = text.split(PAGE_BREAK).map((t, i) => `— หน้า ${i + 1} —\n\n${t.trim() || '(ไม่มีข้อความในหน้านี้)'}`).join('\n\n\n');
     this.html = esc(text || 'ไม่มีข้อความของไฟล์นี้'); this.kind = 'text';
   },
   status(t) { const s = $('#vwStage'); if (s && !this.pages.length) s.innerHTML = `<div class="vw-msg card"><div class="skeleton"><i style="width:60%"></i><i></i><i style="width:85%"></i></div><p class="muted small" style="text-align:center">${esc(t)}</p></div>`; },
@@ -7814,6 +8067,10 @@ document.addEventListener('click', async e => {
     case 'summarize-for': { const s = subj(a); if (!s) break; SM.leg = s.leg; SM.subjectId = a; SM.selected = new Set(filesOf(a).map(f => f.id)); go('summarize'); break; }
     case 'up-remove': UP.items = UP.items.filter(it => it.key !== el.dataset.key); renderUploadList(); break;
     case 'up-clear': UP.items = []; renderUploadList(); break;
+    case 'up-anyway': { const it = UP.items.find(x => x.key === el.dataset.key); if (it) { it.allowDup = true; it.status = 'ready'; renderUploadList(); } break; }
+    case 'file-report': fileReport(id); break;
+    case 'file-reread': closeModal(); Reread.run([id]); break;
+    case 'files-reread': Reread.run(el.dataset.ids.split(',')); break;
     case 'up-start': startUpload(); break;
     case 'edit-file': editFile(id); break;
     case 'ef-save': {
@@ -8134,7 +8391,7 @@ document.addEventListener('keydown', e => {
   } catch (e) {
     const msg = e.message || String(e);
     setSync(navigator.onLine === false ? 'offline' : 'error', (hadCache ? 'แสดงข้อมูลจากแคช · ' : '') + msg);
-    if (/ACCESS_KEY/.test(msg)) { go('settings'); toast('กรุณาใส่ ACCESS_KEY ให้ถูกต้อง แล้วกดบันทึกและเชื่อมต่อ', 'err'); }
+    if (accessProblem(e)) { if (e.code !== 'NO_ACCESS_KEY') { go('settings'); toast('กรุณาใส่ ACCESS_KEY ให้ถูกต้อง แล้วกดบันทึกและเชื่อมต่อ', 'err'); } }
     else Sync.schedule(5000);
   }
   if (CONNECT && !CONNECT.ok) toast('ลิงก์เชื่อมต่อไม่ถูกต้อง', 'err');

@@ -1,0 +1,18 @@
+# repo นี้เป็น public — ห้าม commit คีย์ รหัส หรือไฟล์คำบรรยาย
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+client_secret*.json
+.clasp.json
+.clasprc.json
+*.pdf
+*.doc
+*.docx
+*.xlsx
+*.zip
+nati-study-*.json
+nati-backup-*.json
+node_modules/
+.DS_Store
