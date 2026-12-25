@@ -307,6 +307,32 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 .tm-custom .btn{height:36px}
 .tm-opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;font-size:12.5px}
 
+/* ---------- อ้างอิง + ผลตรวจกับต้นฉบับ + แก้ไขสรุป ---------- */
+.md .cite,.cite{display:inline-block;padding:0 7px;border-radius:99px;font-size:.76em;font-weight:600;line-height:1.7;white-space:nowrap;text-decoration:none;color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,transparent);vertical-align:.08em}
+.md .cite:hover,.cite:hover{background:color-mix(in srgb,var(--primary) 18%,transparent);text-decoration:none}
+.ver-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:0 0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--muted)}
+.ver-bar > span{flex:1;min-width:180px}
+.ver-bar.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft)}
+.ver-bar .t-bad{color:var(--err)}
+.md .ref.v-bad{color:var(--err);text-decoration:underline wavy var(--err);text-underline-offset:4px}
+.md .ref.v-bad::after,.md .ref.v-scan:not(.mute)::after,.md .ref.v-page::after{content:'ต้องตรวจสอบ';display:inline-block;margin-left:4px;padding:0 6px;border-radius:99px;font-size:.68em;font-weight:600;line-height:1.7;vertical-align:.12em;background:var(--err-soft);color:var(--err);white-space:nowrap}
+.md .ref.v-scan:not(.mute)::after{content:'ตรวจอัตโนมัติไม่ได้';background:var(--warn-soft);color:var(--warn)}
+.md .ref.v-page::after{content:'หน้าไม่ตรง';background:var(--warn-soft);color:var(--warn)}
+.ver-hits h4{margin:16px 0 2px}
+.link-btn{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.link-btn:hover{text-decoration:underline;text-underline-offset:3px}
+.ver-row{display:flex;align-items:center;gap:10px}
+.sec-ed{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 8px;margin-left:4px;opacity:.45;vertical-align:middle;border-radius:8px}
+.sec-ed svg.ic{width:14px;height:14px}
+.sec-ed:hover,.sec-ed:focus-visible{opacity:1;background:var(--hover,rgba(127,127,127,.12))}
+#modalBox.wide{width:min(860px,96vw);max-width:none}
+.ed-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ed-bar .spacer{flex:1}
+.ed-text{width:100%;height:min(52vh,520px);font-size:15px;line-height:1.75;resize:vertical}
+.ed-view{max-height:min(58vh,580px);overflow:auto;text-align:left;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px}
+.vw-pgno{color:var(--muted);font-size:.85em}
+.vw-page.hit{outline:3px solid var(--gold);outline-offset:2px}
+
 /* ---------- ผลการอ่านไฟล์ ---------- */
 .rd-tag{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:0;border-radius:99px;font-size:11.5px;font-weight:600;line-height:1.6;cursor:pointer;vertical-align:1px;background:var(--ok-soft);color:var(--ok)}
 .li-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:3px 0 2px}
@@ -1783,6 +1809,7 @@ function rpcError(r) {
   const e = new Error((r && r.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
   e.code = r && r.code;
   e.data = r && r.data;
+  e.rpc = true; // เซิร์ฟเวอร์ตอบมาเอง (ไม่ใช่เน็ตหลุด)
   return e;
 }
 
@@ -1818,6 +1845,13 @@ const Local = {
   },
   save() { if (!LS.set('nati.localdb', this.db)) toast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม', 'err'); },
   bump() { this.db.Config.dataRev = String(Date.now()); },
+  /** ประวัติฉบับในโหมดทดลอง เก็บ 8 ฉบับล่าสุดต่อสรุป (พื้นที่เบราว์เซอร์จำกัด) แต่คงฉบับล่าสุดที่ระบบเขียนไว้เสมอ */
+  version(s, kind, note, content) {
+    const V = this.db.Versions = this.db.Versions || [];
+    V.push({ id: `${s.id}.${s.rev || 0}.${kind}`, summaryId: s.id, rev: Number(s.rev) || 0, kind, note: note || '', content, model: s.model || '', createdAt: Date.now() });
+    const mine = V.filter(v => v.summaryId === s.id), ai = mine.filter(v => v.kind === 'ai').pop();
+    mine.slice(0, -8).forEach(v => { if (v !== ai) V.splice(V.indexOf(v), 1); });
+  },
   meta() { return { appVersion: CLIENT_VERSION, forceToken: this.db.Config.forceToken, dataRev: this.db.Config.dataRev, serverTime: Date.now(), hasApiKey: false, model: '', sheetUrl: '', scriptUrl: '' }; },
   snap() {
     return {
@@ -1873,14 +1907,34 @@ const Local = {
       case 'summarize': { const e = new Error('โหมดออฟไลน์ไม่มี API key'); e.code = 'NO_KEY'; throw e; }
       case 'saveSummary': {
         const now = Date.now();
-        const row = { id: uid('s'), year: args.year, term: args.term, leg: args.leg, subjectId: args.subjectId, fileIds: (args.fileIds || []).join(','), style: args.style, title: args.title, content: args.content, contentFileId: '', model: args.model || '', createdAt: now, updatedAt: now, deleted: 0 };
-        db.Summaries.push(row); this.bump(); this.save();
+        const had = args.newId && db.Summaries.find(x => x.id === args.newId);
+        if (had) return { summary: Object.assign({}, had, { hasContent: true }), meta: this.meta() };
+        const row = { id: args.newId || uid('s'), year: args.year, term: args.term, leg: args.leg, subjectId: args.subjectId, fileIds: (args.fileIds || []).join(','), style: args.style, title: args.title, content: args.content, contentFileId: '', model: args.model || '', createdAt: now, updatedAt: now, deleted: 0, rev: 1, edited: 0, verify: args.verify || '' };
+        db.Summaries.push(row); this.version(row, 'ai', '', row.content); this.bump(); this.save();
         return { summary: Object.assign({}, row, { hasContent: true }), meta: this.meta() };
       }
       case 'getSummary': {
         const s = db.Summaries.find(x => x.id === args.id);
         if (!s) throw new Error('ไม่พบสรุปนี้');
         return Object.assign({}, s, { hasContent: true });
+      }
+      case 'updateSummary': {
+        const s = db.Summaries.find(x => x.id === args.id && !Number(x.deleted)), now = Date.now();
+        if (!s) throw new Error('ไม่พบสรุปนี้');
+        if ((Number(s.rev) || 0) !== (Number(args.rev) || 0)) throw Object.assign(new Error('สรุปนี้ถูกแก้จากแท็บอื่นแล้ว'), { code: 'CONFLICT' });
+        if (!s.rev) this.version(s, 'old', '', s.content);
+        s.rev = (Number(s.rev) || 0) + 1;
+        if (args.ai) this.version(s, 'ai', '', args.ai);
+        Object.assign(s, { content: args.content, edited: args.kind === 'ai' ? 0 : 1, verify: args.verify || '', updatedAt: now }, args.title ? { title: args.title } : {}, args.model ? { model: args.model } : {}, args.fileIds ? { fileIds: args.fileIds.join(','), createdAt: now } : {});
+        this.version(s, args.kind || 'edit', args.note, s.content); this.bump(); this.save();
+        return { summary: Object.assign({}, s, { hasContent: true }), meta: this.meta() };
+      }
+      case 'setVerify': { const s = db.Summaries.find(x => x.id === args.id); if (s) { s.verify = args.verify || ''; this.save(); } return { ok: !!s }; }
+      case 'listVersions': return (db.Versions || []).filter(v => v.summaryId === args.id).map(v => Object.assign({}, v, { content: '' })).reverse();
+      case 'getVersion': {
+        const l = (db.Versions || []).filter(v => args.lastAi ? v.summaryId === args.summaryId && (v.kind === 'ai' || v.kind === 'old') : v.id === args.id), v = l[l.length - 1];
+        if (!v) { if (args.lastAi) return null; throw new Error('ไม่พบฉบับนี้'); }
+        return Object.assign({}, v);
       }
       case 'getScriptUrl': return location.href;
       case 'news': case 'getFile': { const e = new Error('โหมดทดลองไม่มีเซิร์ฟเวอร์'); e.code = 'NO_SERVER'; throw e; }
@@ -1901,7 +1955,7 @@ const S = {
   sync: { status: 'syncing', detail: '' },
   activity: '',
   bootForceToken: null,
-  summaryContent: {},
+  summaryContent: {}, sumRev: LS.get('nati.sumrev', {}) || {}, back: null,
   find: ''
 };
 
@@ -2438,25 +2492,25 @@ function extractiveSummary(texts, subject, style, extra) {
   const cue = ['หลัก', 'ข้อสังเกต', 'สรุป', 'สำคัญ', 'ออกสอบ', 'เว้นแต่', 'ถือว่า', 'ย่อม', 'ต้อง', 'ไม่ได้', 'วินิจฉัย'];
   let md = `# ${subject ? subject.name : 'สรุปคำบรรยาย'}\n\n> สรุปอัตโนมัติแบบดึงประเด็น (ไม่ใช้ API) — เลือก “สรุปด้วย AI” หากต้องการสรุปที่เรียบเรียงแล้ว\n\n`;
   texts.forEach(t => {
-    const text = thaiDigits(t.text || '').replace(/\f/g, '\n\n');
+    const raw = thaiDigits(t.text || ''), text = raw.replace(/\f/g, '\n\n'), file = S.files.find(f => f.id === t.id);
     md += `## ${t.lectureNo ? 'ครั้งที่ ' + t.lectureNo + ' — ' : ''}${t.title || ''}\n\n`;
     if (!text.trim()) { md += '_ไม่มีข้อความ (อาจเป็นไฟล์สแกน)_\n\n'; return; }
     const secs = {};
     (text.match(/มาตรา\s*\d{1,4}(?:\/\d{1,3})?/g) || []).forEach(m => { const k = m.replace(/\s+/g, ' '); secs[k] = (secs[k] || 0) + 1; });
     const dika = [...new Set((text.match(/(?:คำพิพากษาศาลฎีกา|ฎีกา|ฎ\.)\s*(?:ที่)?\s*\d{1,5}\s*\/\s*25\d{2}/g) || []).map(s => s.replace(/\s+/g, ' ')))];
-    const lines = text.split(/\n+|\s{3,}/).map(s => s.trim()).filter(s => s.length >= 40 && s.length <= 500);
-    const scored = lines.map((l, i) => {
+    const lines = raw.split(PAGE_BREAK).flatMap((pg, p) => pg.split(/\n+|\s{3,}/).map(s => ({ l: s.trim(), p: file && hasPages(file) ? p + 1 : 0 }))).filter(x => x.l.length >= 40 && x.l.length <= 500);
+    const scored = lines.map(({ l, p }, i) => {
       let sc = 0;
       if (/มาตรา\s*\d/.test(l)) sc += 3;
       if (/ฎีกา|ฎ\.\s*\d/.test(l)) sc += 3;
       cue.forEach(c => { if (l.includes(c)) sc += 1; });
       kw.forEach(k => { if (l.includes(k)) sc += 1.5; });
-      return { l, i, sc };
+      return { l, i, sc, p };
     }).filter(x => x.sc >= 3).sort((a, b) => b.sc - a.sc).slice(0, topN).sort((a, b) => a.i - b.i);
     const topSecs = Object.entries(secs).sort((a, b) => b[1] - a[1]).slice(0, 20);
     if (topSecs.length) md += '**มาตราที่อ้างถึงบ่อย:** ' + topSecs.map(([k, n]) => `${k} (${n})`).join(', ') + '\n\n';
     if (dika.length) md += '**คำพิพากษาฎีกาที่อ้างถึง:** ' + dika.slice(0, 40).join(', ') + '\n\n';
-    if (scored.length) md += '**ประเด็นเด่น:**\n\n' + scored.map(x => '- ' + x.l).join('\n') + '\n\n';
+    if (scored.length) md += '**ประเด็นเด่น:**\n\n' + scored.map(x => '- ' + mdSafe(x.l) + (file ? ' ' + citeLink(file, x.p, 0, texts.length === 1) : '')).join('\n') + '\n\n';
   });
   return md;
 }
@@ -2592,8 +2646,8 @@ function clipTh(s, n) {
 }
 /** ข้อความดิบ → ย่อหน้า: ตัดหัว/ท้ายกระดาษที่ซ้ำทุกหน้า เลขหน้า และต่อบรรทัดที่ถูกตัดกลางประโยค */
 function toParagraphs(raw) {
-  const text = thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n').replace(/\f/g, '\n\n');
-  const lines = text.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim());
+  const lines = [], pg = [];
+  thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n').split(PAGE_BREAK).forEach((t, p) => { if (p) { lines.push(''); pg.push(p + 1); } t.split('\n').forEach(l => { lines.push(l.replace(/[ \t]+/g, ' ').trim()); pg.push(p + 1); }); });
   const key = l => l.replace(/\d+/g, '#').replace(/\s+/g, '');
   const freq = new Map();
   lines.forEach(l => { if (l && l.length <= 90) { const k = key(l); freq.set(k, (freq.get(k) || 0) + 1); } });
@@ -2602,20 +2656,22 @@ function toParagraphs(raw) {
   const wrapped = p85 > 0 && p85 < 170; // บรรทัดยาวพอ ๆ กัน = ข้อความถูกตัดตามความกว้างหน้ากระดาษ
   const pageNo = l => /^[-–—\s]*(?:หน้า(?:ที่)?\s*)?\d{1,4}(?:\s*(?:\/|จาก)\s*\d{1,4})?[-–—\s]*$/.test(l);
   const byPage = i => { for (const d of [-1, 1]) { let j = i + d; while (lines[j] === '') j += d; if (lines[j] && pageNo(lines[j])) return true; } return false; };
-  const out = []; let cur = '', prevLen = 0, dropped = 0;
-  const flush = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+  const out = [], marks = []; let cur = '', mk = [], prevLen = 0, dropped = 0; // marks[i] = [[ตำแหน่งในย่อหน้า, เลขหน้า], …]
+  const flush = () => { if (cur.trim()) { out.push(cur.trim()); marks.push(mk); } cur = ''; };
   lines.forEach((l, i) => {
     if (!l) { if (!wrapped || prevLen < p85 * .72) flush(); return; }
     if (pageNo(l)) { dropped++; return; }
     if (l.length <= 90 && (freq.get(key(l)) >= 5 || (freq.get(key(l)) >= 2 && byPage(i))) && !RX.qStart.test(l) && !RX.aStart.test(l) && !/มาตรา|ฎีกา/.test(l)) { dropped++; return; }
     const starts = RX.qStart.test(l) || RX.aStart.test(l) || /^(?:มาตรา\s*\d|[-•●▪◦*]|\(?\d{1,2}(?:\.\d{1,2})*[.)]\s|\([ก-ฮ]\)|บทที่|หมวด|ส่วนที่|ลักษณะ\s?\d|ครั้งที่|คำพิพากษา|ฎีกาที่|หลักกฎหมาย|ข้อสังเกต|ข้อควรระวัง|ข้อยกเว้น|หมายเหตุ|อนึ่ง|สรุป|ตัวอย่าง|#)/.test(l);
-    if (!cur || !wrapped || starts || prevLen < p85 * .72) { flush(); cur = l; }
-    else cur += (/[0-9A-Za-z.,)]$/.test(cur) || /^(?:[0-9A-Za-z(“"]|แต่|ดังนั้น|อย่างไรก็|หาก|ถ้า|เมื่อ|ส่วน|ทั้งนี้|จึง|เดี๋ยว|นอกจากนี้|ศาลฎีกา|เว้นแต่|ซึ่ง)/.test(l) ? ' ' : '') + l;
+    if (!cur || !wrapped || starts || prevLen < p85 * .72) { flush(); cur = l; mk = [[0, pg[i]]]; }
+    else { if (mk[mk.length - 1][1] !== pg[i]) mk.push([cur.length, pg[i]]); cur += (/[0-9A-Za-z.,)]$/.test(cur) || /^(?:[0-9A-Za-z(“"]|แต่|ดังนั้น|อย่างไรก็|หาก|ถ้า|เมื่อ|ส่วน|ทั้งนี้|จึง|เดี๋ยว|นอกจากนี้|ศาลฎีกา|เว้นแต่|ซึ่ง)/.test(l) ? ' ' : '') + l; }
     prevLen = l.length;
   });
   flush();
-  return { paras: out, dropped };
+  return { paras: out, marks, dropped };
 }
+/** เลขหน้าของตำแหน่ง off ในย่อหน้า */
+const pageAt = (mk, off) => mk.reduce((p, [o, n]) => o <= off ? n : p, mk[0] ? mk[0][1] : 0);
 /** แบ่งย่อหน้ายาวเป็นประเด็นย่อย ที่ช่องว่างหน้าคำขึ้นต้นประโยค */
 function splitUnits(p) {
   if (p.length <= 300) return [p];
@@ -2681,8 +2737,9 @@ const Digest = {
       const kind = kindOf(f), P = toParagraphs(raw);
       R.files.push(Object.assign({ kind, chars: raw.length }, f)); R.chars += raw.length; R.paras += P.paras.length; R.dropped += P.dropped;
       const label = f.lectureNo ? 'ครั้งที่ ' + f.lectureNo : clipTh(String(f.title || '').replace(/^\[.+?\]\s*/, ''), 28);
-      this.collectQA(P.paras, label, R, kind);
-      if (kind === 'statute' || kind === 'lecture') this.collectSections(P.paras, dft, R);
+      const at = f.pages ? (i, off) => ({ id: f.id, pg: pageAt(P.marks[i], off || 0) }) : () => ({ id: f.id, pg: 0 });
+      this.collectQA(P.paras, label, R, kind, at);
+      if (kind === 'statute' || kind === 'lecture') this.collectSections(P.paras, dft, R, at);
       let head = '', carry = null, carryAt = -99, idx = 0;
       for (let pi = 0; pi < P.paras.length; pi++) {
         if (pi % 400 === 399) await sleep(0);
@@ -2693,19 +2750,21 @@ const Digest = {
           if (ht) { carry = ht; carryAt = idx; }
           continue;
         }
+        let pos = 0;
         for (const t of splitUnits(para)) {
+          const from = at(pi, pos); pos += t.length + 1;
           idx++;
           if (t.length < 24) continue;
           const secs = secRefs(t, dft), dk = dikaRefs(t);
           let topic = this.topicFor(t, secs, topics, dft), own = !!topic;
           if (topic) { carry = topic; carryAt = idx; } else if (carry && idx - carryAt <= 8) topic = carry;
-          const u = { t: t.replace(/^[-•●▪◦*]\s*/, ''), no: no++, fi, file: label, kind, head, topic, own, secs, dika: dk };
+          const u = { t: t.replace(/^[-•●▪◦*]\s*/, ''), no: no++, fi, from, file: label, kind, head, topic, own, secs, dika: dk };
           this.score(u);
           R.units.push(u);
           secs.forEach(x => { const k = x.code + '|' + x.no, e = R.secs.get(k) || { code: x.code, no: x.no, n: 0, files: new Set(), units: [] }; e.n++; e.files.add(fi); if (e.units.length < 40) e.units.push(u); R.secs.set(k, e); });
           if (topic) { const e = tp.get(topic); e.units.push(u); e.files.add(fi); if (own) e.own++; if (u.emph) e.emph++; if (kind === 'exam') e.exam++; dk.forEach(d => e.dika.add(d.no)); }
         }
-        this.collectDika(para, topics, dft, R, label, carry);
+        this.collectDika(para, topics, dft, R, label, carry, off => at(pi, off));
       }
     }
     if (onProgress) onProgress('คัดประเด็นสำคัญ', .95);
@@ -2737,17 +2796,17 @@ const Digest = {
     if (/[?？]$|หรือไม่\s*$|เพียงใด\s*$/.test(t)) sc -= 2.5;
     u.score = sc;
   },
-  collectSections(paras, dft, R) {
+  collectSections(paras, dft, R, at) {
     for (let i = 0; i < paras.length; i++) {
       const m = paras[i].match(/^มาตรา\s*(\d{1,4}(?:\/\d{1,3})?(?:\s*(?:ทวิ|ตรี|จัตวา))?)\s*(?:บัญญัติ(?:ไว้)?(?:ว่า)?|วางหลัก(?:ไว้)?(?:ว่า)?|\[\d+\]|["“”:])*\s*(.{25,})$/);
       if (!m || /^(?:และ|หรือ|ถึง|,|นี้|ดังกล่าว|ประกอบ|วรรค)/.test(m[2])) continue;
       let body = m[2];
       for (let j = i + 1; j < paras.length && j < i + 4 && body.length < 420; j++) { if (!/^\(\d+\)/.test(paras[j])) break; body += ' ' + paras[j]; }
       const k = dft + '|' + m[1].replace(/\s+/g, ' ').trim();
-      if (!R.sections.has(k) || R.sections.get(k).length < Math.min(body.length, 200)) R.sections.set(k, body);
+      if (!R.sections.has(k) || R.sections.get(k).t.length < Math.min(body.length, 200)) R.sections.set(k, { t: body, from: at(i) });
     }
   },
-  collectDika(para, topics, dft, R, label, carry) {
+  collectDika(para, topics, dft, R, label, carry, at) {
     const refs = dikaRefs(para);
     refs.forEach((d, i) => {
       const same = refs.filter(x => x.i === d.i), next = refs.find(x => x.i > d.i);
@@ -2756,27 +2815,27 @@ const Digest = {
       let g = after.replace(/[)\s]+/g, '').length >= 40 ? after : before.length >= 30 ? clipTail(before, 360) : after;
       // เก็บข้อเท็จจริงย่อ + ผลวินิจฉัย: ถ้ายาวให้ตัดกลางแทนการทิ้งผล
       if (g.length > 380) { const h = g.search(/(?:ศาลฎีกา)?(?:วินิจฉัยว่า|เห็นว่า)/); g = h > 160 ? clipTh(g, 150) + ' ' + clipTh(g.slice(h), 230) : clipTh(g, 380); }
-      const e = R.dika.get(d.no) || { no: d.no, n: 0, big: false, gist: '', files: new Set(), topic: null, held: false, sib: [] };
+      const e = R.dika.get(d.no) || { no: d.no, n: 0, big: false, gist: '', files: new Set(), topic: null, held: false, sib: [], from: at(d.i) };
       e.n++; e.files.add(label); e.big = e.big || d.big;
       const held = RX.held.test(g), better = (held && !e.held) || (held === e.held && g.length > e.gist.length);
-      if (better) { e.gist = g; e.held = held; e.sib = same.filter(x => x !== d).map(x => x.no); }
+      if (better) { e.gist = g; e.held = held; e.from = at(d.i); e.sib = same.filter(x => x !== d).map(x => x.no); }
       if (!e.topic) e.topic = this.topicFor(g || para, secRefs(g || para, dft), topics, dft) || carry;
       R.dika.set(d.no, e);
     });
   },
   /** คู่คำถาม–ธงคำตอบในเอกสาร */
-  collectQA(paras, label, R, kind) {
-    let q = null, a = null;
+  collectQA(paras, label, R, kind, at) {
+    let q = null, a = null, qi = 0;
     const push = () => {
-      if (q && a) { const Q = q.join('\n').trim(), A = a.join('\n').trim(); if (Q.length >= 50 && A.length >= 40) R.qa.push({ q: Q, a: A, file: label, kind }); }
+      if (q && a) { const Q = q.join('\n').trim(), A = a.join('\n').trim(); if (Q.length >= 50 && A.length >= 40) R.qa.push({ q: Q, a: A, file: label, kind, from: at(qi) }); }
       q = a = null;
     };
-    paras.forEach(p => {
+    paras.forEach((p, i) => {
       const isA = RX.aStart.test(p) && (/^(?:ธงคำตอบ|แนวคำตอบ|แนวการตอบ|เฉลย|คำตอบ)/.test(p) || q);
       if (isA && q) { if (!a) { a = [p.replace(RX.aStart, '')].filter(Boolean); return; } a.push(p); return; }
       if (RX.qStart.test(p) && (kind === 'exam' || /^(?:คำถาม|โจทย์)/.test(p) || /^ข้อ(?:ที่)?\s*\d/.test(p))) {
         if (a) { if (kind !== 'exam' && /^ข้อ/.test(p) && p.length < 60) { a.push(p); return; } push(); }
-        q = [p.replace(RX.qStart, '')].filter(Boolean); a = null; return;
+        q = [p.replace(RX.qStart, '')].filter(Boolean); a = null; qi = i; return;
       }
       if (a) { if (a.join('').length < 4000) a.push(p); if (kind !== 'exam' && (isHeading(p) || a.length > 14)) { a.pop(); push(); } }
       else if (q) { q.push(p); if (q.join('').length > 5000) q = null; }
@@ -2837,7 +2896,7 @@ Object.assign(Digest, {
     }; };
     const fresh = deduper(), freshMust = deduper(), freshTime = deduper();
     const kwOf = name => { const t = topics.find(x => x.name === name); return t ? t.kw : String(s.keywords || '').split(','); };
-    const src = u => multi ? ` _(${mdSafe(u.file)})_` : '';
+    const cite = x => { const f = x && S.files.find(y => y.id === x.id); return f ? ' ' + citeLink(f, x.pg, 0, !multi) : ''; }, src = u => cite(u.from);
     const li = (u, n) => '- ' + this.bold(clipTh(u.t, n || 340), kwOf(u.topic)) + src(u);
     const pick = (arr, n, min) => arr.filter(u => u.score >= min).sort((a, b) => b.score - a.score).reduce((o, u) => { if (o.length < n && fresh(u)) o.push(u); return o; }, []).sort((a, b) => a.no - b.no);
     let kept = 0; const keep = a => { kept += a.length; return a; };
@@ -2871,7 +2930,7 @@ Object.assign(Digest, {
     const secRow = e => {
       const st = R.sections.get(e.code + '|' + e.no);
       const best = st ? null : e.units.slice().sort((a, b) => (b.score - b.secs.length * 1.2 - (b.kind === 'exam' ? 4 : 0)) - (a.score - a.secs.length * 1.2 - (a.kind === 'exam' ? 4 : 0)))[0];
-      return `| ${e.code ? mdSafe(e.code) + ' ' : ''}ม.${e.no} | ${mdSafe(clipTh(st || (best ? best.t : ''), 260))} | ${e.n} ครั้ง${st ? ' · ตัวบท' : ''} |`;
+      return `| ${e.code ? mdSafe(e.code) + ' ' : ''}ม.${e.no} | ${mdSafe(clipTh(st ? st.t : best ? best.t : '', 260))}${cite(st ? st.from : best && best.from)} | ${e.n} ครั้ง${st ? ' · ตัวบท' : ''} |`;
     };
     if (secs.length) out.sec = `| มาตรา | สาระสำคัญในเอกสาร | อ้างถึง |\n|---|---|---|\n` + secs.slice(0, 30).map(secRow).join('\n') + (secs.length > 30 ? `\n\n_อ้างถึงทั้งหมด ${secs.length} มาตรา แสดง 30 มาตราที่กล่าวถึงบ่อยที่สุด · มาตราอื่น: ${secs.slice(30, 130).map(e => e.no).join(', ')}${secs.length > 130 ? ' …' : ''}_` : '');
 
@@ -2880,20 +2939,20 @@ Object.assign(Digest, {
     const seenSib = new Set(), rows = [];
     dk.forEach(d => { if (seenSib.has(d.no) || d.gist.length < 30) return; d.sib.forEach(x => seenSib.add(x)); rows.push(d); });
     const short = dk.filter(d => d.gist.length < 30).map(d => d.no);
-    if (dk.length) out.dika = (rows.length ? `| ฎีกา | หลักที่วางไว้ | เรื่อง |\n|---|---|---|\n` + rows.slice(0, 45).map(d => `| ${[d.no].concat(d.sib.slice(0, 3)).join(', ')}${d.big ? ' (ประชุมใหญ่)' : ''} | ${this.bold(d.gist, kwOf(d.topic))} | ${mdSafe(d.topic || '-')} |`).join('\n') : '') +
+    if (dk.length) out.dika = (rows.length ? `| ฎีกา | หลักที่วางไว้ | เรื่อง |\n|---|---|---|\n` + rows.slice(0, 45).map(d => `| ${[d.no].concat(d.sib.slice(0, 3)).join(', ')}${d.big ? ' (ประชุมใหญ่)' : ''} | ${this.bold(d.gist, kwOf(d.topic))}${cite(d.from)} | ${mdSafe(d.topic || '-')} |`).join('\n') : '') +
       (rows.length > 45 ? `\n\n_พบฎีกาทั้งหมด ${dk.length} เรื่อง แสดง 45 เรื่องสำคัญ · ที่เหลือ: ${rows.slice(45, 165).map(d => d.no).join(', ')}${rows.length > 165 ? ' …' : ''}_` : '') +
       (short.length ? `\n\n_อ้างเลขฎีกาโดยไม่มีคำอธิบายในไฟล์: ${short.slice(0, 80).join(', ')}${short.length > 80 ? ' …' : ''}_` : '');
 
     // 6) ระยะเวลา — เว้นช่องตัวเลขไว้ในประโยค ใช้ปิดแล้วท่องได้ทันที
     const tms = R.units.filter(u => u.time && u.score > 1.5 && u.kind !== 'exam').sort((a, b) => b.score - a.score).filter(freshTime).slice(0, 24);
-    if (tms.length) out.time = `| ประเด็น | ระยะเวลา | มาตรา |\n|---|---|---|\n` + tms.map(u => { const g = new RegExp(RX.dur.source, 'g'), ds = [...new Set(u.t.match(g) || [])]; return `| ${mdSafe(clipTh(u.t.replace(g, '……'), 230))} | **${mdSafe(ds.slice(0, 5).join(' / '))}** | ${[...new Set(u.secs.map(x => x.no))].slice(0, 4).join(', ') || '-'} |`; }).join('\n');
+    if (tms.length) out.time = `| ประเด็น | ระยะเวลา | มาตรา |\n|---|---|---|\n` + tms.map(u => { const g = new RegExp(RX.dur.source, 'g'), ds = [...new Set(u.t.match(g) || [])]; return `| ${mdSafe(clipTh(u.t.replace(g, '……'), 230))}${src(u)} | **${mdSafe(ds.slice(0, 5).join(' / '))}** | ${[...new Set(u.secs.map(x => x.no))].slice(0, 4).join(', ') || '-'} |`; }).join('\n');
 
     // 7) ข้อยกเว้นและจุดหลอกที่ยังไม่ได้แสดงด้านบน
     const trap = keep(pick(R.units.filter(u => u.exc || u.note || u.emph), 14, 3));
     if (trap.length) out.trap = trap.map(u => li(u, 300)).join('\n');
 
     // 8) ข้อสอบ
-    if (R.qa.length) out.qa = R.qa.slice(0, 30).map((q, i) => `### ข้อ ${i + 1}${q.topic ? ' · ' + mdSafe(q.topic) : ''}\n\n**โจทย์**${multi ? ` _(${mdSafe(q.file)})_` : ''}\n\n${q.q.split('\n').map(mdSafe).filter(Boolean).join('\n\n')}\n\n**ธงคำตอบ**\n\n${q.a.split('\n').map(mdSafe).filter(Boolean).join('\n\n')}`).join('\n\n') + (R.qa.length > 30 ? `\n\n_พบทั้งหมด ${R.qa.length} ข้อ แสดง 30 ข้อแรก_` : '');
+    if (R.qa.length) out.qa = R.qa.slice(0, 30).map((q, i) => `### ข้อ ${i + 1}${q.topic ? ' · ' + mdSafe(q.topic) : ''}\n\n**โจทย์**${cite(q.from)}\n\n${q.q.split('\n').map(mdSafe).filter(Boolean).join('\n\n')}\n\n**ธงคำตอบ**\n\n${q.a.split('\n').map(mdSafe).filter(Boolean).join('\n\n')}`).join('\n\n') + (R.qa.length > 30 ? `\n\n_พบทั้งหมด ${R.qa.length} ข้อ แสดง 30 ข้อแรก_` : '');
     else if (L.length) out.qa = '_ไม่พบคู่คำถาม–ธงคำตอบในไฟล์ (อัปโหลดข้อสอบเก่าเพิ่มได้) — ลองฝึกเขียนจากโจทย์อธิบายหลักเหล่านี้_\n\n' + L.slice(0, 8).map(e => `- อธิบายหลักเรื่อง${mdSafe(e.t.name)}${e.t.sec ? ` ตามมาตรา ${e.t.sec}` : ''} พร้อมข้อยกเว้น และยกฎีกาประกอบ${e.dika.size ? ' เช่น ฎีกาที่ ' + [...e.dika].slice(0, 2).join(', ') : ''}`).join('\n');
 
     // 9) หัวข้อที่ยังไม่พบ
@@ -2909,6 +2968,492 @@ Object.assign(Digest, {
   },
   async local(texts, s, onProgress) { const R = await this.analyze(texts, s, onProgress); return { md: this.render(R), R }; }
 });
+
+/* =====================================================================
+ * อ้างอิงไฟล์ + เลขหน้า: ในสรุปเก็บเป็นลิงก์ [ครั้งที่ 3 น.12](#file/<id>/12) กดแล้วเปิดตัวอ่านไฟล์ตรงหน้านั้น
+ * ===================================================================== */
+const CITE_RE = () => /\[([^\]\n]*)\]\(#file\/([\w.-]+)(?:\/(\d+))?\)/g;
+const stripCites = md => String(md || '').replace(/[ \t]*\[[^\]\n]*\]\(#file\/[^)\s]*\)/g, '');
+/** ลิงก์อ้างอิงในข้อความ: [{ label, id, pg, to }] (to = หน้าสุดท้ายถ้าเป็นช่วง) */
+function citesIn(t) {
+  const out = [], re = CITE_RE(); let m;
+  while ((m = re.exec(t))) { const pg = Number(m[3]) || 0, r = m[1].match(/(\d+)[–-](\d+)\s*$/); out.push({ label: m[1], id: m[2], pg, to: r && Number(r[1]) === pg ? Number(r[2]) : pg }); }
+  return out;
+}
+const citeName = f => (f.lectureNo ? 'ครั้งที่ ' + f.lectureNo : clip(String(f.title || f.fileName || 'ไฟล์').replace(/^\[.+?\]\s*/, ''), 22)).replace(/[[\]|()<>`*_\\]/g, ' ').replace(/\s+/g, ' ').trim();
+function citeLink(f, from, to, single) {
+  const pg = from ? 'น.' + from + (to > from ? '–' + to : '') : '';
+  return `[${[single && pg ? '' : citeName(f), pg].filter(Boolean).join(' ')}](#file/${f.id}${from ? '/' + from : ''})`;
+}
+/** รหัสอ้างอิงที่ AI เขียน [F2:12-14] → ลิงก์ (files เรียงตามลำดับ F1, F2, …) เลขหน้าที่เกินจำนวนหน้าจริงจะถูกตัดออก */
+function aliasCites(md, files) {
+  const one = files.length === 1;
+  return String(md || '')
+    .replace(/[ \t]*\[((?:\s*[,;]?\s*F\d{1,3}(?:\s*:\s*(?:หน้า|น\.)?\s*\d+(?:\s*[-–,]\s*\d+)*)?)+)\s*\]/g, (m, body) => {
+      const out = [];
+      body.replace(/F(\d{1,3})(?:\s*:\s*(?:หน้า|น\.)?\s*(\d+(?:\s*[-–,]\s*\d+)*))?/g, (_, n, pg) => {
+        const f = files[n - 1]; if (!f) return '';
+        const max = Number(f.pages) || 0;
+        (pg ? pg.split(',').map(x => x.split(/[-–]/).map(Number)) : [[0, 0]]).slice(0, 6).forEach(([a, b]) => { const ok = a > 0 && a <= max; out.push(citeLink(f, ok ? a : 0, ok && b > a ? Math.min(b, max) : 0, one)); });
+        return '';
+      });
+      return out.length ? ' ' + [...new Set(out)].join(' ') : '';
+    })
+    .replace(/[ \t]*\[หน้า\s*(\d+)(?:\s*[-–]\s*(\d+))?\]/g, (m, a, b) => one && Number(a) <= (Number(files[0].pages) || 0) ? ' ' + citeLink(files[0], Number(a), Number(b) || 0, true) : '');
+}
+/** ข้อความสำหรับส่งออก: ลิงก์อ้างอิง → (ครั้งที่ 3 น.12) */
+const plainCites = md => String(md || '').replace(CITE_RE(), '($1)');
+/** เปิดไฟล์ตรงหน้าที่อ้าง และจำจุดที่อ่านค้างไว้ให้ปุ่มย้อนกลับ */
+function openCite(hash) {
+  const p = hash.replace(/^.*#/, '').split('/').map(decodeURIComponent);
+  S.back = { hash: location.hash, y: scrollY };
+  go('file', p[1], p[2]);
+}
+
+/* ---------- ข้อความเต็มของไฟล์ (เก็บในเครื่องไว้ตรวจอ้างอิงและค้นหา) ---------- */
+const DataDB = makeDB('nati-data', ['texts', 'kv']);
+const Texts = {
+  key: f => [Number(f.textChars) || 0, f.hash || '', readInfoOf(f).at || ''].join('|'),
+  /** คืน [{ f, text }] ตามลำดับ files · ดึงจากเซิร์ฟเวอร์ทีละ 4 ไฟล์เฉพาะที่ยังไม่มีหรือเปลี่ยนไปแล้ว */
+  async get(files, onProgress) {
+    const out = new Map(), want = [];
+    for (const f of files) {
+      const hit = Backend.mode === 'http' ? await DataDB.get('texts', f.id).catch(() => null) : null;
+      if (hit && hit.key === this.key(f)) out.set(f.id, hit.text); else want.push(f);
+    }
+    for (let i = 0; i < want.length; i += 4) {
+      if (onProgress) onProgress(Math.min(i + 4, want.length), want.length);
+      const part = want.slice(i, i + 4), got = await Backend.call('getTexts', { fileIds: part.map(f => f.id) });
+      for (const f of part) {
+        let text = String((got.find(x => x.id === f.id) || {}).text || '');
+        if (text.length < 80 || Number(f.textChars) > text.length + 10) {
+          const rec = await FileDB.get('blobs', f.id).catch(() => null);
+          if (rec && rec.blob) { try { const t = await extractText(new File([rec.blob], rec.name || f.fileName || 'file', { type: rec.type || '' })); if (t.length > text.length) text = t; } catch (e) { /* ใช้ข้อความเท่าที่มี */ } }
+        }
+        out.set(f.id, text);
+        if (Backend.mode === 'http' && text) await DataDB.put('texts', f.id, { key: this.key(f), text }).catch(() => {});
+      }
+    }
+    return files.map(f => ({ f, text: out.get(f.id) || '' }));
+  }
+};
+
+/* =====================================================================
+ * ตรวจเลขมาตราและเลขฎีกาในสรุปเทียบกับข้อความต้นฉบับ (ทำด้วยโค้ด ไม่ใช้ AI)
+ *   bad  = ไม่พบเลขนี้ในต้นฉบับ → "ต้องตรวจสอบ"
+ *   scan = หน้าที่อ้างเป็นภาพสแกน ไม่มีข้อความให้เทียบ → "ตรวจอัตโนมัติไม่ได้"
+ *   page = พบเลขนี้ในไฟล์ แต่ไม่ใช่หน้าที่อ้าง
+ * ===================================================================== */
+const VERIFY_SKIP = /^(?:gap|src|rank)$/;
+const Verify = {
+  cache: new Map(),
+  norm: t => thaiDigits(fixThai(String(t || ''))).replace(/(\d)\s*\/\s*(?=\d)/g, '$1/').replace(/[–—]/g, '-'),
+  page(t) {
+    const n = this.norm(t), secs = new Set(secRefs(n, '').map(r => r.no.replace(/\s+/g, ''))), dikas = new Set(), ranges = [];
+    let m; const rg = /(?:มาตรา|ม\.)\s*(\d{1,4})(?:\/\d+)?\s*(?:ถึง|-)\s*(?:มาตรา\s*)?(\d{1,4})(?![\d/])/g;
+    while ((m = rg.exec(n))) if (Number(m[2]) > Number(m[1])) ranges.push([Number(m[1]), Number(m[2])]);
+    dikaRefs(n).forEach(d => this.dikaKeys(d.no).forEach(k => dikas.add(k)));
+    const bare = /(?:^|[^\d/])(\d{1,5}(?:\s*-\s*\d{1,5})?)\/(25\d{2})(?!\d)/g;
+    while ((m = bare.exec(n))) { this.dikaKeys(m[1] + '/' + m[2]).forEach(k => dikas.add(k)); bare.lastIndex--; }
+    return { secs, dikas, ranges, flat: n.replace(/\s+/g, '') };
+  },
+  /** '1234-36/2560' → ['1234-1236/2560', '1234/2560', '1235/2560', '1236/2560'] */
+  dikaKeys(no) {
+    const m = String(no).replace(/\s+/g, '').replace(/[–—]/g, '-').match(/^(\d+)(?:-(\d+))?\/(\d+)$/); if (!m) return [];
+    const y = m[3].length === 2 ? '25' + m[3] : m[3], a = String(Number(m[1]));
+    if (!m[2]) return [a + '/' + y];
+    const b = m[2].length < a.length ? a.slice(0, a.length - m[2].length) + m[2] : m[2], out = [`${a}-${Number(b)}/${y}`];
+    for (let i = Number(a); i <= Number(b) && out.length < 60; i++) out.push(i + '/' + y);
+    return out;
+  },
+  /** ดัชนีของไฟล์หนึ่งไฟล์: pages[i] = หน้า i+1 (ไฟล์ที่ไม่มีเลขหน้ามีช่องเดียว) · unread = หน้าที่ไม่มีข้อความให้เทียบ */
+  index(f, text) {
+    const key = f.id + '|' + Texts.key(f), hit = this.cache.get(key); if (hit) return hit;
+    const paged = hasPages(f), info = readInfoOf(f), unread = new Set();
+    if (paged) parseRanges(info.bad).forEach(([a, b]) => { for (let i = a; i <= b; i++) unread.add(i); });
+    const x = { f, paged, unread, none: text.replace(/\s/g, '').length < 80, pages: (paged ? text.split(PAGE_BREAK) : [text]).map(t => this.page(t)) };
+    // PDF รุ่นเก่าที่ได้ข้อความน้อยผิดปกติ = น่าจะสแกน
+    if (!paged && isPdf(f) && Number(f.size) > 0 && text.replace(/\s/g, '').length < Number(f.size) / 4000) x.none = true;
+    if (this.cache.size > 60) this.cache.clear();
+    this.cache.set(key, x); return x;
+  },
+  hasSec(p, no) {
+    if (p.secs.has(no)) return true;
+    const n = Number(no); if (n && p.ranges.some(([a, b]) => n >= a && n <= b)) return true;
+    if (!p.flat.includes(no)) return false;
+    const N = no.replace('/', '\\/');
+    return new RegExp('(?:มาตรา|ม\\.)(?:\\d{1,4}(?:\\/\\d{1,3})?(?:ทวิ|ตรี|จัตวา)?(?:วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|ท้าย|แรก))?(?:\\(\\d+\\))?(?:,|และ|หรือ|ประกอบ|ถึง|กับ)+(?:มาตรา|ม\\.)?)*' + N + '(?![\\d/]|ทวิ|ตรี|จัตวา|เบญจ)').test(p.flat);
+  },
+  hasDika(p, no) {
+    const ks = this.dikaKeys(no); if (ks.some(k => p.dikas.has(k))) return true;
+    const [a, y] = (ks[ks.length > 1 ? 1 : 0] || '/').split('/');
+    return !!a && p.flat.includes(a) && new RegExp('(?:^|\\D)' + a + '(?:-\\d+)?\\/(?:' + y + '|' + y.slice(2) + ')(?!\\d)').test(p.flat);
+  },
+  /** เลขอ้างอิงในบรรทัดของสรุป → [{ r: 'ม.420' | '1234/2560', no, sec }] · cols = หัวตารางของแถวนี้ */
+  refs(line, cols) {
+    const t = this.norm(stripCites(line).replace(/\*\*|__|`/g, '')), out = new Map();
+    const add = (r, no, sec) => { if (!out.has(r)) out.set(r, { r, no, sec }); };
+    secRefs(t, '').forEach(x => { const no = x.no.replace(/\s+/g, ''); add('ม.' + no, no, true); });
+    if (cols && /^\s*\|/.test(line)) t.split('|').slice(1).forEach((c, i) => { if (/^มาตรา/.test(cols[i] || '')) c.replace(/\d{4,}\/25\d\d/g, '').replace(/วรรค\S*|\(\d+\)/g, '').split(/ถึง|-/)[0].replace(/(?:^|[^\d/])(\d{1,4}(?:\/\d{1,3})?)(?![\d/])\s*(ทวิ|ตรี|จัตวา)?/g, (m, n, x) => { add('ม.' + n + (x || ''), n + (x || ''), true); return m; }); });
+    const dk = /(?:^|[^\d/])(\d{1,5}(?:-\d{1,5})?\/25\d{2})(?!\d)/g; let m;
+    while ((m = dk.exec(t))) { add(m[1], m[1], false); dk.lastIndex--; }
+    dikaRefs(t).forEach(d => add(d.no.replace(/–/g, '-'), d.no, false));
+    return [...out.values()];
+  },
+  /** เดินทุกบรรทัดของสรุปที่ต้องตรวจ fn(line, { k: ส่วน, cols, i }) */
+  walk(md, fn) {
+    let k = '', cols = null, h1 = true; const L = String(md || '').split('\n');
+    L.forEach((line, i) => {
+      if (/^#{1,6}\s/.test(line)) { cols = null; if (/^#{1,2}\s/.test(line)) { h1 = /^#\s/.test(line); k = dgKey(line.replace(/^#+\s*/, '')); } return; }
+      if (!/^\s*\|/.test(line)) cols = null;
+      else if (!cols) { cols = line.split('|').slice(1).map(x => stripMd(x)); return; }
+      else if (/^\s*\|[\s:|-]+$/.test(line)) return;
+      if (!line.trim() || VERIFY_SKIP.test(k) || (h1 && /^>/.test(line)) || /^_.*_$/.test(line.trim()) || /^- อธิบายหลักเรื่อง/.test(line)) return;
+      fn(line, { k, cols, i });
+    });
+    return L;
+  },
+  find(idx, ref, max) {
+    const hits = [];
+    for (const x of idx) for (let p = 0; p < x.pages.length; p++) if (ref.sec ? this.hasSec(x.pages[p], ref.no) : this.hasDika(x.pages[p], ref.no)) { hits.push([x, x.paged ? p + 1 : 0]); if (hits.length >= (max || 60)) return hits; }
+    return hits;
+  },
+  async load(files, onProgress) { return (await Texts.get(files, onProgress)).map(({ f, text }) => this.index(f, text)); },
+  /** เติมอ้างอิงให้บรรทัดที่มีเลขมาตรา/ฎีกาแต่ไม่มีที่มา โดยใช้หน้าที่พบเลขเหล่านั้นมากที่สุด */
+  fill(md, idx) {
+    const L = String(md || '').split('\n'), one = idx.length === 1, seen = new Map();
+    this.walk(md, (line, c) => {
+      if (citesIn(line).length || c.k === 'qa' || /^\s*>/.test(line)) return;
+      const n = new Map();
+      this.refs(line, c.cols).forEach(r => { if (!seen.has(r.r)) seen.set(r.r, this.find(idx, r)); seen.get(r.r).forEach(([x, p]) => { const k = x.f.id + '/' + p, e = n.get(k) || { x, p, n: 0 }; e.n += r.sec ? 1 : 3; n.set(k, e); }); });
+      const best = [...n.values()].sort((a, b) => b.n - a.n)[0]; if (!best) return;
+      const link = ' ' + citeLink(best.x.f, best.p, 0, one);
+      if (/^\s*\|/.test(line)) { const cells = line.replace(/\|\s*$/, '').split('|'), j = Math.min(2, cells.length - 1); cells[j] = cells[j].trimEnd() + link + ' '; L[c.i] = cells.join('|') + '|'; }
+      else L[c.i] = line.trimEnd() + link;
+    });
+    return L.join('\n');
+  },
+  check(md, idx) {
+    const V = { v: 1, at: Date.now(), n: 0, ok: 0, bad: 0, scan: 0, page: 0, items: [], nc: 0, ncs: [] }, seen = new Map(), by = new Map(idx.map(x => [x.f.id, x]));
+    const unreadable = (x, pg) => !x || x.none || (pg ? x.unread.has(pg) : false), anyScan = idx.some(x => x.none || x.unread.size);
+    this.walk(md, (line, c) => {
+      const cites = citesIn(line), refs = this.refs(line, c.cols), text = stripMd(stripCites(line).replace(/^\s*(?:[-*]|\d+\.)\s+/, '').replace(/^\s*\||\|\s*$/g, '').replace(/\|/g, ' — '));
+      if (!cites.length && c.k !== 'qa' && text.length > 25 && /^\s*(?:[-*]|\d+\.|\|)/.test(line)) { V.nc++; if (V.ncs.length < 30) V.ncs.push(text.slice(0, 70)); }
+      const ck = cites.map(x => x.id + '/' + (x.pg || '')).join(' ');
+      refs.forEach(r => {
+        V.n++;
+        if (!seen.has(r.r)) seen.set(r.r, this.find(idx, r));
+        const hits = seen.get(r.r); let st = 'ok', at = '';
+        const near = cites.some(q => hits.some(([x, p]) => x.f.id === q.id && (!q.pg || !p || (p >= q.pg - 1 && p <= q.to + 1))));
+        if (!near) {
+          const scanCite = cites.some(q => { const x = by.get(q.id); if (!q.pg) return unreadable(x) || !!(x && x.unread.size); for (let p = q.pg; p <= Math.min(q.to, q.pg + 60); p++) if (unreadable(x, p)) return true; return false; });
+          if (hits.length) { if (cites.length && !scanCite) { st = 'page'; at = hits[0][0].f.id + '/' + (hits[0][1] || ''); } }
+          else st = scanCite || (!cites.length && anyScan) ? 'scan' : 'bad';
+        }
+        V[st]++;
+        if (st !== 'ok' && V.items.length < 160) V.items.push({ r: r.r, s: st, c: ck, at, q: text.slice(0, 70) });
+      });
+    });
+    V.items.sort((a, b) => 'bad page scan'.indexOf(a.s) - 'bad page scan'.indexOf(b.s));
+    return V;
+  },
+  /** ตรวจ (และเติมอ้างอิงถ้าขอ) คืน { md, v } · ถ้าโหลดข้อความต้นฉบับไม่ได้ v = null */
+  async run(md, files, opt) {
+    opt = opt || {};
+    try {
+      const idx = await this.load(files, opt.onProgress);
+      if (opt.fill) md = this.fill(md, idx);
+      return { md, v: this.check(md, idx) };
+    } catch (e) { console.warn('ตรวจอ้างอิงไม่ได้', e); return { md, v: null }; }
+  },
+  pack: v => v ? JSON.stringify(v) : '',
+  of(s) { try { const v = JSON.parse(s && s.verify || ''); return v && v.v ? v : null; } catch (e) { return null; } },
+  files(s) { return String(s.fileIds || '').split(',').map(id => S.files.find(f => f.id === id && !Number(f.deleted))).filter(Boolean); },
+  /** ป้ายกำกับบนเลขอ้างอิงในหน้าอ่าน + แถบสรุปผลด้านบน */
+  paint(s, el) {
+    const old = $('#verBar'); if (old) old.remove();
+    const v = this.of(s), files = this.files(s); if (!files.length || !editable()) return;
+    const bar = document.createElement('div'); bar.id = 'verBar'; bar.className = 'ver-bar no-print' + (v && v.bad ? ' warn' : '');
+    if (!v) bar.innerHTML = `${ic('info')}<span>ยังไม่ได้ตรวจเลขมาตราและเลขฎีกากับไฟล์ต้นฉบับ</span><button class="btn sm" data-act="ver-run" data-id="${s.id}">ตรวจเลย</button>`;
+    else {
+      const map = new Map(), all = new Map();
+      v.items.forEach(x => { map.set(x.r + '|' + x.c, x); if (x.s !== 'page') all.set(x.r, x); });
+      let shown = new Set();
+      el.querySelectorAll('.ref').forEach(sp => {
+        const blk = sp.closest('li,tr,p') || sp.parentElement, r = sp.dataset.a.replace(/\s+/g, '').replace(/–/g, '-');
+        const ck = [...blk.querySelectorAll('a.cite')].map(a => { const p = a.getAttribute('href').split('/'); return p[1] + '/' + (p[2] || ''); }).join(' ');
+        const x = map.get(r + '|' + ck) || (!ck && all.get(r)); if (!x) return;
+        sp.classList.add('v-' + x.s); const sec = sp.closest('.sm-sec') || el, k = x.s + r + (sec.dataset.k || '');
+        if (x.s === 'scan' && shown.has(k)) sp.classList.add('mute'); shown.add(k);
+        sp.title = x.s === 'bad' ? 'ไม่พบเลขนี้ในไฟล์ต้นฉบับ' : x.s === 'scan' ? 'หน้าที่อ้างเป็นภาพสแกน ไม่มีข้อความให้เทียบ' : 'พบเลขนี้ในไฟล์ แต่ไม่ใช่หน้าที่อ้าง';
+      });
+      const parts = [`ตรง ${v.ok}`, v.bad && `<b class="t-bad">ต้องตรวจสอบ ${v.bad}</b>`, v.page && `หน้าไม่ตรง ${v.page}`, v.scan && `ตรวจอัตโนมัติไม่ได้ ${v.scan}`, v.nc && `ไม่มีอ้างอิง ${v.nc}`].filter(Boolean);
+      bar.innerHTML = `${ic(v.bad ? 'alert' : 'check')}<span>${v.n ? `เทียบเลขมาตรา/ฎีกา ${v.n} จุดกับต้นฉบับ: ${parts.join(' · ')}` : 'ไม่มีเลขมาตราหรือฎีกาให้ตรวจ' + (v.nc ? ` · ไม่มีอ้างอิง ${v.nc}` : '')}</span>${v.items.length || v.nc ? `<button class="btn sm" data-act="ver-list" data-id="${s.id}">ดูรายการ</button>` : ''}<button class="btn sm ghost icon" data-act="ver-run" data-id="${s.id}" title="ตรวจใหม่">${ic('refresh')}</button>`;
+    }
+    el.before(bar);
+  },
+  dialog(s) {
+    const v = this.of(s); if (!v) return;
+    const G = [['bad', 'ต้องตรวจสอบ', 'ไม่พบเลขนี้ในไฟล์ต้นฉบับ อาจเป็นเลขที่ผิด'], ['page', 'หน้าไม่ตรงกับที่อ้าง', 'พบเลขนี้ในไฟล์ แต่อยู่หน้าอื่น'], ['scan', 'ตรวจอัตโนมัติไม่ได้', 'หน้าที่อ้างเป็นภาพสแกน ไม่มีข้อความให้เทียบ กดอ้างอิงแล้วดูด้วยตา']];
+    const cite = c => { const [id, pg] = c.split('/'), f = S.files.find(x => x.id === id); return f ? `<a class="cite" href="#file/${esc(id)}${pg ? '/' + esc(pg) : ''}">${esc(citeName(f) + (pg ? ' น.' + pg : ''))}</a>` : ''; };
+    openModal(`<h3>ผลตรวจกับต้นฉบับ</h3><p class="small muted" style="margin:0 0 8px">ตรวจเฉพาะว่าเลขมาตราและเลขฎีกามีอยู่ในไฟล์จริง ไม่ได้ตรวจความถูกต้องของคำอธิบาย</p>
+      <div class="ref-hits ver-hits">${G.map(([k, t, d]) => { const l = v.items.filter(x => x.s === k); return l.length ? `<h4>${t} ${v[k]}</h4><p class="small muted">${d}</p>${l.map(x => `<div><p><button class="link-btn" data-act="ver-go" data-a="${esc(x.q.slice(0, 40))}"><b>${esc(x.r)}</b> ${esc(x.q)}</button></p>${x.s === 'page' ? `<span class="small muted">พบที่</span> ${cite(x.at)}` : x.c ? x.c.split(' ').map(cite).join(' ') : ''}</div>`).join('')}` : ''; }).join('')}
+      ${v.nc ? `<h4>ไม่มีอ้างอิง ${v.nc}</h4><p class="small muted">ข้อความที่ไม่ได้ระบุไฟล์หรือหน้าที่มา</p>${v.ncs.map(q => `<div><p><button class="link-btn" data-act="ver-go" data-a="${esc(q.slice(0, 40))}">${esc(q)}</button></p></div>`).join('')}` : ''}</div>
+      <div class="modal-actions"><button class="btn primary" data-act="modal-close">ปิด</button></div>`);
+  },
+  /** ภาคผนวกท้ายไฟล์ที่ส่งออก */
+  appendix(s) {
+    const v = this.of(s), l = v ? v.items.filter(x => x.s !== 'page') : []; if (!l.length) return '';
+    return '\n\n---\n\n**ผลตรวจกับต้นฉบับ**\n\n' + l.map(x => `- ${x.r}: ${x.s === 'bad' ? 'ต้องตรวจสอบ' : 'ตรวจอัตโนมัติไม่ได้'} — ${x.q}`).join('\n') + '\n';
+  }
+};
+
+/* =====================================================================
+ * แก้ไขสรุป · ประวัติฉบับ · รวมฉบับใหม่ของระบบกับส่วนที่ผู้ใช้แก้
+ * ===================================================================== */
+const editable = () => Backend.mode === 'local' || apiV() >= 4;
+/** แบ่ง Markdown ตามหัวข้อระดับ 1–3 · key ไม่ขึ้นกับดาวหรือเลขมาตราในหัวข้อ เพราะฉบับใหม่อาจเปลี่ยนได้ */
+function splitSecs(md) {
+  const out = [], n = {}; let h2 = '', cur = { k: '^', lvl: 0, h2: '', name: '', nos: '', t: [] }, code = false;
+  const clean = t => stripMd(stripCites(t)).replace(/[★☆]/g, '').replace(/\s*·\s*(?:ม\.|มาตรา).*$/, '').trim();
+  String(md || '').split('\n').forEach(l => {
+    if (/^\s*```/.test(l)) code = !code;
+    const m = !code && l.match(/^(#{1,3})\s+(.+)/);
+    if (!m) { cur.t.push(l); return; }
+    out.push(cur);
+    const lvl = m[1].length, name = clean(m[2]), id = name.replace(/[^ก-๙A-Za-z0-9]/g, '');
+    if (lvl === 1) h2 = ''; else if (lvl === 2) h2 = dgKey(m[2]) || id;
+    let k = lvl === 1 ? '#' : lvl === 2 ? '##' + h2 : h2 + '>' + id;
+    n[k] = (n[k] || 0) + 1; if (n[k] > 1) k += '~' + n[k];
+    cur = { k, lvl, h2, name, nos: secRefs(thaiDigits(m[2]), '').map(r => r.no).join(','), t: [l] };
+  });
+  out.push(cur);
+  return out[0].t.join('').trim() ? out : out.slice(1);
+}
+const joinSecs = l => l.map(x => x.t.join('\n').replace(/\s+$/, '')).join('\n\n') + '\n';
+/**
+ * รวมสามทาง: base = ฉบับล่าสุดที่ระบบเขียน, mine = ฉบับที่ผู้ใช้แก้, next = ฉบับใหม่
+ * หัวข้อที่ผู้ใช้แก้หรือเพิ่มคงไว้ทั้งหมด หัวข้อที่ผู้ใช้ลบไม่กลับมา ที่เหลือใช้ฉบับใหม่
+ */
+function mergeSecs(base, mine, next) {
+  const norm = x => x.t.join('\n').replace(/\s+/g, ' ').trim(), B = new Map(splitSecs(base).map(x => [x.k, x])), M = splitSecs(mine), mk = new Set(M.map(x => x.k));
+  const goneH2 = new Set([...B.values()].filter(b => b.lvl === 2 && !mk.has(b.k)).map(b => b.h2));
+  let R = splitSecs(next); const cut = R.filter(x => (B.has(x.k) && !mk.has(x.k) && x.k !== '##src') || (x.lvl > 1 && goneH2.has(x.h2)));
+  R = R.filter(x => !cut.includes(x));
+  const kept = [], clash = [], placed = new Map(); // key ในฉบับของผู้ใช้ → ส่วนในผลลัพธ์
+  const at = m => R.find(x => x.k === m.k) || (m.lvl === 3 && m.nos && R.filter(x => x.lvl === 3 && x.h2 === m.h2 && x.nos === m.nos).length === 1 ? R.find(x => x.lvl === 3 && x.h2 === m.h2 && x.nos === m.nos) : null);
+  M.forEach((m, i) => {
+    const b = B.get(m.k), t = at(m);
+    if ((b && norm(b) === norm(m)) || m.k === '##src') { if (t) placed.set(m.k, t); return; }
+    if (t) { if (norm(t) === norm(m)) { placed.set(m.k, t); return; } if (!b || norm(t) !== norm(b)) clash.push(m.name); R[R.indexOf(t)] = m; }
+    else {
+      let j = -1; for (let q = i - 1; q >= 0 && j < 0; q--) if (placed.has(M[q].k)) j = R.indexOf(placed.get(M[q].k));
+      if (m.lvl <= 2) while (j >= 0 && j + 1 < R.length && R[j + 1].lvl === 3) j++;
+      if (j < 0) { const s = R.findIndex(x => x.k === '##src'); j = (s < 0 ? R.length : s) - 1; }
+      R.splice(j + 1, 0, m);
+    }
+    placed.set(m.k, m); kept.push(m.name || 'ส่วนต้น');
+  });
+  return { md: joinSecs(R), kept, clash, cut: cut.map(x => x.name) };
+}
+
+const revOf = id => { const s = S.summaries.find(x => x.id === id); return Number(s && s.rev) || 0; };
+/** เก็บเนื้อหาฉบับล่าสุดในเครื่องพร้อมเลขฉบับ */
+function cacheSummary(id, md, rev) {
+  S.summaryContent[id] = md; S.sumRev[id] = Number(rev) || 0;
+  if (Backend.mode !== 'local') { LS.set('nati.sum.' + id, md); LS.set('nati.sumrev', S.sumRev); }
+}
+/** ใส่ผลลัพธ์จากเซิร์ฟเวอร์ลงในรายการสรุป */
+function applySummary(sum) {
+  const row = Object.assign({}, sum, { content: '' }), i = S.summaries.findIndex(x => x.id === sum.id);
+  if (i < 0) S.summaries.push(row); else S.summaries[i] = Object.assign({}, S.summaries[i], row);
+  cacheSummary(sum.id, sum.content, sum.rev); invalidate(); saveCache();
+  if (window.marked && Cards.ofSummary(sum.id).length) Cards.syncFrom(sum, sum.content);
+}
+
+/** การแก้ไขที่ยังส่งไม่ถึงเซิร์ฟเวอร์ (ออฟไลน์ก็แก้ได้) */
+const Drafts = {
+  d: LS.get('nati.sdraft', {}) || {}, busy: false,
+  save() { if (Object.keys(this.d).length) LS.set('nati.sdraft', this.d); else LS.del('nati.sdraft'); },
+  async put(id, content, kind, note) {
+    const old = this.d[id], base = old ? old.base : await getSummaryContent(id);
+    this.d[id] = { rev: old ? old.rev : revOf(id), base, content, kind: kind || 'edit', note: note || '', at: Date.now() };
+    this.save(); S.summaryContent[id] = content;
+    return this.flush();
+  },
+  /** ส่งขึ้นเซิร์ฟเวอร์ ถ้าเครื่องอื่นแก้ไปก่อนให้รวมทีละหัวข้อ ไม่เขียนทับกัน */
+  async flush() {
+    if (this.busy) return false; this.busy = true; let sent = 0;
+    try {
+      for (const id of Object.keys(this.d)) {
+        for (let n = 0; n < 4 && this.d[id]; n++) {
+          const d = this.d[id], s = S.summaries.find(x => x.id === id);
+          if (!s || Number(s.deleted)) { delete this.d[id]; this.save(); break; }
+          const { v } = await Verify.run(d.content, Verify.files(s));
+          try {
+            const r = await Backend.call('updateSummary', { id, rev: d.rev, content: d.content, kind: d.kind, note: d.note, verify: Verify.pack(v) });
+            if (this.d[id] !== d) { this.d[id].rev = Number(r.summary.rev); this.d[id].base = d.content; this.save(); continue; } // แก้ต่อระหว่างส่ง
+            delete this.d[id]; this.save(); applySummary(r.summary); sent++;
+          } catch (e) {
+            if (e.code !== 'CONFLICT') throw e;
+            const cur = await Backend.call('getSummary', { id });
+            if (cur.content === d.content) { delete this.d[id]; this.save(); applySummary(cur); sent++; break; } // ส่งถึงแล้วแต่คำตอบหาย
+            const m = mergeSecs(d.base, d.content, cur.content);
+            Object.assign(d, { base: cur.content, rev: Number(cur.rev) || 0, content: m.md, kind: 'merge', note: 'รวมกับการแก้ไขจากอีกเครื่อง' + (m.clash.length ? ' · แก้ชนกันที่ ' + m.clash.join(', ') : '') });
+            this.save(); S.summaryContent[id] = d.content;
+            if (m.clash.length) toast(`อีกเครื่องแก้หัวข้อเดียวกัน (${clip(m.clash.join(', '), 60)}) เก็บของเครื่องนี้ไว้ ฉบับของอีกเครื่องอยู่ในประวัติ`, 'err');
+          }
+        }
+      }
+    } catch (e) { console.warn('ยังส่งการแก้ไขไม่ได้', e); this.err = e.message || String(e); return false; }
+    finally { this.busy = false; }
+    if (sent && S.route.name === 'summary') refreshSummary();
+    return true;
+  }
+};
+/** วาดสรุปที่เปิดอยู่ใหม่โดยไม่เลื่อนหน้า */
+function refreshSummary() {
+  const y = scrollY; render(); window.scrollTo(0, y);
+  S.back = { hash: location.hash, y };
+}
+
+const VER_KIND = { ai: 'ระบบสรุป', edit: 'คุณแก้ไข', merge: 'รวมฉบับใหม่กับส่วนที่คุณแก้', restore: 'กู้คืน', old: 'ฉบับเดิม' };
+const Edit = {
+  id: '', idx: -1, links: null,
+  /** ในช่องแก้ไข ลิงก์อ้างอิงแสดงสั้น ๆ เป็น ⟦ครั้งที่ 3 น.12⟧ แล้วแปลงกลับตอนบันทึก */
+  fold(md) { this.links = new Map(); return md.replace(CITE_RE(), (m, l) => { let k = l, n = 2; while (this.links.has(k) && this.links.get(k) !== m) k = l + ' (' + n++ + ')'; this.links.set(k, m); return '⟦' + k + '⟧'; }); },
+  unfold(t) { return t.replace(/⟦([^⟧\n]*)⟧/g, (m, k) => this.links.get(k) || ''); },
+  async open(id, idx) {
+    const md = await getSummaryContent(id), secs = splitSecs(md), sec = idx >= 0 ? secs[idx] : null;
+    if (idx >= 0 && !sec) return;
+    this.id = id; this.idx = sec ? idx : -1; this.src = md;
+    openModal(`<h3>${sec ? 'แก้ไขหัวข้อ' : 'แก้ไขสรุป'}</h3>${sec ? `<p class="muted small" style="margin:0 0 10px">${esc(sec.name)}</p>` : ''}
+      <div class="ed-bar"><button class="btn sm" data-act="ed-fmt" data-a="b" title="ตัวหนา"><b>หนา</b></button><button class="btn sm" data-act="ed-fmt" data-a="li" title="รายการ">${ic('checklist')} รายการ</button><button class="btn sm" data-act="ed-fmt" data-a="h" title="หัวข้อย่อย">หัวข้อย่อย</button><span class="spacer"></span><button class="btn sm" data-act="ed-view">${ic('eye')} ดูตัวอย่าง</button></div>
+      <textarea id="edText" class="ed-text" spellcheck="false">${esc(this.fold(sec ? sec.t.join('\n').trimEnd() : md))}</textarea><div id="edView" class="md ed-view hidden"></div>
+      <p class="small muted" style="margin:8px 0 0">⟦ครั้งที่ 3 น.12⟧ คือลิงก์อ้างอิง · ฉบับก่อนแก้เก็บไว้ในประวัติ และการอัปเดตสรุปจะไม่ทับส่วนที่คุณแก้</p>
+      <div class="modal-actions"><button class="btn" data-act="ed-cancel">ยกเลิก</button><button class="btn primary" data-act="ed-save">${ic('save')} บันทึก</button></div>`, { wide: true, keep: true });
+  },
+  value() {
+    const t = this.unfold($('#edText').value).replace(/\r/g, '');
+    if (this.idx < 0) return t;
+    const secs = splitSecs(this.src); secs[this.idx] = Object.assign({}, secs[this.idx], { t: t.split('\n') });
+    return joinSecs(secs.filter(x => x.t.join('').trim()));
+  },
+  async save() {
+    const md = this.value(), id = this.id;
+    if (!md.trim()) { toast('เนื้อหาว่าง ไม่ได้บันทึก', 'err'); return; }
+    closeModal();
+    if (md.trim() === this.src.trim()) return;
+    // ระหว่างที่เปิดช่องแก้ไข เนื้อหาอาจเปลี่ยนจากอีกเครื่อง → รวมทีละหัวข้อ
+    const now = await getSummaryContent(id), out = now === this.src ? md : mergeSecs(this.src, md, now).md;
+    const job = Drafts.put(id, out, 'edit'); refreshSummary();
+    toast(await job ? 'บันทึกการแก้ไขแล้ว' : 'บันทึกในเครื่องแล้ว จะส่งขึ้น Google Sheet เมื่อเชื่อมต่อได้', 'ok');
+  },
+  fmt(a) {
+    const t = $('#edText'); if (!t) return; const i = t.selectionStart, j = t.selectionEnd, v = t.value; let ins;
+    if (a === 'b') ins = `**${v.slice(i, j) || 'ข้อความ'}**`;
+    else ins = (i && v[i - 1] !== '\n' ? '\n' : '') + v.slice(i, j).split('\n').map(l => (a === 'h' ? '### ' : '- ') + l).join('\n');
+    t.setRangeText(ins, i, j, 'end'); t.focus();
+  },
+  async view() {
+    const v = $('#edView'), t = $('#edText'), on = v.classList.contains('hidden'); await ensureMd();
+    if (on) v.innerHTML = renderMarkdown(this.unfold(t.value));
+    v.classList.toggle('hidden', !on); t.classList.toggle('hidden', on);
+  },
+  /** ปุ่มดินสอข้างหัวข้อ (เรียกก่อนจัดกลุ่มส่วน เพื่อให้ลำดับหัวข้อตรงกับ Markdown) */
+  pencils(id, md, el) {
+    if (!editable()) return;
+    const secs = splitSecs(md).map((x, i) => [x, i]).filter(([x]) => x.lvl), hs = [...el.querySelectorAll('h1,h2,h3')];
+    if (hs.length !== secs.length) return;
+    hs.forEach((h, n) => { if (secs[n][0].lvl === 1) return; const b = document.createElement('button'); b.className = 'sec-ed no-print'; b.dataset.act = 'ed-sec'; b.dataset.id = id; b.dataset.a = secs[n][1]; b.title = 'แก้ไขหัวข้อนี้'; b.setAttribute('aria-label', 'แก้ไขหัวข้อนี้'); b.innerHTML = ic('pen'); h.append(b); });
+  },
+  async history(id) {
+    openModal(`<h3>ประวัติฉบับ</h3><div class="skeleton"><i></i><i style="width:80%"></i></div>`);
+    try {
+      const l = await Backend.call('listVersions', { id }), cur = revOf(id);
+      openModal(`<h3>ประวัติฉบับ</h3><div class="ref-hits">${l.length ? l.map(v => { const top = Number(v.rev) === cur && (v.kind !== 'ai' || !l.some(x => Number(x.rev) === cur && x.kind !== 'ai')); return `<div class="ver-row"><div class="grow"><b>ฉบับที่ ${v.rev || 'เดิม'} · ${VER_KIND[v.kind] || v.kind}</b>${top ? ' <span class="badge ok">ใช้อยู่</span>' : ''}<div class="small muted">${fmtTime(v.createdAt)}${v.note ? ' · ' + esc(v.note) : ''}</div></div><button class="btn sm" data-act="ver-view" data-a="${esc(v.id)}" data-id="${id}" data-b="${top ? 1 : ''}">ดู</button></div>`; }).join('') : '<p class="muted">สรุปนี้ยังไม่เคยแก้ไข ประวัติจะเริ่มเก็บตั้งแต่การแก้ไขหรืออัปเดตครั้งแรก</p>'}</div>
+        <div class="modal-actions"><button class="btn primary" data-act="modal-close">ปิด</button></div>`);
+    } catch (e) { openModal(`<h3>ประวัติฉบับ</h3><p>โหลดไม่สำเร็จ: ${esc(e.message || e)}</p><div class="modal-actions"><button class="btn" data-act="modal-close">ปิด</button></div>`); }
+  },
+  async show(verId, id, top) {
+    try {
+      const v = await Backend.call('getVersion', { id: verId }); await ensureMd(); this.ver = { id, rev: v.rev, content: v.content };
+      openModal(`<h3>ฉบับที่ ${v.rev || 'เดิม'} · ${VER_KIND[v.kind] || ''}</h3><div class="md ed-view">${renderMarkdown(v.content)}</div>
+        <div class="modal-actions"><button class="btn" data-act="sum-history" data-id="${id}">กลับ</button>${top ? '' : `<button class="btn primary" data-act="ver-restore">${ic('undo')} ใช้ฉบับนี้</button>`}</div>`, { wide: true });
+    } catch (e) { toast('เปิดฉบับนี้ไม่สำเร็จ: ' + (e.message || e), 'err'); }
+  },
+  async restore() {
+    const v = this.ver; if (!v) return; closeModal();
+    const ok = await Drafts.put(v.id, v.content, 'restore', 'กู้คืนฉบับที่ ' + (v.rev || 'เดิม')); refreshSummary();
+    toast(ok ? 'กู้คืนแล้ว ฉบับก่อนหน้ายังอยู่ในประวัติ' : 'กู้คืนในเครื่องแล้ว รอส่งขึ้น Google Sheet', 'ok');
+  }
+};
+
+/* =====================================================================
+ * เรียก AI ผ่านเซิร์ฟเวอร์แบบทำต่อได้: คำตอบยาวเขียนต่อเป็นตอน เน็ตหลุดลองใหม่ และประมาณค่าใช้จ่าย
+ * ===================================================================== */
+// ดอลลาร์ต่อล้าน token: ขาเข้า, ขาออก, อ่านแคช
+const AI_PRICE = [[/opus-5-[56]/, 4, 20, .2], [/opus/, 5, 25, .5], [/sonnet-4/, 3, 15, .3], [/sonnet/, 2, 10, .2], [/haiku-5/, .1, .5, .01], [/haiku/, 1, 5, .1], [/fable-5-2/, 8, 40, .2], [/fable/, 10, 50, 1]];
+const usd = n => '$' + (n < .095 ? n.toFixed(2) : n < 10 ? n.toFixed(1) : Math.round(n));
+const AI = {
+  slow: 1, use: { in: 0, out: 0, cw: 0, cr: 0 },
+  // ค่าที่ใช้ประมาณ: token ต่อตัวอักษรไทย, token ต่อหน้าสแกน (ปรับตามการใช้จริงของเครื่องนี้)
+  cal: Object.assign({ t: .8, s: 3500 }, LS.get('nati.aical', {}) || {}),
+  price() { const m = String(S.meta && S.meta.model || ''); return AI_PRICE.find(p => p[0].test(m)) || AI_PRICE[0]; },
+  cost(u) { const p = this.price(); return (u.in * p[1] + (u.cw || 0) * p[1] * 1.25 + (u.cr || 0) * p[3] + u.out * p[2]) / 1e6; },
+  learn(k, v) { if (!(v > 0)) return; this.cal[k] = this.cal[k] * .7 + v * .3; LS.set('nati.aical', this.cal); },
+  /** error ที่ลองใหม่ภายหลังได้โดยงานที่ทำแล้วไม่หาย (เน็ตหลุด เซิร์ฟเวอร์หมดเวลา AI คนใช้เยอะ) */
+  canResume: e => !e.rpc || ['RETRY', 'BUSY'].includes(e.code) || /หมดเวลา|execution time|timed? ?out|Service (?:invoked|unavailable)|Address unavailable/i.test(e.message || ''),
+  async call(action, args, say) {
+    let bad = 0, busy = 0;
+    for (;;) {
+      try {
+        const r = await Backend.call(action, args);
+        bad = busy = 0;
+        if (r && r.usage) Object.keys(this.use).forEach(k => { this.use[k] += Number(r.usage[k]) || 0; });
+        if (!r || !r.more) return r;
+        if (say) say(`คำตอบยาว กำลังเขียนส่วนที่เหลือต่อ (${Number(r.chars || 0).toLocaleString()} ตัวอักษรแล้ว)`);
+      } catch (e) {
+        if (!this.canResume(e)) throw e;
+        const wait = e.code === 'BUSY' ? (busy++ < 40 ? 10 : 0) : [4, 12, 30][bad++];
+        if (!wait || (navigator.onLine === false && e.code !== 'BUSY')) { e.resume = true; throw e; }
+        if (say) say(e.code === 'BUSY' ? 'เซิร์ฟเวอร์ยังทำขั้นนี้อยู่ กำลังรอผล' : `ขาดการเชื่อมต่อ ลองใหม่ใน ${wait} วินาที`);
+        await sleep(wait * 1000 * this.slow);
+      }
+    }
+  },
+  /** ประมาณค่าใช้จ่ายจากแผนอ่านไฟล์ · kind: digest = เรียบเรียง 3 ส่วน, compose = ครั้งเดียว */
+  estimate(plans, kind, useNotes) {
+    const E = { files: 0, reread: 0, parts: 0, scan: 0, usd: 0, bad: 0 }, T = this.cal.t, u = { in: 0, out: 0, cw: 0, cr: 0 }; let notes = 0;
+    plans.forEach(p => {
+      E.files++; if (!p.parts.length) { E.bad++; return; }
+      const need = p.parts.filter(x => !x.done && (kind === 'digest' || useNotes || x.mode === 'pdf'));
+      if (need.length) E.reread++;
+      p.parts.forEach(x => {
+        const src = x.mode === 'pdf' ? (x.pages && x.pages.length || 30) * this.cal.s : x.chars * T;
+        if (need.includes(x)) { E.parts++; if (x.mode === 'pdf') E.scan += x.pages && x.pages.length || 0; const o = Math.min(24000, 900 + src * .3); u.in += src + 900; u.out += o; notes += o * .75; }
+        else notes += kind === 'compose' && !useNotes && x.mode === 'text' ? src : x.noteChars * T;
+      });
+    });
+    if (kind === 'digest') { u.cw += notes; u.cr += notes * 2; u.in += 2400; u.out += Math.min(48000, 9000 + notes * .8); } else { u.in += notes + 1200; u.out += Math.min(30000, 4000 + notes * .4); }
+    E.usd = this.cost(u); return E;
+  },
+  /** แสดงจำนวนไฟล์ที่ต้องอ่านใหม่และค่าใช้จ่ายโดยประมาณ แล้วให้ยืนยันก่อนเริ่ม */
+  confirm(rows, note) {
+    const T = rows.reduce((a, r) => { ['files', 'reread', 'parts', 'scan', 'usd', 'bad'].forEach(k => { a[k] += r.e[k]; }); return a; }, { files: 0, reread: 0, parts: 0, scan: 0, usd: 0, bad: 0 });
+    return new Promise(res => {
+      openModal(`<div class="dlg-icon">${ic('sparkles')}</div><h3>ก่อนเริ่มสรุปด้วย AI</h3>
+        <div class="rr-list" style="margin-top:12px"><div class="rr"><span>ไฟล์ทั้งหมด</span><b>${T.files}</b></div>
+          <div class="rr"><span>ไฟล์ที่ต้องให้ AI อ่านใหม่</span><b id="estRead">${T.reread ? `${T.reread} ไฟล์ (${T.parts} ตอน${T.scan ? ` · สแกน ${T.scan} หน้า` : ''})` : 'ไม่มี ใช้บันทึกที่อ่านไว้แล้ว'}</b></div>
+          <div class="rr"><span>ค่าใช้จ่าย AI โดยประมาณ</span><b id="estUsd">${usd(T.usd * .6)}–${usd(T.usd * 1.5)}</b></div></div>
+        ${rows.length > 1 ? `<details class="small" style="margin-bottom:10px"><summary>แยกตามวิชา</summary>${rows.map(r => `<div class="rr"><span>${esc(r.name)}</span><b>อ่านใหม่ ${r.e.reread}/${r.e.files} · ~${usd(r.e.usd)}</b></div>`).join('')}</details>` : ''}
+        ${T.bad ? `<div class="notice warn">${ic('alert')}<div class="n-body">มี ${T.bad} ไฟล์ที่อ่านไม่ได้และจะไม่อยู่ในสรุป</div></div>` : ''}
+        <p class="small muted">คิดจากราคา ${esc(S.meta.model || '')} เป็นค่าประมาณ ยอดจริงดูใน Claude Console${note ? ' · ' + note : ''}</p>
+        <div class="modal-actions"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" data-act="ask-ok">${ic('sparkles')} เริ่มสรุป</button></div>`);
+      modalResolve = res;
+    });
+  }
+};
 
 /* =====================================================================
  * Router
@@ -3375,9 +3920,10 @@ const Cards = {
     if (!window.marked || !md) return [];
     const out = [], seen = new Set();
     const push = (f, b) => {
-      f = clip(stripMd(f), 170); b = String(b || '').trim();
+      const c = citesIn(b).slice(0, 3); // ที่มาอยู่ท้ายการ์ดเสมอ แม้เนื้อหาถูกตัด
+      f = clip(stripMd(stripCites(f)), 170); b = stripCites(b).trim();
       if (!f || b.length < 12 || seen.has(f) || /^(สารบัญ|หมายเหตุ)$/.test(f)) return;
-      seen.add(f); out.push({ f, b: clip(b, 1100) });
+      seen.add(f); out.push({ f, b: clip(b, 1100) + (c.length ? '\n\n' + c.map(x => `[${x.label}](#file/${x.id}${x.pg ? '/' + x.pg : ''})`).join(' ') : '') });
     };
     let h2 = '', cur = null, toks, skip = false;
     const flush = () => { if (cur && cur.body.length) push(cur.f, cur.body.join('\n\n')); cur = null; };
@@ -3901,7 +4447,11 @@ function render(opts) {
   if (soft && (FORM_VIEWS.includes(S.route.name) || (S.route.name === 'exam' && EX.edit))) return;
   if (soft && S.route.name === 'summaries' && $('#slList')) { renderSummaryList(); return; }
   if (soft && S.route.name === 'file' && $('#vw')) return;
-  if (soft && S.route.name === 'summary' && $('#sumBody') && S.summaries.some(x => x.id === S.route.a && !Number(x.deleted))) return;
+  if (soft && S.route.name === 'summary' && $('#sumBody') && S.summaries.some(x => x.id === S.route.a && !Number(x.deleted))) {
+    // อีกเครื่องแก้สรุปที่เปิดอยู่: โหลดฉบับใหม่โดยอยู่ที่เดิม
+    if (S.shownRev && S.shownRev !== S.route.a + ':' + revOf(S.route.a) && $('#modal').classList.contains('hidden')) { S.shownRev = ''; S.back = { hash: location.hash, y: scrollY }; loadSummaryContent(S.route.a); }
+    return;
+  }
   const v = VIEWS[S.route.name] || VIEWS.home;
   const view = $('#view');
   view.innerHTML = v(S.route.a, S.route.b);
@@ -3912,7 +4462,7 @@ function render(opts) {
     animateCounts(view);
   }
   $('#readProg').classList.toggle('hidden', S.route.name !== 'summary');
-  if (S.route.name === 'file') Viewer.open(S.route.a);
+  if (S.route.name === 'file') Viewer.open(S.route.a, Number(S.route.b) || 0);
   else if (Viewer.pages.length || document.body.classList.contains('vw-mode')) Viewer.close();
   if (S.route.name === 'summary') loadSummaryContent(S.route.a);
   if (S.route.name === 'news' && !soft) {
@@ -4616,7 +5166,7 @@ async function runSummarize() {
   setActivity(SM.engine === 'local' ? 'กำลังสร้างสรุป…' : 'กำลังสร้างสรุป (อาจใช้เวลา 1-3 นาที)…');
   SM.timer = setInterval(() => {
     const el = $('#smStatus');
-    if (el) el.textContent = `กำลังสร้างสรุป… ${Math.round((Date.now() - SM.started) / 1000)} วินาที`;
+    if (el) el.textContent = `${SM.msg || 'กำลังสร้างสรุป…'} ${Math.round((Date.now() - SM.started) / 1000)} วินาที`;
   }, 1000);
   const base = { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, subjectName: s.name, fileIds, style: SM.style, extra: SM.extra };
   try {
@@ -4625,32 +5175,39 @@ async function runSummarize() {
       const texts = await Backend.call('getTexts', { fileIds });
       texts.sort((a, b) => (a.lectureNo || 99) - (b.lectureNo || 99));
       const nos = texts.map(t => t.lectureNo).filter(Boolean);
+      const files = fileIds.map(id => S.files.find(f => f.id === id)), c = await Verify.run(extractiveSummary(texts, s, SM.style, SM.extra), files, { fill: true });
       res = await Backend.call('saveSummary', Object.assign({}, base, {
+        verify: Verify.pack(c.v),
         title: s.name + (nos.length ? ' ครั้งที่ ' + nos.join(', ') : '') + ' (ไม่ใช้ API)',
-        content: extractiveSummary(texts, s, SM.style, SM.extra), model: 'สรุปอัตโนมัติ (ไม่ใช้ API)'
+        content: c.md, model: 'สรุปอัตโนมัติ (ไม่ใช้ API)'
       }));
       return res;
     };
     if (SM.engine === 'local') res = await runLocal();
     else {
-      try { res = await Backend.call('summarize', base); }
+      try {
+        if (apiV() < 4) res = await Backend.call('summarize', base);
+        else {
+          const files = S.files.filter(f => fileIds.includes(f.id)).sort(byLecture);
+          res = await composeV4(s, files, Object.assign({}, base, { fileIds: files.map(f => f.id) }), msg => { SM.msg = msg; }, true);
+          if (!res) return;
+        }
+      }
       catch (e) {
         if (e.code !== 'NO_KEY' && !/NO_KEY|API_KEY/.test(e.message)) throw e;
         res = await runLocal();
       }
     }
     const sum = res.summary;
-    S.summaryContent[sum.id] = sum.content;
-    S.summaries.push(Object.assign({}, sum, { content: '' }));
-    saveCache();
+    applySummary(sum);
     toast('สร้างสรุปเรียบร้อย', 'ok');
     SM.selected = new Set();
     go('summary', sum.id);
     Sync.run();
   } catch (e) {
-    toast('สร้างสรุปไม่สำเร็จ: ' + (e.message || e), 'err');
+    toast(e.resume ? 'หยุดกลางทาง ส่วนที่ทำแล้วเก็บไว้ กด “สร้างสรุป” อีกครั้งเพื่อทำต่อ' : 'สร้างสรุปไม่สำเร็จ: ' + (e.message || e), 'err');
   } finally {
-    SM.busy = false; clearInterval(SM.timer); setActivity('');
+    SM.busy = false; SM.msg = ''; clearInterval(SM.timer); setActivity('');
     if (S.route.name === 'summarize') render();
   }
 }
@@ -4854,6 +5411,8 @@ VIEWS.summary = id => {
     <div class="menu-anchor">
       <button class="btn sm icon" data-act="export-menu" title="ส่งออกอื่น ๆ">${ic('more')}</button>
       <div class="menu hidden" id="exportMenu" style="min-width:260px">
+        ${editable() ? `<button class="m-item" data-act="ed-open" data-id="${s.id}"><span class="ic-box">${ic('pen')}</span><span>แก้ไขเนื้อหา<small>หรือกดดินสอข้างหัวข้อเพื่อแก้ทีละส่วน</small></span></button>
+        <button class="m-item" data-act="sum-history" data-id="${s.id}"><span class="ic-box">${ic('clock')}</span><span>ประวัติฉบับ<small>ดูและกู้คืนฉบับก่อนหน้า</small></span></button><div class="m-sep"></div>` : ''}
         <button class="m-item" data-act="gn-open" data-id="${s.id}"><span class="ic-box">${ic('tablet')}</span><span>ส่งไป GoodNotes<small>PDF พร้อมช่องจดโน้ต + คำถามทบทวน</small></span></button>
         <button class="m-item" data-act="print"><span class="ic-box">${ic('printer')}</span><span>พิมพ์ / บันทึกเป็น PDF<small>ข้อความค้นหาได้</small></span></button>
         <button class="m-item" data-act="sum-download" data-id="${s.id}"><span class="ic-box">${ic('download')}</span><span>ดาวน์โหลด .md<small>ใช้กับ Notion / Obsidian ได้</small></span></button>
@@ -4867,7 +5426,7 @@ VIEWS.summary = id => {
       <div class="tts-bar hidden no-print" id="ttsBar"></div>
       <div class="eyebrow" style="color:${l.color || 'var(--gold)'}"><span class="leg-dot" style="background:${l.color || 'var(--muted)'}"></span>${esc(l.name || '')}${sub ? ' · ' + esc(sub.name) : ''}</div>
       <h1 class="doc-title">${esc(s.title)}</h1>
-      <div class="meta-row"><span class="badge gold">${esc(styleName(s.style))}</span><span class="badge outline">ปีการศึกษา ${s.year} · สมัยที่ ${s.term}</span><span class="badge outline">${ic('clock')}${fmtTime(s.createdAt)}</span>${s.model ? `<span class="badge outline">${esc(s.model)}</span>` : ''}</div>
+      <div class="meta-row"><span class="badge gold">${esc(styleName(s.style))}</span><span class="badge outline">ปีการศึกษา ${s.year} · สมัยที่ ${s.term}</span><span class="badge outline">${ic('clock')}${fmtTime(s.createdAt)}</span>${s.model ? `<span class="badge outline">${esc(s.model)}</span>` : ''}${Number(s.edited) ? `<span class="badge info">${ic('pen')}มีส่วนที่คุณแก้</span>` : ''}${Drafts.d[s.id] ? '<span class="badge warn">การแก้ไขรอซิงค์</span>' : ''}</div>
       ${sources.length ? `<div class="sources"><b>จากไฟล์:</b> ${sources.map(f => esc((f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' ' : '') + (f.title || f.fileName))).join(' · ')}</div>` : ''}
       <div class="doc-rule"></div>
       <div class="md" id="sumBody"><div class="skeleton"><i style="width:60%"></i><i></i><i style="width:92%"></i><i style="width:80%"></i><i style="width:40%"></i></div></div>
@@ -4885,18 +5444,23 @@ VIEWS.summary = id => {
 };
 
 function renderMarkdown(md) {
-  if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(md));
+  // เนื้อหามาจากไฟล์ที่อัปโหลดและ AI: ไม่ให้โหลดภาพหรือสื่อจากภายนอก และไม่ให้มีฟอร์ม
+  if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(md), { FORBID_TAGS: ['img', 'picture', 'svg', 'video', 'audio', 'source', 'iframe', 'form', 'button', 'textarea', 'select', 'style'], FORBID_ATTR: ['style', 'background', 'srcset', 'data-act'] }).replace(/<a href="#file\//g, '<a class="cite" title="เปิดไฟล์ตรงหน้านี้" href="#file/');
   return '<pre style="white-space:pre-wrap">' + esc(md) + '</pre>';
 }
 
 async function getSummaryContent(id) {
-  if (S.summaryContent[id] != null) return S.summaryContent[id];
+  if (Drafts.d[id]) return Drafts.d[id].content;
+  const rev = revOf(id), same = (S.sumRev[id] || 0) === rev;
+  if (S.summaryContent[id] != null && same) return S.summaryContent[id];
   const cached = LS.get('nati.sum.' + id, null);
-  if (cached != null) return (S.summaryContent[id] = cached);
-  const full = await Backend.call('getSummary', { id });
-  S.summaryContent[id] = full.content || '';
-  LS.set('nati.sum.' + id, S.summaryContent[id]);
-  return S.summaryContent[id];
+  if (cached != null && same) return (S.summaryContent[id] = cached);
+  try {
+    const full = await Backend.call('getSummary', { id });
+    cacheSummary(id, full.content || '', full.rev);
+    const s = S.summaries.find(x => x.id === id); if (s && Number(full.rev) > rev) Object.assign(s, full, { content: '' });
+    return S.summaryContent[id];
+  } catch (e) { if (cached != null) return cached; throw e; } // ออฟไลน์: ใช้ฉบับก่อนหน้าที่มีในเครื่อง
 }
 async function loadSummaryContent(id) {
   try {
@@ -4912,10 +5476,14 @@ function paintSummary(id, md) {
   const el = $('#sumBody'); if (!el) return;
   el.innerHTML = renderMarkdown(md || '_ไม่มีเนื้อหา_');
   if (S.find) SR.level = 'full';
+  S.shownRev = id + ':' + revOf(id);
+  Edit.pencils(id, md, el);
   Smart.enhance(id, el);
+  Verify.paint(S.summaries.find(x => x.id === id) || {}, el);
   applyHighlights(id, el);
   buildToc();
   renderHlList(id);
+  if (S.back && S.back.hash === location.hash) { const y = S.back.y; S.back = null; window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
   if (S.find) {
     const m = wrapText(el, S.find, () => { const x = document.createElement('mark'); x.className = 'find'; return x; });
     S.find = '';
@@ -4952,7 +5520,7 @@ function onReaderScroll() {
 /* =====================================================================
  * หน้า "สรุปเนื้อหา": อัปโหลด/วางข้อความ → อ่านทุกไฟล์ของวิชา → สรุปให้ และอัปเดตเมื่อมีไฟล์ใหม่
  * ===================================================================== */
-const DG = Object.assign({ leg: '', auto: true, engine: '', allTerms: false }, LS.get('nati.dg', {}) || {}, { busy: false, stop: false, cur: '', msg: '', pct: 0, log: [], paste: '', pasteT: '' });
+const DG = Object.assign({ leg: '', auto: true, engine: '', allTerms: false }, LS.get('nati.dg', {}) || {}, { busy: false, stop: false, cur: '', msg: '', pct: 0, log: [], paste: '', pasteT: '', run: LS.get('nati.dgrun', null), newIds: (LS.get('nati.dgrun', null) || {}).newIds || {} });
 const saveDG = () => LS.set('nati.dg', { leg: DG.leg, auto: DG.auto, engine: DG.engine, allTerms: DG.allTerms });
 const isSmart = s => !!s && (s.style === 'smart' || /^สรุปเนื้อหา /.test(s.title || ''));
 const aiReady = () => Backend.mode === 'http' && !!(S.meta && S.meta.hasApiKey);
@@ -5008,7 +5576,7 @@ function paintDigest() {
   $('#dgRe').innerHTML = rereadNotice(live(S.files).filter(f => DG.allTerms || inSel(f)));
   run.innerHTML = DG.busy ? `<div class="card dg-prog"><div class="row" style="flex-wrap:nowrap"><span class="dg-spin">${ic('refresh')}</span><div class="grow" style="flex:1;min-width:0"><b>${esc((subj(DG.cur) || {}).name || '')}</b><div class="small muted ellipsis" id="dgMsg">${esc(DG.msg)}</div></div>
       <button class="btn sm" data-act="dg-stop" ${DG.stop ? 'disabled' : ''}>${DG.stop ? 'จะหยุดหลังวิชานี้' : 'หยุดหลังวิชานี้'}</button></div><div id="dgBar">${bar(DG.pct)}</div></div>`
-    : DG.log.length ? `<div class="card dg-log">${DG.log.map(x => `<div class="${x.err ? 'bad' : ''}">${ic(x.err ? 'alert' : 'check')}<span>${esc(x.t)}</span>${x.id ? `<a class="btn sm" href="${href('summary', x.id)}" data-act="go" data-r="summary" data-a="${x.id}">อ่าน</a>` : ''}</div>`).join('')}</div>` : '';
+    : (DG.run && DG.run.ids.length ? `<div class="notice gold">${ic('alert')}<div class="n-body"><b>สรุปค้างอยู่ ${DG.run.ids.length} วิชา</b> (${esc(DG.run.ids.map(x => (subj(x) || {}).name || '').join(', '))})${DG.run.msg ? ' · ' + esc(DG.run.msg) : ''}<div class="small">ส่วนที่ทำเสร็จแล้วเก็บไว้ ไม่ต้องจ่ายซ้ำ</div></div><button class="btn sm primary" data-act="dg-resume">${ic('play')} ทำต่อ</button><button class="btn sm" data-act="dg-drop">ยกเลิก</button></div>` : '') + (DG.log.length ? `<div class="card dg-log">${DG.log.map(x => `<div class="${x.err ? 'bad' : ''}">${ic(x.err ? 'alert' : x.info ? 'info' : 'check')}<span>${esc(x.t)}</span>${x.id ? `<a class="btn sm" href="${href('summary', x.id)}" data-act="go" data-r="summary" data-a="${x.id}">อ่าน</a>` : ''}</div>`).join('')}</div>` : '');
   const legs = DG.leg ? [LEG[DG.leg]] : LEGS;
   const row = (s, l) => {
     const d = digestInfo(s), qs = Blueprint.questionsOf(s.id), dis = DG.busy ? 'disabled' : '';
@@ -5030,20 +5598,8 @@ function dgProgress(msg, pct) {
 }
 /** ขอข้อความทีละชุดเล็ก กันคำตอบจากเซิร์ฟเวอร์ใหญ่เกิน และเติมจากไฟล์ต้นฉบับในเครื่องถ้าไม่มีข้อความเก็บไว้ */
 async function digestTexts(files, prog) {
-  const out = [];
-  for (let i = 0; i < files.length; i += 4) {
-    prog(`โหลดข้อความ ${Math.min(i + 4, files.length)}/${files.length} ไฟล์`, i / files.length * .3);
-    const part = files.slice(i, i + 4), got = await Backend.call('getTexts', { fileIds: part.map(f => f.id) });
-    for (const f of part) {
-      let text = String((got.find(x => x.id === f.id) || {}).text || '');
-      if (text.length < 80 || (Number(f.textChars) > text.length + 10)) {
-        const rec = await FileDB.get('blobs', f.id).catch(() => null);
-        if (rec && rec.blob) { try { const t = await extractText(new File([rec.blob], rec.name || f.fileName || 'file', { type: rec.type || '' })); if (t.length > text.length) text = t; } catch (e) { /* ใช้ข้อความเท่าที่มี */ } }
-      }
-      out.push({ id: f.id, title: f.title || f.fileName, lectureNo: Number(f.lectureNo) || 0, text, want: Number(f.textChars) || 0 });
-    }
-  }
-  return out;
+  const got = await Texts.get(files, (i, n) => prog(`โหลดข้อความ ${i}/${n} ไฟล์`, i / n * .3));
+  return got.map(({ f, text }) => ({ id: f.id, title: f.title || f.fileName, lectureNo: Number(f.lectureNo) || 0, pages: hasPages(f) ? Number(f.pages) : 0, text, want: Number(f.textChars) || 0 }));
 }
 // คำสั่งย่อสำหรับ Code.gs รุ่นเก่าที่ยังไม่มีคำสั่งสรุปเนื้อหา (รับได้ไม่เกิน 2,000 ตัวอักษร)
 const smartExtra = s => `จัดเป็น "สรุปเนื้อหาเพื่อสอบเนติบัณฑิต" ฉบับเดียว โดยอ่านเอกสารแนบทุกไฟล์ให้ครบ และใช้หัวข้อระดับ ## ตามนี้เท่านั้นและเรียงตามนี้: "${[DG_H.must, DG_H.rank, DG_H.topic, DG_H.sec, DG_H.dika, DG_H.time, DG_H.trap, DG_H.qa, DG_H.gap].join('", "')}" · หัวข้อ "เรื่องที่ควรเน้น" เป็นตาราง เรื่อง | ความสำคัญ (★ 1-5) | ดูจาก · หัวข้อ "หลักกฎหมายแยกตามเรื่อง" ใช้ ### ต่อเรื่อง แยกหลัก / ข้อยกเว้น / ระยะเวลา / ข้อสังเกต · มาตรา ฎีกา และระยะเวลา ทำเป็นตาราง · ฝึกตอบข้อสอบใช้ "### ข้อ 1" ตามด้วย **โจทย์** และ **ธงคำตอบ** 3-5 ข้อ · ทำตัวหนาเฉพาะคำที่ต้องจำ · หัวข้อหลักของวิชานี้: ${topicsOf(s).map(t => t.name).join(', ')}`.slice(0, 1990);
@@ -5052,25 +5608,11 @@ function orderSections(md) {
   const keys = DG_KEYS.map(k => k[0]), parts = md.split(/^(?=##\s)/m).map(x => x.trim()).filter(Boolean);
   return parts.map((x, i) => { const k = /^##\s/.test(x) ? keys.indexOf(dgKey(x.split('\n')[0].replace(/^##\s*/, ''))) : -1; return { x, i, k: k < 0 ? 99 : k }; }).sort((a, b) => a.k - b.k || a.i - b.i).map(o => o.x).join('\n\n');
 }
+/** สำหรับ Code.gs รุ่นก่อน (API ต่ำกว่า 4) ที่ยังไม่มีอ้างอิงหน้าและการทำต่อ */
 async function digestAI(s, files, base, prog) {
   if (!aiV3()) { prog('AI กำลังอ่านและสรุปทุกไฟล์ (1–3 นาที)', .4); return Backend.call('summarize', Object.assign({}, base, { extra: smartExtra(s) })); }
   const fail = [], cut = []; let firstErr = null;
-  const plans = apiV() >= 4 ? await Backend.call('filePlan', { fileIds: files.map(f => f.id) }) : null;
-  if (plans) for (let i = 0; i < files.length; i++) {
-    const p = plans.find(x => x.id === files[i].id) || { parts: [] }, n = p.parts.length;
-    try {
-      if (!n) throw new Error(p.error || 'อ่านไฟล์นี้ไม่ได้');
-      for (let k = 0; k < n; k++) {
-        const part = p.parts[k], where = part.mode === 'pdf' ? (part.pages.length ? ` ภาพสแกนหน้า ${pagesText(packPages(part.pages))}` : ' (ภาพสแกน)') : part.from ? ` หน้า ${part.from}–${part.to}` : '';
-        prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${files[i].title || files[i].fileName}${where}`, (i + k / n) / (files.length + 3));
-        if (part.done) continue;
-        const base64 = part.mode === 'pdf' && part.pages.length ? await PdfSlice.base64(files[i].id, part.pages) : '';
-        const r = await Backend.call('extractFile', { id: files[i].id, key: part.key, base64, subjectName: s.name });
-        if (r.truncated) cut.push(files[i]);
-      }
-    } catch (e) { if (e.code === 'NO_KEY' || /NO_KEY|API_KEY/.test(e.message)) throw e; firstErr = firstErr || e; fail.push(files[i]); }
-    PdfSlice.free();
-  } else for (let i = 0; i < files.length; i++) {
+  for (let i = 0; i < files.length; i++) {
     const say = (k, n) => prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${files[i].title || files[i].fileName}`, (i + k / n) / (files.length + 3));
     try { for (let k = 0, n = 1; k < n; k++) { say(k, n); const r = await Backend.call('extractFile', { id: files[i].id, part: k, subjectName: s.name }); n = Number(r.parts) || 1; if (r.truncated) cut.push(files[i]); } }
     catch (e) { if (e.code === 'NO_KEY' || /NO_KEY|API_KEY/.test(e.message)) throw e; firstErr = firstErr || e; fail.push(files[i]); }
@@ -5084,28 +5626,128 @@ async function digestAI(s, files, base, prog) {
   const md = `# สรุปเนื้อหา ${s.name}\n\n> AI อ่านครบ ${files.length - fail.length} ไฟล์${fail.length ? ` · อีก ${fail.length} ไฟล์ใช้แบบสกัดอัตโนมัติ (${fail.map(f => mdSafe(f.title || f.fileName)).join(', ')})` : ''}${cut.length ? ` · ${[...new Set(cut)].map(f => mdSafe(f.title || f.fileName)).join(', ')} ยาวมาก ช่วงท้ายอาจไม่ครบ` : ''} · ตรวจเลขมาตราและฎีกากับต้นฉบับก่อนใช้ตอบข้อสอบ\n\n${orderSections(out.map(x => x.content).join('\n\n'))}\n\n## ${DG_H.src}\n\n${files.map(f => `- ${KINDS[kindOf(f)].t}: ${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : ''}${mdSafe(f.title || f.fileName)}`).join('\n')}\n`;
   return Backend.call('saveSummary', Object.assign({}, base, { content: md, model: out[0].model || 'AI' }));
 }
+/** ให้ AI อ่านทุกตอนของไฟล์ที่ยังไม่เคยอ่าน (ผลเก็บใน Drive จึงทำต่อจากที่ค้างได้) คืนไฟล์ที่อ่านไม่ได้และเหตุผล */
+async function readWithAI(s, files, plans, need, prog) {
+  const fail = [], cut = []; let firstErr = null;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], p = plans.find(x => x.id === f.id) || { parts: [] }, n = p.parts.length;
+    try {
+      if (!n) throw Object.assign(new Error(p.error || 'อ่านไฟล์นี้ไม่ได้'), { rpc: true });
+      for (let k = 0; k < n; k++) {
+        const part = p.parts[k], where = part.mode === 'pdf' ? (part.pages.length ? ` ภาพสแกนหน้า ${pagesText(packPages(part.pages))}` : ' (ภาพสแกน)') : part.from ? ` หน้า ${part.from}–${part.to}` : '';
+        const say = x => prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${f.title || f.fileName}${where}${x ? ' · ' + x : ''}`, (i + k / n) / (files.length + 3));
+        if (part.done || !need(part)) continue;
+        say();
+        const base64 = part.mode === 'pdf' && part.pages.length ? await PdfSlice.base64(f.id, part.pages) : '';
+        const before = AI.use.in, r = await AI.call('extractFile', { id: f.id, key: part.key, base64, subjectName: s.name }, say);
+        if (r.usage) AI.learn(part.mode === 'pdf' ? 's' : 't', (AI.use.in - before) / (part.mode === 'pdf' ? part.pages.length : part.chars));
+        part.done = true;
+        if (r.truncated) cut.push(f);
+      }
+    } catch (e) {
+      if (e.code === 'NO_KEY' || e.resume || accessProblem(e)) throw e;
+      // ดาวน์โหลดต้นฉบับมาตัดหน้าไม่ได้เพราะเน็ต = ทำต่อทีหลังได้ อย่าข้ามไฟล์
+      if (!e.rpc && navigator.onLine === false) { e.resume = true; throw e; }
+      firstErr = firstErr || e; fail.push({ f, why: e.message || String(e) });
+    } finally { PdfSlice.free(); }
+  }
+  if (fail.length === files.length) throw firstErr;
+  return { fail, cut };
+}
+/** AI อ่านทุกไฟล์แล้วเรียบเรียง 3 ส่วน คืน { md, model, jobs } (เซิร์ฟเวอร์ API 4 ขึ้นไป) */
+async function digestV4(s, files, prog) {
+  const { fail, cut } = await readWithAI(s, files, await AI.call('filePlan', { fileIds: files.map(f => f.id) }), () => true, prog);
+  const bad = fail.map(x => x.f), good = files.filter(f => !bad.includes(f)), notes = [], order = good.slice();
+  for (const t of bad.length ? await digestTexts(bad, () => {}) : []) {
+    if (t.text.length < 80) continue;
+    notes.push({ title: t.title, text: (await Digest.local([t], s)).md.replace(CITE_RE(), (m, l, id, pg) => pg ? `[หน้า ${pg}]` : '') });
+    order.push(bad.find(f => f.id === t.id));
+  }
+  const args = { subjectName: s.name, v: 4, fileIds: good.map(f => f.id), notes, topics: topicsOf(s).map(t => t.name + (t.sec ? ` (ม.${t.sec})` : '')) };
+  const out = [], STEP = [['law', 'หลักกฎหมาย'], ['cases', 'มาตรา ฎีกา และระยะเวลา'], ['exam', 'แนวข้อสอบและประเด็นที่ควรเน้น']];
+  for (let i = 0; i < STEP.length; i++) {
+    const say = x => prog('AI เรียบเรียง' + STEP[i][1] + (x ? ' · ' + x : ''), (files.length + i) / (files.length + 3)); say();
+    out.push(await AI.call('digest', Object.assign({ part: STEP[i][0] }, args), say));
+  }
+  const lost = bad.filter(f => !order.includes(f)), why = f => mdSafe(f.title || f.fileName) + ' (' + mdSafe(fail.find(x => x.f === f).why) + ')';
+  const head = `> AI อ่านครบ ${good.length} ไฟล์${notes.length ? ` · อีก ${notes.length} ไฟล์ใช้แบบสกัดอัตโนมัติ (${bad.filter(f => order.includes(f)).map(why).join(', ')})` : ''}${lost.length ? ` · ⚠️ ไม่มีในสรุปนี้ ${lost.length} ไฟล์: ${lost.map(why).join(', ')}` : ''}${cut.length ? ` · ${[...new Set(cut)].map(f => mdSafe(f.title || f.fileName)).join(', ')} ยาวมาก ช่วงท้ายอาจไม่ครบ` : ''} · กดเลขหน้าท้ายข้อความเพื่อเปิดไฟล์ต้นฉบับ`;
+  const body = aliasCites(thaiDigits(orderSections(out.map(x => x.content).join('\n\n'))), order);
+  const md = `# สรุปเนื้อหา ${s.name}\n\n${head}\n\n${body}\n\n## ${DG_H.src}\n\n${files.map(f => `- ${KINDS[kindOf(f)].t}: ${mdSafe((f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : '') + (f.title || f.fileName))} ${citeLink(f, 0)}`).join('\n')}\n`;
+  return { md, model: out[0].model || 'AI', jobs: out.map(x => x.job).filter(Boolean) };
+}
+/** บันทึกฉบับที่ระบบเพิ่งเขียน: วิชาที่มีสรุปอยู่แล้วจะอัปเดตฉบับเดิม โดยรวมกับส่วนที่ผู้ใช้แก้ */
+async function commitDigest(prev, base, files, r) {
+  dgProgress('ตรวจเลขมาตราและฎีกากับต้นฉบับ', .97);
+  const first = await Verify.run(r.md, files, { fill: true }), md = first.md;
+  if (!prev || !editable()) {
+    if (!DG.newIds[base.subjectId]) { DG.newIds[base.subjectId] = uid('s'); saveRun(); }
+    const res = await AI.call('saveSummary', Object.assign({}, base, { newId: DG.newIds[base.subjectId], content: md, model: r.model, verify: Verify.pack(first.v), jobs: r.jobs }));
+    delete DG.newIds[base.subjectId];
+    applySummary(res.summary); if (prev) await carryStudy(prev, res.summary);
+    return { sum: res.summary, note: '' };
+  }
+  if (Drafts.d[prev.id]) await Drafts.flush();
+  for (let n = 0; ; n++) {
+    const cur = await AI.call('getSummary', { id: prev.id });
+    let content = md, kind = 'ai', ai = '', note = '', v = first.v;
+    if (Number(cur.edited)) {
+      const b = await AI.call('getVersion', { summaryId: prev.id, lastAi: true }), m = mergeSecs(b ? b.content : '', cur.content, md);
+      if (m.kept.length || m.cut.length) {
+        content = m.md; kind = 'merge'; ai = md; v = (await Verify.run(content, files)).v;
+        note = [m.kept.length && `เก็บส่วนที่คุณแก้ ${m.kept.length} หัวข้อ: ${m.kept.join(', ')}`, m.clash.length && `ระบบมีข้อความใหม่ในหัวข้อที่คุณแก้ (${m.clash.join(', ')}) ดูได้ในประวัติฉบับ`, m.cut.length && `ไม่นำหัวข้อที่คุณลบกลับมา ${m.cut.length} หัวข้อ`].filter(Boolean).join(' · ');
+      }
+    }
+    if (cur.content === content && String(cur.fileIds) === base.fileIds.join(',')) { applySummary(cur); return { sum: cur, note }; } // บันทึกถึงแล้วแต่คำตอบหายกลางทาง หรือไม่มีอะไรเปลี่ยน
+    try {
+      const res = await AI.call('updateSummary', { id: prev.id, rev: Number(cur.rev) || 0, content, ai, kind, note, title: base.title, fileIds: base.fileIds, model: r.model, verify: Verify.pack(v), jobs: r.jobs });
+      applySummary(res.summary); return { sum: res.summary, note };
+    } catch (e) { if (e.code !== 'CONFLICT' || n > 3) throw e; }
+  }
+}
+/** สรุปตามรูปแบบ (ละเอียด / ย่อ / แนวข้อสอบ / รวมฎีกา) ด้วย AI พร้อมอ้างอิงหน้า คืนผล saveSummary */
+const NOTES_OVER = 150000; // ข้อความรวมเกินนี้ใช้บันทึกสกัดแทนข้อความเต็ม
+async function composeV4(s, files, base, prog, confirm) {
+  const plans = await AI.call('filePlan', { fileIds: files.map(f => f.id) });
+  const long = plans.reduce((n, p) => n + p.parts.reduce((a, x) => a + (x.chars || 0), 0), 0) > NOTES_OVER;
+  if (confirm && !await AI.confirm([{ name: s.name, e: AI.estimate(plans, 'compose', long) }])) return null;
+  AI.use = { in: 0, out: 0, cw: 0, cr: 0 };
+  const { fail } = await readWithAI(s, files, plans, x => long || x.mode === 'pdf', prog), good = files.filter(f => !fail.some(x => x.f === f));
+  const say = x => prog('AI กำลังเรียบเรียง' + (x ? ' · ' + x : ''), .85); say();
+  const r = await AI.call('compose', Object.assign({}, base, { fileIds: good.map(f => f.id), notes: long, v: 4 }), say);
+  let md = aliasCites(thaiDigits(r.content), good);
+  if (fail.length) md += `\n\n> ⚠️ ไม่มีในสรุปนี้: ${fail.map(x => mdSafe(x.f.title || x.f.fileName) + ' (' + mdSafe(x.why) + ')').join(', ')}\n`;
+  prog('ตรวจเลขมาตราและฎีกากับต้นฉบับ', .96);
+  const c = await Verify.run(md, good, { fill: true }), nos = good.map(f => Number(f.lectureNo)).filter(Boolean);
+  SM.newId = SM.newId || uid('s');
+  const res = await AI.call('saveSummary', Object.assign({}, base, { newId: SM.newId, fileIds: good.map(f => f.id), title: s.name + (nos.length ? ' ครั้งที่ ' + nos.join(', ') : ''), content: c.md, model: r.model, verify: Verify.pack(c.v), jobs: [r.job] }));
+  SM.newId = ''; return res;
+}
 async function digestOne(s) {
   const files = digestFiles(s), prev = digestInfo(s).cur;
   const base = { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, subjectName: s.name, fileIds: files.map(f => f.id), style: 'smart', title: `สรุปเนื้อหา ${s.name} · ${files.length} ไฟล์` };
-  let res = null, note = '';
-  if (dgEngine() === 'ai') {
-    try { res = await digestAI(s, files, base, dgProgress); } catch (e) { note = `AI ไม่สำเร็จ (${e.message || e}) จึงใช้แบบสกัดอัตโนมัติ`; }
+  let note = '';
+  if (dgEngine() === 'ai' && apiV() >= 4) {
+    try { return await commitDigest(prev, base, files, await digestV4(s, files, dgProgress)); }
+    catch (e) {
+      // หลุดกลางทาง: เก็บไว้ทำต่อ ไม่แอบเปลี่ยนไปใช้แบบไม่มี AI
+      if (e.code !== 'NO_KEY') { if (AI.canResume(e) || e.code === 'PLAN_CHANGED') e.resume = true; throw e; }
+      note = 'ยังไม่ได้ตั้ง API key จึงใช้แบบสกัดอัตโนมัติ';
+    }
+  } else if (dgEngine() === 'ai') {
+    try {
+      const res = await digestAI(s, files, base, dgProgress);
+      applySummary(res.summary); if (prev) await carryStudy(prev, res.summary);
+      return { sum: res.summary, note };
+    } catch (e) { note = `AI ไม่สำเร็จ (${e.message || e}) จึงใช้แบบสกัดอัตโนมัติ`; }
   }
-  if (!res) {
-    const texts = await digestTexts(files, dgProgress);
-    if (!texts.some(t => t.text.replace(/\s/g, '').length >= 80)) throw new Error((note ? note + ' · ' : '') + 'ทุกไฟล์ไม่มีข้อความให้อ่าน (น่าจะเป็นภาพสแกน) ต้องใช้ AI หรือไฟล์ที่คัดลอกข้อความได้');
-    const r = await Digest.local(texts, s, (m, p) => dgProgress(m, .3 + p * .65));
-    const cut = texts.filter(t => t.want > t.text.length + 10);
-    const md = cut.length ? r.md.replace('\n\n## ', `\n\n> ⚠️ ${cut.length} ไฟล์มีข้อความในเครื่องไม่ครบ (${cut.map(t => mdSafe(t.title)).join(', ')}) ลองอัปโหลดไฟล์นั้นใหม่\n\n## `) : r.md;
-    res = await Backend.call('saveSummary', Object.assign({}, base, { content: md, model: 'สกัดอัตโนมัติ (ไม่ใช้ AI)' }));
-    if (r.R.empty.length) note += `${note ? ' · ' : ''}อ่านไม่ได้ ${r.R.empty.length} ไฟล์ (ไม่มีข้อความ)`;
-  }
-  const sum = res.summary;
-  S.summaryContent[sum.id] = sum.content;
-  if (Backend.mode !== 'local') LS.set('nati.sum.' + sum.id, sum.content); // โหมดทดลองมีเนื้อหาอยู่ในเครื่องแล้ว
-  S.summaries.push(Object.assign({}, sum, { content: '' })); invalidate(); saveCache();
-  if (prev) await carryStudy(prev, sum);
-  return { sum, note };
+  const texts = await digestTexts(files, dgProgress);
+  if (!texts.some(t => t.text.replace(/\s/g, '').length >= 80)) throw new Error((note ? note + ' · ' : '') + 'ทุกไฟล์ไม่มีข้อความให้อ่าน (น่าจะเป็นภาพสแกน) ต้องใช้ AI หรือไฟล์ที่คัดลอกข้อความได้');
+  const r = await Digest.local(texts, s, (m, p) => dgProgress(m, .3 + p * .65));
+  const cut = texts.filter(t => t.want > t.text.length + 10);
+  const md = cut.length ? r.md.replace('\n\n## ', `\n\n> ⚠️ ${cut.length} ไฟล์มีข้อความในเครื่องไม่ครบ (${cut.map(t => mdSafe(t.title)).join(', ')}) ลองอัปโหลดไฟล์นั้นใหม่\n\n## `) : r.md;
+  if (r.R.empty.length) note += `${note ? ' · ' : ''}อ่านไม่ได้ ${r.R.empty.length} ไฟล์ (ไม่มีข้อความ)`;
+  const c = await commitDigest(prev, base, files, { md, model: 'สกัดอัตโนมัติ (ไม่ใช้ AI)', jobs: [] });
+  return { sum: c.sum, note: [note, c.note].filter(Boolean).join(' · ') };
 }
 /** ย้ายดาว โน้ต ไฮไลต์ และความคืบหน้าของการ์ด จากสรุปฉบับก่อนมาฉบับใหม่ */
 async function carryStudy(prev, sum) {
@@ -5125,24 +5767,53 @@ async function carryStudy(prev, sum) {
     Cards.save();
   } catch (e) { /* การ์ดเดิมยังอยู่กับสรุปฉบับก่อน */ }
 }
-async function runDigest(ids) {
+/** งานสรุปที่ค้าง เก็บไว้ในเครื่องเพื่อทำต่อได้แม้ปิดหน้าเว็บ */
+const saveRun = () => { if (DG.run) LS.set('nati.dgrun', Object.assign({}, DG.run, { newIds: DG.newIds })); else LS.del('nati.dgrun'); };
+/** ก่อนเริ่มด้วย AI: บอกจำนวนไฟล์ที่ต้องอ่านใหม่และค่าใช้จ่ายโดยประมาณ */
+async function confirmDigest(ids) {
+  if (dgEngine() !== 'ai' || apiV() < 4) return true;
+  const rows = [];
+  setActivity('กำลังตรวจว่าต้องอ่านไฟล์ไหนใหม่');
+  try {
+    for (const id of ids) { const s = subj(id); setActivity(`กำลังตรวจไฟล์ที่ต้องอ่าน ${rows.length + 1}/${ids.length} วิชา`); rows.push({ name: s.name, e: AI.estimate(await Backend.call('filePlan', { fileIds: digestFiles(s).map(f => f.id) }), 'digest') }); }
+  } catch (e) { if (!accessProblem(e)) toast('ตรวจไฟล์ไม่สำเร็จ: ' + (e.message || e), 'err'); return false; }
+  finally { setActivity(''); }
+  const edited = ids.some(id => { const c = digestInfo(subj(id)).cur; return c && Number(c.edited); });
+  return AI.confirm(rows, edited ? 'ส่วนที่คุณแก้ในสรุปเดิมจะไม่ถูกทับ' : '');
+}
+async function runDigest(ids, resume) {
   if (DG.busy) return;
   ids = ids.filter(id => { const s = subj(id); return s && digestFiles(s).length; });
-  if (!ids.length) { toast('ยังไม่มีไฟล์ให้สรุป', 'err'); return; }
-  DG.busy = true; DG.stop = false; DG.log = []; let ok = 0, last = null;
+  if (!ids.length) { DG.run = null; saveRun(); toast('ยังไม่มีไฟล์ให้สรุป', 'err'); return; }
+  DG.busy = true; DG.stop = false; DG.msg = 'กำลังตรวจไฟล์'; DG.pct = 0; paintDigest();
+  if (!resume && !await confirmDigest(ids)) { DG.busy = false; paintDigest(); return; }
+  if (!resume) DG.log = [];
+  DG.log = DG.log.filter(x => !x.pause); AI.use = { in: 0, out: 0, cw: 0, cr: 0 };
+  const ai = dgEngine() === 'ai'; let ok = 0, last = null, stop = null;
+  DG.run = { ids: ids.slice(), ai, at: Date.now(), msg: '' }; saveRun();
   try {
     for (const id of ids) {
       if (DG.stop) break;
       const s = subj(id); DG.cur = id; DG.pct = 0; DG.msg = 'เริ่มอ่านไฟล์'; paintDigest();
       try { const r = await digestOne(s); ok++; last = r.sum; DG.log.push({ t: `${s.name}: สรุปแล้ว${r.note ? ' · ' + r.note : ''}`, id: r.sum.id }); }
-      catch (e) { DG.log.push({ t: `${s.name}: ${e.message || e}`, err: true }); }
+      catch (e) {
+        if (e.resume) { stop = e; break; }
+        DG.log.push({ t: `${s.name}: ${e.message || e}`, err: true });
+      }
+      DG.run.ids = DG.run.ids.filter(x => x !== id); saveRun();
     }
-  } finally { DG.busy = false; DG.cur = ''; setActivity(''); }
-  toast(ok ? `สรุปเนื้อหาแล้ว ${ok} วิชา` : 'สรุปไม่สำเร็จ ดูสาเหตุในหน้าสรุปเนื้อหา', ok ? 'ok' : 'err');
+  } finally {
+    if (stop) { DG.run.msg = stop.message || String(stop); DG.run.net = !stop.rpc; } else DG.run = null;
+    saveRun(); DG.busy = false; DG.cur = ''; setActivity('');
+  }
+  if (AI.use.out) DG.log.push({ t: `ค่าใช้จ่าย AI รอบนี้ประมาณ ${usd(AI.cost(AI.use))} (${(AI.use.in + AI.use.cw + AI.use.cr).toLocaleString()} token เข้า · ${AI.use.out.toLocaleString()} token ออก)`, info: true });
+  if (stop) toast('สรุปหยุดกลางทาง ส่วนที่ทำแล้วเก็บไว้ กด “ทำต่อ” ได้', 'err');
+  else toast(ok ? `สรุปเนื้อหาแล้ว ${ok} วิชา` : 'สรุปไม่สำเร็จ ดูสาเหตุในหน้าสรุปเนื้อหา', ok ? 'ok' : 'err');
   paintDigest(); renderSidebar();
   if (ok === 1 && ids.length === 1 && last && S.route.name === 'digest') go('summary', last.id);
   Sync.run();
 }
+const resumeDigest = () => { if (DG.run && !DG.busy) runDigest(DG.run.ids.slice(), true); };
 
 /* =====================================================================
  * ตัวอ่านสรุปเนื้อหา: เลือกระดับการอ่าน โหมดท่องจำ และแตะเลขมาตรา/ฎีกาเพื่อดูที่เกี่ยวข้อง
@@ -5154,6 +5825,8 @@ const Smart = {
   /** จัดเนื้อหาเป็นส่วน ๆ ตามหัวข้อ ## แล้วใส่แถบควบคุมด้านบน (เรียกก่อนใส่ไฮไลต์) */
   enhance(id, el) {
     const s = S.summaries.find(x => x.id === id), old = $('#smartBar'); if (old) old.remove();
+    // ช่อง "มาตรา" ในตารางที่ AI เขียนแต่ตัวเลข ให้แตะได้เหมือนกัน
+    el.querySelectorAll('table').forEach(t => [...t.querySelectorAll('thead th')].forEach((h, i) => { if (/^มาตรา/.test(h.textContent.trim())) t.querySelectorAll(`tbody td:nth-child(${i + 1})`).forEach(td => { const x = td.textContent.trim(); if (/^[\d๐-๙]{1,4}(?:\/[\d๐-๙]{1,3})?$/.test(x)) { const b = document.createElement('span'); b.className = 'ref'; b.dataset.act = 'ref'; b.dataset.a = 'ม.' + thaiDigits(x); b.textContent = x; td.replaceChildren(b); } }); }));
     this.refs(el);
     if (isSmart(s)) {
       const h1 = el.querySelector('h1'); if (h1 && h1 === el.firstElementChild) h1.remove(); // ซ้ำกับชื่อเรื่องด้านบน
@@ -5194,14 +5867,14 @@ const Smart = {
   },
   /** ทำเลขมาตราและเลขฎีกาให้แตะได้ */
   refs(el) {
-    const re = /((?:มาตรา|ม\.)\s?\d{1,4}(?:\/\d{1,3})?(?:\s(?:ทวิ|ตรี|จัตวา)(?![ก-ฮ]))?)|(\d{1,5}(?:[-–]\d{1,5})?\/25\d{2})/g;
+    const re = /((?:มาตรา|ม\.)\s?[\d๐-๙]{1,4}(?:\/[\d๐-๙]{1,3})?(?:\s(?:ทวิ|ตรี|จัตวา)(?![ก-ฮ]))?)|([\d๐-๙]{1,5}(?:[-–][\d๐-๙]{1,5})?\/(?:25[\d]{2}|๒๕[๐-๙]{2}))/g;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
     while ((n = w.nextNode())) if (!n.parentElement.closest('h1,h2,h3,a,code,pre,blockquote') && (re.lastIndex = 0, re.test(n.nodeValue))) nodes.push(n);
     nodes.forEach(x => {
       const f = document.createDocumentFragment(), t = x.nodeValue; let i = 0, m; re.lastIndex = 0;
       while ((m = re.exec(t))) {
         if (m.index > i) f.append(t.slice(i, m.index));
-        const b = document.createElement('span'); b.className = 'ref'; b.dataset.act = 'ref'; b.dataset.a = m[2] || m[1].replace(/^(?:มาตรา|ม\.)\s?/, 'ม.'); b.textContent = m[0]; f.append(b); i = re.lastIndex;
+        const b = document.createElement('span'); b.className = 'ref'; b.dataset.act = 'ref'; b.dataset.a = thaiDigits(m[2] || m[1].replace(/^(?:มาตรา|ม\.)\s?/, 'ม.')); b.textContent = m[0]; f.append(b); i = re.lastIndex;
       }
       f.append(t.slice(i)); x.replaceWith(f);
     });
@@ -5215,13 +5888,13 @@ const Smart = {
       if (isSec && d.s.leg !== cur.leg) return; // เลขมาตราเดียวกันคนละประมวลไม่ใช่เรื่องเดียวกัน
       thaiDigits(d.raw).split('\n').forEach(line => {
         if (hits.length >= 14 || !re.test(line) || /^#/.test(line)) return;
-        const t = stripMd(line.replace(/^\s*(?:[-*]|\d+\.)\s*/, '').replace(/^\||\|$/g, '').replace(/\|/g, ' — ').replace(/_\(.+?\)_/g, '')), k = t.slice(0, 60);
-        if (t.length < 25 || seen.has(k)) return; seen.add(k); hits.push({ t, s: d.s });
+        const t = stripMd(stripCites(line).replace(/^\s*(?:[-*]|\d+\.)\s*/, '').replace(/^\||\|$/g, '').replace(/\|/g, ' — ').replace(/_\(.+?\)_/g, '')), k = t.slice(0, 60);
+        if (t.length < 25 || seen.has(k)) return; seen.add(k); hits.push({ t, s: d.s, c: citesIn(line).slice(0, 4) });
       });
     });
     const q = isSec ? `มาตรา ${no} ${{ 'ป.พ.พ.': 'ประมวลกฎหมายแพ่งและพาณิชย์', 'ป.อ.': 'ประมวลกฎหมายอาญา', 'ป.วิ.พ.': 'ประมวลกฎหมายวิธีพิจารณาความแพ่ง', 'ป.วิ.อ.': 'ประมวลกฎหมายวิธีพิจารณาความอาญา' }[code] || code}` : `คำพิพากษาศาลฎีกาที่ ${no}`;
     openModal(`<h3>${isSec ? 'มาตรา ' + esc(no) : 'ฎีกาที่ ' + esc(no)}</h3>
-      <div class="ref-hits">${hits.length ? hits.map(h => `<div><p>${esc(clipTh(h.t, 420))}</p>${h.s.id !== cur.id ? `<a href="${href('summary', h.s.id)}" data-act="ref-go" data-a="${h.s.id}">${esc(h.s.title)}</a>` : ''}</div>`).join('') : '<p class="muted">ไม่พบคำอธิบายในสรุปที่มีอยู่</p>'}</div>
+      <div class="ref-hits">${hits.length ? hits.map(h => `<div><p>${esc(clipTh(h.t, 420))} ${h.c.map(c => `<a class="cite" href="#file/${c.id}${c.pg ? '/' + c.pg : ''}">${esc(c.label)}</a>`).join(' ')}</p>${h.s.id !== cur.id ? `<a href="${href('summary', h.s.id)}" data-act="ref-go" data-a="${h.s.id}">${esc(h.s.title)}</a>` : ''}</div>`).join('') : '<p class="muted">ไม่พบคำอธิบายในสรุปที่มีอยู่</p>'}</div>
       <div class="modal-actions"><a class="btn" href="${gSearch(q)}" target="_blank" rel="noopener">${ic('external')} ค้น${isSec ? 'ตัวบท' : 'ฎีกา'}ฉบับเต็ม</a><button class="btn primary" data-act="modal-close">ปิด</button></div>`);
   }
 };
@@ -5247,7 +5920,7 @@ const Practice = {
   parse(md, sum) {
     const out = [], lines = String(md || '').split('\n'); let q = null, a = null, lvl = 9, title = '';
     const clean = x => x.join('\n').replace(/^\s*\*\*(?:โจทย์|คำถาม|ข้อเท็จจริง)\*\*[ :]*(?:_\(.+?\)_)?/m, '').replace(/^#+\s*(?:โจทย์|คำถาม|ข้อเท็จจริง).*$/m, '').trim();
-    const push = () => { if (q && a) { const Q = clean(q), A = a.join('\n').trim(); if (stripMd(Q).length >= 40 && stripMd(A).length >= 30) out.push({ id: 'q' + hashStr(stripMd(Q).slice(0, 400)), kind: 'q', q: Q, a: A, t: title, subjectId: sum.subjectId, sum: sum.id }); } q = a = null; };
+    const push = () => { if (q && a) { const Q = clean(q.map(stripCites)), A = a.join('\n').trim(); if (stripMd(Q).length >= 40 && stripMd(A).length >= 30) out.push({ id: 'q' + hashStr(stripMd(Q).slice(0, 400)), kind: 'q', q: Q, a: A, t: title, subjectId: sum.subjectId, sum: sum.id }); } q = a = null; };
     lines.forEach(l => {
       const h = l.match(/^(#{1,4})\s+(.*)/);
       const isA = /^(?:#{2,5}\s*|\*\*)?\s*(?:ธงคำตอบ|แนวคำตอบ|เฉลย|คำตอบ)/.test(l.trim().replace(/^[-*]\s+/, ''));
@@ -5332,7 +6005,7 @@ VIEWS.practice = () => {
   }
   if (st && st.stage === 'grade') {
     const x = st.items[st.i], s = subj(x.subjectId), a = st.ans[st.i], g = st.scores[st.i] || RUBRIC.map(() => null), ai = st.ai[st.i], done = g.every(v => v != null);
-    const key = thaiDigits(stripMd(x.a)), ans = thaiDigits(a);
+    const key = thaiDigits(stripMd(stripCites(x.a))), ans = thaiDigits(a);
     const secs = [...new Set(secRefs(key, '').map(r => r.no))].slice(0, 14), an = new Set(secRefs(ans, '').map(r => r.no)), kws = [...new Set(topicsOf(s || {}).flatMap(t => t.kw))].filter(k => k.length > 4 && key.includes(k)).slice(0, 12);
     const chips = secs.map(n => [`ม.${n}`, an.has(n)]).concat(kws.map(k => [k, ans.includes(k)]));
     const total = g.reduce((n, v) => n + (v || 0), 0);
@@ -5514,7 +6187,9 @@ async function studyAct(act, a, b, el) {
   const P = Practice, st = P.st;
   switch (act) {
     case 'dg-run': if (S.route.name !== 'digest') go('digest'); runDigest([a]); return;
-    case 'dg-all': { const t = digestTodo(); if (dgEngine() === 'ai' && t.length > 2 && !await ask(`สรุปด้วย AI ${t.length} วิชา?`, 'ใช้เวลาหลายนาทีและมีค่าใช้จ่าย API ตามจำนวนไฟล์ เปลี่ยนเป็น "สกัดอัตโนมัติ" ได้ถ้าต้องการแบบฟรี', { ok: 'เริ่มสรุป', icon: 'sparkles' })) return; runDigest(t.map(s => s.id)); return; }
+    case 'dg-all': { const t = digestTodo(); if (dgEngine() === 'ai' && apiV() < 4 && t.length > 2 && !await ask(`สรุปด้วย AI ${t.length} วิชา?`, 'ใช้เวลาหลายนาทีและมีค่าใช้จ่าย API ตามจำนวนไฟล์ เปลี่ยนเป็น "สกัดอัตโนมัติ" ได้ถ้าต้องการแบบฟรี', { ok: 'เริ่มสรุป', icon: 'sparkles' })) return; runDigest(t.map(s => s.id)); return; }
+    case 'dg-resume': resumeDigest(); return;
+    case 'dg-drop': DG.run = null; saveRun(); paintDigest(); return;
     case 'dg-stop': DG.stop = true; paintDigest(); return;
     case 'dg-leg': DG.leg = a; saveDG(); paintDigest(); return;
     case 'dg-engine': DG.engine = a; saveDG(); render(); return;
@@ -5553,7 +6228,7 @@ async function studyAct(act, a, b, el) {
     }
     case 'px-ai': {
       if (P.grading) return; const i = st.i, x = st.items[i]; P.grading = true; render(); setActivity('AI กำลังตรวจคำตอบ');
-      try { st.ai[i] = await Backend.call('gradeAnswer', { subjectName: (subj(x.subjectId) || {}).name || '', question: stripMd(x.q), key: stripMd(x.a), answer: st.ans[i] }); if (P.st === st) P.saveSt(); }
+      try { st.ai[i] = await Backend.call('gradeAnswer', { subjectName: (subj(x.subjectId) || {}).name || '', question: stripMd(x.q), key: stripMd(stripCites(x.a)), answer: st.ans[i] }); if (P.st === st) P.saveSt(); }
       catch (e) { toast('AI ตรวจไม่สำเร็จ: ' + (e.message || e), 'err'); }
       P.grading = false; setActivity(''); if (S.route.name === 'practice') render(); return;
     }
@@ -5684,6 +6359,8 @@ function openModal(html, opts) {
   $('#modalBox').innerHTML = html;
   $('#modal').classList.remove('hidden');
   $('#modal').dataset.locked = opts && opts.locked ? '1' : '';
+  $('#modal').dataset.keep = opts && opts.keep ? '1' : ''; // แตะพื้นหลังแล้วไม่ปิด (กันข้อความที่กำลังแก้หาย)
+  $('#modalBox').classList.toggle('wide', !!(opts && opts.wide));
   const f = $('#modalBox').querySelector('input,select,textarea,.btn.primary,.btn.danger-solid'); if (f) setTimeout(() => f.focus(), 30);
 }
 function closeModal(result) {
@@ -5828,13 +6505,13 @@ function choosePalette(i) {
  * ปากกา · ดินสอ · ปากกาไฮไลท์ · ยางลบ · เส้นตรง/รูปทรง · ข้อความ · เลเซอร์ · ไม้บรรทัด
  * ไฟล์ต้นฉบับและโน้ตที่เขียนเก็บใน IndexedDB ของเครื่องนี้ (เปิดซ้ำได้เร็ว ใช้ออฟไลน์ได้)
  * ===================================================================== */
-const FileDB = {
+function makeDB(name, stores) { return {
   _db: null,
   open() {
     if (!this._db) this._db = new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error('เบราว์เซอร์นี้ไม่รองรับการเก็บไฟล์'));
-      const r = indexedDB.open('nati-files', 1);
-      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs'); if (!d.objectStoreNames.contains('ink')) d.createObjectStore('ink'); };
+      const r = indexedDB.open(name, 1);
+      r.onupgradeneeded = () => stores.forEach(x => { if (!r.result.objectStoreNames.contains(x)) r.result.createObjectStore(x); });
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
@@ -5858,7 +6535,8 @@ const FileDB = {
       t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
     });
   }
-};
+}; }
+const FileDB = makeDB('nati-files', ['blobs', 'ink']);
 /** เก็บไฟล์ต้นฉบับไว้ในเครื่อง (ตอนอัปโหลด / ตอนเปิดครั้งแรก) */
 function cacheFileBlob(id, name, type, blob) {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -6351,8 +7029,9 @@ const Viewer = {
   undo: [], redo: [], io: null, act: null, saveT: 0, gen: 0, cur: 1, laser: null, rulerOn: false, penSeen: false, textEd: null, zs: null, rp: null, rg: null,
 
   file() { return S.files.find(f => f.id === this.id); },
-  async open(id) {
+  async open(id, page) {
     if (this.id !== id) { await this.close(); Object.assign(this, { id, kind: '', src: null, pdf: null, dims: null, tlc: null, img: null, html: '', note: '', noTextSaid: false, endSeen: false, bk: null, bd: null, undo: [], redo: [], cur: 1, ink: null, scrolled: false, zoom: 1 }); }
+    this.want = page || 0; if (page) this.scrolled = false; // เปิดจากอ้างอิง: ไปหน้านั้นแทนตำแหน่งที่อ่านค้าง
     const gen = ++this.gen;
     document.body.classList.add('vw-mode');
     this.setTopbarH();
@@ -6403,8 +7082,9 @@ const Viewer = {
     // สำรอง: ใช้ข้อความที่ระบบอ่านไว้ตอนอัปโหลด
     let text = '';
     try { const r = await Backend.call('getTexts', { fileIds: [id] }); text = (r[0] && r[0].text) || ''; } catch (e) { text = f.excerpt || ''; }
-    if (hasPages(f)) text = text.split(PAGE_BREAK).map((t, i) => `— หน้า ${i + 1} —\n\n${t.trim() || '(ไม่มีข้อความในหน้านี้)'}`).join('\n\n\n');
-    this.html = esc(text || 'ไม่มีข้อความของไฟล์นี้'); this.kind = 'text';
+    this.kind = 'text';
+    if (hasPages(f) && text) this.html = text.split(PAGE_BREAK).map((t, i) => `<span class="vw-pgno" id="pg-${i + 1}">— หน้า ${i + 1} —</span>\n\n${esc(t.trim() || '(ไม่มีข้อความในหน้านี้)')}`).join('\n\n\n');
+    else this.html = esc(text || 'ไม่มีข้อความของไฟล์นี้');
   },
   status(t) { const s = $('#vwStage'); if (s && !this.pages.length) s.innerHTML = `<div class="vw-msg card"><div class="skeleton"><i style="width:60%"></i><i></i><i style="width:85%"></i></div><p class="muted small" style="text-align:center">${esc(t)}</p></div>`; },
   async close() {
@@ -6468,7 +7148,10 @@ const Viewer = {
     this.layout();
     this.paintBookmarks();
     this.renderSide();
-    const POS = LS.get('nati.vwpos', {}) || {}, last = POS[this.id];
+    const POS = LS.get('nati.vwpos', {}) || {}, want = Math.min(this.want || 0, this.pages.length), last = want || POS[this.id];
+    if (this.want && isDoc) { const m = $('#pg-' + this.want); this.want = 0; if (m && !book) setTimeout(() => m.scrollIntoView({ block: 'start' }), 80); }
+    this.want = 0;
+    if (want) setTimeout(() => { const pg = this.pages[want - 1]; if (pg && pg.el) { pg.el.classList.add('hit'); setTimeout(() => pg.el.classList.remove('hit'), 2200); } }, 200);
     if (book) {
       const rg = $('#vwBkRange');
       if (rg) {
@@ -6484,7 +7167,7 @@ const Viewer = {
       this.io = new IntersectionObserver(ents => ents.forEach(en => { const pg = this.pages[Number(en.target.dataset.pg)]; if (!pg) return; if (en.isIntersecting) this.show(pg); else this.free(pg); }), { rootMargin: '700px 0px' });
       this.pages.forEach(pg => this.io.observe(pg.el));
       if (keep > 1 && this.pages.length > 1) setTimeout(() => this.goPage(keep, true), 60);
-      else if (last > 1 && this.pages.length > 1 && !this.scrolled) { this.scrolled = true; setTimeout(() => this.goPage(last, true), 60); }
+      else if ((want || last > 1) && this.pages.length > 1 && !this.scrolled) { this.scrolled = true; setTimeout(() => this.goPage(last, true), 60); }
     }
     FileRead.seen(this.id, this.cur, this.pages.length);
     this.updateBar();
@@ -7734,7 +8417,7 @@ const Viewer = {
     if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit', 'hlmode', 'hlfit'].includes(a)) this.closePop();
     const f = this.file() || {};
     switch (a) {
-      case 'back': go('leg', f.leg || 'civil', f.subjectId || ''); break;
+      case 'back': if (S.back && S.back.hash) { go(...S.back.hash.replace(/^#/, '').split('/').map(decodeURIComponent)); break; } go('leg', f.leg || 'civil', f.subjectId || ''); break;
       case 'tool': if ($('#vwPop') && VWC.tool === b) { this.closePop(); break; } this.setTool(b); break;
       case 'color': this.setColor(b); break;
       case 'colorpop': if ($('#vwPop') && $('#cpHex')) this.closePop(); else this.pop('color', el); break;
@@ -7958,10 +8641,12 @@ document.addEventListener('click', async e => {
     const prev = $('#gnPrev'); if (prev && (key === 'layout' || key === 'extra')) { const sid = ($('[data-act="gn-build"]') || {}).dataset; if (sid) { const keep = { qa: $('#gnQa').checked, notes: $('#gnNotes').checked }; Object.assign(GN, keep); goodNotesDialog(sid.id); } }
     return;
   }
-  if (e.target.id === 'modal') { closeModal(); return; }
+  if (e.target.id === 'modal') { if (!e.target.dataset.keep) closeModal(); return; }
   if (e.target.id === 'palette') { closePalette(); return; }
   const pi = e.target.closest('[data-pal]');
   if (pi) { choosePalette(Number(pi.dataset.pal)); return; }
+  const cite = e.target.closest('a.cite');
+  if (cite && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); closeModal(); openCite(cite.getAttribute('href')); return; }
   const el = e.target.closest('[data-act]');
   if (!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'button')) return;
   const act = el.dataset.act, a = el.dataset.a, b = el.dataset.b, id = el.dataset.id;
@@ -8117,10 +8802,29 @@ document.addEventListener('click', async e => {
     case 'sm-select-none': SM.extra = ($('#smExtra') || {}).value || ''; SM.selected = new Set(); render(); break;
     case 'sm-run': runSummarize(); break;
     case 'sm-engine': SM.extra = ($('#smExtra') || {}).value || SM.extra; SM.engine = a; render(); break;
-    case 'sum-copy': copyText(await getSummaryContent(id)); break;
+    case 'sum-copy': copyText(plainCites(await getSummaryContent(id))); break;
+    case 'ed-open': Edit.open(id, -1); break;
+    case 'ed-sec': Edit.open(id, Number(a)); break;
+    case 'ed-fmt': Edit.fmt(a); break;
+    case 'ed-view': Edit.view(); break;
+    case 'ed-save': Edit.save(); break;
+    case 'ed-cancel': closeModal(); break;
+    case 'sum-history': Edit.history(id); break;
+    case 'ver-view': Edit.show(a, id, b); break;
+    case 'ver-restore': Edit.restore(); break;
+    case 'ver-list': Verify.dialog(S.summaries.find(x => x.id === id)); break;
+    case 'ver-go': { closeModal(); const el2 = $('#sumBody'); if (!el2) break; S.find = a; SR.level = 'full'; paintSummary(S.route.a, await getSummaryContent(S.route.a)); break; }
+    case 'ver-run': {
+      const s = S.summaries.find(x => x.id === id); if (!s) break;
+      el.disabled = true; setActivity('กำลังเทียบกับต้นฉบับ');
+      const { v } = await Verify.run(await getSummaryContent(id), Verify.files(s), { onProgress: (i, n) => setActivity(`กำลังโหลดข้อความต้นฉบับ ${i}/${n}`) }); setActivity('');
+      if (!v) { toast('โหลดข้อความต้นฉบับไม่สำเร็จ ลองใหม่เมื่อออนไลน์', 'err'); el.disabled = false; break; }
+      s.verify = Verify.pack(v); saveCache(); Backend.call('setVerify', { id, rev: revOf(id), verify: s.verify }).catch(() => {});
+      refreshSummary(); toast(v.bad ? `ต้องตรวจสอบ ${v.bad} จุด` : 'ตรวจแล้ว ไม่พบเลขที่ผิดจากต้นฉบับ', v.bad ? 'err' : 'ok'); break;
+    }
     case 'sum-download': {
       const s = S.summaries.find(x => x.id === id);
-      downloadFile((s ? s.title : 'summary') + '.md', await getSummaryContent(id), 'text/markdown;charset=utf-8');
+      downloadFile((s ? s.title : 'summary') + '.md', plainCites(await getSummaryContent(id)) + (s ? Verify.appendix(s) : ''), 'text/markdown;charset=utf-8');
       break;
     }
     case 'sum-delete': {
@@ -8332,7 +9036,7 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 window.addEventListener('popstate', () => { readHash(); render(); });
-window.addEventListener('online', () => Sync.run());
+window.addEventListener('online', () => { Sync.run(); Drafts.flush(); if (DG.run && DG.run.net) resumeDigest(); });
 window.addEventListener('offline', () => setSync('offline'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
 
