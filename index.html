@@ -103,7 +103,7 @@
   --shadow-lg:0 28px 70px -18px rgba(31,45,61,.3);
 }
 :root[data-theme="slate"] .hero{background:radial-gradient(600px 260px at 100% 0,rgba(160,196,232,.28),transparent 70%),linear-gradient(135deg,#2f4d6e,#36587d 55%,#4a6f96);box-shadow:0 26px 60px -28px rgba(47,77,110,.6)}
-:root[data-theme="slate"] .hero .blob{filter:saturate(.35) hue-rotate(170deg)}
+:root[data-theme="slate"] .hero .blob{filter:blur(40px) saturate(.35) hue-rotate(170deg)}
 :root[data-theme="slate"] .btn.gold{background:linear-gradient(180deg,#f4f8fc,#d7e3f0);border-color:#b7cbe0;color:#1f3a5a;box-shadow:0 8px 20px -10px rgba(47,93,140,.5)}
 :root[data-theme="slate"] .logo{background:linear-gradient(145deg,#e9f0f8,#b9cde3)}
 :root[data-theme="slate"] .nav-badge.warn{background:var(--warn-soft);color:var(--warn)}
@@ -383,7 +383,7 @@ body.zen .vw-bar{top:0}
 .vw-bar .sep{width:1px;height:26px;background:var(--border);flex:none;margin:0 3px}
 .vw-title{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;line-height:1.25}
 .vw-title b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);letter-spacing:.005em}
-.vw-title small{font-size:11.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.vw-title small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:6px}
 .vw-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vw-chip svg.ic{width:13px;height:13px}
 .vw-chip.gold{background:var(--gold-soft);color:var(--gold)}
@@ -757,7 +757,7 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .card-ic svg.ic{width:17px;height:17px}
 .grid{display:grid;gap:16px}
 .grid > *{min-width:0}
-.grid.c4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .grid.c2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 .grid.c3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .mt{margin-top:16px}
@@ -809,7 +809,7 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .leg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none}
 
 /* hero */
-.hero{position:relative;isolation:isolate;display:flex;align-items:center;gap:32px;padding:34px 36px;border-radius:26px;overflow:hidden;color:#eef1fb;background:linear-gradient(135deg,#1a2470 0%,#2c2a8f 48%,#5b34b0 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px -28px rgba(59,52,176,.7)}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;gap:32px;padding:26px 32px;border-radius:26px;overflow:hidden;color:#eef1fb;background:linear-gradient(135deg,#1a2470 0%,#2c2a8f 48%,#5b34b0 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px -28px rgba(59,52,176,.7)}
 .hero .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;z-index:-1;animation:float 14s ease-in-out infinite alternate;pointer-events:none}
 .hero .blob.b1{width:320px;height:320px;right:-80px;top:-120px;background:#f0c56f}
 .hero .blob.b2{width:260px;height:260px;left:30%;bottom:-160px;background:#38bdf8;opacity:.35;animation-duration:18s}
@@ -819,11 +819,11 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 :root[data-theme="sepia"] .hero{background:radial-gradient(600px 260px at 100% 0,rgba(233,202,142,.25),transparent 70%),linear-gradient(135deg,#4a3c2a,#3a2f22 60%,#2f261b)}
 .hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(226,197,143,.14);box-shadow:0 0 0 40px rgba(226,197,143,.03),0 0 0 80px rgba(226,197,143,.02);pointer-events:none}
 .hero .eyebrow{color:#f6d896}
-.hero h1{color:#fff;font-size:34px;letter-spacing:-.015em}
+.hero h1{color:#fff;font-size:30px;letter-spacing:-.015em}
 .hero h1 .hl-text{background:linear-gradient(90deg,#ffe6a8,#f6c36b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{color:rgba(238,241,251,.78);max-width:580px}
 .hero-main{flex:1;min-width:0;position:relative;z-index:1}
-.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .hero .btn:not(.gold){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .hero .btn:not(.gold):hover{background:rgba(255,255,255,.18)}
 .hero .ring-wrap .ring-label b{color:#fff}
@@ -831,7 +831,7 @@ h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}
 .hero-ring{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:rgba(238,241,247,.7)}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
 .stat{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);text-decoration:none!important;color:inherit;transition:border-color .15s,box-shadow .25s,transform .25s var(--ease-out)}
 a.stat:hover,.stat[data-act]:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border));box-shadow:var(--shadow);transform:translateY(-2px);cursor:pointer}
 .stat-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary-soft),var(--accent-soft));color:var(--primary);flex:none}
@@ -860,9 +860,8 @@ a.stat:hover,.stat[data-act]:hover{border-color:color-mix(in srgb,var(--accent) 
 
 /* list rows */
 .list-item{display:flex;gap:13px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:12px;color:inherit;text-decoration:none!important;transition:background .12s}
-.list-item+.list-item{border-top:1px solid var(--border)}
-.list-item:hover{background:var(--surface-2)}
-.list-item:hover+.list-item{border-top-color:transparent}
+.list-item+.list-item,.todo+.todo,.h-rd+.h-rd{background:linear-gradient(var(--border),var(--border)) top center/calc(100% - 20px) 1px no-repeat}
+.list-item.list-item:hover{background:var(--surface-2)}
 .list-item .grow{flex:1;min-width:0}
 .li-icon{--c:var(--muted);width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
 .li-icon svg.ic{width:18px;height:18px}
@@ -894,8 +893,7 @@ a.stat:hover,.stat[data-act]:hover{border-color:color-mix(in srgb,var(--accent) 
 
 /* next steps */
 .todo{display:flex;align-items:center;gap:12px;padding:11px 10px;margin:0 -10px;border-radius:12px;cursor:pointer;transition:background .12s}
-.todo+.todo{border-top:1px solid var(--border)}
-.todo:hover{background:var(--surface-2)}
+.todo.todo:hover{background:var(--surface-2)}
 .todo .grow{flex:1}
 .todo .t-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
 .todo .t-ic.up{background:var(--warn-soft);color:var(--warn)}
@@ -1136,8 +1134,8 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 .tip p{margin:0;font-size:14.5px}
 
 /* today plan */
-.today{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.today .t-main{flex:1;min-width:220px}
+.today{display:flex;align-items:center;gap:16px}
+.today .t-main{flex:1;min-width:0}
 .today .t-name{font-family:var(--font-display);font-size:20px;font-weight:700;margin:2px 0}
 .today .t-why{margin-top:8px;font-size:14px;line-height:1.7}.today .t-why b{color:var(--muted);font-weight:500;margin-right:4px}
 
@@ -1328,13 +1326,17 @@ body.zen .zen-exit{display:inline-flex}
 @media (max-width: 1060px){
   .icon-btn .lbl{display:none}
   .icon-btn{padding:0}
-  .legbar{grid-template-columns:repeat(2,1fr)}
+  .legbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .legtab{padding:10px 11px}
+  .legtab .lt-top{gap:7px}
+  .legtab .lt-name{font-size:13px;white-space:nowrap}
+  .legtab .lt-cnt{font-size:11px;white-space:nowrap}
 }
 @media (max-width: 860px){
   .app{grid-template-columns:minmax(0,1fr)}
   .sidebar{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:90;transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-lg)}
   .sidebar.open{transform:none}
-  .topbar{padding:10px 14px;gap:8px;flex-wrap:wrap}
+  .topbar{padding:8px 14px;gap:8px;flex-wrap:wrap;top:-48px}
   .mobile-brand{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--text);text-decoration:none!important}
   .mobile-brand .logo{width:32px;height:32px;border-radius:10px}
   .mobile-brand .logo svg{width:17px;height:17px}
@@ -1342,7 +1344,7 @@ body.zen .zen-exit{display:inline-flex}
   .search-btn .ph,.search-btn kbd{display:none}
   .sync-pill{height:40px;width:40px;padding:0;justify-content:center}
   .sync-pill #syncText,.sync-pill .detail{display:none}
-  .term-picker{order:10;width:100%;justify-content:space-between;padding:0 4px 0 12px}
+  .term-picker{order:-1;width:100%;height:40px;justify-content:space-between;padding:0 2px;border:0;background:none;box-shadow:none}
   .term-picker select{flex:1}
   .legbar{display:flex;overflow-x:auto;padding:16px 14px 2px;scrollbar-width:none;gap:10px}
   .legbar::-webkit-scrollbar{display:none}
@@ -1354,7 +1356,7 @@ body.zen .zen-exit{display:inline-flex}
   .hero h1{font-size:26px}
   .hero-ring{flex-direction:row;gap:14px}
   .paper{padding:26px 20px 30px;border-radius:16px}
-  .reader-bar{top:111px}
+  .reader-bar{top:58px}
   .reader-bar .lbl{display:none}
   .reader-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
   .reader-bar .btn{flex:none}
@@ -1373,6 +1375,72 @@ body.zen .zen-exit{display:inline-flex}
  * สรุปเนื้อหา / ฝึกเขียนตอบ / แผนเตรียมสอบ / ท่องจำเร็ว
  * ===================================================================== */
 .dropzone.slim{padding:22px 18px}
+/* หน้าแรก: อัปโหลด · อ่านต่อ · วันนี้ */
+.home3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-top:16px;align-items:stretch}
+.home3 > .card,.h3-side{min-width:0}
+.h3-side{display:flex;flex-direction:column;gap:16px}
+.h-read{flex:1}
+.h-up{padding:12px}
+.h-up .dropzone{flex-direction:row;justify-content:flex-start;gap:14px;padding:16px;text-align:left;border-radius:14px}
+.h-up .dz-ic{width:46px;height:46px;border-radius:14px;margin:0;flex:none;box-shadow:none}
+.h-up .dz-ic svg.ic{width:22px;height:22px}
+.h-up-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.h-up-more{padding:12px 4px 2px}
+.h-rd{display:flex;align-items:center;gap:12px;padding:11px 10px;margin:0 -10px;border-radius:12px;cursor:pointer}
+.h-rd.h-rd:hover{background:var(--surface-2)}
+.td-list{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+.td-list > b{font-size:13px;color:var(--muted);font-weight:500}
+.td-list a{display:flex;align-items:flex-start;gap:9px;padding:8px 0;color:inherit;text-decoration:none!important;font-size:14px;line-height:1.55}
+.td-list a i{width:9px;height:9px;border-radius:50%;flex:none;margin-top:7px;background:var(--c)}
+.td-list a:hover span{color:var(--primary)}
+.h-rd .grow{flex:1;min-width:0}
+.h-rd .btn{flex:none}
+@media (min-width:861px) and (max-width:1180px){.vw-title{min-width:96px}.vw-chip{font-size:0;gap:0;padding:0 7px}span.vw-chip{display:none}.vw-row:first-child{overflow-x:auto;scrollbar-width:none}}
+/* หน้าสรุปเนื้อหา */
+button.style-opt{font:inherit;color:inherit;text-align:left;align-items:flex-start}
+.dg-autorow{margin-top:12px}
+.sm-pick .pills{margin-bottom:14px}
+.sm-pick .pills:last-child{margin-bottom:0}
+/* จอสัมผัส: ปุ่มต้องกดง่าย */
+@media (pointer:coarse){
+  .btn.sm{min-height:38px}
+  .btn.icon,.btn.sm.icon{width:40px;height:40px}
+  .check input[type=checkbox]{width:20px;height:20px}
+  .seg button{min-height:38px}
+}
+@media (max-width:1180px) and (min-width:861px){.sync-pill{width:40px;padding:0;justify-content:center}.sync-pill #syncText{display:none}}
+@media (max-width:1060px){.grid.c4,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:701px) and (max-width:860px){.hero{flex-direction:row;align-items:center}.hero-ring{flex-direction:column}}
+@media (max-width:860px){
+  body[data-view="home"] .legbar,body[data-view="summary"] .legbar{display:none}
+  .stats{gap:10px}
+  .stat{padding:13px 14px;gap:11px}
+  .stat-ic{width:38px;height:38px;border-radius:12px}
+  .section-head{margin:26px 0 12px;flex-wrap:wrap;gap:4px 12px}
+}
+@media (max-width:700px){
+  .home3{grid-template-columns:minmax(0,1fr)}
+  .leg-card{padding:14px 14px 13px}
+  .leg-card .lc-mark,.leg-card .lc-full{display:none}
+  .leg-card .lc-foot{flex-direction:column;align-items:flex-start;gap:2px}
+  .leg-card .lc-meta{text-align:left}
+  .stat-ic,.hero-ring,.hero .lead{display:none}
+  .hero{padding:18px 20px}
+  .hero-chips{gap:6px;margin-top:10px}
+  .hero-actions{margin-top:12px}
+  .hc{padding:4px 10px 4px 5px;font-size:12.5px;gap:5px}
+  .hc .e{width:21px;height:21px;font-size:11.5px}
+  .style-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .style-opt{padding:11px 13px}
+  .style-opt:not(.active) .muted{display:none}
+  .style-opt.active{grid-column:1/-1}
+}
+@media (max-width:760px){.dg-row.dg-row.dim{flex-wrap:nowrap}.dg-row.dg-row.dim .grow{flex:1 1 0}.dg-row.dim > .badge{display:none}}
+@media (max-width:560px){
+  .list-item:has(> .li-actions){flex-wrap:wrap}
+  .list-item:has(> .li-actions) > .grow{flex:1 1 calc(100% - 60px)}
+  .list-item > .li-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+}
 .dg-paste{margin-top:12px}
 .dg-paste summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-weight:600;font-size:14px;padding:4px 0}
 .dg-paste input,.dg-paste textarea{width:100%;margin:8px 0 0}
@@ -1507,6 +1575,19 @@ button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;curs
   .pl-s .grow{flex:1 1 100%}
   .pl-s .btn{margin-left:auto}
   .sm-sec[data-k="must"]{padding:2px 14px 10px;margin:0 -6px}
+}
+
+@media (max-width:350px){
+  .topbar{gap:6px;padding:8px 10px}
+  .topbar .icon-btn,.topbar .search-btn,.topbar .sync-pill{width:36px;min-width:0;flex:0 0 36px}
+  .vw-bar{margin-left:-12px;margin-right:-12px}
+  .paper{padding-left:16px;padding-right:16px}
+  .paper h1{font-size:23px}
+  .px-legs{grid-template-columns:minmax(0,1fr)}
+  .smart-bar .seg button{padding-left:8px;padding-right:8px}
+  .grid.c2 > *,.reader > *{min-width:0}
+  .btn-group .btn,.reader-bar .btn{padding-left:9px;padding-right:9px}
+  main{padding-left:12px;padding-right:12px}
 }
 
 @media print{
@@ -3492,7 +3573,7 @@ function go(name, a, b) {
   if (name !== 'review') REV.active = false;
   hideSelTb();
   if (name === 'leg' && a && SIDE.legs[a] === 0 && b) { SIDE.legs[a] = 1; saveSide(); }
-  S.route = { name, a: a || '', b: b || '' };
+  setRoute(name, a, b);
   const hash = '#' + [name, a, b].filter(Boolean).map(encodeURIComponent).join('/');
   if (location.hash !== hash) { try { history.pushState(null, '', hash); } catch (e) { /* ignore */ } }
   closeSidebar();
@@ -3501,7 +3582,12 @@ function go(name, a, b) {
 }
 function readHash() {
   const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
-  S.route = { name: parts[0] || 'home', a: parts[1] || '', b: parts[2] || '' };
+  setRoute(parts[0] || 'home', parts[1], parts[2]);
+}
+/** #summarize เป็นหน้าเดียวกับ #digest ต่างกันที่เลือกไฟล์และรูปแบบเอง (ลิงก์เก่าและคีย์ S ยังใช้ได้) */
+function setRoute(name, a, b) {
+  if (name === 'digest' || name === 'summarize') DG.pick = name === 'summarize';
+  S.route = { name: name === 'summarize' ? 'digest' : name, a: a || '', b: b || '' };
 }
 
 /* =====================================================================
@@ -4536,7 +4622,7 @@ const STUDY_KINDS = {
 
 /* ---------- เปิดล่าสุด / อ่านค้าง ---------- */
 const Seen = {
-  d: LS.get('nati.seen', {}) || {}, t: 0,
+  d: LS.get('nati.seen', {}) || {}, t: 0, go: '',
   mark(id, extra) { this.d[id] = Object.assign({}, this.d[id], extra, { at: Date.now() }); const k = Object.keys(this.d); if (k.length > 400) k.sort((a, b) => this.d[a].at - this.d[b].at).slice(0, 50).forEach(x => delete this.d[x]); LS.set('nati.seen', this.d); },
   /** จำหัวข้อที่กำลังอ่านในสรุป (เรียกตอนเลื่อนหน้า) */
   scroll() {
@@ -4550,7 +4636,9 @@ const Seen = {
   /** ปุ่มกลับไปหัวข้อที่อ่านค้าง (ไม่เลื่อนให้เอง เผื่ออยากเริ่มจากต้น) */
   chip(id, el) {
     const old = $('#resumeChip'); if (old) old.remove();
-    const s = this.d[id]; if (!s || !(s.p > .04 && s.p < .97) || S.back || S.find) return;
+    const s = this.d[id], direct = this.go === id; this.go = '';
+    if (!s || !(s.p > .04 && s.p < .97) || S.back || S.find) return;
+    if (direct) { setTimeout(() => { if (S.route.a === id) this.resume(id); }, 80); return; } // กด "อ่านต่อ" จากหน้าแรก
     const b = document.createElement('button'); b.id = 'resumeChip'; b.className = 'btn sm no-print resume-chip'; b.dataset.act = 'sum-resume'; b.dataset.id = id;
     b.innerHTML = `${ic('book')} อ่านต่อจากที่ค้าง${s.h ? ': ' + esc(clip(s.h, 40)) : ` ${Math.round(s.p * 100)}%`}`; el.before(b);
   },
@@ -4867,7 +4955,7 @@ const TIPS = [
 /* =====================================================================
  * Render
  * ===================================================================== */
-const FORM_VIEWS = ['upload', 'summarize', 'settings', 'practice', 'quick', 'ask'];
+const FORM_VIEWS = ['upload', 'settings', 'practice', 'quick', 'ask'];
 let lastRouteKey = '';
 function render(opts) {
   invalidate();
@@ -4888,6 +4976,7 @@ function render(opts) {
     return;
   }
   const v = VIEWS[S.route.name] || VIEWS.home;
+  document.body.dataset.view = VIEWS[S.route.name] ? S.route.name : 'home';
   const view = $('#view');
   view.innerHTML = v(S.route.a, S.route.b);
   const key = [S.route.name, S.route.a, S.route.b].join('/');
@@ -4962,8 +5051,7 @@ function renderSidebar() {
     nav('quick', 'zap', 'ท่องจำเร็ว') +
     nav('upload', 'upload', 'อัปโหลดคำบรรยาย') +
     nav('checklist', 'checklist', 'เช็คลิสต์', missing ? 'ขาด ' + missing : '✓', missing ? 'warn' : 'ok') +
-    nav('exam', 'exam', 'ผังข้อสอบ 10 ข้อ') +
-    nav('summarize', 'pen', 'ทำสรุปคำบรรยาย'));
+    nav('exam', 'exam', 'ผังข้อสอบ 10 ข้อ'));
   const legs = LEGS.map(l => {
     const lp = legProgress(l.id), pct = lp.n ? Math.round(lp.done * 100 / lp.n) : 0;
     const open = legOpen(l.id), here = r.name === 'leg' && r.a === l.id;
@@ -5026,7 +5114,7 @@ VIEWS.home = () => {
     <div class="hero-main">
       <div class="eyebrow">${greeting()} · ${esc(selLabel())}</div>
       <h1>${heroTitle}</h1>
-      <p class="lead">อัปโหลดคำบรรยายแล้ว ${tot.done} จาก ${tot.n} ครั้ง${tot.n - tot.done ? ` · ยังขาดอีก ${tot.n - tot.done} ครั้ง` : ' · ครบทุกครั้งแล้ว'} — อ่าน ทบทวน และจดโน้ตทั้ง 4 ขาได้ในที่เดียว</p>
+      <p class="lead">อัปโหลดคำบรรยายแล้ว ${tot.done} จาก ${tot.n} ครั้ง${tot.n - tot.done ? ` · ยังขาดอีก ${tot.n - tot.done} ครั้ง` : ' · ครบทุกครั้งแล้ว'}</p>
       <div class="hero-chips">
         <span class="hc" data-act="go" data-r="review" title="จำนวนวันติดต่อกันที่อ่านหรือทบทวน"><span class="e">🔥</span>สตรีค <b>${streak}</b> วัน</span>
         <span class="hc" data-act="timer-open" title="เวลาอ่านวันนี้ / เป้าหมาย"><span class="e">⏱️</span>วันนี้ <b>${todayMin}</b>/${goal} นาที</span>
@@ -5034,24 +5122,20 @@ VIEWS.home = () => {
       </div>
       <div class="hero-actions">
         <button class="btn gold" data-act="timer-start">${ic('timer')} ${Timer.st.running ? 'ดูตัวจับเวลา' : 'เริ่มโฟกัส ' + Timer.st.mode + ' นาที'}</button>
-        <a class="btn" href="#review" data-act="go" data-r="review">${ic('cards')} ทบทวนการ์ด</a>
-        <a class="btn" href="#upload" data-act="go" data-r="upload">${ic('upload')} อัปโหลด</a>
-        <a class="btn" href="#digest" data-act="go" data-r="digest">${ic('sparkles')} สรุปเนื้อหา</a>
       </div>
     </div>
     <div class="hero-ring">${ring(pct, 136, '#f6d896', 11, 'คำบรรยาย')}<span>${tot.files} ไฟล์ในสมัยนี้</span>
       <div class="goal" title="เป้าหมายรายวัน">${ring(Math.min(100, Math.round(todayMin * 100 / goal)), 54, '#7dd3fc', 6)}<span>เป้าวันนี้</span></div></div>
   </section>
-  <div class="tip"><span class="t-ic">${ic('bulb')}</span><div><b>เคล็ดลับวันนี้</b><p>${esc(tip)}</p></div></div>
+  <div class="home3">
+    <div class="h3-side">${homeUpload()}${homeRead()}</div>
+    ${todayCard()}
+  </div>
   <div class="stats">
     ${stat('file', 'ไฟล์คำบรรยาย', `${cnt(tot.files)}<small>ไฟล์</small>`, `ครบ ${tot.done}/${tot.n} ครั้ง`, `data-act="go" data-r="checklist"`)}
     ${stat('target', 'ครั้งที่ยังขาด', `${cnt(tot.n - tot.done)}<small>ครั้ง</small>`, 'คลิกเพื่อดูเช็คลิสต์', `data-act="go" data-r="checklist"`)}
     ${stat('library', 'สรุปในคลัง', `${cnt(allSums.length)}<small>เรื่อง</small>`, `ติดดาว ${starred} · ยังไม่อ่าน ${unread}`, `data-act="go" data-r="summaries"`)}
     ${exStat}
-  </div>
-  <div class="grid c2 mt" style="margin-top:18px">
-    ${todayCard()}
-    ${studyCard()}
   </div>
   <div class="section-head"><h2>4 ขาวิชา</h2><span class="muted">คลิกเพื่อดูรายวิชาและเช็คลิสต์</span></div>
   <div class="grid c4">${LEGS.map(l => {
@@ -5062,25 +5146,59 @@ VIEWS.home = () => {
       <div class="lc-foot"><div class="lc-pct">${cnt(lp)}<small>%</small></div><div class="lc-meta">อัปโหลด ${p.done}/${p.n} ครั้ง<br>${p.n - p.done ? 'ขาด ' + (p.n - p.done) + ' ครั้ง' : 'ครบแล้ว ✓'}</div></div>
       ${bar(lp, l.color)}</a>`;
   }).join('')}</div>
-  <div class="grid c2 mt" style="margin-top:28px">
-    <div class="card"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>สิ่งที่ควรทำต่อ</h3><span class="hint">แนะนำจากความคืบหน้า</span></div>${nextSteps()}</div>
+  <div class="grid c2" style="margin-top:28px">
+    ${studyCard()}
+    <div class="card"><div class="card-head"><span class="card-ic">${ic('checklist')}</span><h3>ไฟล์และสรุปที่ยังขาด</h3><a class="hint" href="#checklist" data-act="go" data-r="checklist">ดูทั้งหมด →</a></div>${nextSteps()}</div>
     <div class="card"><div class="card-head"><span class="card-ic">${ic('library')}</span><h3>สรุปล่าสุด</h3><a class="hint" href="#summaries" data-act="go" data-r="summaries">ดูทั้งหมด →</a></div>${allSums.length ? allSums.slice(0, 5).map(summaryRow).join('') : emptyBox('library', 'ยังไม่มีสรุปในสมัยนี้')}</div>
+    <div class="card"><div class="card-head"><span class="card-ic">${ic('upload')}</span><h3>อัปโหลดล่าสุด</h3><a class="hint" href="#upload" data-act="go" data-r="upload">อัปโหลดเพิ่ม →</a></div>${recentFiles.length ? recentFiles.map(f => fileRow(f)).join('') : emptyBox('file', 'ยังไม่มีไฟล์ในสมัยนี้')}</div>
   </div>
-  <div class="card mt"><div class="card-head"><span class="card-ic">${ic('upload')}</span><h3>อัปโหลดล่าสุด</h3><a class="hint" href="#upload" data-act="go" data-r="upload">อัปโหลดเพิ่ม →</a></div>${recentFiles.length ? recentFiles.map(f => fileRow(f)).join('') : emptyBox('file', 'ยังไม่มีไฟล์ในสมัยนี้')}</div>`;
+  <div class="tip"><span class="t-ic">${ic('bulb')}</span><div><b>เคล็ดลับวันนี้</b><p>${esc(tip)}</p></div></div>`;
 };
 
 /** วิชาแนะนำวันนี้: ให้น้ำหนักวิชาที่ออกสอบหลายข้อ มีการ์ดรอ และช่วงนี้ยังอ่านน้อย */
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'เมื่อครู่' : m < 60 ? m + ' นาทีก่อน' : m < 1440 ? Math.round(m / 60) + ' ชม.ก่อน' : m < 43200 ? Math.round(m / 1440) + ' วันก่อน' : fmtTime(t); };
+/** หน้าแรก 1: อัปโหลด — วางหรือเลือกไฟล์ได้ทันที แล้วไปต่อที่หน้าสรุปเนื้อหา */
+function homeUpload() {
+  const wait = UP.items.filter(x => x.status !== 'done').length, todo = digestTodo().length;
+  return `<div class="card h-up"><label class="dropzone slim" id="dropzone"><input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,application/pdf" class="hidden">
+      <span class="dz-ic">${ic('upload')}</span><span class="h-up-t"><b>อัปโหลดคำบรรยาย</b><span class="muted small">ลากมาวางหรือแตะเพื่อเลือก · แยกวิชาให้เอง แล้วสรุปต่อได้เลย</span></span></label>
+    ${wait || todo ? `<div class="row h-up-more">${wait ? `<a class="btn sm" href="#digest" data-act="go" data-r="digest">${ic('upload')} ไฟล์รออัปโหลด ${wait}</a>` : ''}${todo ? `<a class="btn sm" href="#digest" data-act="go" data-r="digest">${ic('sparkles')} มีไฟล์รอสรุป ${todo} วิชา</a>` : ''}</div>` : ''}</div>`;
+}
+/** รายการที่อ่านค้าง (ไฟล์และสรุป) เรียงจากล่าสุด ถ้าไม่มีเสนอเรื่องที่ยังไม่ได้อ่าน */
+function readingNow(n) {
+  const out = [], done = new Set();
+  const add = (id, at) => {
+    if (done.has(id)) return; done.add(id);
+    const f = S.files.find(x => x.id === id && !Number(x.deleted)), s = f ? null : S.summaries.find(x => x.id === id && !Number(x.deleted)); if (!f && !s) return;
+    const sj = subj((f || s).subjectId), l = LEG[(f || s).leg] || {}, seen = Seen.d[id] || {};
+    if (f) { const r = FileRead.get(id), pos = (LS.get('nati.vwpos', {}) || {})[id] || 0; if (r.done) return; out.push({ id, at, r: 'file', ic: 'file', c: l.color, t: (f.lectureNo ? `ครั้งที่ ${f.lectureNo} · ` : '') + (f.title || f.fileName), m: [sj && sj.name, pos ? `ค้างที่หน้า ${pos}${r.n ? '/' + r.n : ''}` : ''], p: FileRead.pct(id) }); }
+    else { if (Number(seen.p) >= .97) return; out.push({ id, at, r: 'summary', ic: 'book', c: l.color, t: s.title, m: [seen.h ? 'ค้างที่ ' + clip(seen.h, 48) : sj && sj.name], p: Math.round((seen.p || 0) * 100) }); }
+  };
+  Object.entries(Seen.d).filter(([, v]) => v && v.at).sort((a, b) => b[1].at - a[1].at).forEach(([id, v]) => { if (out.length < n) add(id, v.at); });
+  if (out.length < n) Object.entries(LS.get('nati.vwdone', {}) || {}).filter(([, v]) => v && v.max && !v.done).forEach(([id]) => { if (out.length < n) add(id, 0); });
+  if (!out.length) { const s = summariesOf().find(x => !Marks.get(x.id).read) || null, f = live(S.files).filter(inSel).sort((a, b) => b.uploadedAt - a.uploadedAt)[0]; if (s || f) { add((s || f).id, 0); if (out[0]) out[0].first = true; } }
+  return out;
+}
+/** หน้าแรก 2: อ่านต่อ */
+function homeRead() {
+  const l = readingNow(3), row = (x, i) => `<div class="h-rd ${i ? '' : 'top'}" data-act="read-on" data-a="${x.r}" data-id="${x.id}"><span class="li-icon" style="--c:${x.c || 'var(--primary)'}">${ic(x.ic)}</span>
+      <div class="grow"><div class="li-title"><span class="ellipsis">${esc(x.t)}</span></div><div class="li-meta ellipsis">${esc(x.m.filter(Boolean).join(' · '))}${x.at ? ` · ${ago(x.at)}` : ''}</div>${x.p ? `<div class="li-prog"><i><b style="width:${x.p}%"></b></i>${x.p}%</div>` : ''}</div>
+      ${i ? `<span class="chev">${ic('chevron')}</span>` : `<button class="btn primary sm">${x.first ? 'เริ่มอ่าน' : 'อ่านต่อ'}</button>`}</div>`;
+  return `<div class="card h-read"><div class="card-head"><span class="card-ic">${ic('book')}</span><h3>อ่านต่อ</h3><a class="hint" href="#summaries" data-act="go" data-r="summaries">คลังสรุป →</a></div>
+    ${l.length ? l.map(row).join('') : '<p class="muted small" style="margin:0">ยังไม่มีไฟล์หรือสรุป อัปโหลดคำบรรยายไฟล์แรกได้จากด้านบน</p>'}</div>`;
+}
+
 /** วิชาแนะนำวันนี้ = วิชาแรกของตาราง 7 วัน พร้อมเหตุผล */
 function todayPick() {
   const rank = planRank(); if (!rank.length) return null;
   const x = planFirst(rank), sums = summariesOf(x.s.id);
-  return { s: x.s, qs: x.qs, sums, sec: x.sec, due: x.r.due, p: progress(x.s), why: x.why, weak: x.weak[0] || null, days: x.days, next: x.r.next, stage: x.r.stage };
+  return { rank, s: x.s, qs: x.qs, sums, sec: x.sec, due: x.r.due, p: progress(x.s), why: x.why, weak: x.weak[0] || null, days: x.days, next: x.r.next, stage: x.r.stage };
 }
 function todayCard() {
   const x = todayPick();
   if (!x) return `<div class="card">${emptyBox('book', 'ยังไม่มีวิชา — เพิ่มได้ที่หน้าตั้งค่า')}</div>`;
   const l = LEG[x.s.leg] || {};
-  return `<div class="card" style="border-top:3px solid ${l.color}"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>วิชาแนะนำวันนี้</h3><span class="hint">${x.days ? `อีก ${x.days} วันสอบ` : ''}</span></div>
+  return `<div class="card" style="border-top:3px solid ${l.color}"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>วันนี้ควรทำ</h3><span class="hint">${x.days ? `อีก ${x.days} วันสอบ` : ''}</span></div>
     <div class="today"><div class="t-main"><div class="eyebrow" style="color:${l.color};margin:0"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</div>
       <div class="t-name">${esc(x.s.name)}</div>
       <div class="li-meta">${x.qs ? `ออกสอบ ${qList(Blueprint.questionsOf(x.s.id))} · ` : ''}สรุป ${x.sums.length} เรื่อง · การ์ดรอ ${x.due} ใบ · 7 วันที่ผ่านมาอ่าน ${Math.round(x.sec / 60)} นาที</div>
@@ -5088,10 +5206,19 @@ function todayCard() {
       <div style="color:${l.color}">${ring(x.p.pct, 70, l.color, 7)}</div></div>
     <div class="row mt">
       <button class="btn primary" data-act="timer-start" data-a="${x.s.id}">${ic('timer')} โฟกัสวิชานี้</button>
-      ${x.sums.length ? `<a class="btn" href="${href('summary', x.sums[0].id)}" data-act="go" data-r="summary" data-a="${x.sums[0].id}">${ic('book')} อ่านสรุป</a>` : `<button class="btn" data-act="summarize-for" data-a="${x.s.id}">${ic('pen')} ทำสรุป</button>`}
+      ${x.sums.length ? `<a class="btn" href="${href('summary', x.sums[0].id)}" data-act="go" data-r="summary" data-a="${x.sums[0].id}">${ic('book')} อ่านสรุป</a>` : filesOf(x.s.id).length ? `<button class="btn" data-act="dg-run" data-a="${x.s.id}">${ic('sparkles')} สรุปวิชานี้</button>` : `<button class="btn" data-act="dg-pick" data-a="${x.s.id}">${ic('upload')} เพิ่มไฟล์</button>`}
       ${x.due ? `<button class="btn" data-act="rev-start" data-a="subj:${x.s.id}">${ic('cards')} ทบทวน ${x.due} ใบ</button>` : ''}
       ${x.weak ? `<button class="btn" data-act="wk-px" data-a="${x.s.id}" data-b="${esc(x.weak.t.name)}">${ic('edit')} ฝึกเรื่องที่อ่อน</button>` : ''}
-    </div></div>`;
+    </div>${todayList(x)}</div>`;
+}
+/** งานของวันนี้จากแผน 7 วัน และการ์ดที่ถึงกำหนด */
+function todayList(x) {
+  const w = planWeek(x.rank)[0], due = dueCount(), li = (c, t, why, at) => `<a href="#plan" style="--c:${c}" ${at}><i></i><span>${t}${why ? ` <span class="muted small">· ${esc(why)}</span>` : ''}</span></a>`;
+  if (!w) return '';
+  return `<div class="td-list"><b>งานวันนี้ตามแผน</b>
+    ${w.two.map(y => li(LEG[y.r.s.leg].color, `${esc(y.r.s.name)}: ${esc(y.t)}`, '', y.act ? `data-act="${y.act[0]}" data-a="${y.act[1]}" data-b="${esc(y.act[2] || '')}"` : y.r.next[1])).join('')}
+    ${due ? li('var(--gold)', `ทบทวนการ์ดที่ถึงกำหนด ${due} ใบ`, '', 'data-act="go" data-r="review"') : ''}
+    ${li('var(--border-strong)', 'ดูแผนทั้ง 7 วัน', '', 'data-act="go" data-r="plan"')}</div>`;
 }
 function studyCard() {
   const days = Study.lastDays(126), week = days.slice(-7);
@@ -5532,7 +5659,7 @@ async function startUpload() {
         base64: Backend.mode === 'local' ? '' : await fileToBase64(it.file),
         text: it.text || ''
       });
-      S.files.push(res.file); invalidate();
+      S.files.push(res.file); it.fileId = res.file.id; invalidate();
       cacheFileBlob(res.file.id, it.name, it.file.type || res.file.mimeType || '', it.file);
       it.status = 'done'; ok++;
     } catch (e) {
@@ -5551,51 +5678,40 @@ async function startUpload() {
   if (S.route.name === 'digest') {
     const ids = [...new Set(queue.filter(it => it.status === 'done').map(it => it.subjectId))];
     UP.items = UP.items.filter(it => it.status !== 'done'); renderUploadList(); paintDigest();
-    if (DG.auto && ids.length && !DG.busy) { runDigest(ids); return; }
+    if (DG.pick) { // แบบเลือกไฟล์เอง: ติ๊กไฟล์ที่เพิ่งอัปโหลดให้ แล้วรอผู้ใช้กดสร้าง
+      const s = subj(ids[0]); if (s) { SM.leg = s.leg; SM.subjectId = s.id; SM.selected = new Set(queue.filter(it => it.status === 'done' && it.subjectId === s.id && it.fileId).map(it => it.fileId)); paintDigest(); }
+    } else if (DG.auto && ids.length && !DG.busy) { runDigest(ids); return; }
   }
   Sync.run();
 }
 
 /* ---------- ทำสรุป ---------- */
-const SM = { leg: '', subjectId: '', selected: new Set(), style: 'full', engine: '', extra: '', allTerms: false, busy: false, started: 0, timer: null };
-VIEWS.summarize = () => {
-  const noKey = Backend.mode !== 'local' && S.meta && S.meta.hasApiKey === false;
-  const leg = SM.leg && LEG[SM.leg];
-  const s = SM.subjectId && subj(SM.subjectId);
-  const files = s ? filesOf(s.id, SM.allTerms) : [];
-  const aiOk = Backend.mode !== 'local' && !noKey;
-  if (!aiOk) SM.engine = 'local'; else if (!SM.engine) SM.engine = 'ai';
-  const step = (n, done, title, body) => `<div class="step ${done ? 'done' : ''}"><span class="step-no">${done ? '✓' : n}</span><div class="step-body"><h3>${title}</h3>${body}</div></div>`;
-  return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${esc(selLabel())}</div><h1>ทำสรุปคำบรรยาย</h1>
-  <p class="sub-title">เลือกขา → วิชา → ไฟล์คำบรรยายที่อัปโหลดไว้ แล้วเลือกรูปแบบสรุป</p></div></div>
-  ${!aiOk ? `<div class="notice info">${ic('info')}<div class="n-body">${Backend.mode === 'local' ? 'โหมดทดลอง' : 'ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY'} — ใช้ได้เฉพาะสรุปแบบไม่ใช้ API (ดึงมาตรา ฎีกา และประเด็นเด่นอัตโนมัติ)</div></div>` : ''}
-  <div class="card" style="padding-top:6px;padding-bottom:6px">
-    ${step(1, !!leg, 'เลือกขา', `<div class="pills">${LEGS.map(l => `<button class="pill ${SM.leg === l.id ? 'active' : ''}" style="--c:${l.color}" data-act="sm-leg" data-a="${l.id}">${l.name}</button>`).join('')}</div>`)}
-    ${leg ? step(2, !!s, 'เลือกวิชา', `<div class="pills" style="--c:${leg.color}">${subjects(leg.id).map(x => `<button class="pill ${SM.subjectId === x.id ? 'active' : ''}" data-act="sm-subj" data-a="${x.id}">${esc(x.name)} <span class="small">(${filesOf(x.id).length})</span></button>`).join('')}</div>`) : ''}
-    ${s ? step(3, SM.selected.size > 0, 'เลือกไฟล์คำบรรยาย', `
-      <div class="toolbar" style="margin-bottom:10px"><label class="check small"><input type="checkbox" data-act="sm-all-terms" ${SM.allTerms ? 'checked' : ''}> แสดงไฟล์จากทุกสมัย</label><span class="spacer"></span>
-      ${files.length ? `<button class="btn sm" data-act="sm-select-all">เลือกทั้งหมด</button><button class="btn sm" data-act="sm-select-none">ไม่เลือก</button>` : ''}</div>
-      ${files.length ? files.map(f => `<label class="file-pick"><input type="checkbox" data-act="sm-file" value="${f.id}" ${SM.selected.has(f.id) ? 'checked' : ''}>
+const SM = { leg: '', subjectId: '', selected: new Set(), style: 'full', engine: '', extra: '', busy: false, started: 0, timer: null };
+/** ขั้นที่ 3 ของหน้าสรุปเนื้อหา เมื่อเลือกรูปแบบที่กำหนดไฟล์เอง */
+function smPick() {
+  if (!SM.leg && DG.leg) SM.leg = DG.leg;
+  const leg = SM.leg && LEG[SM.leg], s = SM.subjectId && subj(SM.subjectId), files = s ? filesOf(s.id, DG.allTerms) : [];
+  return `<div class="section-head"><h2>3. เลือกวิชาและไฟล์</h2></div><div class="card sm-pick">
+    <div class="pills">${LEGS.map(l => `<button class="pill ${SM.leg === l.id ? 'active' : ''}" style="--c:${l.color}" data-act="sm-leg" data-a="${l.id}">${l.name}</button>`).join('')}</div>
+    ${leg ? `<div class="pills" style="--c:${leg.color}">${subjects(leg.id).map(x => `<button class="pill ${SM.subjectId === x.id ? 'active' : ''}" data-act="sm-subj" data-a="${x.id}">${esc(x.name)} <span class="small">(${filesOf(x.id, DG.allTerms).length})</span></button>`).join('')}</div>` : '<p class="muted small" style="margin:0">เลือกขา แล้วเลือกวิชาและไฟล์ที่ต้องการสรุป</p>'}
+    ${s ? `${files.length ? `<div class="toolbar"><span class="small muted">เลือกแล้ว ${SM.selected.size}/${files.length} ไฟล์</span><span class="spacer"></span><button class="btn sm" data-act="sm-select-all">เลือกทั้งหมด</button><button class="btn sm" data-act="sm-select-none">ไม่เลือก</button></div>
+      ${files.map(f => `<label class="file-pick"><input type="checkbox" data-act="sm-file" value="${f.id}" ${SM.selected.has(f.id) ? 'checked' : ''}>
         <span class="li-icon" style="--c:${leg.color}">${ic('file')}</span>
-        <div class="grow" style="min-width:0"><div class="ellipsis" style="font-weight:600">${f.lectureNo ? `<span style="color:var(--gold)">ครั้งที่ ${f.lectureNo}</span> · ` : ''}${esc(f.title || f.fileName)}</div><div class="muted small">สมัยที่ ${f.term} · ${fmtSize(f.size)} · ${(f.textChars || 0).toLocaleString()} ตัวอักษร</div></div></label>`).join('')
-        : emptyBox('file', 'ยังไม่มีไฟล์ของวิชานี้', `<button class="btn sm" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลด</button>`)}`) : ''}
-    ${s ? step(4, true, 'วิธีสรุป', `<div class="style-opts">
-        <div class="style-opt ${SM.engine === 'ai' ? 'active' : ''} ${aiOk ? '' : 'disabled'}" ${aiOk ? 'data-act="sm-engine" data-a="ai"' : ''}><b>${ic('sparkles')} สรุปด้วย AI</b><span class="muted small">เรียบเรียงเป็นภาษากฎหมายให้อ่านง่าย ใช้เวลา 1-3 นาที${aiOk ? '' : ' · ต้องตั้งค่า API key'}</span></div>
-        <div class="style-opt ${SM.engine === 'local' ? 'active' : ''}" data-act="sm-engine" data-a="local"><b>${ic('zap')} สรุปโดยไม่ใช้ API</b><span class="muted small">ดึงมาตรา ฎีกา และประโยคเด่นจากเนื้อหา ฟรี ทำได้ทันที</span></div>
-      </div>`) : ''}
-    ${s ? step(5, true, 'รูปแบบสรุป', `<div class="style-opts">${STYLES.filter(st => st.id !== 'smart').map(st => `<div class="style-opt ${SM.style === st.id ? 'active' : ''}" data-act="sm-style" data-a="${st.id}"><b>${st.name}</b><span class="muted small">${st.desc}</span></div>`).join('')}</div>
-      <h3 style="margin-top:18px">คำสั่งเพิ่มเติม <span class="muted small" style="font-weight:400">(ไม่บังคับ)</span></h3>
+        <div class="grow" style="min-width:0"><div class="ellipsis" style="font-weight:600">${f.lectureNo ? `<span style="color:var(--gold)">ครั้งที่ ${f.lectureNo}</span> · ` : ''}${esc(f.title || f.fileName)}</div><div class="muted small">สมัยที่ ${f.term} · ${fmtSize(f.size)} · ${(f.textChars || 0).toLocaleString()} ตัวอักษร</div></div></label>`).join('')}`
+      : emptyBox('file', 'ยังไม่มีไฟล์ของวิชานี้', `<button class="btn sm" data-act="dg-pick" data-a="${s.id}">${ic('upload')} เพิ่มไฟล์</button>`)}
+      <label class="small muted" for="smExtra" style="display:block;margin:18px 0 6px">คำสั่งเพิ่มเติม (ไม่บังคับ)</label>
       <textarea id="smExtra" rows="2" placeholder="เช่น เน้นเรื่องอายุความ, ทำตารางเปรียบเทียบโมฆะ-โมฆียะ">${esc(SM.extra)}</textarea>
-      <div class="run-bar" style="margin-top:16px"><span class="muted small" id="smStatus" style="flex:1">${SM.busy ? 'กำลังสร้างสรุป…' : `เลือกแล้ว ${SM.selected.size} ไฟล์ · ${styleName(SM.style)} · ${SM.engine === 'ai' ? 'ใช้ AI' : 'ไม่ใช้ API'}`}</span>
-        <button class="btn primary" data-act="sm-run" ${SM.busy || !SM.selected.size ? 'disabled' : ''}>${ic('pen')} ${SM.busy ? 'กำลังสร้างสรุป…' : 'สร้างสรุป'}</button></div>`) : ''}
+      <div class="run-bar" style="margin-top:14px"><span class="muted small" id="smStatus" style="flex:1">${SM.busy ? 'กำลังสร้างสรุป…' : smSay()}</span>
+        <button class="btn primary" data-act="sm-run" ${SM.busy || !SM.selected.size ? 'disabled' : ''}>${ic('pen')} ${SM.busy ? 'กำลังสร้างสรุป…' : 'สร้างสรุป'}</button></div>` : ''}
   </div>`;
-};
+}
+const smSay = () => `เลือกแล้ว ${SM.selected.size} ไฟล์ · ${styleName(SM.style)} · ${dgEngine() === 'ai' ? 'ใช้ AI' : 'ไม่ใช้ AI'}`;
 
 async function runSummarize() {
   const s = subj(SM.subjectId);
   const fileIds = [...SM.selected].filter(id => S.files.some(f => f.id === id));
   if (!s || !fileIds.length) return;
-  SM.extra = ($('#smExtra') || {}).value || SM.extra;
+  SM.extra = ($('#smExtra') || {}).value || ''; SM.engine = dgEngine();
   SM.busy = true; SM.started = Date.now();
   render();
   setActivity(SM.engine === 'local' ? 'กำลังสร้างสรุป…' : 'กำลังสร้างสรุป (อาจใช้เวลา 1-3 นาที)…');
@@ -5643,7 +5759,7 @@ async function runSummarize() {
     toast(e.resume ? 'หยุดกลางทาง ส่วนที่ทำแล้วเก็บไว้ กด “สร้างสรุป” อีกครั้งเพื่อทำต่อ' : 'สร้างสรุปไม่สำเร็จ: ' + (e.message || e), 'err');
   } finally {
     SM.busy = false; SM.msg = ''; clearInterval(SM.timer); setActivity('');
-    if (S.route.name === 'summarize') render();
+    if (S.route.name === 'digest') paintDigest();
   }
 }
 
@@ -5988,8 +6104,10 @@ const digestTodo = () => subjects().filter(s => { const d = digestInfo(s); retur
 
 VIEWS.digest = () => {
   const ai = aiReady(), eng = dgEngine();
+  const opt = (id, name, desc, on) => `<button type="button" class="style-opt ${on ? 'active' : ''}" data-act="sm-style" data-a="${id}" aria-pressed="${!!on}"><b>${name}</b><span class="muted small">${desc}</span></button>`;
   return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${esc(selLabel())}</div><h1>สรุปเนื้อหา</h1>
-    <p class="sub-title">ใส่คำบรรยาย ตัวบท ฎีกา หรือข้อสอบเก่า ระบบอ่านครบทุกไฟล์ของวิชา แล้วคัดเฉพาะส่วนที่ต้องใช้สอบมาจัดเป็นสรุปฉบับเดียว มีไฟล์ใหม่เมื่อไรก็อัปเดตได้</p></div></div>
+    <p class="sub-title">ใส่ไฟล์ เลือกรูปแบบ แล้วกดสรุป · ทุกหลักกฎหมายมีเลขหน้าอ้างอิงให้กดเปิดดูต้นฉบับ</p></div></div>
+  <div class="section-head" style="margin-top:0"><h2>1. ใส่ไฟล์</h2><span class="muted">ข้ามได้ถ้าอัปโหลดไว้แล้ว</span></div>
   <div class="card dg-in">
     <div id="dgPre"></div>
     <label class="dropzone slim" id="dropzone">
@@ -6003,8 +6121,12 @@ VIEWS.digest = () => {
       <textarea id="dgPaste" rows="5" placeholder="วางตัวบท ฎีกา โน้ตจากห้องเรียน หรือข้อสอบพร้อมธงคำตอบ">${esc(DG.paste)}</textarea>
       <div class="row"><button class="btn" data-act="dg-paste">${ic('plus')} เพิ่มเข้ารายการ</button></div></details>
     <div id="uploadList"></div>
+    ${DG.pick ? '' : `<label class="check small dg-autorow"><input type="checkbox" data-act="dg-auto" ${DG.auto ? 'checked' : ''}> อัปโหลดเสร็จแล้วสรุปให้เลย</label>`}
+  </div>
+  <div class="section-head"><h2>2. เลือกรูปแบบ</h2><span class="muted">แบบแรกรวมทั้งวิชา แบบอื่นเลือกไฟล์เอง</span></div>
+  <div class="card">
+    <div class="style-opts">${opt('smart', 'สรุปเตรียมสอบ', 'รวมทุกไฟล์ของวิชาเป็นฉบับเดียว มีไฟล์ใหม่ก็อัปเดตต่อได้ (แนะนำ)', !DG.pick)}${STYLES.filter(x => x.id !== 'smart').map(x => opt(x.id, x.name, x.desc, DG.pick && SM.style === x.id)).join('')}</div>
     <div class="dg-opts">
-      <label class="check small"><input type="checkbox" data-act="dg-auto" ${DG.auto ? 'checked' : ''}> อัปโหลดเสร็จแล้วสรุปให้เลย</label>
       <label class="check small"><input type="checkbox" data-act="dg-terms" ${DG.allTerms ? 'checked' : ''}> รวมไฟล์จากทุกสมัย</label>
       <span class="spacer" style="flex:1"></span>
       <div class="seg" title="${ai ? '' : 'ใช้ AI ได้เมื่อตั้งค่า ANTHROPIC_API_KEY ใน Apps Script'}">
@@ -6025,6 +6147,7 @@ function paintDigest() {
   run.innerHTML = DG.busy ? `<div class="card dg-prog"><div class="row" style="flex-wrap:nowrap"><span class="dg-spin">${ic('refresh')}</span><div class="grow" style="flex:1;min-width:0"><b>${esc((subj(DG.cur) || {}).name || '')}</b><div class="small muted ellipsis" id="dgMsg">${esc(DG.msg)}</div></div>
       <button class="btn sm" data-act="dg-stop" ${DG.stop ? 'disabled' : ''}>${DG.stop ? 'จะหยุดหลังวิชานี้' : 'หยุดหลังวิชานี้'}</button></div><div id="dgBar">${bar(DG.pct)}</div></div>`
     : (DG.run && DG.run.ids.length ? `<div class="notice gold">${ic('alert')}<div class="n-body"><b>สรุปค้างอยู่ ${DG.run.ids.length} วิชา</b> (${esc(DG.run.ids.map(x => (subj(x) || {}).name || '').join(', '))})${DG.run.msg ? ' · ' + esc(DG.run.msg) : ''}<div class="small">ส่วนที่ทำเสร็จแล้วเก็บไว้ ไม่ต้องจ่ายซ้ำ</div></div><button class="btn sm primary" data-act="dg-resume">${ic('play')} ทำต่อ</button><button class="btn sm" data-act="dg-drop">ยกเลิก</button></div>` : '') + (DG.log.length ? `<div class="card dg-log">${DG.log.map(x => `<div class="${x.err ? 'bad' : ''}">${ic(x.err ? 'alert' : x.info ? 'info' : 'check')}<span>${esc(x.t)}</span>${x.id ? `<a class="btn sm" href="${href('summary', x.id)}" data-act="go" data-r="summary" data-a="${x.id}">อ่าน</a>` : ''}</div>`).join('')}</div>` : '');
+  if (DG.pick) { const x = $('#smExtra'); if (x) { if (document.activeElement === x) return; SM.extra = x.value; } list.innerHTML = smPick(); return; }
   const legs = DG.leg ? [LEG[DG.leg]] : LEGS;
   const row = (s, l) => {
     const d = digestInfo(s), qs = Blueprint.questionsOf(s.id), dis = DG.busy ? 'disabled' : '';
@@ -6035,7 +6158,7 @@ function paintDigest() {
       <div class="dg-btns">${d.cur ? `<a class="btn sm ${d.state === 'ok' ? 'primary' : ''}" href="${href('summary', d.cur.id)}" data-act="go" data-r="summary" data-a="${d.cur.id}">${ic('book')} อ่าน</a>` : ''}
       ${d.files.length ? `<button class="btn sm ${d.state === 'ok' ? '' : 'primary'}" data-act="dg-run" data-a="${s.id}" ${dis}>${d.state === 'none' ? 'สรุป' : d.state === 'stale' ? 'อัปเดต' : 'สรุปใหม่'}</button>` : `<button class="btn sm" data-act="dg-pick" data-a="${s.id}">${ic('upload')} เพิ่มไฟล์</button>`}</div></div>`;
   };
-  list.innerHTML = `<div class="section-head"><h2>สรุปรายวิชา</h2><span class="spacer" style="flex:1"></span>${todo.length ? `<button class="btn primary sm" data-act="dg-all" ${DG.busy ? 'disabled' : ''}>${ic('sparkles')} สรุปที่ค้างทั้งหมด ${todo.length} วิชา</button>` : ''}</div>
+  list.innerHTML = `<div class="section-head"><h2>3. สรุปรายวิชา</h2><span class="spacer" style="flex:1"></span>${todo.length ? `<button class="btn primary sm" data-act="dg-all" ${DG.busy ? 'disabled' : ''}>${ic('sparkles')} สรุปที่ค้างทั้งหมด ${todo.length} วิชา</button>` : ''}</div>
     <div class="toolbar"><div class="seg"><button class="${!DG.leg ? 'active' : ''}" data-act="dg-leg" data-a="">ทุกขา</button>${LEGS.map(l => `<button class="${DG.leg === l.id ? 'active' : ''}" data-act="dg-leg" data-a="${l.id}"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</button>`).join('')}</div></div>
     ${legs.map(l => `<div class="card dg-leg"><h3><span class="leg-dot" style="background:${l.color}"></span>${l.name}</h3>${subjects(l.id).map(s => row(s, l)).join('') || '<span class="muted small">ยังไม่มีวิชา</span>'}</div>`).join('')}`;
 }
@@ -7173,7 +7296,7 @@ async function studyAct(act, a, b, el) {
     case 'dg-drop': DG.run = null; saveRun(); paintDigest(); return;
     case 'dg-stop': DG.stop = true; paintDigest(); return;
     case 'dg-leg': DG.leg = a; saveDG(); paintDigest(); return;
-    case 'dg-engine': DG.engine = a; saveDG(); render(); return;
+    case 'dg-engine': if ($('#smExtra')) SM.extra = $('#smExtra').value; DG.engine = a; saveDG(); render(); return;
     case 'dg-pick': UP.preset = a; UP.presetLecture = 0; if (S.route.name === 'digest') { paintDigest(); $('#fileInput').click(); } else go('digest'); return;
     case 'dg-paste': {
       const t = ($('#dgPaste') || {}).value || '', n = (($('#dgPasteT') || {}).value || '').trim() || 'ข้อความที่วาง ' + new Date().toLocaleDateString('th-TH');
@@ -7399,7 +7522,7 @@ function showShortcuts() {
       <span>แผนเตรียมสอบ</span>${k('G')}
       <span>ฝึกเขียนตอบ</span>${k('W')}
       <span>ท่องจำเร็ว</span>${k('T')}
-      <span>ทำสรุป</span>${k('S')}
+      <span>ทำสรุปแบบเลือกไฟล์เอง</span>${k('S')}
       <span>คลังสรุป</span>${k('L')}
       <span>ทบทวนการ์ด</span>${k('R')}
       <span>ประกาศ & ข่าวสอบ</span>${k('N')}
@@ -7447,7 +7570,7 @@ function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['ประกาศ & ข่าวสอบ', 'news', 'megaphone'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
+  [['ภาพรวม', 'home', 'home'], ['ประกาศ & ข่าวสอบ', 'news', 'megaphone'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปแบบเลือกไฟล์และรูปแบบเอง', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
   PAL_CMDS.forEach(c => all.push(Object.assign({ g: 'คำสั่ง' }, c)));
   LEGS.forEach(l => all.push({ g: 'ขา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
@@ -8105,7 +8228,7 @@ const Viewer = {
   },
   setTopbarH() {
     const t = $('.topbar'), b = $('.vw-bar'), st = document.documentElement.style;
-    if (t) st.setProperty('--topbar-h', t.offsetHeight + 'px');
+    if (t) st.setProperty('--topbar-h', t.offsetHeight + (parseFloat(getComputedStyle(t).top) || 0) + 'px'); // มือถือ: แถวปี/สมัยเลื่อนพ้นจอ
     if (b) st.setProperty('--vwbar-h', b.offsetHeight + 'px');
   },
   applyClasses() {
@@ -9797,15 +9920,15 @@ document.addEventListener('click', async e => {
       if (!(await ask('คืนค่าผังข้อสอบเริ่มต้น?', `ผังที่แก้ไว้ของ${(LEG[a] || {}).name || ''}จะหายไป`, { danger: true, ok: 'คืนค่าเริ่มต้น' }))) break;
       Blueprint.reset(a); EX.edit = ''; toast('คืนค่าเริ่มต้นแล้ว'); render(); break;
     }
-    case 'sm-leg': SM.leg = a; SM.subjectId = ''; SM.selected = new Set(); render(); break;
-    case 'sm-subj': SM.subjectId = a; SM.selected = new Set(filesOf(a, SM.allTerms).map(f => f.id)); render(); break;
-    case 'sm-style': SM.extra = ($('#smExtra') || {}).value || ''; SM.style = a; render(); break;
-    case 'sm-select-all': SM.extra = ($('#smExtra') || {}).value || ''; SM.selected = new Set(filesOf(SM.subjectId, SM.allTerms).map(f => f.id)); render(); break;
-    case 'sm-select-none': SM.extra = ($('#smExtra') || {}).value || ''; SM.selected = new Set(); render(); break;
+    case 'sm-leg': SM.leg = a; SM.subjectId = ''; SM.selected = new Set(); paintDigest(); break;
+    case 'sm-subj': SM.subjectId = a; SM.selected = new Set(filesOf(a, DG.allTerms).map(f => f.id)); paintDigest(); break;
+    case 'sm-style': { const y = scrollY; if ($('#smExtra')) SM.extra = $('#smExtra').value; if (a !== 'smart') SM.style = a; go(a === 'smart' ? 'digest' : 'summarize'); window.scrollTo(0, y); break; }
+    case 'sm-select-all': SM.selected = new Set(filesOf(SM.subjectId, DG.allTerms).map(f => f.id)); paintDigest(); break;
+    case 'sm-select-none': SM.selected = new Set(); paintDigest(); break;
     case 'sm-run': runSummarize(); break;
-    case 'sm-engine': SM.extra = ($('#smExtra') || {}).value || SM.extra; SM.engine = a; render(); break;
     case 'sum-copy': copyText(plainCites(await getSummaryContent(id))); break;
     case 'sum-resume': Seen.resume(id); break;
+    case 'read-on': Seen.go = a === 'summary' ? id : ''; go(a, id); break;
     case 'study-sync': el.disabled = true; $('#studyState').innerHTML = StudySync.state(); await StudySync.run(); el.disabled = false; toast(StudySync.err ? 'ซิงค์ไม่สำเร็จ: ' + StudySync.err : 'ซิงค์ข้อมูลการเรียนแล้ว', StudySync.err ? 'err' : 'ok'); break;
     case 'bk-make': try { await Backup.make('สำรองเอง', true); toast('สำรองไว้ในเครื่องนี้แล้ว', 'ok'); paintBackups(); } catch (er) { toast('สำรองไม่สำเร็จ: ' + (er.message || er), 'err'); } break;
     case 'bk-restore': Backup.restore(a); break;
@@ -9915,15 +10038,14 @@ document.addEventListener('change', e => {
     case 'sl-star': SL.starred = el.checked; renderSummaryList(); break;
     case 'sl-unread': SL.unread = el.checked; renderSummaryList(); break;
     case 'sl-all': SL.allTerms = el.checked; renderSummaryList(); break;
-    case 'sm-all-terms': SM.extra = ($('#smExtra') || {}).value || ''; SM.allTerms = el.checked; render(); break;
     case 'sm-file': {
       if (el.checked) SM.selected.add(el.value); else SM.selected.delete(el.value);
-      const st = $('#smStatus'); if (st) st.textContent = `เลือกแล้ว ${SM.selected.size} ไฟล์ · ${styleName(SM.style)} · ${SM.engine === 'ai' ? 'ใช้ AI' : 'ไม่ใช้ API'}`;
+      const st = $('#smStatus'); if (st) st.textContent = smSay();
       const btn = document.querySelector('[data-act="sm-run"]'); if (btn) btn.disabled = !SM.selected.size;
       break;
     }
   }
-  if (el.id === 'fileInput') { addFiles(el.files); el.value = ''; }
+  if (el.id === 'fileInput') { const fs = [...el.files]; el.value = ''; if (S.route.name === 'home' && fs.length) go('digest'); addFiles(fs); }
   if (el.id === 'studyImport' && el.files[0]) { importStudyData(el.files[0]); el.value = ''; }
   if (el.id === 'tmSubj') { Timer.st.subjectId = el.value; Timer.save(); }
   if (el.id === 'vwPage') { Viewer.goPage(el.value); el.blur(); }
@@ -9967,7 +10089,7 @@ $('#palQ').addEventListener('keydown', e => {
   const dz = e.target.closest && e.target.closest('#dropzone');
   if (!dz) return;
   e.preventDefault(); dz.classList.remove('over');
-  if (t === 'drop' && e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  if (t === 'drop' && e.dataTransfer && e.dataTransfer.files.length) { const fs = [...e.dataTransfer.files]; if (S.route.name === 'home') go('digest'); addFiles(fs); }
 }));
 
 async function copyText(text) {
