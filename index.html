@@ -1438,6 +1438,20 @@ body.zen .zen-exit{display:inline-flex}
 .px-rub .seg button{min-width:40px}
 .px-res{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .px-res h2{margin:0 0 4px}
+/* ถามจากคำบรรยาย */
+.ask-box textarea{font-size:16px;margin-bottom:10px}
+.ask-box select{max-width:min(100%,260px)}
+.ask-out h2{margin:4px 0 14px;font-size:20px;line-height:1.5;overflow-wrap:anywhere}
+.ask-out .ver-bar{margin:14px 0 0}
+.ask-short{font-size:1.06em;padding:12px 16px;margin-bottom:12px;border-radius:var(--radius-sm);background:var(--primary-soft)}
+.ask-short > :last-child{margin-bottom:0}.ask-short > :first-child{margin-top:0}
+.ask-acts{margin-top:14px}
+.ask-src{margin-top:12px;font-size:14px}.ask-src summary{cursor:pointer;color:var(--muted);padding:6px 0}
+.ask-hit{padding:10px 0;border-top:1px solid var(--border)}.ask-hit p{margin:0 0 4px;line-height:1.75;overflow-wrap:anywhere}
+.ask-none{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
+.ask-old{display:flex;align-items:center;gap:6px;border-top:1px solid var(--border)}
+.ask-old > button:first-child{flex:1;min-width:0;display:grid;gap:2px;text-align:left;border:0;background:none;padding:10px 6px;cursor:pointer;border-radius:8px}
+.ask-old > button:first-child:hover,.ask-old.on > button:first-child{background:var(--surface-2)}
 .px-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
 .px-line:first-of-type{border-top:0}
 .px-line .grow{flex:1;min-width:0}
@@ -2212,6 +2226,7 @@ async function pingNow() {
     if (StudySync.on() && StudySync.sh && Number(p.studyRev) && Number(p.studyRev) !== StudySync.sh.since) StudySync.run();
     if (String(p.dataRev) !== String(S.meta.dataRev) || Sync.pendingCount()) Sync.run();
     else if (S.sync.status === 'error' || S.sync.status === 'offline') setSync(Backend.mode === 'local' ? 'local' : 'synced');
+    if (Lib.docs.size && !Lib.busy && Lib.todo().length) Lib.start();
   } catch (e) {
     setSync(navigator.onLine === false ? 'offline' : 'error', e.message || String(e));
   }
@@ -2993,8 +3008,8 @@ function citeLink(f, from, to, single) {
   return `[${[single && pg ? '' : citeName(f), pg].filter(Boolean).join(' ')}](#file/${f.id}${from ? '/' + from : ''})`;
 }
 /** รหัสอ้างอิงที่ AI เขียน [F2:12-14] → ลิงก์ (files เรียงตามลำดับ F1, F2, …) เลขหน้าที่เกินจำนวนหน้าจริงจะถูกตัดออก */
-function aliasCites(md, files) {
-  const one = files.length === 1;
+function aliasCites(md, files, full) {
+  const one = files.length === 1 && !full;
   return String(md || '')
     .replace(/[ \t]*\[((?:\s*[,;]?\s*F\d{1,3}(?:\s*:\s*(?:หน้า|น\.)?\s*\d+(?:\s*[-–,]\s*\d+)*)?)+)\s*\]/g, (m, body) => {
       const out = [];
@@ -3006,7 +3021,7 @@ function aliasCites(md, files) {
       });
       return out.length ? ' ' + [...new Set(out)].join(' ') : '';
     })
-    .replace(/[ \t]*\[หน้า\s*(\d+)(?:\s*[-–]\s*(\d+))?\]/g, (m, a, b) => one && Number(a) <= (Number(files[0].pages) || 0) ? ' ' + citeLink(files[0], Number(a), Number(b) || 0, true) : '');
+    .replace(/[ \t]*\[หน้า\s*(\d+)(?:\s*[-–]\s*(\d+))?\]/g, (m, a, b) => files.length === 1 && Number(a) <= (Number(files[0].pages) || 0) ? ' ' + citeLink(files[0], Number(a), Number(b) || 0, one) : '');
 }
 /** ข้อความสำหรับส่งออก: ลิงก์อ้างอิง → (ครั้งที่ 3 น.12) */
 const plainCites = md => String(md || '').replace(CITE_RE(), '($1)');
@@ -3038,7 +3053,8 @@ const Texts = {
           if (rec && rec.blob) { try { const t = await extractText(new File([rec.blob], rec.name || f.fileName || 'file', { type: rec.type || '' })); if (t.length > text.length) text = t; } catch (e) { /* ใช้ข้อความเท่าที่มี */ } }
         }
         out.set(f.id, text);
-        if (Backend.mode === 'http' && text) await DataDB.put('texts', f.id, { key: this.key(f), text }).catch(() => {});
+        // ไฟล์สแกนที่ไม่มีข้อความก็จำไว้ จะได้ไม่ขอซ้ำ · ข้อความที่ได้มาไม่ครบไม่เก็บ
+        if (Backend.mode === 'http' && got.some(x => x.id === f.id) && Number(f.textChars) <= text.length + 10) await DataDB.put('texts', f.id, { key: this.key(f), text }).catch(() => {});
       }
     }
     return files.map(f => ({ f, text: out.get(f.id) || '' }));
@@ -3494,6 +3510,7 @@ const ICONS = {
   library: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
   sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.7 8.7 0 0 1-3.8-.9L3 21l2-5.2a8.1 8.1 0 0 1-1-4.3 8.4 8.4 0 0 1 8.5-8.3A8.4 8.4 0 0 1 21 11.5Z"/><path d="M10 9.6a2.5 2.5 0 1 1 3.4 2.4c-.6.2-.9.6-.9 1.2M12.5 15.8h.01"/>',
   scale: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7zM8 21h8"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   refresh: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
@@ -4774,7 +4791,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Not
  * ย้ายข้อมูลการเรียนระหว่างเครื่อง (ดาว อ่านแล้ว การ์ด โน้ต ไฮไลต์ สถิติ ผังข้อสอบ)
  * ===================================================================== */
 const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate', 'nati.practice', 'nati.px', 'nati.crimMap', 'nati.seen'];
-const KEEP_KEYS = ['nati.dev', 'nati.studyo', 'nati.vwtimeo', 'nati.studyat', 'nati.sdraft', 'nati.dgrun']; // ไม่ลบตอนล้างแคช
+const KEEP_KEYS = ['nati.ask', 'nati.dev', 'nati.studyo', 'nati.vwtimeo', 'nati.studyat', 'nati.sdraft', 'nati.dgrun']; // ไม่ลบตอนล้างแคช
 async function exportStudyData() {
   const data = {}; STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
   let ink = {}; try { (await FileDB.entries('ink')).forEach(([k, v]) => { if (v && (Object.keys(v.pages || {}).length || (v.bm || []).length)) ink[k] = v; }); } catch (e) { ink = {}; }
@@ -4844,7 +4861,7 @@ const TIPS = [
 /* =====================================================================
  * Render
  * ===================================================================== */
-const FORM_VIEWS = ['upload', 'summarize', 'settings', 'practice', 'quick'];
+const FORM_VIEWS = ['upload', 'summarize', 'settings', 'practice', 'quick', 'ask'];
 let lastRouteKey = '';
 function render(opts) {
   invalidate();
@@ -4930,6 +4947,7 @@ function renderSidebar() {
     nav('home', 'home', 'ภาพรวม') +
     nav('news', 'megaphone', 'ประกาศ & ข่าวสอบ', newsN || null, 'warn') +
     nav('digest', 'sparkles', 'สรุปเนื้อหา', dgN ? 'ค้าง ' + dgN : null, 'warn') +
+    nav('ask', 'chat', 'ถามจากคำบรรยาย') +
     nav('summaries', 'library', 'คลังสรุป', summariesOf().length) +
     nav('review', 'cards', 'ทบทวนการ์ด', dueCount() || null, 'warn'));
   html += grp('prep', 'เตรียมสอบ',
@@ -5177,6 +5195,7 @@ VIEWS.leg = (legId, subjectId) => {
         ${(qs => qs.length ? `<div style="margin-top:6px"><a class="badge gold" href="${href('exam')}" data-act="go" data-r="exam" title="ดูผังข้อสอบ">${ic('exam')} ออกสอบ${l.name} ${qList(qs)}</a></div>` : '')(Blueprint.questionsOf(s.id))}</div>
       <div class="row">
         <button class="btn" data-act="upload-for" data-a="${s.id}">${ic('upload')} อัปโหลดวิชานี้</button>
+        <a class="btn" href="${href('ask', s.id)}" data-act="go" data-r="ask" data-a="${s.id}">${ic('chat')} ถามวิชานี้</a>
         <button class="btn primary" data-act="summarize-for" data-a="${s.id}">${ic('pen')} ทำสรุปวิชานี้</button></div>
     </div>
     <h3 style="margin-top:22px">เช็คลิสต์คำบรรยาย <span class="muted small" style="font-weight:400">· สีเขียวอ่อน = อัปโหลดแล้ว · เขียวเข้ม ✓ = อ่านแล้ว</span></h3><div class="chips">${chips.join('') || '<span class="muted">ยังไม่ได้กำหนดจำนวนครั้งบรรยาย (ตั้งค่าได้ที่หน้าตั้งค่า)</span>'}</div>
@@ -6318,9 +6337,11 @@ const Smart = {
         if (t.length < 25 || seen.has(k)) return; seen.add(k); hits.push({ t, s: d.s, c: citesIn(line).slice(0, 4) });
       });
     });
+    const inF = Lib.search((isSec ? 'มาตรา ' : 'ฎีกา ') + no, { kind: 'file', per: 3, max: 8, ok: d => !isSec || !cur.leg || d.x.leg === cur.leg });
     const q = isSec ? `มาตรา ${no} ${{ 'ป.พ.พ.': 'ประมวลกฎหมายแพ่งและพาณิชย์', 'ป.อ.': 'ประมวลกฎหมายอาญา', 'ป.วิ.พ.': 'ประมวลกฎหมายวิธีพิจารณาความแพ่ง', 'ป.วิ.อ.': 'ประมวลกฎหมายวิธีพิจารณาความอาญา' }[code] || code}` : `คำพิพากษาศาลฎีกาที่ ${no}`;
     openModal(`<h3>${isSec ? 'มาตรา ' + esc(no) : 'ฎีกาที่ ' + esc(no)}</h3>
       <div class="ref-hits">${hits.length ? hits.map(h => `<div><p>${esc(clipTh(h.t, 420))} ${h.c.map(c => `<a class="cite" href="#file/${c.id}${c.pg ? '/' + c.pg : ''}">${esc(c.label)}</a>`).join(' ')}</p>${h.s.id !== cur.id ? `<a href="${href('summary', h.s.id)}" data-act="ref-go" data-a="${h.s.id}">${esc(h.s.title)}</a>` : ''}</div>`).join('') : '<p class="muted">ไม่พบคำอธิบายในสรุปที่มีอยู่</p>'}</div>
+      ${inF.length ? `<h4 style="margin:14px 0 6px">พบในคำบรรยาย</h4><div class="ref-hits">${inF.map(h => `<div><p>${esc(Lib.snip(h, 40, 130))} ${askCite({ f: h.d.id, p: Lib.pageOf(h) })}</p></div>`).join('')}</div>` : ''}
       <div class="modal-actions"><a class="btn" href="${gSearch(q)}" target="_blank" rel="noopener">${ic('external')} ค้น${isSec ? 'ตัวบท' : 'ฎีกา'}ฉบับเต็ม</a><button class="btn primary" data-act="modal-close">ปิด</button></div>`);
   }
 };
@@ -6466,6 +6487,343 @@ VIEWS.practice = () => {
     `<div class="card mt"><h3>โครงเขียนตอบที่ใช้ได้ทุกข้อ</h3><ol class="px-how"><li><b>หลักกฎหมาย</b> ยกเฉพาะมาตราที่ใช้ตัดสินข้อนี้ เขียนให้ครบองค์ประกอบ จำเลขมาตราไม่ได้ให้เขียนหลักโดยไม่ใส่เลข ดีกว่าใส่เลขผิด</li><li><b>วินิจฉัย</b> แยกทีละประเด็น หยิบข้อเท็จจริงในโจทย์มาจับกับองค์ประกอบทีละข้อ แล้วบอกผลของประเด็นนั้น</li><li><b>สรุป</b> ตอบให้ตรงและครบทุกคำถามที่โจทย์ถาม</li></ol><p class="small muted">แบ่งเวลา: อ่านโจทย์และวางโครง 5 นาที · เขียน 16 นาที · ตรวจ 3 นาที ถ้าเกินเวลาให้ข้ามไปข้ออื่นก่อน</p></div>
     ${recent.length ? `<div class="card mt"><h3>ที่ฝึกล่าสุด</h3>${recent.map(h => `<div class="px-line"><span class="badge ${h.score >= 5 ? 'ok' : 'warn'}">${h.score}/10</span><div class="grow"><b>${esc((subj(h.sid) || {}).name || '')}</b><div class="li-meta ellipsis">${esc(h.q)}</div></div><span class="small muted">${fmtTime(h.at)}</span></div>`).join('')}</div>` : ''}`;
 };
+
+/* =====================================================================
+ * ดัชนีค้นหาเนื้อหาเต็มของทุกไฟล์และทุกสรุป (อยู่ในเครื่อง ค้นได้ตอนออฟไลน์)
+ *   ข้อความเก็บใน IndexedDB · ในหน่วยความจำเก็บเฉพาะข้อความที่ปรับรูปแล้ว แยกเป็นหน้า
+ * ===================================================================== */
+const Lib = {
+  docs: new Map(), busy: false, first: new Set(), fail: new Map(), err: '', waits: [], miss: false,
+  /** เลขไทย → อารบิก ตัดช่องว่างระหว่างอักษรไทย (PDF มักขึ้นบรรทัดกลางประโยค) แต่คงช่องว่างรอบตัวเลขไว้ */
+  norm: t => Verify.norm(t).toLowerCase().replace(/\s+/g, ' ').replace(/([\u0E00-\u0E7F]) (?=[\u0E00-\u0E7F])/g, '$1'),
+  /** แบ่งข้อความเป็นช่วงที่อ้างได้: PDF = ทีละหน้า · อื่น ๆ = ช่วงละราว 1,200 ตัวอักษร */
+  split(text, paged) {
+    if (paged) return text.split(PAGE_BREAK).map((raw, i) => ({ p: i + 1, raw }));
+    const out = []; let cur = '';
+    text.split(/\n+/).forEach(l => {
+      for (let s = l; s; s = s.slice(1500)) { const x = s.slice(0, 1500); if (cur && cur.length + x.length > 1200) { out.push({ p: 0, raw: cur }); cur = ''; } cur += (cur ? '\n' : '') + x; }
+    });
+    if (cur.trim()) out.push({ p: 0, raw: cur });
+    return out;
+  },
+  notes: () => Backend.mode === 'http' && apiV() >= 4,
+  keyOf(kind, x) {
+    if (kind === 'sum') return 'r' + revOf(x.id) + '|' + (Number(x.updatedAt) || 0) + (Drafts.d[x.id] ? '|d' + Drafts.d[x.id].content.length : '');
+    return Texts.key(x) + '|' + (this.notes() && this.scanned(x) ? S.summaries.reduce((m, s) => !Number(s.deleted) && String(s.fileIds || '').includes(x.id) ? Math.max(m, Number(s.createdAt) || 0) : m, 0) : 0);
+  },
+  /** ไฟล์ที่มีหน้าไม่มีข้อความให้ค้น ต้องใช้บันทึกที่ AI อ่านจากหน้าสแกนแทน */
+  scanned: f => isPdf(f) && (!!readInfoOf(f).bad || Number(f.textChars) < 1500 || Number(f.textChars) < Number(f.size) / 4000),
+  want() {
+    const out = [];
+    live(S.files).forEach(f => out.push({ id: f.id, kind: 'file', x: f, key: this.keyOf('file', f) }));
+    live(S.summaries).forEach(s => out.push({ id: s.id, kind: 'sum', x: s, key: this.keyOf('sum', s) }));
+    return out;
+  },
+  todo() {
+    const w = this.want(), has = new Set(w.map(d => d.id)), now = Date.now();
+    this.docs.forEach((d, id) => { if (!has.has(id)) this.docs.delete(id); });
+    return w.filter(d => { const h = this.docs.get(d.id), bad = this.fail.get(d.id); return (!h || h.key !== d.key) && !(bad && now - bad < 60000); });
+  },
+  state() { const w = this.want(); return { n: w.length, ok: w.filter(d => this.docs.has(d.id)).length }; },
+  put(d, ps) { this.docs.set(d.id, { id: d.id, kind: d.kind, x: d.x, key: d.key, ps: ps.map((p, i) => ({ i, p: p.p, src: p.src || 0, n: this.norm(p.raw), v: null })).filter(p => p.n.length > 3) }); this.fail.delete(d.id); },
+  async noteOf(f) {
+    if (!this.notes() || !this.scanned(f)) return '';
+    const key = this.keyOf('file', f), hit = await DataDB.get('texts', 'note:' + f.id).catch(() => null);
+    if (hit && hit.key === key) return hit.text;
+    try {
+      const r = await Backend.call('getNotes', { fileIds: [f.id] }), text = String((r[0] || {}).text || '');
+      await DataDB.put('texts', 'note:' + f.id, { key, text }).catch(() => {}); return text;
+    } catch (e) { return hit ? hit.text : ''; }
+  },
+  /** ช่วงข้อความทั้งหมดของไฟล์ (ใช้ทั้งตอนทำดัชนีและตอนหยิบข้อความส่ง AI ลำดับจึงตรงกัน) */
+  async parts(f) {
+    const text = (await Texts.get([f]))[0].text, note = await this.noteOf(f);
+    return this.split(text, hasPages(f)).concat(note ? this.split(note.replace(/^#+\s.*$/gm, ''), false).map(p => { const m = p.raw.match(/\[หน้า\s*(\d+)/); return { p: m ? Number(m[1]) : 0, raw: p.raw, src: 1 }; }) : []);
+  },
+  /** เตรียมดัชนีเบื้องหลัง: ของที่มีในเครื่องก่อน แล้วค่อยขอที่ขาดจากเซิร์ฟเวอร์ทีละชุด */
+  async start() {
+    if (this.busy) return; this.busy = true; this.err = '';
+    try {
+      if (S.warm) await S.warm;
+      for (;;) {
+        const all = this.todo(); if (!all.length) break;
+        const pick = all.filter(d => this.first.has(d.id)), list = pick.length ? pick : all, part = [];
+        for (const d of list) { // ชุดละ 4 ไฟล์ หรือสรุป 12 เรื่อง
+          if (part.length && part[0].kind !== d.kind) continue;
+          part.push(d); if (part.length >= (d.kind === 'file' ? 4 : 12)) break;
+        }
+        try { await (part[0].kind === 'file' ? this.files(part) : this.sums(part)); }
+        catch (e) { this.err = e.message || String(e); part.forEach(d => this.fail.set(d.id, Date.now())); if (!e.rpc && !this.first.size) break; }
+        this.tick(); await new Promise(r => setTimeout(r, 0));
+      }
+    } finally { this.busy = false; this.tick(); }
+  },
+  async files(part) {
+    await Texts.get(part.map(d => d.x)); // ขอทีเดียวทั้งชุดแล้วเก็บในเครื่อง
+    for (const d of part) { this.put(d, await this.parts(d.x)); await new Promise(r => setTimeout(r, 0)); }
+  },
+  async sums(part) {
+    const need = [];
+    for (const d of part) { const rev = revOf(d.id), hit = S.summaryContent[d.id] != null && (S.sumRev[d.id] || 0) === rev; if (!hit && !Drafts.d[d.id]) need.push(d.id); }
+    if (need.length > 1 && this.notes()) (await Backend.call('getSummaries', { ids: need })).forEach(r => cacheSummary(r.id, r.content || '', r.rev));
+    for (const d of part) this.put(d, this.split(stripCites(await getSummaryContent(d.id)), false));
+  },
+  tick() { this.waits.splice(0).forEach(f => f()); if (PAL.open) { clearTimeout(this.pt); this.pt = setTimeout(() => { if (PAL.open) renderPalette(); }, 150); } const el = $('#askIdx'); if (el) el.textContent = this.label(); },
+  label() { const s = this.state(); return s.ok >= s.n ? '' : this.busy ? `กำลังเตรียมดัชนีค้นหา ${s.ok}/${s.n} รายการ` : `ค้นได้ ${s.ok}/${s.n} รายการ${this.err ? ' · โหลดที่เหลือไม่สำเร็จ' : ''}`; },
+  /** รอจนไฟล์ที่ระบุค้นได้ คืนจำนวนไฟล์ที่ยังโหลดไม่ได้ */
+  async ready(files, onProgress) {
+    const left = () => { const t = new Set(this.todo().map(d => d.id)); return files.filter(f => t.has(f.id)).length; };
+    this.first = new Set(files.map(f => f.id)); files.forEach(f => this.fail.delete(f.id));
+    try { for (let n; (n = left());) { if (onProgress) onProgress(files.length - n, files.length); const w = new Promise(r => this.waits.push(r)); this.start(); await w; } }
+    finally { this.first = new Set(); }
+    return files.filter(f => !this.docs.has(f.id)).length;
+  },
+  /** แยกคำค้นเป็นเลขมาตรา เลขฎีกา และคำทั่วไป */
+  parse(q) {
+    let t = Verify.norm(q).toLowerCase(); const secs = [], dikas = [];
+    t = t.replace(/(?:คำพิพากษา(?:ศาล)?)?(?:ฎีกา(?:ที่)?|ฎ\.)\s*(?=\d)/g, ' ').replace(/(?:^|[^\d/])(\d{1,5}(?:\s*-\s*\d{1,5})?\/(?:25)?\d{2})(?![\d/])/g, (m, d) => { if (!/\/\d{2}$/.test(d) || /ฎ/.test(q)) { dikas.push(d.replace(/\s/g, '')); return m[0] === d[0] ? ' ' : m[0] + ' '; } return m; });
+    t = t.replace(/(?:มาตรา|ม\.)\s*(\d{1,4}(?:\/\d{1,3})?)\s*(ทวิ|ตรี|จัตวา|เบญจ)?/g, (m, a, b) => { secs.push(a + (b || '')); return ' '; });
+    const words = t.split(/\s+/).map(w => w.replace(/^[("“]+|[)"”,;]+$/g, '')).filter(Boolean), bare = [];
+    const terms = words.filter(w => { if (/^\d{1,4}(?:\/\d{1,3})?$/.test(w)) { bare.push(w); return false; } return true; }).map(w => this.norm(w));
+    return { secs, dikas, bare, terms, any: secs.length + dikas.length + bare.length + terms.length > 0 };
+  },
+  num(n, x) { for (let i = n.indexOf(x); i >= 0; i = n.indexOf(x, i + 1)) if (!/[\d/]/.test(n[i - 1] || '') && !/[\d/]/.test(n[i + x.length] || '')) return i; return -1; },
+  /** ตำแหน่งที่พบมาตรา no ในช่วงข้อความ (-1 = ไม่พบ) · 'มาตรา 420, 425' นับว่าพบ 425 ด้วย */
+  secAt(pc, no) {
+    const m = no.match(/^([\d/]+)(\D*)$/) || [0, no, ''], n = pc.n, at = this.num(n, m[1]); if (at < 0) return -1;
+    const k = n.search(new RegExp('(?:มาตรา|ม\\.) ?' + m[1].replace('/', '\\/') + (m[2] ? ' ?' + m[2] : '') + '(?![\\d/])')); if (k >= 0) return k;
+    if (!pc.v) pc.v = Verify.page(n);
+    return Verify.hasSec(pc.v, no) ? at : -1;
+  },
+  dikaAt(pc, no) {
+    const ks = Verify.dikaKeys(no), [a, y] = (ks[ks.length > 1 ? 1 : 0] || no).split('/');
+    if (pc.n.includes(a)) { const k = pc.n.search(new RegExp('(?:^|\\D)' + a + '(?: ?- ?\\d+)?\\/(?:' + y + '|' + String(y).slice(2) + ')(?!\\d)')); if (k >= 0) return k; }
+    if (!/\d ?- ?\d{1,5}\/\d/.test(pc.n)) return -1; // ฎีกาที่เขียนเป็นช่วง เช่น 1234-1236/2560
+    if (!pc.v) pc.v = Verify.page(pc.n);
+    return ks.some(k => pc.v.dikas.has(k)) ? pc.n.search(/\d+ ?- ?\d{1,5}\/\d/) : -1;
+  },
+  /** ค้นแบบไม่สนสระบน-ล่างและวรรณยุกต์ เพราะ PDF บางไฟล์ดึงข้อความแล้วเครื่องหมายเหล่านี้หล่น ("เมื่อ" → "เมือ") */
+  plain: t => t.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, ''),
+  loose(pc, w) {
+    if (pc.m == null) pc.m = this.plain(pc.n);
+    let k = pc.m.indexOf(w); if (k <= 0 || pc.m.length === pc.n.length) return k;
+    let i = 0; for (; i < pc.n.length; i++) if (!/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(pc.n[i]) && k-- === 0) break;
+    return i;
+  },
+  /** ค้นทุกคำ (ต้องพบครบในเอกสารเดียวกัน) คืนรายการเรียงจากตรงที่สุด [{ d, pc, at, len, n: จำนวนช่วงที่พบ }] */
+  search(q, opt) {
+    opt = opt || {}; const Q = this.parse(q), soft = opt.soft; if (!Q.any) return [];
+    const T = [...Q.secs.map(x => pc => this.secAt(pc, x)), ...Q.dikas.map(x => pc => this.dikaAt(pc, x)), ...Q.bare.map(x => pc => this.num(pc.n, x)), ...Q.terms.map(x => { const w = soft ? this.plain(x) : ''; return soft ? pc => w.length < 3 ? 0 : this.loose(pc, w) : pc => pc.n.indexOf(x); })];
+    const strong = Q.secs.length + Q.dikas.length, lens = [...Q.secs.map(x => x.length + 7), ...Q.dikas.map(x => x.length + 1), ...Q.bare.map(x => x.length), ...Q.terms.map(x => x.length)], out = [];
+    this.docs.forEach(d => {
+      if (opt.kind && d.kind !== opt.kind || opt.ok && !opt.ok(d)) return;
+      const seen = T.map(() => false), rows = [];
+      d.ps.forEach(pc => {
+        let c = 0, at = -1, len = 0;
+        T.forEach((f, i) => { const k = f(pc); if (k < 0) return; seen[i] = true; c += i < strong ? 3 : 1; if (at < 0) { at = k; len = lens[i]; } if (i >= strong && i < strong + Q.bare.length && /(?:มาตรา|ม\.) ?$/.test(pc.n.slice(Math.max(0, k - 7), k))) c += 1; });
+        if (c) rows.push({ d, pc, at, len, c });
+      });
+      if (!seen.every(Boolean)) return;
+      const best = Math.max(...rows.map(r => r.c)), top = rows.filter(r => r.c === best);
+      top.slice(0, opt.per || 1).forEach((r, i) => out.push(Object.assign(r, { n: top.length, s: best * 10 + Math.min(9, top.length) - i * .5 })));
+    });
+    if (!out.length && !soft && Q.terms.some(x => this.plain(x).length > 3)) return this.search(q, Object.assign({}, opt, { soft: 1 }));
+    return out.sort((a, b) => b.s - a.s).slice(0, opt.max || 40);
+  },
+  snip(h, before, after) { const n = h.pc.n, a = Math.max(0, h.at - (before || 30)); return (a ? '…' : '') + n.slice(a, h.at + h.len + (after || 60)).replace(/[#*>|`_]/g, '').replace(/\[หน้า [\d-]+\]/g, '').replace(/\s+/g, ' ').trim() + '…'; },
+  /** หน้าของจุดที่พบ (บันทึกจากหน้าสแกนมีป้าย [หน้า n] ท้ายข้อความ) */
+  pageOf(h) { if (!h.pc.src) return h.pc.p; const m = h.pc.n.slice(Math.max(0, h.at)).match(/\[หน้า (\d+)/); return m ? Number(m[1]) : h.pc.p; },
+
+  // ---------- ค้นช่วงที่เกี่ยวข้องกับคำถาม (ให้คะแนนตามความหายากของคำ แบบ BM25) ----------
+  STOP: new Set('อะไร อย่างไร ยังไง เมื่อไร เมื่อไหร่ เมื่อใด เพียงใด ใด ใคร ที่ไหน กี่ ไหม หรือไม่ หรือ และ กับ ของ ที่ ซึ่ง อัน เป็น คือ มี ได้ ให้ ใน จาก โดย ตาม ถ้า หาก แล้ว ว่า จะ ต้อง ควร การ ความ ผู้ บ้าง กรณี เรื่อง อธิบาย ต่าง กัน แตกต่าง ไม่ จึง ก็ นี้ นั้น ครับ ค่ะ คะ ช่วย บอก ขอ สรุป มาตรา ฎีกา หลัก แต่ ไป มา อยู่ ถึง เพราะ ทำไม เท่าไร เท่าใด กฎหมาย ข้อ ยก ตัวอย่าง ทำ ถูก นาย หนึ่ง คำ ละ แต่ละ ทั้ง อีก ด้วย เพื่อ แห่ง ยัง'.split(' ')),
+  words(q) {
+    const Q = this.parse(q), W = new Map(), add = (w, k) => { w = this.norm(w); if (w.length >= 2 && !this.STOP.has(w)) W.set(w, Math.max(W.get(w) || 0, k)); };
+    const t = Q.terms.join(' ');
+    if (window.Intl && Intl.Segmenter) {
+      const seg = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map(x => x.segment.trim());
+      seg.forEach((w, i) => { if (w.length > 1) add(w, 1); const nx = seg[i + 1]; if (w && nx && !this.STOP.has(w) && !this.STOP.has(nx)) add(w + nx, 1.4); });
+    } else for (const w of Q.terms) { if (w.length <= 7) add(w, 1); else for (let i = 0; i + 5 <= w.length; i += 2) add(w.slice(i, i + 5), .5); }
+    subjects().forEach(s => topicsOf(s).forEach(x => x.kw.concat(x.name).forEach(k => { const w = this.norm(k); if (w.length > 3 && t.includes(w)) add(w, 1.6); })));
+    return { Q, W: [...W].slice(0, 60) };
+  },
+  retrieve(list, files, opt) {
+    opt = opt || {}; const ids = new Set(files.map(f => f.id)), P = [], score = new Map();
+    this.docs.forEach(d => { if (d.kind === 'file' && ids.has(d.id)) d.ps.forEach(pc => P.push({ d, pc })); });
+    if (!P.length) return [];
+    const N = P.length, avg = P.reduce((n, x) => n + x.pc.n.length, 0) / N;
+    const use = (test, w, min) => {
+      const hit = []; P.forEach(x => { const tf = test(x.pc); if (tf > 0) hit.push([x, tf]); }); if (!hit.length) return false;
+      const idf = Math.max(min || 0, Math.log(1 + (N - hit.length + .5) / (hit.length + .5)));
+      hit.forEach(([x, tf]) => score.set(x, (score.get(x) || 0) + w * idf * tf * 2.2 / (tf + 1.2 * (.4 + .6 * x.pc.n.length / avg))));
+      return true;
+    };
+    list.forEach(([q, k]) => {
+      const { Q, W } = this.words(q);
+      Q.secs.concat(Q.bare).forEach(no => use(pc => this.secAt(pc, no) >= 0 ? 2 : 0, 3 * k, 1.5));
+      Q.dikas.forEach(no => use(pc => this.dikaAt(pc, no) >= 0 ? 2 : 0, 5 * k, 2));
+      W.forEach(([w, m]) => {
+        const g = m * k * Math.min(2, .5 + w.length / 8), b = this.plain(w);
+        use(pc => { let c = 0; for (let i = pc.n.indexOf(w); i >= 0 && c < 6; i = pc.n.indexOf(w, i + w.length)) c++; return c; }, g) || (b.length > 3 && b !== w && use(pc => this.loose(pc, b) >= 0 ? 1 : 0, g * .8));
+      });
+    });
+    const rank = [...score].map(([x, s]) => ({ d: x.d, pc: x.pc, s })).sort((a, b) => b.s - a.s); if (!rank.length) return [];
+    const out = [], key = x => x.d.id + ':' + x.pc.i, seen = new Set(); let size = 0;
+    const push = x => { if (seen.has(key(x)) || out.length >= (opt.max || 16) || size > (opt.chars || 20000)) return; seen.add(key(x)); out.push(x); size += x.pc.n.length; };
+    rank.filter(x => x.s >= rank[0].s * .22).forEach((x, i) => {
+      push(x); // เรื่องเดียวกันมักต่อไปหน้าถัดไป
+      if (i < 3) { const nx = x.d.ps.find(p => p.i === x.pc.i + 1); if (nx) push({ d: x.d, pc: nx, s: x.s * .3, near: 1 }); }
+    });
+    return out;
+  }
+};
+
+/* =====================================================================
+ * ถามจากคำบรรยาย: ค้นหน้าที่เกี่ยวข้องในเครื่อง → ส่งเฉพาะหน้านั้นให้ AI → ตอบพร้อมอ้างไฟล์และหน้า
+ * ไม่มี AI หรือออฟไลน์: แสดงหน้าที่ค้นเจอให้อ่านเอง
+ * ===================================================================== */
+const ASK_NONE = 'ไม่พบในคำบรรยายที่อัปโหลด';
+const Ask = {
+  log: LS.get('nati.ask', []) || [], q: '', open: '', busy: false, msg: '',
+  save() { this.log = this.log.slice(0, 40); LS.set('nati.ask', this.log); },
+  ai: () => aiReady() && Number(S.meta.apiVersion || 1) >= 4,
+  scopeName(a) { return LEG[a] ? 'ทั้ง' + LEG[a].name : (subj(a) || {}).name || 'ทุกขา'; },
+  files(a) { return live(S.files).filter(f => !a || f.subjectId === a || (subj(f.subjectId) || {}).leg === a || f.leg === a); },
+  cur() { return this.log.find(e => e.id === this.open) || null; },
+  /** ชื่อในอ้างอิง: มีหลายวิชาปนกันให้บอกวิชาด้วย */
+  label(md, files) {
+    if (new Set(files.map(f => f.subjectId)).size < 2) return md;
+    return md.replace(CITE_RE(), (m, l, id, p) => { const f = files.find(x => x.id === id), s = f && subj(f.subjectId); return s && f.lectureNo ? m.replace(l, mdSafe(clip(s.name, 18)) + ' ' + l) : m; });
+  },
+  say(m) { this.msg = m; const el = $('#askMsg'); if (el) el.textContent = m; },
+  async run(q, scope, only) {
+    q = q.trim(); if (this.busy) return; if (q.length < 2) { toast('พิมพ์คำถามก่อน', 'err'); return; }
+    const files = this.files(scope), prev = !only && this.cur(), ctx = prev && prev.short && prev.scope === scope && Date.now() - prev.at < 36e5 ? prev : null;
+    if (!files.length) { toast('ยังไม่มีไฟล์คำบรรยายในขอบเขตนี้', 'err'); return; }
+    const E = { id: uid('q'), at: Date.now(), q, scope, found: false, short: '', md: '', hits: [], n: 0, left: 0, usd: 0, err: '', only: !!only };
+    this.busy = true; this.open = ''; this.say('กำลังเตรียมข้อความ'); render();
+    try {
+      E.left = await Lib.ready(files, (i, n) => this.say(`กำลังเตรียมข้อความ ${i}/${n} ไฟล์`));
+      this.say('กำลังค้นหน้าที่เกี่ยวข้อง'); await new Promise(r => setTimeout(r, 20));
+      const list = [[q, 1]]; if (ctx) list.push([ctx.q, .35]);
+      let got = only ? Lib.search(q, { kind: 'file', ok: d => files.includes(d.x) || files.some(f => f.id === d.id), per: 6, max: 60 }) : Lib.retrieve(list, files);
+      E.hits = this.pack(got, q);
+      if (!only && got.length && this.ai() && navigator.onLine !== false) {
+        try {
+          let r = await this.send(E, got, ctx);
+          if (!r.found && (r.search || []).length) { // คำในคำถามกับคำที่ผู้บรรยายใช้อาจต่างกัน: ค้นอีกครั้งด้วยคำที่ AI เสนอ
+            const seen = new Set(got.map(x => x.d.id + ':' + x.pc.i)), more = Lib.retrieve([[r.search.slice(0, 8).join(' '), 1], [q, .3]], files).filter(x => !seen.has(x.d.id + ':' + x.pc.i));
+            if (more.length) { this.say('ค้นอีกครั้งด้วยคำใกล้เคียง'); const r2 = await this.send(E, more, ctx); if (r2.found) { r = r2; E.hits = this.pack(more, q); } }
+          }
+          E.ai = 1; E.found = !!r.found && !!(r.short || r.answer).trim();
+          if (E.found) await this.finish(E, r);
+        } catch (e) { E.err = e.message || String(e); }
+      } else E.found = got.length > 0;
+      this.log.unshift(E); this.open = E.id; this.save();
+      if (this.q.trim() === q) this.q = '';
+    } catch (e) { toast('ถามไม่สำเร็จ: ' + (e.message || e), 'err'); }
+    this.busy = false; this.msg = '';
+    if (S.route.name === 'ask') { render(); const el = $('#askOut'); if (el && el.getBoundingClientRect().top > innerHeight * .6) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else toast('ได้คำตอบแล้ว ดูที่เมนูถามจากคำบรรยาย', 'ok');
+  },
+  pack(got, q) {
+    const Q = Lib.words(q), w = Q.W.map(x => x[0]).sort((a, b) => b.length - a.length);
+    return got.map(h => {
+      if (h.at == null) { h.at = -1; h.len = 0; for (const no of Q.Q.secs) if (h.at < 0) { h.at = Lib.secAt(h.pc, no); h.len = no.length + 7; } for (const no of Q.Q.dikas) if (h.at < 0) { h.at = Lib.dikaAt(h.pc, no); h.len = no.length; } for (const k of w) if (h.at < 0) { h.at = h.pc.n.indexOf(k); h.len = k.length; } for (const k of w) if (h.at < 0 && Lib.plain(k).length > 3) { h.at = Lib.loose(h.pc, Lib.plain(k)); h.len = k.length; } if (h.at < 0) h.at = 0; }
+      return { f: h.d.id, p: Lib.pageOf(h), t: Lib.snip(h, 60, 200), scan: h.pc.src ? 1 : 0, near: h.near ? 1 : 0 };
+    });
+  },
+  /** ส่งเฉพาะช่วงที่ค้นเจอ จัดกลุ่มตามไฟล์ เรียงตามหน้า */
+  async send(E, got, ctx) {
+    const by = new Map(); got.forEach(x => { if (!by.has(x.d.id)) by.set(x.d.id, []); by.get(x.d.id).push(x.pc); });
+    const files = [...by.keys()].map(id => S.files.find(f => f.id === id)).filter(Boolean).sort((a, b) => String(a.subjectId).localeCompare(b.subjectId) || Number(a.lectureNo) - Number(b.lectureNo)), docs = [];
+    for (const f of files) {
+      const raw = await Lib.parts(f), s = subj(f.subjectId);
+      docs.push({ title: [s && s.name, f.lectureNo ? 'ครั้งที่ ' + f.lectureNo : '', f.title || f.fileName].filter(Boolean).join(' · '), text: by.get(f.id).sort((a, b) => a.i - b.i).map(pc => (pc.p && !pc.src ? `[หน้า ${pc.p}]\n` : '') + (raw[pc.i] || {}).raw).join('\n\n') });
+    }
+    this.say(`AI กำลังอ่าน ${got.length} ${got.some(x => x.pc.p) ? 'หน้า' : 'ช่วง'}จาก ${files.length} ไฟล์`);
+    const r = await AI.call('ask', { question: E.q, docs, subjectName: this.scopeName(E.scope), prev: ctx ? { q: ctx.q, a: plainCites(ctx.short) } : null }, m => this.say(m));
+    E.n += got.length; if (r.usage) E.usd += AI.cost(Object.assign({ in: 0, out: 0, cw: 0, cr: 0 }, r.usage));
+    r.files = files; return r;
+  },
+  async finish(E, r) {
+    const fix = t => aliasCites(t, r.files, true), short = fix(r.short), md = fix(r.answer);
+    const all = await Verify.run(short + '\n\n' + md, r.files, {});
+    E.v = all.v ? { n: all.v.n, bad: all.v.bad, scan: all.v.scan, items: all.v.items.filter(x => x.s !== 'page').slice(0, 20).map(x => ({ r: x.r, s: x.s })) } : null;
+    E.short = this.label(short, r.files); E.md = this.label(md, r.files); E.files = r.files.map(f => f.id);
+  },
+  text: E => plainCites([E.short, E.md].filter(Boolean).join('\n\n')).split('\n').map(l => l.replace(/\*\*|__|`/g, '').replace(/^#+\s*/, '')).join('\n').trim(),
+  /** วิชาที่คำตอบอ้างถึงมากที่สุด → โน้ตของสรุปเนื้อหาวิชานั้น ถ้ายังไม่มีสรุปให้เก็บที่ไฟล์ */
+  home(E) {
+    const c = citesIn(E.short + ' ' + E.md).map(x => x.id).concat(E.hits.map(h => h.f)), f = S.files.find(x => x.id === c[0]); if (!f) return null;
+    const s = subj(f.subjectId), d = s && digestInfo(s).cur, sum = d || (s && summariesOf(s.id)[0]);
+    return { sub: s, f, sum, key: sum ? sum.id : 'file:' + f.id, sid: sum ? sum.id : 'file:' + f.id, name: sum ? sum.title : f.title || f.fileName };
+  },
+  paint() {
+    const E = this.cur(), el = $('#askMd'); if (!E || !el || !E.v) return;
+    E.v.items.forEach(x => {
+      const no = x.r.replace(/^ม\./, ''), tries = /^ม\./.test(x.r) ? ['มาตรา' + no, 'ม.' + no] : [no, no.replace('-', '–')];
+      for (const t of tries) { const m = wrapText(el, t, () => { const s = document.createElement('span'); s.className = 'ref v-' + x.s; s.title = x.s === 'bad' ? 'ไม่พบเลขนี้ในไฟล์ต้นฉบับ' : 'หน้าที่อ้างเป็นภาพสแกน ไม่มีข้อความให้เทียบ'; return s; }); if (m) break; }
+    });
+  }
+};
+const askCite = h => { const f = S.files.find(x => x.id === h.f); if (!f) return ''; const s = subj(f.subjectId); return `<a class="cite" href="#file/${esc(f.id)}${h.p ? '/' + h.p : ''}">${esc((s ? clip(s.name, 22) + ' ' : '') + citeName(f) + (h.p ? ' น.' + h.p : ''))}</a>`; };
+function askAnswer(E) {
+  const hits = E.hits.filter(h => S.files.some(f => f.id === h.f)), main = hits.filter(h => !h.near), v = E.v;
+  const list = l => l.map(h => `<div class="ask-hit"><p>${esc(h.t)}</p><div>${askCite(h)}${h.scan ? ' <span class="badge">จากบันทึกที่ AI อ่านหน้าสแกน</span>' : ''}</div></div>`).join('');
+  const none = `<p class="ask-none">${ic('info')} ${ASK_NONE}</p>`;
+  let body;
+  if (E.ai && E.found) body = `<div class="md ask-md" id="askMd">${E.short ? `<div class="ask-short">${pxMd(E.short)}</div>` : ''}${E.md ? pxMd(E.md) : ''}</div>
+    ${v && v.n ? `<div class="ver-bar${v.bad ? ' warn' : ''}">${ic(v.bad ? 'alert' : 'check')}<span>${v.bad ? `<b class="t-bad">ต้องตรวจสอบ ${v.bad} จุด</b> ไม่พบเลขนี้ในไฟล์: ${esc([...new Set(v.items.filter(x => x.s === 'bad').map(x => x.r))].join(', '))}` : v.scan ? `ตรวจอัตโนมัติไม่ได้ ${v.scan} จุด เพราะหน้าที่อ้างเป็นภาพสแกน` : `เลขมาตราและเลขฎีกา ${v.n} จุดมีอยู่ในไฟล์จริง`}</span></div>` : ''}
+    <div class="row ask-acts"><button class="btn sm" data-act="ask-note" data-a="${E.id}">${ic('note')} บันทึกเป็นโน้ต</button><button class="btn sm" data-act="ask-card" data-a="${E.id}">${ic('cards')} ทำเป็นการ์ด</button><button class="btn sm ghost" data-act="ask-copy" data-a="${E.id}">${ic('copy')} คัดลอก</button></div>
+    ${main.length ? `<details class="ask-src"><summary>หน้าที่ส่งให้ AI อ่าน ${E.n} ช่วง${E.usd ? ' · ประมาณ ' + usd(E.usd) : ''}</summary>${list(hits)}</details>` : ''}`;
+  else if (E.ai) body = none + `<p class="muted small">AI อ่าน ${E.n} ช่วงที่ใกล้เคียงที่สุดแล้วไม่พบคำตอบ ลองเปลี่ยนคำถามหรือขยายขอบเขต${E.usd ? ' · ประมาณ ' + usd(E.usd) : ''}</p>${main.length ? `<details class="ask-src"><summary>ดูหน้าที่ใกล้เคียง</summary>${list(main.slice(0, 8))}</details>` : ''}`;
+  else if (!main.length) body = none;
+  else body = `${E.err ? `<div class="notice err">${ic('alert')}<div class="n-body">AI ตอบไม่สำเร็จ: ${esc(E.err)} · ด้านล่างคือหน้าที่ค้นเจอ</div></div>` : ''}<p class="muted small">พบ ${main.length} ช่วง แตะที่มาเพื่อเปิดไฟล์ตรงหน้านั้น</p>${list(main)}
+    <div class="row ask-acts"><button class="btn sm" data-act="ask-note" data-a="${E.id}">${ic('note')} บันทึกเป็นโน้ต</button><button class="btn sm" data-act="ask-card" data-a="${E.id}">${ic('cards')} ทำเป็นการ์ด</button></div>`;
+  return `<div class="card mt ask-out" id="askOut"><div class="li-meta">${esc(Ask.scopeName(E.scope))} · ${fmtTime(E.at)}${E.only ? ' · ค้นข้อความ' : ''}</div><h2>${esc(E.q)}</h2>${E.left ? `<div class="notice">${ic('alert')}<div class="n-body">ยังโหลดข้อความไม่ได้ ${E.left} ไฟล์ ผลจึงอาจไม่ครบ</div></div>` : ''}${body}</div>`;
+}
+VIEWS.ask = scope => {
+  scope = LEG[scope] || subj(scope) ? scope : ''; const files = Ask.files(scope), E = Ask.cur(), ai = Ask.ai(), has = id => live(S.files).some(f => f.subjectId === id);
+  const eg = (scope && subj(scope) ? [subj(scope)] : subjects().filter(s => has(s.id) && (!scope || s.leg === scope))).slice(0, 3).map(s => topicsOf(s)[0] && `${topicsOf(s)[0].name}มีหลักอย่างไร`).filter(Boolean);
+  if (!window.marked || !window.DOMPurify) ensureMd().then(() => { if (S.route.name === 'ask' && Ask.cur()) render(); }, () => {});
+  setTimeout(() => { Ask.paint(); Lib.start(); }, 0);
+  return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${esc(Ask.scopeName(scope))}</div><h1>ถามจากคำบรรยาย</h1>
+    <p class="sub-title">ตอบจากไฟล์ที่อัปโหลดเท่านั้น พร้อมบอกไฟล์และหน้าที่มา</p></div></div>
+  <div class="card ask-box">
+    <textarea id="askQ" rows="3" placeholder="เช่น นายจ้างต้องร่วมรับผิดเมื่อใด หรือ มาตรา 425" ${Ask.busy ? 'disabled' : ''}>${esc(Ask.q)}</textarea>
+    <div class="row"><select data-act="ask-scope" aria-label="ขอบเขต"><option value="">ทุกขา</option>${LEGS.map(l => `<optgroup label="${l.name}"><option value="${l.id}" ${scope === l.id ? 'selected' : ''}>ทั้ง${l.name}</option>${subjects(l.id).filter(s => has(s.id) || s.id === scope).map(s => `<option value="${s.id}" ${scope === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <span class="small muted" style="flex:1">${files.length} ไฟล์ <span id="askIdx">${esc(Lib.label())}</span></span>
+      <button class="btn" data-act="ask-find" ${Ask.busy || !files.length ? 'disabled' : ''}>${ic('search')} ค้นข้อความ</button>
+      <button class="btn primary" data-act="ask-run" ${Ask.busy || !files.length ? 'disabled' : ''}>${ic(ai ? 'sparkles' : 'search')} ${ai ? 'ถาม' : 'ค้นหน้าที่เกี่ยวข้อง'}</button></div>
+    ${ai ? '' : `<p class="small muted" style="margin:10px 0 0">${Backend.mode === 'http' && aiReady() ? 'ต้องอัปเดต Code.gs เป็นรุ่นล่าสุดก่อนจึงให้ AI ตอบได้' : 'ยังไม่ได้ตั้งค่า AI'} ระบบจะแสดงหน้าที่เกี่ยวข้องให้อ่านแทน</p>`}
+    ${!files.length ? `<p class="small muted" style="margin:10px 0 0">ยังไม่มีไฟล์ในขอบเขตนี้ <a href="#upload" data-act="go" data-r="upload">อัปโหลดคำบรรยาย</a></p>` : !Ask.log.length && eg.length ? `<div class="chips mt">${eg.map(t => `<button class="pill" data-act="ask-eg" data-a="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+  </div>
+  ${Ask.busy ? `<div class="card mt"><span class="dg-spin">${ic('refresh')}</span> <span id="askMsg" role="status">${esc(Ask.msg)}</span></div>` : E ? askAnswer(E) : ''}
+  ${Ask.log.length ? `<div class="card mt"><div class="row" style="justify-content:space-between"><h3 style="margin:0">ที่ถามไว้</h3><button class="btn ghost sm" data-act="ask-clear">ล้างทั้งหมด</button></div>${Ask.log.map(e => `<div class="ask-old ${e.id === Ask.open ? 'on' : ''}"><button data-act="ask-open" data-a="${e.id}"><b class="ellipsis">${esc(e.q)}</b><span class="li-meta ellipsis">${esc(Ask.scopeName(e.scope))} · ${e.ai && !e.found || !e.hits.length ? ASK_NONE : esc(stripMd(stripCites(e.short)) || `พบ ${e.hits.length} ช่วง`)}</span></button><button class="btn ghost icon sm" data-act="ask-del" data-a="${e.id}" aria-label="ลบคำถามนี้">${ic('trash')}</button></div>`).join('')}</div>` : ''}`;
+};
+async function askAct(act, a) {
+  const E = Ask.log.find(e => e.id === a), box = $('#askQ'); if (box) Ask.q = box.value;
+  switch (act) {
+    case 'ask-run': Ask.run(Ask.q, S.route.a); break;
+    case 'ask-find': Ask.run(Ask.q, S.route.a, true); break;
+    case 'ask-eg': Ask.q = a; render(); $('#askQ').focus(); break;
+    case 'ask-open': Ask.open = Ask.open === a ? '' : a; render(); if (Ask.open) $('#askOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); break;
+    case 'ask-del': Ask.log = Ask.log.filter(e => e.id !== a); Ask.save(); render(); break;
+    case 'ask-clear': if (await ask('ล้างคำถามที่ถามไว้?', 'โน้ตและการ์ดที่บันทึกแล้วไม่หาย', { danger: true, ok: 'ล้าง' })) { Ask.log = []; Ask.open = ''; Ask.save(); render(); } break;
+    case 'ask-copy': copyText('ถาม: ' + E.q + '\n\n' + Ask.text(E)); break;
+    case 'ask-note': {
+      const h = Ask.home(E); if (!h) { toast('ไม่พบไฟล์ที่อ้างถึง', 'err'); break; }
+      const src = h2 => { const f = S.files.find(x => x.id === h2.f); return f ? `- ${h2.t} (${citeName(f)}${h2.p ? ' น.' + h2.p : ''})` : ''; };
+      const t = `ถาม: ${E.q}\n${E.ai ? Ask.text(E) : E.hits.filter(x => !x.near).slice(0, 5).map(src).filter(Boolean).join('\n')}`, old = Notes.get(h.key);
+      if (old.includes(t)) { toast('บันทึกไว้แล้ว'); break; }
+      Notes.set(h.key, (old.trim() ? old.trimEnd() + '\n\n' : '') + t); Notes.flush(); toast(`บันทึกในโน้ตของ “${clip(h.name, 40)}” แล้ว`, 'ok'); break;
+    }
+    case 'ask-card': {
+      const h = Ask.home(E); if (!h) { toast('ไม่พบไฟล์ที่อ้างถึง', 'err'); break; }
+      const one = E.hits.find(x => !x.near), f = one && S.files.find(x => x.id === one.f);
+      cardDialog(h.sid, E.q, E.ai ? E.short || clipTh(E.md, 600) : f ? `${one.t} ${citeLink(f, one.p, 0)}` : ''); break;
+    }
+  }
+}
 
 /* =====================================================================
  * แผนเตรียมสอบ: ดัชนีความพร้อมรายข้อ + สิ่งที่ควรทำต่อ + ตาราง 7 วัน
@@ -6843,6 +7201,7 @@ function showShortcuts() {
       <span>เช็คลิสต์</span>${k('C')}
       <span>ผังข้อสอบ 10 ข้อ</span>${k('E')}
       <span>สรุปเนื้อหา</span>${k('D')}
+      <span>ถามจากคำบรรยาย</span>${k('A')}
       <span>แผนเตรียมสอบ</span>${k('G')}
       <span>ฝึกเขียนตอบ</span>${k('W')}
       <span>ท่องจำเร็ว</span>${k('T')}
@@ -6871,7 +7230,7 @@ function showShortcuts() {
 }
 
 /* ---------- ค้นหา (command palette) ---------- */
-const PAL = { open: false, idx: 0, items: [], docs: [] };
+const PAL = { open: false, idx: 0, items: [] };
 const PAL_CMDS = [
   { t: 'เริ่มจับเวลาโฟกัส', s: 'Pomodoro 25/5 นาที · คีย์ลัด P', i: 'timer', cmd: () => { if (!Timer.st.running) Timer.start(); toggleTimerMenu(true); } },
   { t: 'ทบทวนการ์ดที่ถึงกำหนด', s: 'ทวนซ้ำแบบเว้นระยะ', i: 'cards', cmd: () => startReview('') },
@@ -6894,7 +7253,7 @@ function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['ประกาศ & ข่าวสอบ', 'news', 'megaphone'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
+  [['ภาพรวม', 'home', 'home'], ['ประกาศ & ข่าวสอบ', 'news', 'megaphone'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
   PAL_CMDS.forEach(c => all.push(Object.assign({ g: 'คำสั่ง' }, c)));
   LEGS.forEach(l => all.push({ g: 'ขา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
@@ -6903,15 +7262,18 @@ function paletteItems(query) {
   live(S.files).sort((a, b) => b.uploadedAt - a.uploadedAt).forEach(f => { const sub = subj(f.subjectId); all.push({ g: 'ไฟล์คำบรรยาย', t: (f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : '') + (f.title || f.fileName), s: `${sub ? sub.name : ''} · สมัยที่ ${f.term}`, hay: f.fileName, i: 'file', c: (LEG[f.leg] || {}).color, r: 'file', a: f.id }); });
   if (!terms.length) return all.filter(x => x.g === 'หน้า' || x.g === 'ขา').concat(all.filter(x => x.g === 'คำสั่ง').slice(0, 2), all.filter(x => x.g === 'สรุป').slice(0, 5));
   const hits = all.filter(x => { const h = norm(x.t + ' ' + (x.s || '') + ' ' + (x.hay || '')); return terms.every(t => h.includes(t)); }).slice(0, 40);
-  // ค้นในเนื้อหาสรุป
+  // ค้นเนื้อหาเต็มของทุกสรุปและทุกไฟล์ (รวมเลขมาตราและเลขฎีกา)
   if (norm(query).trim().length >= 2) {
-    PAL.docs.forEach(d => {
-      if (hits.length > 60 || !terms.every(t => d.n.includes(t))) return;
-      const i = d.n.indexOf(terms[0]);
-      const snip = d.raw.slice(Math.max(0, i - 30), i + terms[0].length + 50).replace(/[#*>|`_]/g, '').replace(/\s+/g, ' ').trim();
-      const sub = subj(d.s.subjectId);
-      hits.push({ g: 'พบในเนื้อหาสรุป', t: d.s.title, s: '…' + snip + '…', i: 'search', c: (LEG[d.s.leg] || {}).color, r: 'summary', a: d.s.id, find: d.raw.substr(i, terms[0].length) || terms[0], hay: sub ? sub.name : '' });
+    const strip = x => x.replace(/[#*>|`_]/g, '');
+    Lib.search(query, { kind: 'sum', max: 20 }).forEach(h => {
+      const s = h.d.x; hits.push({ g: 'พบในเนื้อหาสรุป', t: s.title, s: Lib.snip(h), i: 'search', c: (LEG[s.leg] || {}).color, r: 'summary', a: s.id, find: strip(h.pc.n.substr(h.at, h.len)).trim() });
     });
+    const F = Lib.search(query, { kind: 'file', max: 40, per: 2 });
+    F.forEach(h => {
+      const f = h.d.x, p = Lib.pageOf(h), sub = subj(f.subjectId);
+      hits.push({ g: 'พบในคำบรรยาย', t: `${sub ? sub.name + ' · ' : ''}${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo : f.title || f.fileName}${p ? ' · น.' + p : ''}`, s: Lib.snip(h) + (h.n > 1 ? ` (พบ ${h.n} ${p ? 'หน้า' : 'ช่วง'})` : ''), i: 'doc', c: (LEG[f.leg] || {}).color, r: 'file', a: f.id, b: p || '' });
+    });
+    hits.push({ g: 'ถาม', t: `ถามจากคำบรรยาย: “${clip(query.trim(), 60)}”`, s: 'ค้นหน้าที่เกี่ยวข้องและตอบพร้อมที่มา', i: 'chat', cmd: () => { Ask.q = query.trim(); go('ask'); $('#askQ').focus(); } });
   }
   return hits;
 }
@@ -6923,11 +7285,12 @@ function renderPalette() {
     const head = x.g !== g ? `<div class="pal-group">${(g = x.g)}</div>` : '';
     return head + `<button class="pal-item ${i === PAL.idx ? 'sel' : ''}" data-pal="${i}"><span class="li-icon" style="--c:${x.c || 'var(--gold)'}">${ic(x.i)}</span><span style="min-width:0;flex:1"><span class="t ellipsis" style="display:block">${esc(x.t)}</span>${x.s ? `<span class="s ellipsis" style="display:block">${esc(x.s)}</span>` : ''}</span><span class="go">${ic('chevron')}</span></button>`;
   }).join('') : `<div class="pal-empty">ไม่พบผลลัพธ์สำหรับ “${esc($('#palQ').value)}”</div>`;
+  if ($('#palQ').value.trim().length >= 2 && Lib.label()) $('#palList').insertAdjacentHTML('beforeend', `<div class="pal-group">${esc(Lib.label())}</div>`);
   const sel = $('#palList .pal-item.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' });
 }
 function openPalette() {
   PAL.open = true; PAL.idx = 0;
-  PAL.docs = paletteDocs();
+  Lib.start();
   $('#palette').classList.remove('hidden');
   $('#palQ').value = '';
   renderPalette();
@@ -9097,6 +9460,7 @@ document.addEventListener('click', async e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // เปิดแท็บใหม่ได้ตามปกติ
     e.preventDefault();
   }
+  if (/^ask-(?!ok$)/.test(act) && act !== 'ask-scope') { askAct(act, a); return; }
   if (/^(?:dg-|sr-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
   switch (act) {
     case 'go': e.preventDefault(); go(el.dataset.r, a, b); break;
@@ -9159,7 +9523,7 @@ document.addEventListener('click', async e => {
     case 'cards-csv': exportCardsCsv(Cards.list().filter(revFilter(REV.scope))); break;
     case 'card-save': {
       const f = ($('#cdF') || {}).value || '', bk = ($('#cdB') || {}).value || '';
-      const s = S.summaries.find(x => x.id === id);
+      const ff = /^file:/.test(id) && S.files.find(x => x.id === id.slice(5)), s = ff ? { id, subjectId: ff.subjectId, leg: ff.leg || (subj(ff.subjectId) || {}).leg } : S.summaries.find(x => x.id === id);
       if (!f.trim() || !bk.trim() || !s) { toast('กรุณากรอกทั้งคำถามและคำตอบ', 'err'); return; }
       Cards.addManual(s, f.trim(), bk.trim()); closeModal(); toast('สร้างการ์ดแล้ว', 'ok'); refreshReaderBar(); break;
     }
@@ -9349,6 +9713,7 @@ document.addEventListener('change', e => {
     case 'dg-auto': DG.auto = el.checked; saveDG(); break;
     case 'dg-terms': DG.allTerms = el.checked; saveDG(); paintDigest(); renderSidebar(); break;
     case 'px-scope': Practice.scope = el.value; render(); break;
+    case 'ask-scope': Ask.q = $('#askQ').value; go('ask', el.value); break;
     case 'cl-only': CL.onlyMissing = el.checked; render(); break;
     case 'sl-leg': SL.leg = el.value; renderSummaryList(); break;
     case 'sl-style': SL.style = el.value; renderSummaryList(); break;
@@ -9385,6 +9750,7 @@ document.addEventListener('input', e => {
     const st = Practice.st; if (!st) return; st.ans[st.i] = e.target.value; clearTimeout(Practice.t); Practice.t = setTimeout(() => Practice.saveSt(), 400);
     const c = $('#pxCount'); if (c) c.textContent = `${e.target.value.length.toLocaleString()} ตัวอักษร`; return;
   }
+  if (e.target.id === 'askQ') { Ask.q = e.target.value; return; }
   if (e.target.id === 'qkQ') { QK.q = e.target.value; $('#qkBody').innerHTML = quickBody(); return; }
   if (e.target.id === 'smExtra') SM.extra = e.target.value;
   else if (e.target.id === 'slQ') { SL.q = e.target.value; renderSummaryList(); }
@@ -9490,7 +9856,7 @@ window.addEventListener('offline', () => setSync('offline'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
 
 // คีย์ลัด
-const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries', r: 'review', n: 'news', d: 'digest', g: 'plan', w: 'practice', t: 'quick' };
+const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries', r: 'review', n: 'news', d: 'digest', g: 'plan', w: 'practice', t: 'quick', a: 'ask' };
 document.addEventListener('keydown', e => {
   const t = e.target;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
@@ -9557,6 +9923,8 @@ document.addEventListener('keydown', e => {
   idle(() => ensureMd().catch(() => {}));
   // ดึงประกาศใหม่เบื้องหลัง (ทุก ~3 ชม.) เพื่อแสดงจำนวนประกาศใหม่ในเมนู
   if (Backend.mode === 'http' && News.stale()) setTimeout(() => News.load(), 6000);
+  // ดัชนีค้นหาเนื้อหาเต็ม: ข้อความที่ยังไม่มีในเครื่องขอมาครั้งเดียว
+  if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => idle(() => Lib.start()), Backend.mode === 'local' ? 1500 : 8000);
 })();
 
 // โหลดเนื้อหาสรุปล่วงหน้าเมื่อชี้/แตะลิงก์ (เปิดอ่านได้เร็วขึ้น)
