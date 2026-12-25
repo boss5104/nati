@@ -1326,6 +1326,128 @@ body.zen .zen-exit{display:inline-flex}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* =====================================================================
+ * สรุปเนื้อหา / ฝึกเขียนตอบ / แผนเตรียมสอบ / ท่องจำเร็ว
+ * ===================================================================== */
+.dropzone.slim{padding:22px 18px}
+.dg-paste{margin-top:12px}
+.dg-paste summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-weight:600;font-size:14px;padding:4px 0}
+.dg-paste input,.dg-paste textarea{width:100%;margin:8px 0 0}
+.dg-paste .row{margin-top:8px}
+.dg-in #uploadList{margin-top:14px}
+.dg-in #uploadList:empty{margin:0}
+.dg-opts{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:14px 0 8px}
+.dg-prog,.dg-log{margin-top:16px}
+.dg-prog .progress{margin-top:12px}
+.dg-spin{display:inline-grid;place-items:center;color:var(--primary)}
+.dg-spin svg{animation:dgspin 1.1s linear infinite}
+@keyframes dgspin{to{transform:rotate(360deg)}}
+.dg-log > div{display:flex;align-items:center;gap:8px;padding:6px 0;color:var(--ok)}
+.dg-log > div span{flex:1;min-width:0;color:var(--text)}
+.dg-log > .bad{color:var(--err)}
+.dg-leg{margin-bottom:14px}
+.dg-leg h3{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+.dg-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.dg-row .grow{flex:1;min-width:0}
+.dg-row.dim .dg-name{color:var(--muted);font-weight:500}
+.dg-name{font-weight:600}
+.dg-btns{display:flex;gap:6px;justify-content:flex-end;min-width:168px}
+.kind-sel{margin-top:6px;font-size:13px;padding:5px 8px;width:100%}
+
+.smart-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.smart-bar .seg button small{margin-left:6px;opacity:.7;font-weight:400}
+.sm-sec > h2:first-child{margin-top:1.4em}
+.sm-sec[data-k="must"]{padding:2px 22px 14px;border-radius:16px;background:var(--gold-soft)}
+.sm-sec[data-k="must"] h2{border-bottom-color:var(--gold-line)}
+.sm-sec[data-k="must"] h2:first-child{margin-top:.7em}
+.sm-key{margin:.8em 0;padding:10px 16px;border-radius:12px;background:var(--surface-2)}
+.sm-key summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.md .ref{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--primary) 55%,transparent);text-underline-offset:4px}
+.md .ref:hover{color:var(--primary)}
+.md.recall strong:not(.shown),.md.recall strong:not(.shown) *{color:transparent!important;background:none;text-decoration:none}
+.md.recall strong:not(.shown){background:var(--surface-3);border-radius:6px;cursor:pointer;user-select:none;-webkit-user-select:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.md.recall strong.shown{background:var(--ok-soft);border-radius:6px}
+.md.recall h1 strong,.md.recall h2 strong,.md.recall h3 strong,.md.recall th strong{color:inherit!important;background:none!important}
+.ref-hits{max-height:52vh;overflow:auto;text-align:left}
+.ref-hits > div{padding:10px 0;border-bottom:1px solid var(--border)}
+.ref-hits > div:last-child{border:0}
+.ref-hits p{margin:0;line-height:1.75}
+.ref-hits a{font-size:13px}
+
+.px-grid .card > h3:first-child,.card.mt > h3:first-child,.grid > .card > h3:first-child,.dg-leg > h3:first-child{margin-top:0}
+.smart-bar .btn.on svg,.toolbar .btn.on svg{fill:none}
+.px-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.px-grid.mt{margin-top:16px}
+.px-q .md{margin-top:6px}
+.px-a textarea{width:100%;min-height:46vh;resize:vertical;font-size:16px;line-height:1.85}
+.px-a .row{margin-top:10px}
+.px-clock{text-align:right}
+.px-clock span{display:block;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.px-clock small{color:var(--muted)}
+.px-clock .late{color:var(--err)}
+.px-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.px-nav button{width:40px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600}
+.px-nav .has{background:var(--ok-soft);color:var(--ok)}
+.px-nav .on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.px-ans{white-space:pre-wrap;line-height:1.85;overflow-wrap:anywhere}
+.px-chips{display:flex;flex-wrap:wrap;gap:6px}
+.px-total{float:right;color:var(--primary);font-variant-numeric:tabular-nums}
+.px-rub{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--border)}
+.px-rub .seg button{min-width:40px}
+.px-res{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.px-res h2{margin:0 0 4px}
+.px-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.px-line:first-of-type{border-top:0}
+.px-line .grow{flex:1;min-width:0}
+.px-legs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.px-legs .btn{justify-content:flex-start}
+.px-legs small{margin-left:auto;color:var(--muted);font-weight:400}
+.px-how{margin:0 0 8px;padding-left:1.3em;line-height:1.8}
+
+button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;color:var(--text);font:inherit}
+.pl-leg.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.pl-leg b{display:block}
+.pl-leg small{color:var(--muted)}
+.pl-week > div{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+.pl-week > div > span{color:var(--muted);font-size:13.5px}
+.pl-week a{display:flex;align-items:center;gap:4px;color:var(--text);line-height:1.7}
+.pl-q{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--border)}
+.pl-q:first-child{border-top:0}
+.pl-no{flex:0 0 74px;font-weight:600;color:var(--gold)}
+.pl-q > .grow{flex:1;min-width:0}
+.pl-s{display:flex;align-items:center;gap:12px;padding:4px 0}
+.pl-s .grow{flex:1;min-width:0}
+.pl-i{font-weight:600;font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+.pl-m{display:flex;gap:4px;margin-top:6px;max-width:260px}
+.pl-m i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--primary) var(--v),var(--surface-3) var(--v))}
+.pl-key{padding-top:10px;border-top:1px solid var(--border)}
+
+.qk-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6px 22px;padding:12px 0;border-top:1px solid var(--border)}
+.qk-row:first-child{border-top:0}
+.qk-row small{display:block;color:var(--muted)}
+.qk-a{line-height:1.75}
+.qk-a.hid{color:transparent;background:var(--surface-3);border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.qk-cmp{margin-bottom:14px}
+.qk-cmp h3{padding:14px 16px 10px;margin:0}
+.qk-cmp td,.qk-cmp th{vertical-align:top;min-width:130px}
+@media (max-width:760px){
+  .smart-bar .seg button small{display:block;margin:0;font-size:11px}
+  .smart-bar .seg{flex-wrap:nowrap}
+  .smart-bar .seg button{flex-direction:column;gap:0;line-height:1.35;white-space:nowrap}
+  .px-grid{grid-template-columns:minmax(0,1fr)}
+  .px-a textarea{min-height:38vh}
+  .dg-row{flex-wrap:wrap;gap:8px}
+  .dg-row .grow{flex:1 1 100%}
+  .dg-btns{margin-left:auto;min-width:0}
+  .qk-row{grid-template-columns:minmax(0,1fr)}
+  .pl-q{flex-direction:column;gap:4px}
+  .pl-no{flex:none}
+  .pl-s{flex-wrap:wrap}
+  .pl-s .grow{flex:1 1 100%}
+  .pl-s .btn{margin-left:auto}
+  .sm-sec[data-k="must"]{padding:2px 14px 10px;margin:0 -6px}
+}
+
 @media print{
   .sidebar,.topbar,.legbar,.no-print,#toast,.toc,.reader-bar,.to-top,.read-prog,.topline,.palette,.reader-side,.bottom-nav,.sel-tb,#confetti{display:none!important}
   mark.hl{print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -1430,7 +1552,7 @@ body.zen .zen-exit{display:inline-flex}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '2.6.0';
+const STATIC_VERSION = '2.7.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 1;
@@ -1469,6 +1591,7 @@ const STYLES = [
   { id: 'full', name: 'สรุปละเอียด', desc: 'หลักกฎหมาย มาตรา ฎีกา ข้อสังเกต และประเด็นออกสอบ' },
   { id: 'short', name: 'สรุปย่อก่อนสอบ', desc: 'หัวข้อ + บูลเล็ต กระชับ 2-3 หน้า' },
   { id: 'qa', name: 'แนวข้อสอบ + ธงคำตอบ', desc: 'โจทย์อัตนัยแบบเนติ พร้อมธงคำตอบ' },
+  { id: 'smart', name: 'สรุปเนื้อหา', desc: 'รวมทุกไฟล์ของวิชาเป็นสรุปฉบับเดียว สร้างจากเมนูสรุปเนื้อหา' },
   { id: 'cases', name: 'รวมฎีกา', desc: 'ตารางฎีกาที่ผู้บรรยายยกมา จัดกลุ่มตามประเด็น' }
 ];
 const STYLE = Object.fromEntries(STYLES.map(s => [s.id, s]));
@@ -1711,14 +1834,15 @@ const Local = {
       }
       case 'uploadFile': {
         const m = args.meta, now = Date.now(), id = uid('f'), text = String(args.text || '');
-        LS.set('nati.localtext.' + id, text);
+        // เก็บข้อความเต็มใน IndexedDB (localStorage จุได้แค่ราว 5 ล้านตัวอักษร)
+        await FileDB.put('blobs', 'txt:' + id, text).catch(() => LS.set('nati.localtext.' + id, text));
         const row = Object.assign({}, m, { id, size: m.size || 0, driveId: '', url: '', textFileId: '', textChars: text.length, excerpt: text.slice(0, 1500), uploadedAt: now, updatedAt: now, deleted: 0 });
         db.Files.push(row); this.bump(); this.save();
         return { file: row, meta: this.meta() };
       }
       case 'getTexts':
-        return db.Files.filter(f => (args.fileIds || []).includes(f.id))
-          .map(f => ({ id: f.id, title: f.title, lectureNo: f.lectureNo, text: LS.get('nati.localtext.' + f.id, f.excerpt) }));
+        return Promise.all(db.Files.filter(f => (args.fileIds || []).includes(f.id))
+          .map(async f => ({ id: f.id, title: f.title, lectureNo: f.lectureNo, text: await FileDB.get('blobs', 'txt:' + f.id).catch(() => null) || LS.get('nati.localtext.' + f.id, f.excerpt) })));
       case 'summarize': { const e = new Error('โหมดออฟไลน์ไม่มี API key'); e.code = 'NO_KEY'; throw e; }
       case 'saveSummary': {
         const now = Date.now();
@@ -2013,7 +2137,7 @@ async function extractText(file) {
       const tc = await (await pdf.getPage(i)).getTextContent();
       out.push(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join(''));
     }
-    return out.join('\n\n');
+    return fixThai(out.join('\n\n'));
   }
   if (name.endsWith('.docx')) {
     await loadLib('mammoth');
@@ -2120,6 +2244,455 @@ function extractiveSummary(texts, subject, style, extra) {
   });
   return md;
 }
+
+/* =====================================================================
+ * สรุปเนื้อหา: อ่านทุกไฟล์ของวิชา → สกัดส่วนสำคัญ → สรุปแบบอ่านเร็ว
+ * ทำงานได้ 2 ทาง: ใช้ AI ผ่าน Code.gs หรือสกัดในเบราว์เซอร์ (ไม่ต้องมี API key)
+ * ===================================================================== */
+const KINDS = {
+  lecture: { t: 'คำบรรยาย', tag: '' },
+  statute: { t: 'ตัวบท', tag: 'ตัวบท' },
+  dika: { t: 'ฎีกา', tag: 'ฎีกา' },
+  exam: { t: 'ข้อสอบเก่า / ธงคำตอบ', tag: 'ข้อสอบ' },
+  note: { t: 'เนื้อหาอื่น', tag: 'เนื้อหา' }
+};
+/** ประเภทไฟล์เก็บเป็นคำนำหน้าชื่อเรื่อง เช่น "[ฎีกา] รวมฎีกาละเมิด" จึงซิงค์ได้โดยไม่ต้องแก้โครงสร้าง Sheet */
+function kindOf(f) {
+  const m = String(f && f.title || '').match(/^\[(.+?)\]/);
+  return (m && Object.keys(KINDS).find(k => KINDS[k].tag && KINDS[k].tag === m[1])) || 'lecture';
+}
+function detectKind(name, text, lectureNo) {
+  const n = thaiDigits(name), b = thaiDigits(text || '');
+  if (/ข้อสอบ|ธงคำตอบ|เฉลย/.test(n)) return 'exam';
+  if (/ครั้งที่|บรรยาย/.test(n)) return 'lecture';
+  if (/ฎีกา/.test(n)) return 'dika';
+  if (/ตัวบท|ประมวลกฎหมาย|พระราชบัญญัติ|พ\.?ร\.?บ\.?/.test(n)) return 'statute';
+  if ((b.match(/ธงคำตอบ|แนวคำตอบ/g) || []).length >= 3) return 'exam';
+  if ((b.match(/^\s*มาตรา\s*\d/gm) || []).length >= Math.max(15, b.length / 1200)) return 'statute';
+  if (!lectureNo && (b.match(/\d{1,5}\s*\/\s*25\d{2}/g) || []).length >= Math.max(15, b.length / 900)) return 'dika';
+  return 'lecture';
+}
+
+/* ---------- ซ่อมข้อความไทยที่เพี้ยนจาก PDF ---------- */
+// ฟอนต์ไทยรุ่นเก่าเก็บสระ/วรรณยุกต์ไว้ในช่วง U+F700–F71A
+const PUA_TH = 'ฐ ิ ี ึ ื ่ ้ ๊ ๋ ์ ่ ้ ๊ ๋ ์ ญ ั ํ ็ ่ ้ ๊ ๋ ์ ุ ู ฺ'.split(' ');
+// คำที่ "ำ" หลุดเป็น "า" — เลือกเฉพาะคำที่แก้แล้วไม่ชนกับคำอื่น
+const AM_FIX = [[/จาเลย/g, 'จำเลย'], [/กาหนด/g, 'กำหนด'], [/สาคัญ/g, 'สำคัญ'], [/อานาจ/g, 'อำนาจ'], [/ทาละเมิด/g, 'ทำละเมิด'], [/ดาเนิน/g, 'ดำเนิน'],
+  [/จานอง/g, 'จำนอง'], [/จานวน/g, 'จำนวน'], [/จาคุก/g, 'จำคุก'], [/จาเป็น/g, 'จำเป็น'], [/จาหน่าย/g, 'จำหน่าย'], [/สานวน/g, 'สำนวน'], [/นาสืบ/g, 'นำสืบ'], [/สาเร็จ/g, 'สำเร็จ'],
+  [/กระทา(?=ความผิด|โดย|การ|ผิด|ละเมิด)/g, 'กระทำ'], [/ค้าประกัน(?!ภัย)/g, 'ค้ำประกัน']];
+function fixThai(t) {
+  t = String(t || '')
+    .replace(/[\uF700-\uF71A]/g, c => PUA_TH[c.charCodeAt(0) - 0xF700] || '')
+    .replace(/[\u200B\u200C\uFEFF\u00AD]/g, '').replace(/[\u00A0\u2000-\u200A\u202F\u3000]/g, ' ')
+    .replace(/([ก-ฮ]) ([\u0E48-\u0E4B])า/g, '$1$2ำ')
+    .replace(/([ก-ฮ][\u0E48-\u0E4B]?) +([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])/g, '$1$2')
+    .replace(/\u0E4D([\u0E48-\u0E4B]?) ?า/g, '$1ำ').replace(/([\u0E48-\u0E4B])\u0E4D ?า/g, '$1ำ')
+    .replace(/([ก-ฮ][\u0E48-\u0E4B]?) [าำ]/g, '$1ำ');
+  AM_FIX.forEach(([re, to]) => { t = t.replace(re, to); });
+  return t.replace(/(รา)?คา(พิพากษา|ฟ้อง|ให้การ|สั่ง|ร้อง|ขอท้าย)/g, (m, ra, w) => ra ? m : 'คำ' + w)
+    .replace(/(วิ)?ชาระ/g, (m, v) => v ? m : 'ชำระ');
+}
+
+/* ---------- แผนที่หัวข้อของแต่ละวิชา: [ชื่อเรื่อง, ช่วงมาตรา, คำสำคัญ] ----------
+ * ใช้จัดเนื้อหาเข้าหัวข้อ และเช็กว่าหัวข้อไหนยังไม่มีในไฟล์ที่อัปโหลด */
+const TOPICS = {
+  'civil-01': [['หลักทั่วไป วัตถุประสงค์ และแบบ', '149-153', 'นิติกรรม,วัตถุประสงค์,ความสงบเรียบร้อย,ศีลธรรมอันดี,แบบของนิติกรรม'], ['การแสดงเจตนา', '154-171', 'แสดงเจตนา,เจตนาลวง,นิติกรรมอำพราง,สำคัญผิด,กลฉ้อฉล,ข่มขู่,เจตนาซ่อนเร้น'], ['โมฆะและโมฆียะ', '172-181', 'โมฆะ,โมฆียะ,บอกล้าง,สัตยาบัน,กลับคืนสู่ฐานะเดิม'], ['เงื่อนไขและเงื่อนเวลา', '182-193/0', 'เงื่อนไขบังคับก่อน,เงื่อนไขบังคับหลัง,เงื่อนเวลา'], ['ระยะเวลาและอายุความ', '193/1-193/35', 'อายุความ,อายุความสะดุดหยุดลง,รับสภาพหนี้,รับสภาพความรับผิด'], ['คำเสนอ คำสนอง การเกิดสัญญา', '354-368', 'คำเสนอ,คำสนอง,สัญญาเกิด,คำมั่น'], ['ผลแห่งสัญญา สัญญาต่างตอบแทน', '369-376', 'สัญญาต่างตอบแทน,ประโยชน์แก่บุคคลภายนอก,บาปเคราะห์'], ['มัดจำและเบี้ยปรับ', '377-385', 'มัดจำ,เบี้ยปรับ,ริบมัดจำ'], ['เลิกสัญญา', '386-394', 'เลิกสัญญา,บอกเลิกสัญญา']],
+  'civil-02': [['วัตถุแห่งหนี้', '194-202', 'วัตถุแห่งหนี้,ทรัพย์เฉพาะสิ่ง'], ['กำหนดชำระและผิดนัด', '203-212', 'ผิดนัด,กำหนดชำระหนี้,เจ้าหนี้ผิดนัด'], ['บังคับชำระหนี้ ค่าเสียหาย พ้นวิสัย', '213-225', 'บังคับชำระหนี้,พ้นวิสัย,ค่าเสียหาย,ดอกเบี้ยผิดนัด'], ['รับช่วงสิทธิ', '226-232', 'รับช่วงสิทธิ,ช่วงทรัพย์'], ['ใช้สิทธิเรียกร้องแทนลูกหนี้', '233-236', 'ใช้สิทธิเรียกร้องของลูกหนี้'], ['เพิกถอนการฉ้อฉล', '237-240', 'เพิกถอนการฉ้อฉล,ทางให้เจ้าหนี้เสียเปรียบ'], ['สิทธิยึดหน่วงและบุริมสิทธิ', '241-289', 'ยึดหน่วง,บุริมสิทธิ'], ['ลูกหนี้ร่วม เจ้าหนี้ร่วม', '290-302', 'ลูกหนี้ร่วม,เจ้าหนี้ร่วม,ไล่เบี้ย'], ['โอนสิทธิเรียกร้อง', '303-313', 'โอนสิทธิเรียกร้อง,บอกกล่าวการโอน'], ['ความระงับแห่งหนี้', '314-353', 'ชำระหนี้แก่,วางทรัพย์,ปลดหนี้,หักกลบลบหนี้,แปลงหนี้ใหม่,เกลื่อนกลืน']],
+  'civil-03': [['จัดการงานนอกสั่ง', '395-405', 'จัดการงานนอกสั่ง'], ['ลาภมิควรได้', '406-419', 'ลาภมิควรได้,ปราศจากมูลอันจะอ้างกฎหมาย'], ['ละเมิด: หลักทั่วไป', '420-424', 'จงใจ,ประมาทเลินเล่อ,ทำละเมิด,ไขข่าว,ละเมิดอำนาจ'], ['รับผิดในการกระทำของผู้อื่น', '425-432', 'นายจ้าง,ทางการที่จ้าง,ผู้ว่าจ้าง,ผู้ไร้ความสามารถ,ร่วมกันทำละเมิด'], ['ความเสียหายจากทรัพย์ ยานพาหนะ สัตว์', '433-437', 'เจ้าของสัตว์,โรงเรือน,ยานพาหนะ,เครื่องจักรกล,เหตุสุดวิสัย'], ['ค่าสินไหมทดแทน', '438-448', 'ค่าสินไหมทดแทน,ค่าปลงศพ,ขาดไร้อุปการะ,ค่ารักษาพยาบาล'], ['นิรโทษกรรม', '449-452', 'นิรโทษกรรม']],
+  'civil-04': [['ลักษณะซื้อขาย การโอนกรรมสิทธิ์ และแบบ', '453-460', 'สัญญาซื้อขาย,จะซื้อจะขาย,กรรมสิทธิ์โอน,ซื้อขายเสร็จเด็ดขาด'], ['ส่งมอบ ชำรุดบกพร่อง รอนสิทธิ', '461-485', 'ส่งมอบ,ชำรุดบกพร่อง,รอนสิทธิ'], ['หน้าที่ผู้ซื้อ', '486-490', 'หน้าที่ของผู้ซื้อ,ชำระราคา'], ['ขายฝาก', '491-502', 'ขายฝาก,สินไถ่,ไถ่ทรัพย์'], ['ซื้อขายเฉพาะอย่าง ขายทอดตลาด', '503-517', 'ขายทอดตลาด,ขายตามตัวอย่าง,ขายเผื่อชอบ'], ['แลกเปลี่ยน', '518-520', 'แลกเปลี่ยน'], ['ให้', '521-536', 'สัญญาให้,ถอนคืนการให้,ประพฤติเนรคุณ,ผู้รับการให้']],
+  'civil-05': [['สาระสำคัญและแบบของสัญญาเช่า', '537-545', 'สัญญาเช่า,หลักฐานเป็นหนังสือ,เช่าช่วง'], ['หน้าที่ผู้ให้เช่า', '546-551', 'หน้าที่ของผู้ให้เช่า,ซ่อมแซม'], ['หน้าที่ผู้เช่า', '552-563', 'หน้าที่ของผู้เช่า,ค่าเช่าค้าง'], ['ความระงับและโอนทรัพย์ที่เช่า', '564-571', 'สัญญาเช่าระงับ,เช่าโดยไม่มีกำหนด,ต่างตอบแทนพิเศษ,ผู้รับโอน'], ['เช่าซื้อ', '572-574', 'เช่าซื้อ,ผู้เช่าซื้อ']],
+  'civil-06': [['จ้างแรงงาน', '575-586', 'จ้างแรงงาน,ลูกจ้าง,สินจ้าง'], ['จ้างทำของ', '587-607', 'จ้างทำของ,ผู้รับจ้าง,ผู้ว่าจ้าง'], ['รับขน', '608-639', 'รับขน,ผู้ขนส่ง,ผู้ส่ง,ผู้รับตราส่ง'], ['ตัวแทน', '797-844', 'ตัวแทน,ตัวการ,ตัวแทนเชิด,ตัวการไม่เปิดเผยชื่อ'], ['นายหน้า', '845-849', 'นายหน้า,บำเหน็จ']],
+  'civil-07': [['ยืมใช้คงรูป', '640-649', 'ยืมใช้คงรูป'], ['ยืมใช้สิ้นเปลือง กู้ยืมเงิน', '650-656', 'กู้ยืมเงิน,ยืมใช้สิ้นเปลือง,หลักฐานแห่งการกู้ยืม'], ['ฝากทรัพย์', '657-679', 'ฝากทรัพย์,ผู้รับฝาก,ฝากเงิน'], ['ค้ำประกัน', '680-701', 'ค้ำประกัน,ผู้ค้ำประกัน'], ['จำนอง', '702-746', 'จำนอง,ผู้รับจำนอง,บังคับจำนอง'], ['จำนำ', '747-769', 'จำนำ,ผู้รับจำนำ']],
+  'civil-08': [['ประนีประนอมยอมความ บัญชีเดินสะพัด', '850-860', 'ประนีประนอมยอมความ,บัญชีเดินสะพัด,หักทอนบัญชี'], ['ประกันภัย: หลักทั่วไป', '861-868', 'ส่วนได้เสีย,ปกปิดข้อความจริง,ผู้เอาประกันภัย'], ['ประกันวินาศภัย', '869-888', 'วินาศภัย,ค่าสินไหมทดแทน,ค้ำจุน,รับช่วงสิทธิ'], ['ประกันชีวิต', '889-897', 'ประกันชีวิต,ผู้รับประโยชน์'], ['ตั๋วเงิน: หลักทั่วไป', '898-907', 'ผู้ทรงโดยชอบ,ลายมือชื่อในตั๋วเงิน,ผู้ทรง'], ['ตั๋วแลกเงิน สลักหลัง อาวัล', '908-981', 'ตั๋วแลกเงิน,สลักหลัง,อาวัล,รับรองตั๋ว'], ['ตั๋วสัญญาใช้เงินและเช็ค', '982-1000', 'ตั๋วสัญญาใช้เงิน,เช็ค,ขีดคร่อม'], ['อายุความ ตั๋วเงินปลอม', '1001-1011', 'ลายมือชื่อปลอม,แก้ไขเปลี่ยนแปลง']],
+  'civil-09': [['หลักทั่วไป', '1012-1024', 'สัญญาจัดตั้ง,แบ่งปันกำไร'], ['ห้างหุ้นส่วนสามัญ', '1025-1063', 'หุ้นส่วนสามัญ,ผู้เป็นหุ้นส่วน,หุ้นส่วนผู้จัดการ'], ['ห้างหุ้นส่วนจดทะเบียน', '1064-1076', 'หุ้นส่วนสามัญจดทะเบียน'], ['ห้างหุ้นส่วนจำกัด', '1077-1095', 'หุ้นส่วนจำกัด,หุ้นส่วนไม่จำกัดความรับผิด,สอดเข้าไปเกี่ยวข้อง'], ['ตั้งบริษัทและหุ้น', '1096-1143', 'บริษัทจำกัด,หนังสือบริคณห์สนธิ,ใบหุ้น,โอนหุ้น'], ['กรรมการ', '1144-1170', 'กรรมการบริษัท,กรรมการ,อำนาจกรรมการ'], ['ประชุมใหญ่', '1171-1195', 'ประชุมใหญ่,มติพิเศษ,เพิกถอนมติ'], ['ปันผล ทุน เลิกบริษัท ชำระบัญชี', '1196-1273', 'เงินปันผล,เพิ่มทุน,ลดทุน,เลิกบริษัท,ผู้ชำระบัญชี']],
+  'civil-10': [['ทรัพย์ ส่วนควบ อุปกรณ์', '137-148', 'ส่วนควบ,อุปกรณ์,อสังหาริมทรัพย์,สังหาริมทรัพย์,ดอกผล'], ['ได้มาซึ่งทรัพยสิทธิ', '1298-1303', 'ทรัพยสิทธิ,ได้มาโดยทางอื่น,จดทะเบียนก่อน,เพิกถอนการจดทะเบียน'], ['สาธารณสมบัติของแผ่นดิน', '1304-1307', 'สาธารณสมบัติ,ที่รกร้างว่างเปล่า'], ['กรรมสิทธิ์ สร้างโรงเรือน รุกล้ำ ทางจำเป็น', '1308-1355', 'กรรมสิทธิ์,สร้างโรงเรือน,รุกล้ำ,ทางจำเป็น,ที่งอกริมตลิ่ง'], ['กรรมสิทธิ์รวม', '1356-1366', 'กรรมสิทธิ์รวม,เจ้าของรวม'], ['สิทธิครอบครองและครอบครองปรปักษ์', '1367-1386', 'สิทธิครอบครอง,ครอบครองปรปักษ์,แย่งการครอบครอง'], ['ภาระจำยอมและทรัพยสิทธิอื่น', '1387-1434', 'ภาระจำยอม,สิทธิอาศัย,สิทธิเหนือพื้นดิน,สิทธิเก็บกิน'], ['ประมวลกฎหมายที่ดิน', '', 'ประมวลกฎหมายที่ดิน,น.ส.3,ส.ค.1,โฉนดที่ดิน,ห้ามโอน']],
+  'civil-11': [['การหมั้น', '1435-1447', 'หมั้น,ของหมั้น,สินสอด,ผิดสัญญาหมั้น'], ['เงื่อนไขการสมรสและความสัมพันธ์', '1448-1464', 'เงื่อนไขการสมรส,จดทะเบียนสมรส,สมรสซ้อน'], ['ทรัพย์สินระหว่างคู่สมรส', '1465-1493', 'สินสมรส,สินส่วนตัว,จัดการสินสมรส,หนี้ร่วม'], ['ความเป็นโมฆะ/โมฆียะของการสมรส', '1494-1513', 'การสมรสเป็นโมฆะ,การสมรสเป็นโมฆียะ'], ['การหย่า', '1514-1535', 'หย่า,เหตุฟ้องหย่า,ค่าทดแทน,ค่าเลี้ยงชีพ'], ['บิดามารดากับบุตร', '1536-1584', 'บุตรชอบด้วยกฎหมาย,รับรองบุตร,อำนาจปกครอง,อุปการะเลี้ยงดู'], ['ผู้ปกครอง บุตรบุญธรรม ค่าอุปการะ', '1585-1598', 'ผู้ปกครอง,บุตรบุญธรรม']],
+  'civil-12': [['การตกทอดแห่งมรดก', '1599-1604', 'มรดกตกทอด,กองมรดก,เจ้ามรดก'], ['กำจัด ตัด และสละมรดก', '1605-1619', 'ถูกกำจัดมิให้รับมรดก,ตัดมิให้รับมรดก,สละมรดก'], ['ทายาทโดยธรรม รับมรดกแทนที่', '1620-1645', 'ทายาทโดยธรรม,รับมรดกแทนที่,ผู้สืบสันดาน,คู่สมรส'], ['พินัยกรรม', '1646-1710', 'พินัยกรรม,ผู้รับพินัยกรรม,พยานในพินัยกรรม'], ['ผู้จัดการมรดก', '1711-1733', 'ผู้จัดการมรดก'], ['แบ่งมรดกและอายุความมรดก', '1734-1755', 'แบ่งมรดก,แบ่งปันทรัพย์มรดก,อายุความมรดก']],
+  'crim-01': [['การใช้กฎหมายอาญา', '1-17', 'กฎหมายที่ใช้ในขณะกระทำความผิด,กฎหมายที่เป็นคุณ,นอกราชอาณาจักร'], ['โทษ ริบทรัพย์ รอการลงโทษ', '18-58', 'ริบทรัพย์สิน,รอการลงโทษ,รอการกำหนดโทษ,กักขังแทนค่าปรับ'], ['เจตนา ประมาท พลาด สำคัญผิด', '59-64', 'เจตนา,ประมาท,พลาด,สำคัญผิด,ย่อมเล็งเห็นผล,ผลธรรมดา,ความสัมพันธ์ระหว่างการกระทำและผล'], ['เหตุยกเว้นและลดโทษ', '65-79', 'จำเป็น,ป้องกัน,บันดาลโทสะ,วิกลจริต,มึนเมา'], ['พยายามกระทำความผิด', '80-82', 'พยายามกระทำความผิด,พยายาม,เป็นไปไม่ได้อย่างแน่แท้,ยับยั้ง,กลับใจ'], ['ตัวการ ผู้ใช้ ผู้สนับสนุน', '83-89', 'ตัวการ,ผู้ใช้,ผู้สนับสนุน,ร่วมกระทำความผิด'], ['กรรมเดียว หลายกรรม', '90-91', 'กรรมเดียว,หลายกรรม,หลายบท'], ['กระทำผิดอีกและอายุความ', '92-106', 'เพิ่มโทษ,อายุความฟ้อง,ความผิดอันยอมความได้']],
+  'crim-02': [['เจ้าพนักงานและตำแหน่งหน้าที่', '136-166', 'เจ้าพนักงาน,สินบน,ปฏิบัติหน้าที่โดยมิชอบ,ดูหมิ่นเจ้าพนักงาน'], ['ความผิดต่อความยุติธรรม', '167-205', 'แจ้งความเท็จ,ฟ้องเท็จ,เบิกความเท็จ,ทำลายพยานหลักฐาน'], ['ความสงบสุขและภยันตราย', '206-239', 'อั้งยี่,ซ่องโจร,วางเพลิง'], ['ปลอมและแปลง', '240-269', 'ปลอมเอกสาร,ใช้เอกสารปลอม,เอกสารสิทธิ,ปลอมเงินตรา,บัตรอิเล็กทรอนิกส์'], ['ความผิดเกี่ยวกับเพศ', '276-287', 'ข่มขืนกระทำชำเรา,อนาจาร,พรากผู้เยาว์'], ['ชีวิตและร่างกาย', '288-308', 'ฆ่าผู้อื่น,ทำร้ายร่างกาย,อันตรายสาหัส,ชุลมุนต่อสู้,ไตร่ตรองไว้ก่อน'], ['เสรีภาพและหมิ่นประมาท', '309-333', 'ข่มขืนใจ,หน่วงเหนี่ยว,หมิ่นประมาท,เรียกค่าไถ่,พรากเด็ก'], ['ลักทรัพย์ วิ่งราวทรัพย์', '334-336', 'ลักทรัพย์,วิ่งราวทรัพย์,เอาไป,โดยทุจริต'], ['กรรโชก รีดเอา ชิง ปล้น', '337-340', 'กรรโชก,รีดเอาทรัพย์,ชิงทรัพย์,ปล้นทรัพย์'], ['ฉ้อโกง โกงเจ้าหนี้', '341-351', 'ฉ้อโกง,หลอกลวง,โกงเจ้าหนี้'], ['ยักยอก รับของโจร', '352-357', 'ยักยอก,รับของโจร,ครอบครองทรัพย์'], ['ทำให้เสียทรัพย์ บุกรุก', '358-366', 'ทำให้เสียทรัพย์,บุกรุก']],
+  'crim-03': [['คุ้มครองแรงงาน ค่าจ้าง ค่าชดเชย', '', 'ค่าชดเชย,ค่าจ้าง,ค่าล่วงเวลา,บอกกล่าวล่วงหน้า,วันหยุด,คุ้มครองแรงงาน'], ['เลิกจ้างและเลิกจ้างไม่เป็นธรรม', '', 'เลิกจ้างไม่เป็นธรรม,เลิกจ้าง'], ['แรงงานสัมพันธ์', '', 'แรงงานสัมพันธ์,ข้อตกลงเกี่ยวกับสภาพการจ้าง,ข้อเรียกร้อง,นัดหยุดงาน,ปิดงาน,สหภาพแรงงาน'], ['ศาลแรงงานและวิธีพิจารณา', '', 'ศาลแรงงาน,วิธีพิจารณาคดีแรงงาน']],
+  'crim-04': [['ภาษีเงินได้บุคคลธรรมดา', '', 'เงินได้พึงประเมิน,ภาษีเงินได้บุคคลธรรมดา,ผู้มีเงินได้'], ['ภาษีเงินได้นิติบุคคล', '', 'ภาษีเงินได้นิติบุคคล,กำไรสุทธิ,รายจ่ายต้องห้าม'], ['ภาษีมูลค่าเพิ่ม ธุรกิจเฉพาะ อากรแสตมป์', '', 'ภาษีมูลค่าเพิ่ม,ใบกำกับภาษี,ภาษีธุรกิจเฉพาะ,อากรแสตมป์'], ['การประเมินและอุทธรณ์', '', 'เจ้าพนักงานประเมิน,อุทธรณ์การประเมิน,หมายเรียก,เบี้ยปรับ,เงินเพิ่ม'], ['ศาลภาษีอากร', '', 'ศาลภาษีอากร']],
+  'crim-05': [['สิทธิและเสรีภาพ', '', 'สิทธิและเสรีภาพ,ความเสมอภาค'], ['ศาลรัฐธรรมนูญและการควบคุมกฎหมาย', '', 'ศาลรัฐธรรมนูญ,ขัดหรือแย้งต่อรัฐธรรมนูญ'], ['รัฐสภาและคณะรัฐมนตรี', '', 'รัฐสภา,สภาผู้แทนราษฎร,วุฒิสภา,คณะรัฐมนตรี,พระราชกำหนด'], ['องค์กรอิสระ', '', 'องค์กรอิสระ,ป.ป.ช.,คณะกรรมการการเลือกตั้ง']],
+  'crim-06': [['คำสั่งทางปกครอง', '', 'คำสั่งทางปกครอง,เพิกถอนคำสั่ง,อุทธรณ์คำสั่ง'], ['คดีปกครองและเขตอำนาจ', '', 'ศาลปกครอง,คดีปกครอง,ผู้มีสิทธิฟ้องคดี,ระยะเวลาการฟ้องคดี'], ['สัญญาทางปกครอง', '', 'สัญญาทางปกครอง'], ['ความรับผิดทางละเมิดของเจ้าหน้าที่', '', 'ความรับผิดทางละเมิดของเจ้าหน้าที่,ประมาทเลินเล่ออย่างร้ายแรง']],
+  'cpro-01': [['เขตอำนาจศาล', '2-10', 'เขตอำนาจศาล,ภูมิลำเนา,มูลคดี'], ['อำนาจศาลและกระบวนพิจารณาผิดระเบียบ', '15-34', 'ผิดระเบียบ,เพิกถอนกระบวนพิจารณา,ละเมิดอำนาจศาล,ขยายระยะเวลา'], ['คู่ความ ร้องสอด ทนายความ', '55-66', 'โต้แย้งสิทธิ,ร้องสอด,คู่ความร่วม,แต่งทนายความ,อำนาจฟ้อง'], ['การยื่นและส่งคำคู่ความ', '67-83', 'ส่งคำคู่ความ,ปิดหมาย,ส่งหมายเรียก'], ['คำพิพากษา เกินคำขอ ดำเนินกระบวนซ้ำ', '131-147', 'เกินคำขอ,ดำเนินกระบวนพิจารณาซ้ำ,ผูกพันคู่ความ,พิพากษาตามยอม'], ['ฟ้องซ้ำ', '148', 'ฟ้องซ้ำ,รื้อร้องฟ้อง'], ['ค่าฤชาธรรมเนียม', '149-169', 'ค่าฤชาธรรมเนียม,ยกเว้นค่าธรรมเนียม']],
+  'cpro-02': [['คำฟ้อง ฟ้องซ้อน ทิ้งฟ้อง ถอนฟ้อง', '170-176', 'คำฟ้อง,ฟ้องซ้อน,ทิ้งฟ้อง,ถอนฟ้อง,เคลือบคลุม'], ['คำให้การและฟ้องแย้ง', '177-178', 'คำให้การ,ฟ้องแย้ง,ปฏิเสธโดยชัดแจ้ง'], ['แก้ไขคำฟ้องคำให้การ ชี้สองสถาน', '179-188', 'แก้ไขเพิ่มเติม,ชี้สองสถาน,ประเด็นข้อพิพาท'], ['มโนสาเร่และไม่มีข้อยุ่งยาก', '189-196', 'มโนสาเร่,ไม่มีข้อยุ่งยาก'], ['ขาดนัด', '197-207', 'ขาดนัดยื่นคำให้การ,ขาดนัดพิจารณา,พิจารณาคดีใหม่'], ['ดำเนินคดีแบบกลุ่ม', '222/1-222/49', 'ดำเนินคดีแบบกลุ่ม'], ['วิธีการชั่วคราวก่อนพิพากษา', '253-270', 'วิธีการชั่วคราว,คุ้มครองชั่วคราว,ยึดหรืออายัดทรัพย์สิน']],
+  'cpro-03': [['อุทธรณ์', '223-246', 'อุทธรณ์,ต้องห้ามอุทธรณ์,ข้อเท็จจริง,ทุนทรัพย์'], ['ฎีกา', '247-252', 'อนุญาตให้ฎีกา,ปัญหาสำคัญ'], ['หลักการบังคับคดี', '271-295', 'บังคับคดี,เจ้าหนี้ตามคำพิพากษา,หมายบังคับคดี,งดการบังคับคดี'], ['ยึด อายัด ทรัพย์ไม่อยู่ในข่ายบังคับคดี', '296-321', 'ยึดทรัพย์,อายัด,ไม่อยู่ในความรับผิดแห่งการบังคับคดี'], ['ร้องขัดทรัพย์ กันส่วน เฉลี่ยทรัพย์', '322-330', 'ร้องขัดทรัพย์,กันส่วน,เฉลี่ยทรัพย์'], ['ขายทอดตลาดและจ่ายเงิน', '331-344', 'ขายทอดตลาด,เพิกถอนการขายทอดตลาด'], ['ขับไล่ รื้อถอน กระทำการ', '350-367', 'ขับไล่,รื้อถอน,บริวาร']],
+  'cpro-04': [['การขอให้ล้มละลาย', '7-18', 'หนี้สินล้นพ้นตัว,ฟ้องให้ล้มละลาย,เจ้าหนี้มีประกัน,พิทักษ์ทรัพย์เด็ดขาด'], ['ผลของคำสั่งพิทักษ์ทรัพย์', '19-30', 'เจ้าพนักงานพิทักษ์ทรัพย์,อำนาจจัดการทรัพย์สิน'], ['ประนอมหนี้และการปลดล้มละลาย', '45-81', 'ประนอมหนี้,ปลดจากล้มละลาย,ยกเลิกการล้มละลาย'], ['ฟื้นฟูกิจการ', '90/1-90/90', 'ฟื้นฟูกิจการ,ผู้ทำแผน,ผู้บริหารแผน,สภาวะพักการชำระหนี้'], ['ขอรับชำระหนี้', '91-108', 'ขอรับชำระหนี้,หนี้ที่ขอรับชำระ'], ['ทรัพย์สินและการเพิกถอน', '109-116', 'เพิกถอนการโอน,เพิกถอนการฉ้อฉล,ทรัพย์สินในคดีล้มละลาย']],
+  'xpro-01': [['ผู้เสียหายและผู้จัดการแทน', '1-7', 'ผู้เสียหาย,จัดการแทน,ผู้เสียหายโดยนิตินัย'], ['อำนาจสืบสวนสอบสวน', '17-21', 'พนักงานสอบสวน,อำนาจสอบสวน,ผู้รับผิดชอบ,เขตอำนาจ'], ['สิทธินำคดีอาญามาฟ้องระงับ', '35-39', 'สิทธินำคดีอาญามาฟ้องระงับ,ถอนฟ้อง,ยอมความ,ฟ้องซ้ำ,คำพิพากษาเสร็จเด็ดขาด'], ['คดีแพ่งเกี่ยวเนื่องคดีอาญา', '40-51', 'คดีแพ่งที่เกี่ยวเนื่อง,ค่าสินไหมทดแทน,ถือข้อเท็จจริง'], ['หมายเรียก หมายอาญา', '52-76', 'หมายเรียก,หมายจับ,หมายค้น,หมายขัง'], ['จับ ค้น ขัง ปล่อยชั่วคราว', '77-119', 'จับ,ค้น,ที่รโหฐาน,ความผิดซึ่งหน้า,ควบคุม,ปล่อยชั่วคราว,ฝากขัง'], ['การสอบสวน', '120-156', 'สอบสวน,แจ้งข้อหา,คำร้องทุกข์,คำกล่าวโทษ,คำให้การชั้นสอบสวน,ชันสูตรพลิกศพ']],
+  'xpro-02': [['อำนาจฟ้อง ถอนฟ้อง ฟ้องซ้ำ', '28-39', 'ร่วมเป็นโจทก์,ถอนฟ้อง,ฟ้องซ้ำ'], ['ฟ้องและไต่สวนมูลฟ้อง', '157-171', 'คำฟ้อง,ไต่สวนมูลฟ้อง,แก้ฟ้อง,โจทก์ไม่มาตามกำหนดนัด'], ['การพิจารณา', '172-181', 'พิจารณาโดยเปิดเผย,ต่อหน้าจำเลย,รับสารภาพ'], ['คำพิพากษา เกินคำขอ ข้อเท็จจริงต่างจากฟ้อง', '182-192', 'เกินคำขอ,ข้อเท็จจริงตามที่ปรากฏในทางพิจารณา,ต่างกับข้อเท็จจริง'], ['อุทธรณ์', '193-215', 'อุทธรณ์,ห้ามอุทธรณ์,เพิ่มเติมโทษ,เหตุในลักษณะคดี'], ['ฎีกา', '216-225', 'ฎีกา,ห้ามฎีกา']],
+  'xpro-03': [['ภาระการพิสูจน์และข้อสันนิษฐาน', '84-84/1', 'ภาระการพิสูจน์,ข้อสันนิษฐาน,หน้าที่นำสืบ'], ['การรับฟังพยานและบัญชีระบุพยาน', '85-93', 'บัญชีระบุพยาน,ต้นฉบับเอกสาร,สำเนาเอกสาร'], ['ห้ามนำสืบพยานบุคคลแทนเอกสาร', '94', 'ห้ามมิให้ศาลยอมรับฟังพยานบุคคล,แก้ไขเปลี่ยนแปลงเอกสาร'], ['พยานบุคคลและพยานบอกเล่า', '95-121', 'พยานบอกเล่า,พยานบุคคล,ถามค้าน,ถามติง,พยานซัดทอด'], ['พยานหลักฐานคดีอาญา', '226-244', 'พยานหลักฐานที่ได้มาโดยมิชอบ,ปราศจากความสงสัย,สืบพยานไว้ก่อน,คำรับสารภาพ,พยานผู้เชี่ยวชาญ']],
+  'xpro-04': [['เขตอำนาจศาลยุติธรรม', '15-23', 'ศาลแขวง,ศาลจังหวัด,ศาลแพ่ง,โอนคดี'], ['อำนาจผู้พิพากษาคนเดียว', '24-25', 'ผู้พิพากษาคนเดียว,ผู้พิพากษาคนหนึ่ง'], ['องค์คณะ เหตุจำเป็นและเหตุสุดวิสัย', '26-31', 'องค์คณะ,เหตุจำเป็นอื่นอันมิอาจก้าวล่วงได้,ตรวจสำนวน,ลงลายมือชื่อทำคำพิพากษา'], ['จ่ายสำนวน เรียกคืน โอนสำนวน', '32-33', 'จ่ายสำนวนคดี,เรียกคืนสำนวน,โอนสำนวน']]
+};
+/** ชื่อกฎหมายหลักของแต่ละวิชา ใช้เมื่อเอกสารเขียนแค่ "มาตรา …" */
+function codeOf(s) {
+  if (!s) return '';
+  if (s.id === 'cpro-04') return 'พ.ร.บ.ล้มละลาย';
+  if (s.id === 'xpro-04') return 'พระธรรมนูญศาลฯ';
+  if (s.id === 'crim-04') return 'ป.รัษฎากร';
+  if (/^crim-0[356]$/.test(s.id)) return '';
+  return { civil: 'ป.พ.พ.', criminal: 'ป.อ.', civpro: 'ป.วิ.พ.', crimpro: 'ป.วิ.อ.' }[s.leg] || '';
+}
+const LAW_CODES = [[/วิธีพิจารณาความแพ่ง|ป\.?\s?วิ\.?\s?พ|วิ\.?แพ่ง/, 'ป.วิ.พ.'], [/วิธีพิจารณาความอาญา|ป\.?\s?วิ\.?\s?อ|วิ\.?อาญา/, 'ป.วิ.อ.'], [/แพ่งและพาณิชย์|ป\.?\s?พ\.?\s?พ/, 'ป.พ.พ.'], [/กฎหมายอาญา|ป\.\s?อ\./, 'ป.อ.'],
+  [/รัษฎากร/, 'ป.รัษฎากร'], [/กฎหมายที่ดิน|ป\.ที่ดิน/, 'ป.ที่ดิน'], [/ล้มละลาย/, 'พ.ร.บ.ล้มละลาย'], [/พระธรรมนูญ/, 'พระธรรมนูญศาลฯ'], [/คุ้มครองแรงงาน/, 'พ.ร.บ.คุ้มครองแรงงาน'], [/แรงงานสัมพันธ์/, 'พ.ร.บ.แรงงานสัมพันธ์'], [/รัฐธรรมนูญ/, 'รัฐธรรมนูญ']];
+const secNum = s => { const m = String(s).match(/^(\d+)(?:\/(\d+))?/); return m ? Number(m[1]) + (Number(m[2]) || 0) / 1000 : NaN; };
+function topicsOf(s) {
+  const def = TOPICS[s.id] || [];
+  const list = (def.length ? def : String(s.keywords || '').split(',').map(k => k.trim()).filter(Boolean).map(k => [k, '', k])).map(([name, sec, kw]) => {
+    const m = String(sec).split('-');
+    const a = secNum(m[0]), e = m[1] || m[0];
+    return { name, sec: String(sec).replace('/0', '').replace('-', '–'), a, b: /\//.test(e) ? secNum(e) : secNum(e) + .999, kw: kw.split(',') };
+  });
+  return list;
+}
+
+/* ---------- เอนจินสกัดเนื้อหา (ทำในเบราว์เซอร์) ---------- */
+const RX = {
+  sec: /(?:มาตรา|ม\.)\s*(\d{1,4}(?:\/\d{1,3})?)(?:\s*(ทวิ|ตรี|จัตวา|เบญจ)(?![ก-ฮ]))?/g,
+  secMore: /^\s*(?:,|และ(?:มาตรา)?|หรือ(?:มาตรา)?|ประกอบ(?:มาตรา)?|ถึง(?:มาตรา)?|-|–)\s*(?:มาตรา\s*)?(\d{1,4}(?:\/\d{1,3})?)(?!\s*(?:\/|\d|ปี|วัน|เดือน|บาท|คน|ครั้ง|ข้อ|ไร่|ชั่วโมง))/,
+  dika: /(?:คำพิพากษา(?:ศาล)?ฎีกา|คำสั่งคำร้องศาลฎีกา|คำสั่งศาลฎีกา|ฎีกา|ฎ\.)\s*(?:\(\s*(?:ประชุมใหญ่|ป)\s*\)\s*)?(?:ที่|เลขที่)?\s*(\d{1,5}(?:\s*[-–]\s*\d{1,5})?)\s*\/\s*(25\d{2}|\d{2})(?!\d)/g,
+  dikaMore: /^\s*(?:\(\s*ประชุมใหญ่\s*\))?\s*(?:,|และ|กับ|หรือ)\s*(?:ที่\s*)?(\d{1,5}(?:\s*[-–]\s*\d{1,5})?)\s*\/\s*(25\d{2}|\d{2})(?!\d)/,
+  dur: /(?:\d[\d,]*|ครึ่ง|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบห้า|สิบ|ยี่สิบ|สามสิบ)\s*(?:ปี|เดือน|วัน|ชั่วโมง)(?!ที่|\s*เกิด)/,
+  durCtx: /อายุความ|ภายใน|กำหนด|นับแต่|นับจาก|ระยะเวลา|พ้น|ล่วงหน้า|ไม่เกิน|เกินกว่า|ก่อน|ติดต่อกัน/,
+  exc: /เว้นแต่|ข้อยกเว้น|ยกเว้น|มิให้นำ|ไม่ใช้บังคับ|ไม่อยู่ในบังคับ|ไม่ต้องห้าม|แต่ถ้า/,
+  emph: /ออกสอบ|ออกข้อสอบ|เคยออก|น่าออก|น่าสนใจมาก|สำคัญมาก|สำคัญที่สุด|จำให้(?:ได้|ดี|แม่น)|ต้องจำ|ขีดเส้นใต้|ดอกจัน|จุดหลอก|มักจะ?ตอบผิด|มักจะ?ผิด|เน้น(?:ว่า|ย้ำ)|ท่องให้ได้/,
+  note: /ข้อสังเกต|ข้อควรระวัง|พึงระวัง|ระวัง|อย่าสับสน|อย่าลืม|แตกต่างจาก|ต่างจาก|ต่างกับ|ไม่เหมือนกับ/,
+  def: /หมายความว่า|หมายถึง|ได้แก่|กล่าวคือ/,
+  rule: /หลักเกณฑ์|หลักกฎหมาย|หลักคือ|หลักมีว่า|องค์ประกอบ|บัญญัติ|ถือว่า|ถือไม่ได้ว่า|ย่อม|ต้องรับผิด|ไม่ต้องรับผิด|มีสิทธิ|ไม่มีสิทธิ|มีอำนาจ|ไม่มีอำนาจ|เป็นโมฆะ|เป็นโมฆียะ|มีผล|ไม่ผูกพัน|ผูกพัน|เป็นความผิด|ไม่เป็นความผิด|ห้ามมิให้|จะต้อง|ให้สันนิษฐาน/g,
+  held: /วินิจฉัยว่า|เห็นว่า|พิพากษาว่า|ถือว่า|ถือได้ว่า|ถือไม่ได้ว่า|จึง(?=เป็น|ไม่|ต้อง|มี|ถือ|ผูก|ขาด)/,
+  chat: /สวัสดี|ขอบคุณ|ไมโครโฟน|ลงทะเบียน|พักสัก|พักก่อน|ขอพัก|เดี๋ยว(?:เรา|ผม|อาจารย์|มา)|นักศึกษา(?:ครับ|ค่ะ|คะ|ทุกท่าน|ทุกคน)|รหัสผ่าน|ดาวน์โหลด|สงวนลิขสิทธิ์|ถอดเทป|ผู้ถอด|โทรศัพท์|เว็บไซต์|www\.|https?:|facebook|line id/i,
+  dangling: /^(?:เว้นแต่|โดย|ดังนั้น|ในกรณีนี้|กรณีนี้|เช่นนี้|จึง|ก็|ซึ่ง|และ|หรือ|แต่|เพราะ|เนื่องจาก|ดังกล่าว|นั้น|นี้|ที่|โดยที่|ทั้งนี้|กับ|ของ|ให้แก่|ไป|มา|ด้วย|อีก|เช่นกัน|ต่อมา|ตามที่กล่าว)/,
+  clause: /^(?:ดังนั้น|อย่างไรก็ดี|อย่างไรก็ตาม|กรณี|หาก|ถ้า|เมื่อ|ส่วน|ทั้งนี้|เพราะฉะนั้น|คำพิพากษา|ฎีกา|มาตรา|ข้อสังเกต|ข้อควรระวัง|ข้อยกเว้น|ตัวอย่าง|สรุป|หลัก|นอกจากนี้|อนึ่ง|เดี๋ยว|วันนี้|\(?\d{1,2}[.)])/,
+  clause2: /^(?:แต่|จึง|เพราะ|ศาลฎีกา|โจทก์|จำเลย|การ|ผู้|ซึ่ง|โดย|และ)/,
+  qStart: /^(?:ข้อ(?:ที่)?\s*\d{1,2}(?!\s*\/)|คำถาม|โจทย์|ปัญหา(?:ข้อ)?(?:ที่)?\s*\d*)\s*[.:)\-–]?\s*/,
+  aStart: /^(?:ธงคำตอบ|แนวคำตอบ|แนวการตอบ|คำตอบ|เฉลย|วินิจฉัย|ตอบ)\s*[:\-–]?\s*/
+};
+const mdSafe = t => String(t || '').replace(/[*`_]/g, '').replace(/\|/g, '/').replace(/</g, '‹').replace(/>/g, '›').replace(/\s+/g, ' ').trim();
+/** ตัดข้อความที่ช่องว่างใกล้ความยาวที่ต้องการ (ภาษาไทยเว้นวรรคระหว่างวลี) */
+function clipTh(s, n) {
+  s = String(s || '').trim();
+  if (s.length <= n) return s;
+  const cut = s.lastIndexOf(' ', n);
+  return s.slice(0, cut > n * .6 ? cut : n).trim() + ' …';
+}
+/** ข้อความดิบ → ย่อหน้า: ตัดหัว/ท้ายกระดาษที่ซ้ำทุกหน้า เลขหน้า และต่อบรรทัดที่ถูกตัดกลางประโยค */
+function toParagraphs(raw) {
+  const text = thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n');
+  const lines = text.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim());
+  const key = l => l.replace(/\d+/g, '#').replace(/\s+/g, '');
+  const freq = new Map();
+  lines.forEach(l => { if (l && l.length <= 90) { const k = key(l); freq.set(k, (freq.get(k) || 0) + 1); } });
+  const lens = lines.filter(l => l.length > 20).map(l => l.length).sort((a, b) => a - b);
+  const p85 = lens.length ? lens[Math.floor(lens.length * .85)] : 0;
+  const wrapped = p85 > 0 && p85 < 170; // บรรทัดยาวพอ ๆ กัน = ข้อความถูกตัดตามความกว้างหน้ากระดาษ
+  const pageNo = l => /^[-–—\s]*(?:หน้า(?:ที่)?\s*)?\d{1,4}(?:\s*(?:\/|จาก)\s*\d{1,4})?[-–—\s]*$/.test(l);
+  const byPage = i => { for (const d of [-1, 1]) { let j = i + d; while (lines[j] === '') j += d; if (lines[j] && pageNo(lines[j])) return true; } return false; };
+  const out = []; let cur = '', prevLen = 0, dropped = 0;
+  const flush = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+  lines.forEach((l, i) => {
+    if (!l) { if (!wrapped || prevLen < p85 * .72) flush(); return; }
+    if (pageNo(l)) { dropped++; return; }
+    if (l.length <= 90 && (freq.get(key(l)) >= 5 || (freq.get(key(l)) >= 2 && byPage(i))) && !RX.qStart.test(l) && !RX.aStart.test(l) && !/มาตรา|ฎีกา/.test(l)) { dropped++; return; }
+    const starts = RX.qStart.test(l) || RX.aStart.test(l) || /^(?:มาตรา\s*\d|[-•●▪◦*]|\(?\d{1,2}(?:\.\d{1,2})*[.)]\s|\([ก-ฮ]\)|บทที่|หมวด|ส่วนที่|ลักษณะ\s?\d|ครั้งที่|คำพิพากษา|ฎีกาที่|หลักกฎหมาย|ข้อสังเกต|ข้อควรระวัง|ข้อยกเว้น|หมายเหตุ|อนึ่ง|สรุป|ตัวอย่าง|#)/.test(l);
+    if (!cur || !wrapped || starts || prevLen < p85 * .72) { flush(); cur = l; }
+    else cur += (/[0-9A-Za-z.,)]$/.test(cur) || /^(?:[0-9A-Za-z(“"]|แต่|ดังนั้น|อย่างไรก็|หาก|ถ้า|เมื่อ|ส่วน|ทั้งนี้|จึง|เดี๋ยว|นอกจากนี้|ศาลฎีกา|เว้นแต่|ซึ่ง)/.test(l) ? ' ' : '') + l;
+    prevLen = l.length;
+  });
+  flush();
+  return { paras: out, dropped };
+}
+/** แบ่งย่อหน้ายาวเป็นประเด็นย่อย ที่ช่องว่างหน้าคำขึ้นต้นประโยค */
+function splitUnits(p) {
+  if (p.length <= 300) return [p];
+  const out = []; let cur = '';
+  p.split(' ').forEach(w => {
+    const glue = /(?:มาตรา|ฎีกาที่|ที่|และ|หรือ|ตาม|ของ|ว่า|[,(])$/.test(cur);
+    if (cur && ((cur.length >= 110 && RX.clause.test(w) && !glue) || (cur.length >= 260 && RX.clause2.test(w) && !glue) || cur.length > 380)) { out.push(cur); cur = w; }
+    else cur = cur ? cur + ' ' + w : w;
+  });
+  if (cur) { if (out.length && cur.length < 40) out[out.length - 1] += ' ' + cur; else out.push(cur); }
+  return out;
+}
+function secRefs(t, dft) {
+  const out = []; let m;
+  RX.sec.lastIndex = 0;
+  const codeAt = (i, end) => {
+    const near = (str, last) => { let best = null, at = last ? -1 : 1e9; LAW_CODES.forEach(([re, c]) => { const g = new RegExp(re.source, 'g'); let x; while ((x = g.exec(str))) { if (last ? x.index > at : x.index < at) { at = x.index; best = c; } } }); return best; };
+    return near(t.slice(Math.max(0, i - 34), i), true) || near(t.slice(end, end + 34).split(/มาตรา|ม\./)[0], false) || dft;
+  };
+  while ((m = RX.sec.exec(t))) {
+    const code = codeAt(m.index, RX.sec.lastIndex);
+    out.push({ no: m[1] + (m[2] ? ' ' + m[2] : ''), code, i: m.index });
+    let rest = t.slice(RX.sec.lastIndex), k; let guard = 0;
+    while ((k = rest.match(RX.secMore)) && guard++ < 12) { out.push({ no: k[1], code, i: m.index }); rest = rest.slice(k[0].length); }
+  }
+  return out;
+}
+function dikaRefs(t) {
+  const out = []; let m; RX.dika.lastIndex = 0;
+  const yr = y => y.length === 2 ? '25' + y : y;
+  while ((m = RX.dika.exec(t))) {
+    const end0 = RX.dika.lastIndex, big = /ประชุมใหญ่/.test(t.slice(Math.max(0, m.index - 4), end0 + 18));
+    const nos = [m[1].replace(/\s+/g, '') + '/' + yr(m[2])];
+    let rest = t.slice(end0), k, end = end0, guard = 0;
+    while ((k = rest.match(RX.dikaMore)) && guard++ < 10) { nos.push(k[1].replace(/\s+/g, '') + '/' + yr(k[2])); rest = rest.slice(k[0].length); end += k[0].length; }
+    nos.forEach(no => out.push({ no, i: m.index, end, big }));
+    RX.dika.lastIndex = Math.max(end0, end - 1);
+  }
+  return out;
+}
+/** หัวข้อในเอกสาร: บรรทัดสั้นที่ขึ้นต้นด้วยเลขข้อ/บท หรือไม่มีลักษณะเป็นประโยค */
+function isHeading(p) {
+  if (p.length > 80 || p.length < 4) return false;
+  if (/^(?:#+\s|บทที่|หมวด|ส่วนที่|ลักษณะ\s?\d|ครั้งที่|เรื่อง\s?(?:ที่)?|หัวข้อ)/.test(p)) return true;
+  return /^\(?\d{1,2}(?:\.\d{1,2})*[.)]?\s/.test(p) && p.length < 60 && !/[.…]$/.test(p) && !RX.rule.test((RX.rule.lastIndex = 0, p)) && !RX.dur.test(p);
+}
+const shingles = t => { const s = t.replace(/[^ก-๙A-Za-z0-9]/g, ''), o = new Set(); for (let i = 0; i + 6 <= s.length; i += 2) o.add(s.substr(i, 6)); return o; };
+/** ชิงเกิลของข้อความเลื่อนทีละตัวอักษร ใช้เทียบกับชุดที่เก็บทีละสองตัว จึงไม่พลาดเพราะตำแหน่งเหลื่อม */
+const shinglesAll = t => { const s = t.replace(/[^ก-๙A-Za-z0-9]/g, ''), o = new Set(); for (let i = 0; i + 6 <= s.length; i++) o.add(s.substr(i, 6)); return o; };
+
+const Digest = {
+  /** อ่านข้อความของไฟล์ทั้งหมดแล้ววิเคราะห์ทีละประเด็น คืนโครงข้อมูลที่ใช้สร้างสรุป */
+  async analyze(texts, s, onProgress) {
+    const topics = topicsOf(s), dft = codeOf(s), tp = new Map(topics.map(t => [t.name, { t, units: [], files: new Set(), own: 0, emph: 0, exam: 0, dika: new Set() }]));
+    const R = { s, topics: tp, units: [], secs: new Map(), dika: new Map(), qa: [], files: [], empty: [], chars: 0, paras: 0, dropped: 0, sections: new Map() };
+    let no = 0;
+    for (let fi = 0; fi < texts.length; fi++) {
+      const f = texts[fi];
+      if (onProgress) onProgress(`อ่านไฟล์ ${fi + 1}/${texts.length}: ${f.title || ''}`, fi / texts.length);
+      await sleep(0);
+      const raw = String(f.text || '');
+      if (raw.replace(/\s/g, '').length < 80) { R.empty.push(f); continue; }
+      const kind = kindOf(f), P = toParagraphs(raw);
+      R.files.push(Object.assign({ kind, chars: raw.length }, f)); R.chars += raw.length; R.paras += P.paras.length; R.dropped += P.dropped;
+      const label = f.lectureNo ? 'ครั้งที่ ' + f.lectureNo : clipTh(String(f.title || '').replace(/^\[.+?\]\s*/, ''), 28);
+      this.collectQA(P.paras, label, R, kind);
+      if (kind === 'statute' || kind === 'lecture') this.collectSections(P.paras, dft, R);
+      let head = '', carry = null, carryAt = -99, idx = 0;
+      for (let pi = 0; pi < P.paras.length; pi++) {
+        if (pi % 400 === 399) await sleep(0);
+        const para = P.paras[pi].replace(/^#+\s*/, '');
+        if (isHeading(P.paras[pi])) {
+          head = para;
+          const ht = this.topicFor(para, secRefs(para, dft), topics, dft);
+          if (ht) { carry = ht; carryAt = idx; }
+          continue;
+        }
+        for (const t of splitUnits(para)) {
+          idx++;
+          if (t.length < 24) continue;
+          const secs = secRefs(t, dft), dk = dikaRefs(t);
+          let topic = this.topicFor(t, secs, topics, dft), own = !!topic;
+          if (topic) { carry = topic; carryAt = idx; } else if (carry && idx - carryAt <= 8) topic = carry;
+          const u = { t: t.replace(/^[-•●▪◦*]\s*/, ''), no: no++, fi, file: label, kind, head, topic, own, secs, dika: dk };
+          this.score(u);
+          R.units.push(u);
+          secs.forEach(x => { const k = x.code + '|' + x.no, e = R.secs.get(k) || { code: x.code, no: x.no, n: 0, files: new Set(), units: [] }; e.n++; e.files.add(fi); if (e.units.length < 40) e.units.push(u); R.secs.set(k, e); });
+          if (topic) { const e = tp.get(topic); e.units.push(u); e.files.add(fi); if (own) e.own++; if (u.emph) e.emph++; if (kind === 'exam') e.exam++; dk.forEach(d => e.dika.add(d.no)); }
+        }
+        this.collectDika(para, topics, dft, R, label, carry);
+      }
+    }
+    if (onProgress) onProgress('คัดประเด็นสำคัญ', .95);
+    await sleep(0);
+    return R;
+  },
+  topicFor(t, secs, topics, dft) {
+    let best = null, top = 0;
+    topics.forEach(tp => {
+      let sc = 0;
+      if (!isNaN(tp.a)) secs.forEach(x => { const n = secNum(x.no); if (n >= tp.a && n <= tp.b && (x.code === dft || !dft || (tp.a < 131 && x.code === 'ป.วิ.พ.' && /^ภาระ|^การรับฟัง|^ห้ามนำสืบ|^พยานบุคคล/.test(tp.name)))) sc += 3; });
+      tp.kw.forEach(k => { if (k && t.includes(k)) sc += k.length > 6 ? 2.5 : 1.6; });
+      if (sc > top) { top = sc; best = tp.name; }
+    });
+    return top >= 1.6 ? best : null;
+  },
+  score(u) {
+    const t = u.t; let sc = 0;
+    u.exc = RX.exc.test(t); u.note = RX.note.test(t); u.def = RX.def.test(t); u.emph = RX.emph.test(t) && !RX.chat.test(t);
+    u.time = RX.dur.test(t) && RX.durCtx.test(t) && (!/จำคุก|ระวางโทษ/.test(t) || /อายุความ|ภายใน/.test(t));
+    u.rules = (t.match(RX.rule) || []).length;
+    sc += Math.min(u.secs.length, 3) * 1.6 + (u.dika.length ? 1.6 : 0) + Math.min(u.rules, 3) * 1.2;
+    if (u.exc) sc += 1.8; if (u.time) sc += 1.8; if (u.def) sc += 1.2; if (u.note) sc += 1.8; if (u.emph) sc += 4;
+    if (u.own) sc += 1.4;
+    if (RX.chat.test(t)) sc -= 5;
+    if (RX.dangling.test(t)) sc -= 1.6;
+    if (t.length < 50) sc -= 1.5; else if (t.length > 340) sc -= 1;
+    if (/(?:ครับ|นะคะ|ค่ะ|นะ)\s*$/.test(t)) sc -= .8;
+    if (/[?？]$|หรือไม่\s*$|เพียงใด\s*$/.test(t)) sc -= 2.5;
+    u.score = sc;
+  },
+  collectSections(paras, dft, R) {
+    for (let i = 0; i < paras.length; i++) {
+      const m = paras[i].match(/^มาตรา\s*(\d{1,4}(?:\/\d{1,3})?(?:\s*(?:ทวิ|ตรี|จัตวา))?)\s*(?:บัญญัติ(?:ไว้)?(?:ว่า)?|วางหลัก(?:ไว้)?(?:ว่า)?|\[\d+\]|["“”:])*\s*(.{25,})$/);
+      if (!m || /^(?:และ|หรือ|ถึง|,|นี้|ดังกล่าว|ประกอบ|วรรค)/.test(m[2])) continue;
+      let body = m[2];
+      for (let j = i + 1; j < paras.length && j < i + 4 && body.length < 420; j++) { if (!/^\(\d+\)/.test(paras[j])) break; body += ' ' + paras[j]; }
+      const k = dft + '|' + m[1].replace(/\s+/g, ' ').trim();
+      if (!R.sections.has(k) || R.sections.get(k).length < Math.min(body.length, 200)) R.sections.set(k, body);
+    }
+  },
+  collectDika(para, topics, dft, R, label, carry) {
+    const refs = dikaRefs(para);
+    refs.forEach((d, i) => {
+      const same = refs.filter(x => x.i === d.i), next = refs.find(x => x.i > d.i);
+      let after = para.slice(d.end, next ? next.i : undefined).replace(/^[\s):\-–,]*(?:\(ประชุมใหญ่\))?\s*/, '');
+      const before = para.slice(Math.max(0, (refs.filter(x => x.i < d.i).pop() || { end: 0 }).end), d.i).replace(/[\s(]*(?:ตาม|ดู|เทียบ|โปรดดู)?[\s(]*$/, '');
+      let g = after.replace(/[)\s]+/g, '').length >= 40 ? after : before.length >= 30 ? clipTail(before, 360) : after;
+      // เก็บข้อเท็จจริงย่อ + ผลวินิจฉัย: ถ้ายาวให้ตัดกลางแทนการทิ้งผล
+      if (g.length > 380) { const h = g.search(/(?:ศาลฎีกา)?(?:วินิจฉัยว่า|เห็นว่า)/); g = h > 160 ? clipTh(g, 150) + ' ' + clipTh(g.slice(h), 230) : clipTh(g, 380); }
+      const e = R.dika.get(d.no) || { no: d.no, n: 0, big: false, gist: '', files: new Set(), topic: null, held: false, sib: [] };
+      e.n++; e.files.add(label); e.big = e.big || d.big;
+      const held = RX.held.test(g), better = (held && !e.held) || (held === e.held && g.length > e.gist.length);
+      if (better) { e.gist = g; e.held = held; e.sib = same.filter(x => x !== d).map(x => x.no); }
+      if (!e.topic) e.topic = this.topicFor(g || para, secRefs(g || para, dft), topics, dft) || carry;
+      R.dika.set(d.no, e);
+    });
+  },
+  /** คู่คำถาม–ธงคำตอบในเอกสาร */
+  collectQA(paras, label, R, kind) {
+    let q = null, a = null;
+    const push = () => {
+      if (q && a) { const Q = q.join('\n').trim(), A = a.join('\n').trim(); if (Q.length >= 50 && A.length >= 40) R.qa.push({ q: Q, a: A, file: label, kind }); }
+      q = a = null;
+    };
+    paras.forEach(p => {
+      const isA = RX.aStart.test(p) && (/^(?:ธงคำตอบ|แนวคำตอบ|แนวการตอบ|เฉลย|คำตอบ)/.test(p) || q);
+      if (isA && q) { if (!a) { a = [p.replace(RX.aStart, '')].filter(Boolean); return; } a.push(p); return; }
+      if (RX.qStart.test(p) && (kind === 'exam' || /^(?:คำถาม|โจทย์)/.test(p) || /^ข้อ(?:ที่)?\s*\d/.test(p))) {
+        if (a) { if (kind !== 'exam' && /^ข้อ/.test(p) && p.length < 60) { a.push(p); return; } push(); }
+        q = [p.replace(RX.qStart, '')].filter(Boolean); a = null; return;
+      }
+      if (a) { if (a.join('').length < 4000) a.push(p); if (kind !== 'exam' && (isHeading(p) || a.length > 14)) { a.pop(); push(); } }
+      else if (q) { q.push(p); if (q.join('').length > 5000) q = null; }
+    });
+    push();
+  }
+};
+/** เก็บท้ายข้อความ n ตัวอักษร โดยเริ่มที่ช่องว่าง */
+function clipTail(s, n) { s = s.trim(); if (s.length <= n) return s; const c = s.indexOf(' ', s.length - n); return '… ' + s.slice(c > 0 ? c + 1 : s.length - n); }
+
+/** หัวข้อมาตรฐานของสรุปเนื้อหา — ตัวอ่านใช้แยกประเภท (อ่านเร็ว / เต็ม / เฉพาะฎีกา ฯลฯ) ทั้งแบบใช้ AI และไม่ใช้ */
+const DG_H = {
+  must: '⚡ จำให้ได้ก่อนเข้าห้องสอบ', rank: '🎯 เรื่องที่ควรเน้น', topic: '📖 หลักกฎหมายแยกตามเรื่อง', sec: '§ มาตราสำคัญ',
+  dika: '⚖️ ฎีกาที่ต้องรู้', time: '⏱ ระยะเวลาและอายุความ', trap: '⚠️ ข้อยกเว้นและจุดหลอก', qa: '📝 ฝึกตอบข้อสอบ', gap: '🧭 หัวข้อที่ยังไม่พบในไฟล์', src: '🔗 ที่มา'
+};
+const DG_KEYS = [['must', /^⚡|จำให้ได้/], ['rank', /^🎯|ควรเน้น|แนวโน้ม/], ['topic', /^📖|แยกตามเรื่อง/], ['sec', /^§|มาตราสำคัญ/], ['dika', /^⚖|ฎีกาที่ต้องรู้/], ['time', /^⏱|ระยะเวลา/], ['trap', /^⚠|ข้อยกเว้นและจุดหลอก/], ['qa', /^📝|ฝึกตอบ|ข้อสอบ/], ['gap', /^🧭|ยังไม่พบ/], ['src', /^🔗|ที่มา/]];
+const dgKey = h => (DG_KEYS.find(([, re]) => re.test(h)) || [''])[0];
+const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+
+Object.assign(Digest, {
+  /** ทำตัวหนาเฉพาะคำที่ต้องจำ: เลขมาตรา ระยะเวลา ถ้อยคำตามกฎหมายของหัวข้อ (ใช้ซ่อนคำในโหมดท่องจำด้วย) */
+  bold(t, kws) {
+    t = mdSafe(t);
+    const marks = [], add = (i, n) => { if (i >= 0 && t.slice(i - 3, i) !== 'กระ' && marks.length < 6 && !marks.some(m => i < m[1] && i + n > m[0])) marks.push([i, i + n]); };
+    let m; const g = new RegExp(RX.dur.source, 'g'); while ((m = g.exec(t))) add(m.index, m[0].length);
+    const sc = new RegExp(RX.sec.source, 'g'); while ((m = sc.exec(t))) add(m.index, m[0].trimEnd().length);
+    (kws || []).forEach(k => { if (k.length >= 4) add(t.indexOf(k), k.length); });
+    const f = t.match(/ไม่ต้องรับผิด|ต้องรับผิด|ถือไม่ได้ว่า|เป็นโมฆะ|เป็นโมฆียะ|ไม่มีอำนาจฟ้อง|มีอำนาจฟ้อง|ไม่เป็นความผิด/); if (f) add(f.index, f[0].length);
+    marks.sort((a, b) => a[0] - b[0]).reduce((o, m) => { const l = o[o.length - 1]; if (l && l[1] === m[0]) l[1] = m[1]; else o.push(m); return o; }, []).reverse().forEach(([a, b]) => { t = t.slice(0, a) + '**' + t.slice(a, b) + '**' + t.slice(b); });
+    return t;
+  },
+  /** น้ำหนักความสำคัญของแต่ละเรื่อง คำนวณจากเอกสารที่อัปโหลดเท่านั้น (ไม่ใช่การทำนายข้อสอบ) */
+  rank(R) {
+    const L = [...R.topics.values()].filter(e => e.units.length);
+    const nF = Math.max(1, R.files.length), total = Math.max(1, L.reduce((a, e) => a + e.units.length, 0));
+    L.forEach(e => {
+      const qa = R.qa.filter(q => q.topic === e.t.name).length;
+      e.qa = qa;
+      e.w = Math.min(e.emph, 6) * 4 + qa * 7 + Math.min(e.dika.size, 15) * 1.6 + (e.units.length / total) * 40 + (e.files.size / nF) * 6;
+    });
+    L.sort((a, b) => b.w - a.w);
+    const max = L.length ? L[0].w : 1;
+    L.forEach(e => {
+      e.star = Math.max(1, Math.min(5, Math.round(e.w / max * 5)));
+      e.why = [e.emph && `ผู้บรรยายเน้น ${e.emph} จุด`, e.qa && `มีข้อสอบในไฟล์ ${e.qa} ข้อ`, e.dika.size && `ฎีกา ${e.dika.size} เรื่อง`, `กล่าวถึงใน ${e.files.size} ไฟล์`].filter(Boolean).join(' · ');
+    });
+    return L;
+  },
+  render(R) {
+    const s = R.s, dft = codeOf(s), multi = R.files.length > 1, topics = topicsOf(s);
+    R.qa.forEach(q => { q.topic = this.topicFor(q.q + ' ' + q.a, secRefs(q.a, dft), topics, dft); });
+    const L = this.rank(R);
+    // ตัดประเด็นที่พูดซ้ำกัน (เทียบชิ้นข้อความ 6 ตัวอักษร)
+    const deduper = () => { const used = []; return u => {
+      const a = shinglesAll(u.t), sh = shingles(u.t);
+      if (used.some(x => { let n = 0; x.forEach(k => { if (a.has(k)) n++; }); return n / Math.min(x.size, sh.size || 1) > .62; })) return false;
+      used.push(sh); return true;
+    }; };
+    const fresh = deduper(), freshMust = deduper(), freshTime = deduper();
+    const kwOf = name => { const t = topics.find(x => x.name === name); return t ? t.kw : String(s.keywords || '').split(','); };
+    const src = u => multi ? ` _(${mdSafe(u.file)})_` : '';
+    const li = (u, n) => '- ' + this.bold(clipTh(u.t, n || 340), kwOf(u.topic)) + src(u);
+    const pick = (arr, n, min) => arr.filter(u => u.score >= min).sort((a, b) => b.score - a.score).reduce((o, u) => { if (o.length < n && fresh(u)) o.push(u); return o; }, []).sort((a, b) => a.no - b.no);
+    let kept = 0; const keep = a => { kept += a.length; return a; };
+    const out = {};
+
+    // 1) จำให้ได้ก่อนเข้าห้องสอบ — เลือกประเด็นที่อ่านเข้าใจได้ด้วยตัวเอง กระจายหลายเรื่อง
+    const perTopic = {}, must = [];
+    R.units.filter(u => u.topic && !RX.dangling.test(u.t) && !/^(?:คำพิพากษา|ฎีกาที่|ศาลฎีกา)/.test(u.t) && u.t.length <= 320 && u.kind !== 'exam' && (u.emph || u.secs.length || u.rules)).map(u => ({ u, w: u.score + (u.emph ? 3 : 0) + ((L.find(e => e.t.name === u.topic) || {}).star || 0) * .5 }))
+      .sort((a, b) => b.w - a.w).some(({ u }) => { if ((perTopic[u.topic] || 0) < 2 && u.score >= 4 && freshMust(u)) { perTopic[u.topic] = (perTopic[u.topic] || 0) + 1; must.push(u); } return must.length >= 12; });
+    if (must.length) out.must = must.map((u, i) => `${i + 1}. ${this.bold(clipTh(u.t, 320), kwOf(u.topic))}${src(u)}`).join('\n');
+
+    // 2) เรื่องที่ควรเน้น
+    if (L.length) out.rank = `_จัดอันดับจากเอกสารที่อัปโหลดเท่านั้น: จำนวนครั้งที่ผู้บรรยายเน้น ข้อสอบในไฟล์ จำนวนฎีกา และเวลาที่ใช้บรรยาย — ไม่ใช่การทำนายข้อสอบ_\n\n| เรื่อง | ความสำคัญ | ดูจาก |\n|---|---|---|\n` + L.map(e => `| ${mdSafe(e.t.name)}${e.t.sec ? ` (ม.${e.t.sec})` : ''} | ${stars(e.star)} | ${e.why} |`).join('\n');
+
+    // 3) หลักกฎหมายแยกตามเรื่อง (เรียงตามลำดับกฎหมาย)
+    const parts = [];
+    topics.map(t => L.find(e => e.t.name === t.name)).filter(Boolean).forEach(e => {
+      const U = e.units.filter(u => u.kind !== 'exam'), n = Math.min(12, Math.max(4, Math.round(3 + U.length * .16)));
+      const rule = keep(pick(U.filter(u => !u.exc && !u.time && !u.note && !/^(?:คำพิพากษา|ฎีกาที่|ศาลฎีกา)/.test(u.t) && (u.rules || u.def || u.secs.length)), n, 2.6));
+      const exc = keep(pick(U.filter(u => u.exc), Math.ceil(n / 2), 2.6)), tm = keep(pick(U.filter(u => u.time && !u.exc), Math.ceil(n / 3), 2.6)), nt = keep(pick(U.filter(u => u.note || u.emph), Math.ceil(n / 2), 2.4));
+      if (!rule.length && !exc.length && !tm.length && !nt.length) return;
+      const g = (h, a) => a.length ? `**${h}**\n\n${a.map(u => li(u)).join('\n')}\n` : '';
+      parts.push(`### ${mdSafe(e.t.name)}${e.t.sec ? ` · ม.${e.t.sec}` : ''} ${'★'.repeat(e.star)}\n\n` + [g('หลัก', rule), g('ข้อยกเว้น / เงื่อนไข', exc), g('ระยะเวลา', tm), g('ข้อสังเกตที่ผู้บรรยายเน้น', nt)].filter(Boolean).join('\n'));
+    });
+    const rest = keep(pick(R.units.filter(u => !u.topic && u.kind !== 'exam'), 12, 4.2));
+    if (rest.length) parts.push('### ประเด็นอื่นในเอกสาร\n\n' + rest.map(u => li(u)).join('\n') + '\n');
+    if (parts.length) out.topic = parts.join('\n');
+
+    // 4) มาตราสำคัญ — ใช้ถ้อยคำตัวบทที่อยู่ในไฟล์ก่อน ถ้าไม่มีใช้ประเด็นที่อธิบายมาตรานั้น
+    const secs = [...R.secs.values()].sort((a, b) => b.n + b.files.size * 2 - a.n - a.files.size * 2);
+    const secRow = e => {
+      const st = R.sections.get(e.code + '|' + e.no);
+      const best = st ? null : e.units.slice().sort((a, b) => (b.score - b.secs.length * 1.2 - (b.kind === 'exam' ? 4 : 0)) - (a.score - a.secs.length * 1.2 - (a.kind === 'exam' ? 4 : 0)))[0];
+      return `| ${e.code ? mdSafe(e.code) + ' ' : ''}ม.${e.no} | ${mdSafe(clipTh(st || (best ? best.t : ''), 260))} | ${e.n} ครั้ง${st ? ' · ตัวบท' : ''} |`;
+    };
+    if (secs.length) out.sec = `| มาตรา | สาระสำคัญในเอกสาร | อ้างถึง |\n|---|---|---|\n` + secs.slice(0, 30).map(secRow).join('\n') + (secs.length > 30 ? `\n\n_อ้างถึงทั้งหมด ${secs.length} มาตรา แสดง 30 มาตราที่กล่าวถึงบ่อยที่สุด · มาตราอื่น: ${secs.slice(30, 130).map(e => e.no).join(', ')}${secs.length > 130 ? ' …' : ''}_` : '');
+
+    // 5) ฎีกา
+    const dk = [...R.dika.values()].sort((a, b) => (b.n * 2 + (b.big ? 5 : 0) + (b.held ? 3 : 0) + (b.gist.length > 60 ? 2 : 0)) - (a.n * 2 + (a.big ? 5 : 0) + (a.held ? 3 : 0) + (a.gist.length > 60 ? 2 : 0)));
+    const seenSib = new Set(), rows = [];
+    dk.forEach(d => { if (seenSib.has(d.no) || d.gist.length < 30) return; d.sib.forEach(x => seenSib.add(x)); rows.push(d); });
+    const short = dk.filter(d => d.gist.length < 30).map(d => d.no);
+    if (dk.length) out.dika = (rows.length ? `| ฎีกา | หลักที่วางไว้ | เรื่อง |\n|---|---|---|\n` + rows.slice(0, 45).map(d => `| ${[d.no].concat(d.sib.slice(0, 3)).join(', ')}${d.big ? ' (ประชุมใหญ่)' : ''} | ${this.bold(d.gist, kwOf(d.topic))} | ${mdSafe(d.topic || '-')} |`).join('\n') : '') +
+      (rows.length > 45 ? `\n\n_พบฎีกาทั้งหมด ${dk.length} เรื่อง แสดง 45 เรื่องสำคัญ · ที่เหลือ: ${rows.slice(45, 165).map(d => d.no).join(', ')}${rows.length > 165 ? ' …' : ''}_` : '') +
+      (short.length ? `\n\n_อ้างเลขฎีกาโดยไม่มีคำอธิบายในไฟล์: ${short.slice(0, 80).join(', ')}${short.length > 80 ? ' …' : ''}_` : '');
+
+    // 6) ระยะเวลา — เว้นช่องตัวเลขไว้ในประโยค ใช้ปิดแล้วท่องได้ทันที
+    const tms = R.units.filter(u => u.time && u.score > 1.5 && u.kind !== 'exam').sort((a, b) => b.score - a.score).filter(freshTime).slice(0, 24);
+    if (tms.length) out.time = `| ประเด็น | ระยะเวลา | มาตรา |\n|---|---|---|\n` + tms.map(u => { const g = new RegExp(RX.dur.source, 'g'), ds = [...new Set(u.t.match(g) || [])]; return `| ${mdSafe(clipTh(u.t.replace(g, '……'), 230))} | **${mdSafe(ds.slice(0, 5).join(' / '))}** | ${[...new Set(u.secs.map(x => x.no))].slice(0, 4).join(', ') || '-'} |`; }).join('\n');
+
+    // 7) ข้อยกเว้นและจุดหลอกที่ยังไม่ได้แสดงด้านบน
+    const trap = keep(pick(R.units.filter(u => u.exc || u.note || u.emph), 14, 3));
+    if (trap.length) out.trap = trap.map(u => li(u, 300)).join('\n');
+
+    // 8) ข้อสอบ
+    if (R.qa.length) out.qa = R.qa.slice(0, 30).map((q, i) => `### ข้อ ${i + 1}${q.topic ? ' · ' + mdSafe(q.topic) : ''}\n\n**โจทย์**${multi ? ` _(${mdSafe(q.file)})_` : ''}\n\n${q.q.split('\n').map(mdSafe).filter(Boolean).join('\n\n')}\n\n**ธงคำตอบ**\n\n${q.a.split('\n').map(mdSafe).filter(Boolean).join('\n\n')}`).join('\n\n') + (R.qa.length > 30 ? `\n\n_พบทั้งหมด ${R.qa.length} ข้อ แสดง 30 ข้อแรก_` : '');
+    else if (L.length) out.qa = '_ไม่พบคู่คำถาม–ธงคำตอบในไฟล์ (อัปโหลดข้อสอบเก่าเพิ่มได้) — ลองฝึกเขียนจากโจทย์อธิบายหลักเหล่านี้_\n\n' + L.slice(0, 8).map(e => `- อธิบายหลักเรื่อง${mdSafe(e.t.name)}${e.t.sec ? ` ตามมาตรา ${e.t.sec}` : ''} พร้อมข้อยกเว้น และยกฎีกาประกอบ${e.dika.size ? ' เช่น ฎีกาที่ ' + [...e.dika].slice(0, 2).join(', ') : ''}`).join('\n');
+
+    // 9) หัวข้อที่ยังไม่พบ
+    const ownOf = t => (R.topics.get(t.name) || {}).own || 0, gap = topics.filter(t => ownOf(t) <= (R.units.length > 120 ? 2 : 0));
+    if (gap.length) out.gap = '_เทียบกับหัวข้อหลักของวิชานี้ — ควรหาคำบรรยายหรือตัวบทมาเพิ่ม เพราะข้อสอบอาจออกได้_\n\n' + gap.map(t => `- ${mdSafe(t.name)}${t.sec ? ` (ม.${t.sec})` : ''}${ownOf(t) ? ' — พบน้อยมาก' : ''}`).join('\n');
+
+    // 10) ที่มา
+    out.src = R.files.map(f => `- ${KINDS[f.kind].t}: ${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : ''}${mdSafe(f.title || '')} (${f.chars.toLocaleString('en-US')} ตัวอักษร)`).concat(R.empty.map(f => `- ⚠️ อ่านไม่ได้: ${mdSafe(f.title || '')} — ไม่มีข้อความในไฟล์ (อาจเป็นไฟล์สแกน)`)).join('\n');
+
+    R.kept = kept + rows.slice(0, 45).length;
+    const meta = `> อ่านครบ ${R.files.length} ไฟล์ ${R.chars.toLocaleString('en-US')} ตัวอักษร · วิเคราะห์ ${R.units.length.toLocaleString('en-US')} ประเด็น คัดเหลือ ${R.kept.toLocaleString('en-US')} ประเด็น · พบ ${secs.length} มาตรา ${dk.length} ฎีกา${R.qa.length ? ` ข้อสอบ ${R.qa.length} ข้อ` : ''}${R.empty.length ? ` · อ่านไม่ได้ ${R.empty.length} ไฟล์` : ''}\n>\n> สกัดจากถ้อยคำในเอกสารโดยไม่ใช้ AI จึงไม่มีการแต่งเพิ่ม แต่ควรตรวจกับตัวบทปัจจุบันก่อนใช้ตอบข้อสอบ`;
+    return `# สรุปเนื้อหา ${mdSafe(s.name)}\n\n${meta}\n\n` + Object.keys(DG_H).filter(k => out[k]).map(k => `## ${DG_H[k]}\n\n${out[k]}`).join('\n\n') + '\n';
+  },
+  async local(texts, s, onProgress) { const R = await this.analyze(texts, s, onProgress); return { md: this.render(R), R }; }
+});
 
 /* =====================================================================
  * Router
@@ -2428,11 +3001,13 @@ setInterval(() => {
   if (document.hidden || Date.now() - Track.last > 120000) return;
   if (S.route.name === 'file') Viewer.addTime(15); // เวลาอ่านของไฟล์นี้ (นับแม้เปิดตัวจับเวลาโฟกัสอยู่)
   if (Timer.counting()) return;
-  if (S.route.name !== 'summary' && S.route.name !== 'review' && S.route.name !== 'file') return;
+  const px = S.route.name === 'practice' && Practice.st;
+  if (!px && !['summary', 'review', 'file', 'quick'].includes(S.route.name)) return;
   let sid = '';
   if (S.route.name === 'summary') { const s = S.summaries.find(x => x.id === S.route.a); sid = s ? s.subjectId : ''; }
   else if (S.route.name === 'file') { const f = S.files.find(x => x.id === S.route.a); sid = f ? f.subjectId : ''; }
-  else { const c = REV.active && REV.queue[REV.idx]; sid = c ? c.subjectId : ''; }
+  else if (px) sid = (px.items[px.i] || {}).subjectId || '';
+  else if (S.route.name === 'review') { const c = REV.active && REV.queue[REV.idx]; sid = c ? c.subjectId : ''; }
   Study.add(15, sid);
 }, 15000);
 
@@ -2588,16 +3163,20 @@ const Cards = {
       if (!f || b.length < 12 || seen.has(f) || /^(สารบัญ|หมายเหตุ)$/.test(f)) return;
       seen.add(f); out.push({ f, b: clip(b, 1100) });
     };
-    let h2 = '', cur = null, toks;
+    let h2 = '', cur = null, toks, skip = false;
     const flush = () => { if (cur && cur.body.length) push(cur.f, cur.body.join('\n\n')); cur = null; };
     try { toks = marked.lexer(md); } catch (e) { return []; }
     toks.forEach(t => {
+      // ส่วนของสรุปเนื้อหาที่ไม่เหมาะเป็นการ์ด (ลำดับความสำคัญ หัวข้อที่ขาด ที่มา ข้อสอบ และส่วนที่ซ้ำกับหัวข้ออื่น)
+      if (t.type === 'heading' && t.depth <= 2) skip = /^(?:⚡|🎯|🧭|🔗|📝)/u.test(t.text);
+      if (skip) { flush(); return; }
       if (t.type === 'heading') {
         if (t.depth <= 3) {
           flush();
-          const tx = stripMd(t.text);
+          const tx = stripMd(t.text).replace(/^(?:📖|§|⚖️?|⏱️?|⚠️?)\s*/u, '').replace(/\s*[★☆]+\s*$/, '');
           if (t.depth === 1) { h2 = ''; return; }
           if (t.depth === 2) h2 = tx;
+          if (t.depth === 2 && dgKey(t.text) && /^\W/.test(t.text)) return; // หัวข้อใหญ่ของสรุปเนื้อหา: ทำการ์ดจากแต่ละเรื่อง/แถวพอ
           cur = { f: t.depth === 3 && h2 ? `${h2} › ${tx}` : tx, body: [] };
         } else if (cur) cur.body.push(t.raw);
         return;
@@ -2763,7 +3342,7 @@ const TTS = {
   start() {
     if (!this.ok) { toast('เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง', 'err'); return; }
     this.blocks = [...document.querySelectorAll('#sumBody h1, #sumBody h2, #sumBody h3, #sumBody h4, #sumBody p, #sumBody li, #sumBody td, #sumBody th')]
-      .filter(el => !el.querySelector('p, li, td') && el.textContent.trim());
+      .filter(el => !el.querySelector('p, li, td') && el.textContent.trim() && el.offsetParent !== null);
     if (!this.blocks.length) return;
     if (!this.voice() && speechSynthesis.getVoices().length) toast('เครื่องนี้ยังไม่มีเสียงภาษาไทย อาจอ่านไม่ถูกต้อง (ตั้งค่าได้ในระบบปฏิบัติการ)');
     this.on = true; this.paused = false;
@@ -3028,7 +3607,7 @@ function exportCardsCsv(list) {
 /* =====================================================================
  * ย้ายข้อมูลการเรียนระหว่างเครื่อง (ดาว อ่านแล้ว การ์ด โน้ต ไฮไลต์ สถิติ ผังข้อสอบ)
  * ===================================================================== */
-const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate'];
+const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate', 'nati.practice', 'nati.px', 'nati.crimMap'];
 async function exportStudyData() {
   const data = {}; STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
   let ink = {}; try { (await FileDB.entries('ink')).forEach(([k, v]) => { if (v && (Object.keys(v.pages || {}).length || (v.bm || []).length)) ink[k] = v; }); } catch (e) { ink = {}; }
@@ -3046,6 +3625,8 @@ function importStudyData(file) {
         if (!STUDY_KEYS.includes(k)) return;
         const cur = LS.get(k, null), inc = j.data[k];
         if (k === 'nati.study' && cur && inc && inc.days) { Object.keys(inc.days).forEach(d => { const a = cur.days[d], b = inc.days[d]; if (!a || (b.sec || 0) > (a.sec || 0)) cur.days[d] = b; }); LS.set(k, cur); }
+        else if (k === 'nati.practice' && Array.isArray(cur) && Array.isArray(inc)) { const has = new Set(cur.map(h => h.at)); LS.set(k, cur.concat(inc.filter(h => !has.has(h.at))).sort((a, b) => a.at - b.at).slice(-400)); }
+        else if (k === 'nati.px' && cur) return; // ชุดที่กำลังทำอยู่ในเครื่องนี้มาก่อน
         else if (cur && typeof cur === 'object' && !Array.isArray(cur) && typeof inc === 'object' && ['nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.vwdone'].includes(k)) LS.set(k, Object.assign({}, cur, inc));
         else LS.set(k, inc);
       });
@@ -3064,6 +3645,7 @@ function importStudyData(file) {
  * ติดตั้งเป็นแอป (PWA) — ใช้คู่กับ GoodNotes แบบ Split View บน iPad ได้
  * ===================================================================== */
 let installPrompt = null;
+addEventListener('beforeprint', () => document.querySelectorAll('#sumBody details').forEach(d => { d.open = true; }));
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (S.route.name === 'settings') render(); });
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
@@ -3088,7 +3670,7 @@ const TIPS = [
 /* =====================================================================
  * Render
  * ===================================================================== */
-const FORM_VIEWS = ['upload', 'summarize', 'settings'];
+const FORM_VIEWS = ['upload', 'summarize', 'settings', 'practice', 'quick'];
 let lastRouteKey = '';
 function render(opts) {
   invalidate();
@@ -3098,6 +3680,7 @@ function render(opts) {
   renderSyncBar();
   const soft = opts && opts.soft;
   if (soft && S.route.name === 'review' && REV.active) return;
+  if (soft && S.route.name === 'digest' && $('#dgList')) { paintDigest(); return; }
   // ข้อมูลจากการซิงค์เบื้องหลังจะไม่วาดหน้าที่มีฟอร์มใหม่ เพื่อไม่ให้สิ่งที่พิมพ์ค้างหาย
   if (soft && (FORM_VIEWS.includes(S.route.name) || (S.route.name === 'exam' && EX.edit))) return;
   if (soft && S.route.name === 'summaries' && $('#slList')) { renderSummaryList(); return; }
@@ -3120,14 +3703,19 @@ function render(opts) {
     if (News.stale() || (!News.st.fetchedAt && !News.err)) News.load();
     News.st.seen = Date.now(); News.save(); setTimeout(renderSidebar, 4000);
   }
-  if (S.route.name === 'upload') { renderUploadList(); idle(() => { loadLib('pdf').catch(() => {}); loadLib('mammoth').catch(() => {}); }); }
+  if (S.route.name === 'digest') paintDigest();
+  if (S.route.name === 'practice') {
+    if (!Practice.st && (!Practice.loaded || Practice.key !== Practice.srcKey())) Practice.load();
+    if (!window.marked || !window.DOMPurify) ensureMd().then(() => { if (S.route.name === 'practice' && Practice.st && !$('#pxAns:focus')) render(); }, () => {});
+  }
+  if (S.route.name === 'upload' || S.route.name === 'digest') { renderUploadList(); idle(() => { loadLib('pdf').catch(() => {}); loadLib('mammoth').catch(() => {}); }); }
   if (S.route.name === 'review' && REV.active) { if (window.marked && window.DOMPurify) renderRevStage(); else ensureMd().then(renderRevStage, renderRevStage); }
 }
 
 function renderBottomNav() {
   const r = S.route.name, due = dueCount();
   const it = (name, icon, label, badge) => `<a href="${href(name)}" data-act="go" data-r="${name}" class="${r === name || (name === 'summaries' && r === 'summary') ? 'active' : ''}">${ic(icon)}<span>${label}</span>${badge ? `<span class="dotb">${badge > 99 ? '99+' : badge}</span>` : ''}</a>`;
-  $('#bottomNav').innerHTML = it('home', 'home', 'ภาพรวม') + it('review', 'cards', 'ทบทวน', due) + it('summaries', 'library', 'คลังสรุป') + it('upload', 'upload', 'อัปโหลด') +
+  $('#bottomNav').innerHTML = it('home', 'home', 'ภาพรวม') + it('review', 'cards', 'ทบทวน', due) + it('digest', 'sparkles', 'สรุปเนื้อหา') + it('summaries', 'library', 'คลังสรุป') +
     `<button data-act="open-menu">${ic('menu')}<span>เมนู</span></button>`;
 }
 
@@ -3158,13 +3746,17 @@ function renderSidebar() {
     <div class="sgrp-head"><button class="sgrp-tg" data-act="side-sec" data-a="${id}" aria-expanded="${!SIDE.secs[id]}"><span>${title}</span><span class="chev-d">${ic('chevronDown')}</span></button>${tools || ''}</div>
     <div class="fold"><div>${body}</div></div></div>`;
   const missing = subjects().reduce((n, s) => n + progress(s).missing.length, 0);
-  const newsN = News.unseen();
+  const newsN = News.unseen(), dgN = digestTodo().length;
   let html = grp('main', 'เมนูหลัก',
     nav('home', 'home', 'ภาพรวม') +
     nav('news', 'megaphone', 'ประกาศ & ข่าวสอบ', newsN || null, 'warn') +
+    nav('digest', 'sparkles', 'สรุปเนื้อหา', dgN ? 'ค้าง ' + dgN : null, 'warn') +
     nav('summaries', 'library', 'คลังสรุป', summariesOf().length) +
     nav('review', 'cards', 'ทบทวนการ์ด', dueCount() || null, 'warn'));
   html += grp('prep', 'เตรียมสอบ',
+    nav('plan', 'target', 'แผนเตรียมสอบ') +
+    nav('practice', 'edit', 'ฝึกเขียนตอบ', Practice.st && Practice.st.stage !== 'done' ? 'ค้างอยู่' : null, 'warn') +
+    nav('quick', 'zap', 'ท่องจำเร็ว') +
     nav('upload', 'upload', 'อัปโหลดคำบรรยาย') +
     nav('checklist', 'checklist', 'เช็คลิสต์', missing ? 'ขาด ' + missing : '✓', missing ? 'warn' : 'ok') +
     nav('exam', 'exam', 'ผังข้อสอบ 10 ข้อ') +
@@ -3241,7 +3833,7 @@ VIEWS.home = () => {
         <button class="btn gold" data-act="timer-start">${ic('timer')} ${Timer.st.running ? 'ดูตัวจับเวลา' : 'เริ่มโฟกัส ' + Timer.st.mode + ' นาที'}</button>
         <a class="btn" href="#review" data-act="go" data-r="review">${ic('cards')} ทบทวนการ์ด</a>
         <a class="btn" href="#upload" data-act="go" data-r="upload">${ic('upload')} อัปโหลด</a>
-        <a class="btn" href="#summarize" data-act="go" data-r="summarize">${ic('pen')} ทำสรุป</a>
+        <a class="btn" href="#digest" data-act="go" data-r="digest">${ic('sparkles')} สรุปเนื้อหา</a>
       </div>
     </div>
     <div class="hero-ring">${ring(pct, 136, '#f6d896', 11, 'คำบรรยาย')}<span>${tot.files} ไฟล์ในสมัยนี้</span>
@@ -3322,7 +3914,7 @@ function nextSteps() {
   const items = [];
   const subs = subjects().map(s => ({ s, p: progress(s), sums: summariesOf(s.id).length }));
   subs.filter(x => x.p.files.length && !x.sums).sort((a, b) => b.p.files.length - a.p.files.length).slice(0, 3).forEach(x => {
-    items.push(`<div class="todo" data-act="summarize-for" data-a="${x.s.id}"><span class="t-ic sum">${ic('pen')}</span><div class="grow" style="min-width:0"><div class="ellipsis" style="font-weight:600">ทำสรุป ${esc(x.s.name)}</div><div class="li-meta">${LEG[x.s.leg].name} · มี ${x.p.files.length} ไฟล์ ยังไม่มีสรุป</div></div><span class="chev">${ic('chevron')}</span></div>`);
+    items.push(`<div class="todo" data-act="dg-run" data-a="${x.s.id}"><span class="t-ic sum">${ic('sparkles')}</span><div class="grow" style="min-width:0"><div class="ellipsis" style="font-weight:600">สรุปเนื้อหา ${esc(x.s.name)}</div><div class="li-meta">${LEG[x.s.leg].name} · มี ${x.p.files.length} ไฟล์ ยังไม่มีสรุป</div></div><span class="chev">${ic('chevron')}</span></div>`);
   });
   subs.filter(x => x.p.missing.length && x.p.n).sort((a, b) => b.p.pct - a.p.pct || a.p.missing.length - b.p.missing.length).slice(0, 6 - items.length).forEach(x => {
     const m = x.p.missing;
@@ -3593,7 +4185,7 @@ VIEWS.exam = () => {
   const legs = EX.edit ? [LEG[EX.edit]] : EX.leg ? [LEG[EX.leg]] : LEGS;
   return `<div class="page-head"><div class="ph-main"><div class="eyebrow">สอบความรู้ชั้นเนติบัณฑิต · 4 ขา × 10 ข้อ</div><h1>ผังข้อสอบ 10 ข้อ</h1>
     <p class="sub-title">แต่ละขามี 10 ข้อ — ดูว่าแต่ละข้อออกจากวิชาอะไร แล้วคลิกวิชาเพื่อเปิดคำบรรยายและสรุปของวิชานั้น</p></div></div>
-  ${EX.edit ? '' : `<div class="notice gold">${ic('info')}<div class="n-body">ผังนี้จัดตามแนวการออกข้อสอบที่ผ่านมา สำนักอบรมฯ อาจปรับเปลี่ยนได้ในแต่ละสมัย ควรตรวจกับประกาศของสมัยปัจจุบัน แล้วกด <b>แก้ไขผัง</b> ให้ตรงได้</div></div>
+  ${EX.edit ? '' : crimNotice() + `<div class="notice gold">${ic('info')}<div class="n-body">ผังนี้จัดตามแนวการออกข้อสอบที่ผ่านมา สำนักอบรมฯ อาจปรับเปลี่ยนได้ในแต่ละสมัย ควรตรวจกับประกาศของสมัยปัจจุบัน แล้วกด <b>แก้ไขผัง</b> ให้ตรงได้</div></div>
   <div class="toolbar no-print">
     <div class="seg"><button class="${!EX.leg ? 'active' : ''}" data-act="ex-tab" data-a="">ทุกขา</button>${LEGS.map(l => `<button class="${EX.leg === l.id ? 'active' : ''}" data-act="ex-tab" data-a="${l.id}"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</button>`).join('')}</div>
     <span class="spacer" style="flex:1"></span>
@@ -3663,7 +4255,7 @@ function renderUploadList() {
     return `<tr>
       <td style="max-width:300px"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="li-icon" style="--c:var(--gold)">${ic('file')}</span><div style="min-width:0"><div class="ellipsis" style="font-weight:600">${esc(it.name)}</div><div class="muted small">${fmtSize(it.size)}${it.textChars ? ' · อ่านได้ ' + it.textChars.toLocaleString() + ' ตัวอักษร' : it.status !== 'reading' ? ' · ไม่พบข้อความ (ไฟล์สแกน?)' : ''}${it.dup ? ' · <span class="badge warn">มีไฟล์ชื่อนี้แล้ว</span>' : ''}</div>
         ${it.termNote ? `<div class="small" style="color:var(--warn)">${esc(it.termNote)}</div>` : ''}</div></div></td>
-      <td style="min-width:230px"><select data-up="subjectId" data-key="${it.key}" ${locked ? 'disabled' : ''} style="width:100%">${subjectOptions(it.subjectId)}</select><div style="margin-top:6px">${conf}</div></td>
+      <td style="min-width:230px"><select data-up="subjectId" data-key="${it.key}" ${locked ? 'disabled' : ''} style="width:100%">${subjectOptions(it.subjectId)}</select><select class="kind-sel" data-up="kind" data-key="${it.key}" aria-label="ประเภทเอกสาร" ${locked ? 'disabled' : ''}>${Object.keys(KINDS).map(k => `<option value="${k}" ${(it.kind || 'lecture') === k ? 'selected' : ''}>${KINDS[k].t}</option>`).join('')}</select><div style="margin-top:6px">${conf}</div></td>
       <td><input type="number" min="0" max="60" style="width:76px" data-up="lectureNo" data-key="${it.key}" value="${it.lectureNo || ''}" placeholder="-" ${locked ? 'disabled' : ''}></td>
       <td>${statusBadge(it)}${it.status === 'error' ? `<div class="small" style="color:var(--err)">${esc(it.error)}</div>` : ''}</td>
       <td>${locked ? '' : `<button class="btn sm icon ghost danger" data-act="up-remove" data-key="${it.key}" title="นำออก">${ic('x')}</button>`}</td></tr>`;
@@ -3686,10 +4278,12 @@ async function addFiles(fileList) {
     it.cls = classify(file.name, it.text || '');
     if (!it.preset) it.subjectId = it.cls.subjectId;
     if (!it.lectureNo) it.lectureNo = it.cls.lectureNo;
+    it.kind = detectKind(file.name, it.text, it.lectureNo);
     if (it.cls.term && it.cls.term !== Number(S.sel.term)) it.termNote = `เอกสารระบุสมัยที่ ${it.cls.term} แต่จะอัปโหลดเข้าสมัยที่ ${S.sel.term} ตามที่เลือกไว้`;
     it.status = 'ready';
     renderUploadList();
   }
+  if (S.route.name === 'digest' && UP.preset) { UP.preset = null; paintDigest(); } // วิชาที่กดไว้ใช้กับไฟล์ชุดนี้เท่านั้น
 }
 
 function fileToBase64(file) {
@@ -3714,7 +4308,7 @@ async function startUpload() {
     try {
       const s = subj(it.subjectId);
       const res = await Backend.call('uploadFile', {
-        meta: { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, lectureNo: Number(it.lectureNo) || 0, title: it.name.replace(/\.[^.]+$/, ''), fileName: it.name, mimeType: it.file.type || (it.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'), size: it.size },
+        meta: { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, lectureNo: Number(it.lectureNo) || 0, title: (KINDS[it.kind] && KINDS[it.kind].tag ? `[${KINDS[it.kind].tag}] ` : '') + it.name.replace(/\.[^.]+$/, ''), fileName: it.name, mimeType: it.file.type || (it.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'), size: it.size },
         base64: Backend.mode === 'local' ? '' : await fileToBase64(it.file),
         text: it.text || ''
       });
@@ -3731,6 +4325,11 @@ async function startUpload() {
   saveCache();
   renderUploadList(); renderSidebar(); renderLegBar();
   toast(`อัปโหลดสำเร็จ ${ok}/${queue.length} ไฟล์`, ok === queue.length ? 'ok' : 'err');
+  if (S.route.name === 'digest') {
+    const ids = [...new Set(queue.filter(it => it.status === 'done').map(it => it.subjectId))];
+    UP.items = UP.items.filter(it => it.status !== 'done'); renderUploadList(); paintDigest();
+    if (DG.auto && ids.length && !DG.busy) { runDigest(ids); return; }
+  }
   Sync.run();
 }
 
@@ -3761,7 +4360,7 @@ VIEWS.summarize = () => {
         <div class="style-opt ${SM.engine === 'ai' ? 'active' : ''} ${aiOk ? '' : 'disabled'}" ${aiOk ? 'data-act="sm-engine" data-a="ai"' : ''}><b>${ic('sparkles')} สรุปด้วย AI</b><span class="muted small">เรียบเรียงเป็นภาษากฎหมายให้อ่านง่าย ใช้เวลา 1-3 นาที${aiOk ? '' : ' · ต้องตั้งค่า API key'}</span></div>
         <div class="style-opt ${SM.engine === 'local' ? 'active' : ''}" data-act="sm-engine" data-a="local"><b>${ic('zap')} สรุปโดยไม่ใช้ API</b><span class="muted small">ดึงมาตรา ฎีกา และประโยคเด่นจากเนื้อหา ฟรี ทำได้ทันที</span></div>
       </div>`) : ''}
-    ${s ? step(5, true, 'รูปแบบสรุป', `<div class="style-opts">${STYLES.map(st => `<div class="style-opt ${SM.style === st.id ? 'active' : ''}" data-act="sm-style" data-a="${st.id}"><b>${st.name}</b><span class="muted small">${st.desc}</span></div>`).join('')}</div>
+    ${s ? step(5, true, 'รูปแบบสรุป', `<div class="style-opts">${STYLES.filter(st => st.id !== 'smart').map(st => `<div class="style-opt ${SM.style === st.id ? 'active' : ''}" data-act="sm-style" data-a="${st.id}"><b>${st.name}</b><span class="muted small">${st.desc}</span></div>`).join('')}</div>
       <h3 style="margin-top:18px">คำสั่งเพิ่มเติม <span class="muted small" style="font-weight:400">(ไม่บังคับ)</span></h3>
       <textarea id="smExtra" rows="2" placeholder="เช่น เน้นเรื่องอายุความ, ทำตารางเปรียบเทียบโมฆะ-โมฆียะ">${esc(SM.extra)}</textarea>
       <div class="run-bar" style="margin-top:16px"><span class="muted small" id="smStatus" style="flex:1">${SM.busy ? 'กำลังสร้างสรุป…' : `เลือกแล้ว ${SM.selected.size} ไฟล์ · ${styleName(SM.style)} · ${SM.engine === 'ai' ? 'ใช้ AI' : 'ไม่ใช้ API'}`}</span>
@@ -4074,12 +4673,15 @@ async function loadSummaryContent(id) {
 function paintSummary(id, md) {
   const el = $('#sumBody'); if (!el) return;
   el.innerHTML = renderMarkdown(md || '_ไม่มีเนื้อหา_');
+  if (S.find) SR.level = 'full';
+  Smart.enhance(id, el);
   applyHighlights(id, el);
   buildToc();
   renderHlList(id);
   if (S.find) {
     const m = wrapText(el, S.find, () => { const x = document.createElement('mark'); x.className = 'find'; return x; });
     S.find = '';
+    const dt = m && m.closest('details'); if (dt) dt.open = true;
     if (m) setTimeout(() => m.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
   }
 }
@@ -4091,7 +4693,7 @@ function renderHlList(id) {
 /** สารบัญจากหัวข้อในสรุป */
 function buildToc() {
   const toc = $('#toc'); if (!toc) return;
-  const hs = [...document.querySelectorAll('#sumBody h1, #sumBody h2, #sumBody h3')];
+  const hs = [...document.querySelectorAll('#sumBody h1, #sumBody h2, #sumBody h3')].filter(h => !h.closest('.sm-sec.hidden, details:not([open])'));
   hs.forEach((h, i) => { h.id = 'h-' + i; });
   const items = hs.filter(h => h.tagName !== 'H1' || hs.length < 4);
   toc.innerHTML = items.length >= 2 ? `<div class="toc-h">สารบัญ</div>` + items.map(h => `<a href="#" data-act="toc" data-a="${h.id}" class="${h.tagName === 'H3' ? 'l3' : ''}">${esc(h.textContent)}</a>`).join('') : '';
@@ -4107,6 +4709,608 @@ function onReaderScroll() {
   let cur = null;
   links.forEach(a => { const h = document.getElementById(a.dataset.a); if (h && h.getBoundingClientRect().top < 160) cur = a; });
   links.forEach(a => a.classList.toggle('active', a === (cur || links[0])));
+}
+
+/* =====================================================================
+ * หน้า "สรุปเนื้อหา": อัปโหลด/วางข้อความ → อ่านทุกไฟล์ของวิชา → สรุปให้ และอัปเดตเมื่อมีไฟล์ใหม่
+ * ===================================================================== */
+const DG = Object.assign({ leg: '', auto: true, engine: '', allTerms: false }, LS.get('nati.dg', {}) || {}, { busy: false, stop: false, cur: '', msg: '', pct: 0, log: [], paste: '', pasteT: '' });
+const saveDG = () => LS.set('nati.dg', { leg: DG.leg, auto: DG.auto, engine: DG.engine, allTerms: DG.allTerms });
+const isSmart = s => !!s && (s.style === 'smart' || /^สรุปเนื้อหา /.test(s.title || ''));
+const aiReady = () => Backend.mode === 'http' && !!(S.meta && S.meta.hasApiKey);
+const aiV3 = () => aiReady() && Number(S.meta.apiVersion || 1) >= 3;
+const dgEngine = () => aiReady() && DG.engine !== 'local' ? 'ai' : 'local';
+const digestFiles = s => filesOf(s.id, DG.allTerms);
+/** สถานะสรุปของวิชา: ยังไม่มีไฟล์ / ยังไม่สรุป / มีไฟล์ใหม่ / เป็นปัจจุบัน */
+function digestInfo(s) {
+  const files = digestFiles(s), all = summariesOf(s.id).filter(isSmart), cur = all[0] || null;
+  const have = new Set(cur ? String(cur.fileIds || '').split(',').filter(Boolean) : []);
+  const fresh = files.filter(f => !have.has(f.id));
+  const gone = [...have].filter(id => { const f = S.files.find(x => x.id === id); return f && (Number(f.deleted) || f.subjectId !== s.id); }).length;
+  return { files, cur, old: all.slice(1), fresh, gone, noText: files.filter(f => !Number(f.textChars)).length, state: !cur ? (files.length ? 'none' : 'empty') : fresh.length || gone ? 'stale' : 'ok' };
+}
+const digestTodo = () => subjects().filter(s => { const d = digestInfo(s); return d.files.length && (d.state === 'none' || d.state === 'stale'); });
+
+VIEWS.digest = () => {
+  const ai = aiReady(), eng = dgEngine();
+  return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${esc(selLabel())}</div><h1>สรุปเนื้อหา</h1>
+    <p class="sub-title">ใส่คำบรรยาย ตัวบท ฎีกา หรือข้อสอบเก่า ระบบอ่านครบทุกไฟล์ของวิชา แล้วคัดเฉพาะส่วนที่ต้องใช้สอบมาจัดเป็นสรุปฉบับเดียว มีไฟล์ใหม่เมื่อไรก็อัปเดตได้</p></div></div>
+  <div class="card dg-in">
+    <div id="dgPre"></div>
+    <label class="dropzone slim" id="dropzone">
+      <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,application/pdf" class="hidden">
+      <span class="dz-ic">${ic('upload')}</span>
+      <b>ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</b>
+      <div class="muted small">PDF, Word (.docx), .txt · หลายไฟล์พร้อมกันได้ · ระบบแยกวิชาและประเภทเอกสารให้เอง</div>
+    </label>
+    <details class="dg-paste" ${DG.paste || DG.pasteT ? 'open' : ''}><summary>${ic('note')} หรือวางข้อความเอง</summary>
+      <input type="text" id="dgPasteT" placeholder="ชื่อเรื่อง เช่น ฎีกาละเมิดปี 2567" value="${esc(DG.pasteT)}">
+      <textarea id="dgPaste" rows="5" placeholder="วางตัวบท ฎีกา โน้ตจากห้องเรียน หรือข้อสอบพร้อมธงคำตอบ">${esc(DG.paste)}</textarea>
+      <div class="row"><button class="btn" data-act="dg-paste">${ic('plus')} เพิ่มเข้ารายการ</button></div></details>
+    <div id="uploadList"></div>
+    <div class="dg-opts">
+      <label class="check small"><input type="checkbox" data-act="dg-auto" ${DG.auto ? 'checked' : ''}> อัปโหลดเสร็จแล้วสรุปให้เลย</label>
+      <label class="check small"><input type="checkbox" data-act="dg-terms" ${DG.allTerms ? 'checked' : ''}> รวมไฟล์จากทุกสมัย</label>
+      <span class="spacer" style="flex:1"></span>
+      <div class="seg" title="${ai ? '' : 'ใช้ AI ได้เมื่อตั้งค่า ANTHROPIC_API_KEY ใน Apps Script'}">
+        <button class="${eng === 'ai' ? 'active' : ''}" data-act="dg-engine" data-a="ai" ${ai ? '' : 'disabled'}>${ic('sparkles')} AI เรียบเรียง</button>
+        <button class="${eng === 'local' ? 'active' : ''}" data-act="dg-engine" data-a="local">${ic('zap')} สกัดอัตโนมัติ</button></div>
+    </div>
+    <div class="small muted">${eng === 'ai' ? 'AI อ่านทีละไฟล์จนครบแล้วเรียบเรียงใหม่ อ่าน PDF ที่เป็นภาพสแกนได้ มีค่าใช้จ่ายตามการใช้ API' + (aiV3() ? '' : ' · <b>วาง Code.gs เวอร์ชัน 1.5.0 ใน Apps Script</b> เพื่อให้ AI อ่านทีละไฟล์และตรวจคำตอบได้ ตอนนี้อ่านรวมครั้งเดียว ถ้าไฟล์เยอะอาจไม่สำเร็จ') : 'คัดประโยคสำคัญจากไฟล์ตรง ๆ ในเครื่องนี้ ฟรีและไม่แต่งเนื้อหาเพิ่ม แต่อ่านไฟล์ที่เป็นภาพสแกนไม่ได้'}</div>
+  </div>
+  <div id="dgRun"></div>
+  <div id="dgList"></div>`;
+};
+function paintDigest() {
+  const list = $('#dgList'), run = $('#dgRun'); if (!list) return;
+  const todo = digestTodo(), ps = UP.preset && subj(UP.preset);
+  $('#dgPre').innerHTML = ps ? `<div class="notice gold">${ic('target')}<div class="n-body">ไฟล์ชุดถัดไปจะเข้าวิชา <b>${esc(ps.name)}</b></div><button class="btn sm" data-act="clear-preset">ให้ระบบเลือกวิชาเอง</button></div>` : '';
+  run.innerHTML = DG.busy ? `<div class="card dg-prog"><div class="row" style="flex-wrap:nowrap"><span class="dg-spin">${ic('refresh')}</span><div class="grow" style="flex:1;min-width:0"><b>${esc((subj(DG.cur) || {}).name || '')}</b><div class="small muted ellipsis" id="dgMsg">${esc(DG.msg)}</div></div>
+      <button class="btn sm" data-act="dg-stop" ${DG.stop ? 'disabled' : ''}>${DG.stop ? 'จะหยุดหลังวิชานี้' : 'หยุดหลังวิชานี้'}</button></div><div id="dgBar">${bar(DG.pct)}</div></div>`
+    : DG.log.length ? `<div class="card dg-log">${DG.log.map(x => `<div class="${x.err ? 'bad' : ''}">${ic(x.err ? 'alert' : 'check')}<span>${esc(x.t)}</span>${x.id ? `<a class="btn sm" href="${href('summary', x.id)}" data-act="go" data-r="summary" data-a="${x.id}">อ่าน</a>` : ''}</div>`).join('')}</div>` : '';
+  const legs = DG.leg ? [LEG[DG.leg]] : LEGS;
+  const row = (s, l) => {
+    const d = digestInfo(s), qs = Blueprint.questionsOf(s.id), dis = DG.busy ? 'disabled' : '';
+    const st = d.state === 'ok' ? `<span class="badge ok">${ic('check')}เป็นปัจจุบัน</span>` : d.state === 'stale' ? `<span class="badge warn">${d.fresh.length ? `มีไฟล์ใหม่ ${d.fresh.length} ไฟล์` : 'มีไฟล์ถูกลบ/ย้าย'}</span>` : d.state === 'none' ? '<span class="badge info">ยังไม่ได้สรุป</span>' : '<span class="badge">ยังไม่มีไฟล์</span>';
+    return `<div class="dg-row ${d.state === 'empty' ? 'dim' : ''}" style="--c:${l.color}">
+      <div class="grow"><div class="dg-name">${esc(s.name)}</div><div class="li-meta">${qs.length ? qList(qs) + ' · ' : ''}${d.files.length} ไฟล์${d.noText ? ` · <span style="color:var(--warn)">ไม่มีข้อความ ${d.noText} ไฟล์${dgEngine() === 'ai' ? '' : ' (สแกน?)'}</span>` : ''}${d.cur ? ` · สรุปเมื่อ ${fmtTime(d.cur.createdAt)}` : ''}${d.old.length ? ` · <a href="#" data-act="dg-clean" data-a="${s.id}">ลบฉบับเก่า ${d.old.length}</a>` : ''}</div></div>
+      ${st}
+      <div class="dg-btns">${d.cur ? `<a class="btn sm ${d.state === 'ok' ? 'primary' : ''}" href="${href('summary', d.cur.id)}" data-act="go" data-r="summary" data-a="${d.cur.id}">${ic('book')} อ่าน</a>` : ''}
+      ${d.files.length ? `<button class="btn sm ${d.state === 'ok' ? '' : 'primary'}" data-act="dg-run" data-a="${s.id}" ${dis}>${d.state === 'none' ? 'สรุป' : d.state === 'stale' ? 'อัปเดต' : 'สรุปใหม่'}</button>` : `<button class="btn sm" data-act="dg-pick" data-a="${s.id}">${ic('upload')} เพิ่มไฟล์</button>`}</div></div>`;
+  };
+  list.innerHTML = `<div class="section-head"><h2>สรุปรายวิชา</h2><span class="spacer" style="flex:1"></span>${todo.length ? `<button class="btn primary sm" data-act="dg-all" ${DG.busy ? 'disabled' : ''}>${ic('sparkles')} สรุปที่ค้างทั้งหมด ${todo.length} วิชา</button>` : ''}</div>
+    <div class="toolbar"><div class="seg"><button class="${!DG.leg ? 'active' : ''}" data-act="dg-leg" data-a="">ทุกขา</button>${LEGS.map(l => `<button class="${DG.leg === l.id ? 'active' : ''}" data-act="dg-leg" data-a="${l.id}"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</button>`).join('')}</div></div>
+    ${legs.map(l => `<div class="card dg-leg"><h3><span class="leg-dot" style="background:${l.color}"></span>${l.name}</h3>${subjects(l.id).map(s => row(s, l)).join('') || '<span class="muted small">ยังไม่มีวิชา</span>'}</div>`).join('')}`;
+}
+function dgProgress(msg, pct) {
+  DG.msg = msg; if (pct != null) DG.pct = Math.round(Math.max(0, Math.min(1, pct)) * 100);
+  setActivity(`สรุปเนื้อหา: ${msg}`);
+  const m = $('#dgMsg'), b = $('#dgBar'); if (m) m.textContent = msg; if (b) b.innerHTML = bar(DG.pct);
+}
+/** ขอข้อความทีละชุดเล็ก กันคำตอบจากเซิร์ฟเวอร์ใหญ่เกิน และเติมจากไฟล์ต้นฉบับในเครื่องถ้าไม่มีข้อความเก็บไว้ */
+async function digestTexts(files, prog) {
+  const out = [];
+  for (let i = 0; i < files.length; i += 4) {
+    prog(`โหลดข้อความ ${Math.min(i + 4, files.length)}/${files.length} ไฟล์`, i / files.length * .3);
+    const part = files.slice(i, i + 4), got = await Backend.call('getTexts', { fileIds: part.map(f => f.id) });
+    for (const f of part) {
+      let text = String((got.find(x => x.id === f.id) || {}).text || '');
+      if (text.length < 80 || (Number(f.textChars) > text.length + 10)) {
+        const rec = await FileDB.get('blobs', f.id).catch(() => null);
+        if (rec && rec.blob) { try { const t = await extractText(new File([rec.blob], rec.name || f.fileName || 'file', { type: rec.type || '' })); if (t.length > text.length) text = t; } catch (e) { /* ใช้ข้อความเท่าที่มี */ } }
+      }
+      out.push({ id: f.id, title: f.title || f.fileName, lectureNo: Number(f.lectureNo) || 0, text, want: Number(f.textChars) || 0 });
+    }
+  }
+  return out;
+}
+// คำสั่งย่อสำหรับ Code.gs รุ่นเก่าที่ยังไม่มีคำสั่งสรุปเนื้อหา (รับได้ไม่เกิน 2,000 ตัวอักษร)
+const smartExtra = s => `จัดเป็น "สรุปเนื้อหาเพื่อสอบเนติบัณฑิต" ฉบับเดียว โดยอ่านเอกสารแนบทุกไฟล์ให้ครบ และใช้หัวข้อระดับ ## ตามนี้เท่านั้นและเรียงตามนี้: "${[DG_H.must, DG_H.rank, DG_H.topic, DG_H.sec, DG_H.dika, DG_H.time, DG_H.trap, DG_H.qa, DG_H.gap].join('", "')}" · หัวข้อ "เรื่องที่ควรเน้น" เป็นตาราง เรื่อง | ความสำคัญ (★ 1-5) | ดูจาก · หัวข้อ "หลักกฎหมายแยกตามเรื่อง" ใช้ ### ต่อเรื่อง แยกหลัก / ข้อยกเว้น / ระยะเวลา / ข้อสังเกต · มาตรา ฎีกา และระยะเวลา ทำเป็นตาราง · ฝึกตอบข้อสอบใช้ "### ข้อ 1" ตามด้วย **โจทย์** และ **ธงคำตอบ** 3-5 ข้อ · ทำตัวหนาเฉพาะคำที่ต้องจำ · หัวข้อหลักของวิชานี้: ${topicsOf(s).map(t => t.name).join(', ')}`.slice(0, 1990);
+/** เรียงหัวข้อ ## ที่ AI เขียนแยกกันให้เป็นลำดับมาตรฐาน */
+function orderSections(md) {
+  const keys = DG_KEYS.map(k => k[0]), parts = md.split(/^(?=##\s)/m).map(x => x.trim()).filter(Boolean);
+  return parts.map((x, i) => { const k = /^##\s/.test(x) ? keys.indexOf(dgKey(x.split('\n')[0].replace(/^##\s*/, ''))) : -1; return { x, i, k: k < 0 ? 99 : k }; }).sort((a, b) => a.k - b.k || a.i - b.i).map(o => o.x).join('\n\n');
+}
+async function digestAI(s, files, base, prog) {
+  if (!aiV3()) { prog('AI กำลังอ่านและสรุปทุกไฟล์ (1–3 นาที)', .4); return Backend.call('summarize', Object.assign({}, base, { extra: smartExtra(s) })); }
+  const fail = [], cut = []; let firstErr = null;
+  for (let i = 0; i < files.length; i++) {
+    const say = (k, n) => prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${files[i].title || files[i].fileName}`, (i + k / n) / (files.length + 3));
+    try { for (let k = 0, n = 1; k < n; k++) { say(k, n); const r = await Backend.call('extractFile', { id: files[i].id, part: k, subjectName: s.name }); n = Number(r.parts) || 1; if (r.truncated) cut.push(files[i]); } }
+    catch (e) { if (e.code === 'NO_KEY' || /NO_KEY|API_KEY/.test(e.message)) throw e; firstErr = firstErr || e; fail.push(files[i]); }
+  }
+  if (fail.length === files.length) throw firstErr;
+  const notes = [];
+  if (fail.length) for (const t of await digestTexts(fail, () => {})) { if (t.text.length >= 80) notes.push({ title: t.title, text: (await Digest.local([t], s)).md }); }
+  const args = Object.assign({}, base, { fileIds: files.filter(f => !fail.includes(f)).map(f => f.id), notes, topics: topicsOf(s).map(t => t.name + (t.sec ? ` (ม.${t.sec})` : '')) });
+  const out = [], STEP = [['law', 'หลักกฎหมาย'], ['cases', 'มาตรา ฎีกา และระยะเวลา'], ['exam', 'แนวข้อสอบและประเด็นที่ควรเน้น']];
+  for (let i = 0; i < STEP.length; i++) { prog('AI เรียบเรียง' + STEP[i][1], (files.length + i) / (files.length + 3)); out.push(await Backend.call('digest', Object.assign({ part: STEP[i][0] }, args))); }
+  const md = `# สรุปเนื้อหา ${s.name}\n\n> AI อ่านครบ ${files.length - fail.length} ไฟล์${fail.length ? ` · อีก ${fail.length} ไฟล์ใช้แบบสกัดอัตโนมัติ (${fail.map(f => mdSafe(f.title || f.fileName)).join(', ')})` : ''}${cut.length ? ` · ${[...new Set(cut)].map(f => mdSafe(f.title || f.fileName)).join(', ')} ยาวมาก ช่วงท้ายอาจไม่ครบ` : ''} · ตรวจเลขมาตราและฎีกากับต้นฉบับก่อนใช้ตอบข้อสอบ\n\n${orderSections(out.map(x => x.content).join('\n\n'))}\n\n## ${DG_H.src}\n\n${files.map(f => `- ${KINDS[kindOf(f)].t}: ${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : ''}${mdSafe(f.title || f.fileName)}`).join('\n')}\n`;
+  return Backend.call('saveSummary', Object.assign({}, base, { content: md, model: out[0].model || 'AI' }));
+}
+async function digestOne(s) {
+  const files = digestFiles(s), prev = digestInfo(s).cur;
+  const base = { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, subjectName: s.name, fileIds: files.map(f => f.id), style: 'smart', title: `สรุปเนื้อหา ${s.name} · ${files.length} ไฟล์` };
+  let res = null, note = '';
+  if (dgEngine() === 'ai') {
+    try { res = await digestAI(s, files, base, dgProgress); } catch (e) { note = `AI ไม่สำเร็จ (${e.message || e}) จึงใช้แบบสกัดอัตโนมัติ`; }
+  }
+  if (!res) {
+    const texts = await digestTexts(files, dgProgress);
+    if (!texts.some(t => t.text.replace(/\s/g, '').length >= 80)) throw new Error((note ? note + ' · ' : '') + 'ทุกไฟล์ไม่มีข้อความให้อ่าน (น่าจะเป็นภาพสแกน) ต้องใช้ AI หรือไฟล์ที่คัดลอกข้อความได้');
+    const r = await Digest.local(texts, s, (m, p) => dgProgress(m, .3 + p * .65));
+    const cut = texts.filter(t => t.want > t.text.length + 10);
+    const md = cut.length ? r.md.replace('\n\n## ', `\n\n> ⚠️ ${cut.length} ไฟล์มีข้อความในเครื่องไม่ครบ (${cut.map(t => mdSafe(t.title)).join(', ')}) ลองอัปโหลดไฟล์นั้นใหม่\n\n## `) : r.md;
+    res = await Backend.call('saveSummary', Object.assign({}, base, { content: md, model: 'สกัดอัตโนมัติ (ไม่ใช้ AI)' }));
+    if (r.R.empty.length) note += `${note ? ' · ' : ''}อ่านไม่ได้ ${r.R.empty.length} ไฟล์ (ไม่มีข้อความ)`;
+  }
+  const sum = res.summary;
+  S.summaryContent[sum.id] = sum.content;
+  if (Backend.mode !== 'local') LS.set('nati.sum.' + sum.id, sum.content); // โหมดทดลองมีเนื้อหาอยู่ในเครื่องแล้ว
+  S.summaries.push(Object.assign({}, sum, { content: '' })); invalidate(); saveCache();
+  if (prev) await carryStudy(prev, sum);
+  return { sum, note };
+}
+/** ย้ายดาว โน้ต ไฮไลต์ และความคืบหน้าของการ์ด จากสรุปฉบับก่อนมาฉบับใหม่ */
+async function carryStudy(prev, sum) {
+  if (Marks.get(prev.id).star && !Marks.get(sum.id).star) Marks.toggle(sum.id, 'star');
+  if (HL.of(prev.id).length) { HL.d[sum.id] = HL.of(prev.id).map(h => Object.assign({}, h)); HL.save(); }
+  if (Notes.get(prev.id)) Notes.set(sum.id, Notes.get(prev.id));
+  const old = Object.values(Cards.d).filter(c => c.sid === prev.id);
+  if (!old.length) return;
+  try {
+    await ensureMd(); Cards.syncFrom(sum, S.summaryContent[sum.id]);
+    old.forEach(c => {
+      const nc = Object.values(Cards.d).find(x => x.sid === sum.id && x.f === c.f && x.src === 'auto');
+      if (c.src === 'auto' && nc) { ['due', 'ivl', 'ease', 'reps', 'lapses', 'last'].forEach(k => { if (c[k] != null) nc[k] = c[k]; }); delete Cards.d[c.id]; }
+      else if (c.src === 'auto' && !c.reps) delete Cards.d[c.id];
+      else c.sid = sum.id; // การ์ดที่ทำเอง หรือที่เคยทบทวนแล้ว เก็บไว้
+    });
+    Cards.save();
+  } catch (e) { /* การ์ดเดิมยังอยู่กับสรุปฉบับก่อน */ }
+}
+async function runDigest(ids) {
+  if (DG.busy) return;
+  ids = ids.filter(id => { const s = subj(id); return s && digestFiles(s).length; });
+  if (!ids.length) { toast('ยังไม่มีไฟล์ให้สรุป', 'err'); return; }
+  DG.busy = true; DG.stop = false; DG.log = []; let ok = 0, last = null;
+  try {
+    for (const id of ids) {
+      if (DG.stop) break;
+      const s = subj(id); DG.cur = id; DG.pct = 0; DG.msg = 'เริ่มอ่านไฟล์'; paintDigest();
+      try { const r = await digestOne(s); ok++; last = r.sum; DG.log.push({ t: `${s.name}: สรุปแล้ว${r.note ? ' · ' + r.note : ''}`, id: r.sum.id }); }
+      catch (e) { DG.log.push({ t: `${s.name}: ${e.message || e}`, err: true }); }
+    }
+  } finally { DG.busy = false; DG.cur = ''; setActivity(''); }
+  toast(ok ? `สรุปเนื้อหาแล้ว ${ok} วิชา` : 'สรุปไม่สำเร็จ ดูสาเหตุในหน้าสรุปเนื้อหา', ok ? 'ok' : 'err');
+  paintDigest(); renderSidebar();
+  if (ok === 1 && ids.length === 1 && last && S.route.name === 'digest') go('summary', last.id);
+  Sync.run();
+}
+
+/* =====================================================================
+ * ตัวอ่านสรุปเนื้อหา: เลือกระดับการอ่าน โหมดท่องจำ และแตะเลขมาตรา/ฎีกาเพื่อดูที่เกี่ยวข้อง
+ * ===================================================================== */
+const SR = Object.assign({ level: 'full' }, LS.get('nati.sr', {}) || {}, { recall: false, refs: {} });
+const SR_LEVELS = { fast: ['อ่านเร็ว', ['must', 'rank', 'time']], review: ['ทบทวน', ['must', 'rank', 'sec', 'dika', 'time', 'trap']], full: ['อ่านเต็ม', null] };
+const readMin = n => Math.max(1, Math.round(n / 900)); // อ่านภาษาไทยราว 900 ตัวอักษรต่อนาที
+const Smart = {
+  /** จัดเนื้อหาเป็นส่วน ๆ ตามหัวข้อ ## แล้วใส่แถบควบคุมด้านบน (เรียกก่อนใส่ไฮไลต์) */
+  enhance(id, el) {
+    const s = S.summaries.find(x => x.id === id), old = $('#smartBar'); if (old) old.remove();
+    this.refs(el);
+    if (isSmart(s)) {
+      const h1 = el.querySelector('h1'); if (h1 && h1 === el.firstElementChild) h1.remove(); // ซ้ำกับชื่อเรื่องด้านบน
+      let sec = null;
+      [...el.childNodes].forEach(n => {
+        if (n.nodeName === 'H2') { sec = document.createElement('section'); sec.className = 'sm-sec'; sec.dataset.k = dgKey(n.textContent.trim()); el.insertBefore(sec, n); }
+        if (sec) sec.appendChild(n);
+      });
+      // ซ่อนธงคำตอบไว้ก่อน ให้ลองคิดเองก่อนเปิดดู
+      el.querySelectorAll('.sm-sec[data-k="qa"] p').forEach(p => {
+        const b = p.querySelector('strong'); if (!b || !/^(?:ธงคำตอบ|แนวคำตอบ|เฉลย)/.test(b.textContent.trim())) return;
+        const d = document.createElement('details'); d.className = 'sm-key'; d.innerHTML = '<summary>ดูธงคำตอบ</summary>';
+        p.before(d); let n = p; while (n && !/^H[1-3]$/.test(n.nodeName)) { const nx = n.nextSibling; d.appendChild(n); n = nx; }
+      });
+    }
+    this.bar(el, isSmart(s) ? s : null);
+    this.apply(el);
+  },
+  bar(el, s) {
+    const d = document.createElement('div'); d.id = 'smartBar'; d.className = 'smart-bar no-print';
+    const len = ks => [...el.querySelectorAll('.sm-sec')].filter(x => !ks || ks.includes(x.dataset.k)).reduce((a, x) => a + x.textContent.length, 0);
+    const inf = s && subj(s.subjectId) ? digestInfo(subj(s.subjectId)) : null, stale = inf && inf.cur && inf.cur.id === s.id && inf.state === 'stale';
+    d.innerHTML = (s ? `<div class="seg">${Object.keys(SR_LEVELS).map(k => `<button data-act="sr-level" data-a="${k}" class="${SR.level === k ? 'active' : ''}">${SR_LEVELS[k][0]}<small>${readMin(len(SR_LEVELS[k][1]))} นาที</small></button>`).join('')}</div>` : '') +
+      `<button class="btn sm ${SR.recall ? 'on' : ''}" data-act="sr-recall" title="ซ่อนคำสำคัญ แตะเพื่อเฉลยทีละคำ">${ic('eye')} โหมดท่องจำ</button>` +
+      (s ? `<a class="btn sm" href="${href('practice')}" data-act="px-subject" data-a="${s.subjectId}">${ic('edit')} ฝึกเขียนตอบ</a>` : '') +
+      (stale ? `<button class="btn sm primary" data-act="dg-run" data-a="${s.subjectId}">${ic('refresh')} มีไฟล์ใหม่ อัปเดตสรุป</button>` : '');
+    el.before(d);
+  },
+  apply(el) {
+    el = el || $('#sumBody'); if (!el) return;
+    const ks = (SR_LEVELS[SR.level] || SR_LEVELS.full)[1], secs = [...el.querySelectorAll('.sm-sec')];
+    const any = secs.some(x => !ks || ks.includes(x.dataset.k)); // เผื่อสรุปที่หัวข้อไม่ตรงแบบ ให้แสดงทั้งหมดแทนหน้าว่าง
+    secs.forEach(x => x.classList.toggle('hidden', any && !!ks && !ks.includes(x.dataset.k)));
+    el.classList.toggle('recall', SR.recall);
+    if (!SR.recall) el.querySelectorAll('strong.shown').forEach(x => x.classList.remove('shown'));
+    document.querySelectorAll('#smartBar [data-act="sr-level"]').forEach(b => b.classList.toggle('active', b.dataset.a === SR.level));
+    const r = document.querySelector('#smartBar [data-act="sr-recall"]'); if (r) r.classList.toggle('on', SR.recall);
+  },
+  /** ทำเลขมาตราและเลขฎีกาให้แตะได้ */
+  refs(el) {
+    const re = /((?:มาตรา|ม\.)\s?\d{1,4}(?:\/\d{1,3})?(?:\s(?:ทวิ|ตรี|จัตวา)(?![ก-ฮ]))?)|(\d{1,5}(?:[-–]\d{1,5})?\/25\d{2})/g;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
+    while ((n = w.nextNode())) if (!n.parentElement.closest('h1,h2,h3,a,code,pre,blockquote') && (re.lastIndex = 0, re.test(n.nodeValue))) nodes.push(n);
+    nodes.forEach(x => {
+      const f = document.createDocumentFragment(), t = x.nodeValue; let i = 0, m; re.lastIndex = 0;
+      while ((m = re.exec(t))) {
+        if (m.index > i) f.append(t.slice(i, m.index));
+        const b = document.createElement('span'); b.className = 'ref'; b.dataset.act = 'ref'; b.dataset.a = m[2] || m[1].replace(/^(?:มาตรา|ม\.)\s?/, 'ม.'); b.textContent = m[0]; f.append(b); i = re.lastIndex;
+      }
+      f.append(t.slice(i)); x.replaceWith(f);
+    });
+  },
+  /** หน้าต่างแสดงทุกจุดในคลังสรุปที่กล่าวถึงมาตรา/ฎีกานี้ (ค้นเฉพาะสรุปที่เคยเปิดในเครื่องนี้) */
+  refDialog(key) {
+    const isSec = /^ม\./.test(key), no = key.replace(/^ม\./, ''), cur = S.summaries.find(x => x.id === S.route.a) || {}, sub = subj(cur.subjectId), code = codeOf(sub);
+    const re = isSec ? new RegExp('(?:มาตรา|ม\\.)\\s?' + no.replace(/[/\s]/g, x => x === '/' ? '\\/' : '\\s?') + '(?![\\d/])') : new RegExp('(?:^|\\D)' + no.replace(/[/–-]/g, x => x === '/' ? '\\/' : '[-–]') + '(?!\\d)');
+    const seen = new Set(), hits = [];
+    paletteDocs().sort((a, b) => (b.s.id === cur.id) - (a.s.id === cur.id) || (b.s.leg === cur.leg) - (a.s.leg === cur.leg)).forEach(d => {
+      if (isSec && d.s.leg !== cur.leg) return; // เลขมาตราเดียวกันคนละประมวลไม่ใช่เรื่องเดียวกัน
+      thaiDigits(d.raw).split('\n').forEach(line => {
+        if (hits.length >= 14 || !re.test(line) || /^#/.test(line)) return;
+        const t = stripMd(line.replace(/^\s*(?:[-*]|\d+\.)\s*/, '').replace(/^\||\|$/g, '').replace(/\|/g, ' — ').replace(/_\(.+?\)_/g, '')), k = t.slice(0, 60);
+        if (t.length < 25 || seen.has(k)) return; seen.add(k); hits.push({ t, s: d.s });
+      });
+    });
+    const q = isSec ? `มาตรา ${no} ${{ 'ป.พ.พ.': 'ประมวลกฎหมายแพ่งและพาณิชย์', 'ป.อ.': 'ประมวลกฎหมายอาญา', 'ป.วิ.พ.': 'ประมวลกฎหมายวิธีพิจารณาความแพ่ง', 'ป.วิ.อ.': 'ประมวลกฎหมายวิธีพิจารณาความอาญา' }[code] || code}` : `คำพิพากษาศาลฎีกาที่ ${no}`;
+    openModal(`<h3>${isSec ? 'มาตรา ' + esc(no) : 'ฎีกาที่ ' + esc(no)}</h3>
+      <div class="ref-hits">${hits.length ? hits.map(h => `<div><p>${esc(clipTh(h.t, 420))}</p>${h.s.id !== cur.id ? `<a href="${href('summary', h.s.id)}" data-act="ref-go" data-a="${h.s.id}">${esc(h.s.title)}</a>` : ''}</div>`).join('') : '<p class="muted">ไม่พบคำอธิบายในสรุปที่มีอยู่</p>'}</div>
+      <div class="modal-actions"><a class="btn" href="${gSearch(q)}" target="_blank" rel="noopener">${ic('external')} ค้น${isSec ? 'ตัวบท' : 'ฎีกา'}ฉบับเต็ม</a><button class="btn primary" data-act="modal-close">ปิด</button></div>`);
+  }
+};
+
+/* =====================================================================
+ * ฝึกเขียนตอบ: โจทย์จากสรุปเนื้อหา/แนวข้อสอบในคลัง จับเวลา เทียบธง ให้คะแนน
+ * ===================================================================== */
+const MIN_PER_Q = 24; // 4 ชั่วโมงต่อ 10 ข้อ
+const RUBRIC = [['อ้างหลักกฎหมายและมาตราถูก', 3], ['วางหลักและข้อยกเว้นครบ', 2], ['ปรับข้อเท็จจริงเข้ากับหลัก', 3], ['สรุปธงถูกและตอบครบทุกประเด็น', 2]];
+const ANSWER_FRAME = 'หลักกฎหมาย\n\n\nวินิจฉัย\n\n\nสรุป\n';
+const Practice = {
+  hist: LS.get('nati.practice', []) || [], pool: [], loaded: false, loading: false, scope: '', msg: '', err: '',
+  st: LS.get('nati.px', null),
+  saveSt() { if (this.st) LS.set('nati.px', this.st); else LS.del('nati.px'); },
+  ofSubject(id) { return this.hist.filter(h => h.sid === id).sort((a, b) => b.at - a.at); },
+  avg(id) { const h = this.ofSubject(id).slice(0, 5); return h.length ? h.reduce((a, x) => a + x.score, 0) / h.length : null; },
+  add(h) {
+    this.hist.push(h); if (this.hist.length > 400) this.hist = this.hist.slice(-400);
+    this.hist.slice(0, -40).forEach(x => { delete x.a; }); // เก็บคำตอบเต็มไว้ 40 ข้อล่าสุด
+    LS.set('nati.practice', this.hist);
+  },
+  /** แยกโจทย์–ธงคำตอบจาก Markdown ของสรุป */
+  parse(md, sum) {
+    const out = [], lines = String(md || '').split('\n'); let q = null, a = null, lvl = 9, title = '';
+    const clean = x => x.join('\n').replace(/^\s*\*\*(?:โจทย์|คำถาม|ข้อเท็จจริง)\*\*[ :]*(?:_\(.+?\)_)?/m, '').replace(/^#+\s*(?:โจทย์|คำถาม|ข้อเท็จจริง).*$/m, '').trim();
+    const push = () => { if (q && a) { const Q = clean(q), A = a.join('\n').trim(); if (stripMd(Q).length >= 40 && stripMd(A).length >= 30) out.push({ id: 'q' + hashStr(stripMd(Q).slice(0, 400)), kind: 'q', q: Q, a: A, t: title, subjectId: sum.subjectId, sum: sum.id }); } q = a = null; };
+    lines.forEach(l => {
+      const h = l.match(/^(#{1,4})\s+(.*)/);
+      const isA = /^(?:#{2,5}\s*|\*\*)?\s*(?:ธงคำตอบ|แนวคำตอบ|เฉลย|คำตอบ)/.test(l.trim().replace(/^[-*]\s+/, ''));
+      if (isA && q) { a = a || []; const rest = l.replace(/^(?:#{2,5}\s*)?\**\s*(?:ธงคำตอบ|แนวคำตอบ|เฉลย|คำตอบ)\s*\**\s*:?\s*\**/, '').trim(); if (rest) a.push(rest); return; }
+      const start = (h && /ข้อ(?:ที่)?\s*\d/.test(h[2])) || /^\*\*\s*(?:โจทย์)?\s*ข้อ(?:ที่)?\s*\d/.test(l);
+      if (start) { push(); q = []; lvl = h ? h[1].length : 9; title = stripMd((h ? h[2] : l)).replace(/^ข้อ(?:ที่)?\s*\d+\s*[·:.\-–—]?\s*/, ''); return; }
+      if (h && q && h[1].length <= lvl && !/โจทย์|คำถาม|ข้อเท็จจริง|ประเด็น|หลักกฎหมาย|วินิจฉัย|สรุป/.test(h[2])) { push(); return; }
+      if (a) a.push(l); else if (q) q.push(l);
+    });
+    push();
+    if (!isSmart(sum)) return out;
+    // ฎีกาที่มีทั้งข้อเท็จจริงและคำวินิจฉัย → โจทย์วินิจฉัย, หัวข้อหลักกฎหมาย → โจทย์อธิบายหลัก
+    let k = '', t = null;
+    const pushT = () => { if (t && t.body.join('').length > 160) out.push({ id: 't' + hashStr(sum.subjectId + t.name), kind: 'topic', q: `อธิบายหลักกฎหมายเรื่อง **${t.name}** พร้อมข้อยกเว้น และยกตัวอย่างหรือฎีกาประกอบ`, a: t.body.join('\n').trim(), t: t.name, subjectId: sum.subjectId, sum: sum.id }); t = null; };
+    lines.forEach(l => {
+      if (/^##\s/.test(l)) { pushT(); k = dgKey(l.replace(/^##\s*/, '')); return; }
+      if (k === 'topic') { if (/^###\s/.test(l)) { pushT(); t = { name: stripMd(l).replace(/[★☆]/g, '').replace(/\s*·\s*ม\..*$/, '').trim(), body: [] }; if (t.name === 'ประเด็นอื่นในเอกสาร') t = null; } else if (t) t.body.push(l); }
+      if (k === 'dika' && /^\|\s*\d/.test(l)) {
+        const c = l.split('|').map(x => x.trim()).filter(Boolean), g = c[1] || '', i = g.search(/(?:ศาลฎีกา)?(?:วินิจฉัยว่า|เห็นว่า)/);
+        if (i > 70) out.push({ id: 'd' + hashStr(c[0]), kind: 'dika', q: stripMd(g.slice(0, i)) + '\n\nให้วินิจฉัยพร้อมเหตุผลและหลักกฎหมาย', a: `${g.slice(i)}\n\n_(ฎีกาที่ ${c[0]})_`, t: c[2] || '', subjectId: sum.subjectId, sum: sum.id });
+      }
+    });
+    pushT();
+    return out;
+  },
+  async load() {
+    if (this.loading) return; this.loading = true; this.err = ''; let bad = 0;
+    const latest = new Set(subjects().map(s => (live(S.summaries).filter(x => x.subjectId === s.id && isSmart(x)).sort((a, b) => b.createdAt - a.createdAt)[0] || {}).id));
+    const src = live(S.summaries).filter(s => latest.has(s.id) || (s.style === 'qa' && !isSmart(s)));
+    const pool = new Map();
+    for (let i = 0; i < src.length; i++) {
+      this.msg = `กำลังรวบรวมโจทย์ ${i + 1}/${src.length}`; const m = $('#pxMsg'); if (m) m.textContent = this.msg;
+      try { this.parse(await getSummaryContent(src[i].id), src[i]).forEach(x => { if (!pool.has(x.id)) pool.set(x.id, x); }); } catch (e) { bad++; }
+    }
+    this.pool = [...pool.values()]; this.loaded = true; this.loading = false; this.key = this.srcKey();
+    if (bad) this.err = `โหลดสรุปไม่ได้ ${bad} เรื่อง`;
+    if (S.route.name === 'practice') render();
+  },
+  srcKey() { return live(S.summaries).filter(s => isSmart(s) || s.style === 'qa').map(s => s.id).sort().join(); },
+  inScope(x) { const s = subj(x.subjectId); return !this.scope || x.subjectId === this.scope || (s && s.leg === this.scope); },
+  /** เลือกข้อที่ฝึกน้อยที่สุดก่อน แล้วสุ่มในกลุ่มนั้น */
+  choose(list, skip) {
+    const n = {}; this.hist.forEach(h => { n[h.id] = (n[h.id] || 0) + 1; });
+    const c = list.filter(x => !skip || !skip.has(x.id)); if (!c.length) return null;
+    const rank = x => (n[x.id] || 0) * 10 + (x.kind === 'q' ? 0 : x.kind === 'dika' ? 2 : 4), min = Math.min(...c.map(rank)), best = c.filter(x => rank(x) === min);
+    return best[Math.floor(Math.random() * best.length)];
+  },
+  start(mode, arg) {
+    let items = [], title = '', skipped = 0;
+    if (mode === 'one') { const x = arg ? this.pool.find(p => p.id === arg) : this.choose(this.pool.filter(p => this.inScope(p))); if (x) items = [x]; title = 'ฝึกทีละข้อ'; }
+    else {
+      const l = LEG[arg], used = new Set(); title = 'จำลองสอบ' + l.name;
+      Blueprint.get(l.id).forEach(q => { const x = this.choose(this.pool.filter(p => q.s.includes(p.subjectId)), used); if (x) { used.add(x.id); items.push(Object.assign({ no: q.no }, x)); } else skipped++; });
+    }
+    if (!items.length) { toast('ยังไม่มีโจทย์ในขอบเขตนี้ ลองสรุปเนื้อหาของวิชานั้นก่อน', 'err'); return; }
+    this.st = { mode, title, items: items.map(x => Object.assign({}, x)), i: 0, ans: items.map(() => ''), scores: items.map(() => null), ai: items.map(() => null), spent: items.map(() => 0), start: Date.now(), limit: items.length * MIN_PER_Q * 60, stage: 'write' };
+    this.saveSt(); render(); window.scrollTo(0, 0);
+    if (skipped) toast(`มีโจทย์ ${items.length} จาก 10 ข้อ อีก ${skipped} ข้อยังไม่มีสรุปของวิชานั้น`);
+  },
+  left() { return this.st ? this.st.limit - Math.round((Date.now() - this.st.start) / 1000) : 0; }
+};
+const fmtLeft = s => { const n = Math.abs(s), h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), x = n % 60; return (s < 0 ? 'เกิน ' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+setInterval(() => {
+  const st = Practice.st; if (!st || st.stage !== 'write' || S.route.name !== 'practice' || document.hidden) return;
+  st.spent[st.i]++; const el = $('#pxTime'); if (el) { const l = Practice.left(); el.textContent = fmtLeft(l); el.classList.toggle('late', l < 300); }
+  if (st.spent[st.i] % 10 === 0) Practice.saveSt();
+}, 1000);
+const pxMd = t => window.marked && window.DOMPurify ? renderMarkdown(t) : `<p>${esc(stripMd(t))}</p>`;
+
+VIEWS.practice = () => {
+  const P = Practice, st = P.st;
+  const head = (t, sub, right) => `<div class="page-head"><div class="ph-main"><div class="eyebrow">ฝึกเขียนตอบ</div><h1>${t}</h1>${sub ? `<p class="sub-title">${sub}</p>` : ''}</div>${right || ''}</div>`;
+  if (st && st.stage === 'write') {
+    const x = st.items[st.i], s = subj(x.subjectId), many = st.items.length > 1;
+    return head(esc(st.title), '', `<div class="px-clock"><span class="${P.left() < 300 ? 'late' : ''}" id="pxTime">${fmtLeft(P.left())}</span><small>เหลือเวลา</small></div>`) +
+      (many ? `<div class="px-nav">${st.items.map((q, i) => `<button class="${i === st.i ? 'on' : ''} ${st.ans[i].trim() ? 'has' : ''}" data-act="px-go" data-a="${i}" title="${esc(stripMd(q.t))}">${q.no || i + 1}</button>`).join('')}</div>` : '') +
+      `<div class="px-grid"><div class="card px-q"><div class="li-meta">${esc(s ? s.name : '')}${x.kind === 'topic' ? ' · โจทย์อธิบายหลัก' : x.kind === 'dika' ? ' · โจทย์จากฎีกา' : ''}</div><div class="md">${pxMd(x.q)}</div></div>
+      <div class="card px-a"><textarea id="pxAns" placeholder="เขียนคำตอบ เริ่มจากหลักกฎหมาย แล้ววินิจฉัย และสรุปธง">${esc(st.ans[st.i])}</textarea>
+        <div class="row"><button class="btn sm" data-act="px-frame">${ic('checklist')} ใส่โครงคำตอบ</button><span class="small muted" id="pxCount" style="flex:1">${st.ans[st.i].length.toLocaleString()} ตัวอักษร</span>
+        ${many && st.i < st.items.length - 1 ? `<button class="btn" data-act="px-go" data-a="${st.i + 1}">ข้อถัดไป</button>` : ''}<button class="btn primary" data-act="px-finish">${many ? 'ส่งทุกข้อ' : 'ส่งและดูธง'}</button></div></div></div>
+      <button class="btn ghost sm" data-act="px-quit" style="margin-top:12px">เลิกทำ</button>`;
+  }
+  if (st && st.stage === 'grade') {
+    const x = st.items[st.i], s = subj(x.subjectId), a = st.ans[st.i], g = st.scores[st.i] || RUBRIC.map(() => null), ai = st.ai[st.i], done = g.every(v => v != null);
+    const key = thaiDigits(stripMd(x.a)), ans = thaiDigits(a);
+    const secs = [...new Set(secRefs(key, '').map(r => r.no))].slice(0, 14), an = new Set(secRefs(ans, '').map(r => r.no)), kws = [...new Set(topicsOf(s || {}).flatMap(t => t.kw))].filter(k => k.length > 4 && key.includes(k)).slice(0, 12);
+    const chips = secs.map(n => [`ม.${n}`, an.has(n)]).concat(kws.map(k => [k, ans.includes(k)]));
+    const total = g.reduce((n, v) => n + (v || 0), 0);
+    return head(`${esc(st.title)}${st.items.length > 1 ? ` · ข้อ ${x.no || st.i + 1}` : ''}`, 'เทียบคำตอบกับธง แล้วให้คะแนนตัวเองตามเกณฑ์') +
+      `<div class="card px-q"><div class="li-meta">${esc(s ? s.name : '')} · ใช้เวลา ${Math.max(1, Math.round(st.spent[st.i] / 60))} นาที</div><div class="md">${pxMd(x.q)}</div></div>
+      <div class="px-grid mt"><div class="card"><h3>คำตอบของคุณ</h3><div class="px-ans">${a.trim() ? esc(a) : '<span class="muted">ไม่ได้ตอบ</span>'}</div></div><div class="card"><h3>ธงคำตอบ</h3><div class="md">${pxMd(x.a)}</div></div></div>
+      ${chips.length ? `<div class="card mt"><h3>คำที่ธงใช้ เทียบกับคำตอบของคุณ</h3><div class="px-chips">${chips.map(([t, ok]) => `<span class="badge ${ok ? 'ok' : 'warn'}">${ic(ok ? 'check' : 'x')}${esc(t)}</span>`).join('')}</div></div>` : ''}
+      ${ai ? `<div class="card mt"><h3>${ic('sparkles')} ความเห็นจาก AI · ${ai.score}/10</h3><p>${esc(ai.comment)}</p>${[['ตอบได้ดี', ai.good], ['ขาดหรือยังไม่ชัด', ai.missing], ['คลาดเคลื่อน', ai.wrong]].map(([t, l]) => l && l.length ? `<b>${t}</b><ul>${l.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '').join('')}<p class="small muted">คะแนนจาก AI เป็นเพียงแนวทาง ให้ยึดธงคำตอบของสำนักอบรมฯ</p></div>` : ''}
+      <div class="card mt"><h3>ให้คะแนน <span class="px-total">${total}/10</span></h3>${RUBRIC.map(([t, max], ri) => `<div class="px-rub"><span>${t}</span><div class="seg">${Array.from({ length: max + 1 }, (_, v) => `<button class="${g[ri] === v ? 'active' : ''}" data-act="px-rate" data-a="${ri}" data-b="${v}">${v}</button>`).join('')}</div></div>`).join('')}
+        <div class="row mt">${aiV3() && a.trim() && !ai ? `<button class="btn" data-act="px-ai" ${P.grading ? 'disabled' : ''}>${ic('sparkles')} ${P.grading ? 'AI กำลังตรวจ…' : 'ให้ AI ช่วยตรวจ'}</button>` : ''}<span style="flex:1"></span>
+        <button class="btn primary" data-act="px-next" ${done ? '' : 'disabled'}>${st.i < st.items.length - 1 ? 'บันทึกและตรวจข้อถัดไป' : 'บันทึกคะแนน'}</button></div></div>
+      <button class="btn ghost sm" data-act="px-quit" style="margin-top:12px">เลิกตรวจ</button>`;
+  }
+  if (st && st.stage === 'done') {
+    const tot = st.scores.map(g => (g || []).reduce((n, v) => n + (v || 0), 0)), sum = tot.reduce((a, b) => a + b, 0), max = st.items.length * 10, pass = sum * 2 >= max;
+    return head('ผลการฝึก', '') + `<div class="card px-res"><div style="color:${pass ? 'var(--ok)' : 'var(--warn)'}">${ring(Math.round(sum * 100 / max), 116, pass ? 'var(--ok)' : 'var(--warn)', 10)}</div><div><h2>${sum}/${max} คะแนน</h2><p class="muted">${pass ? 'ถึงครึ่งหนึ่งแล้ว รักษาระดับนี้และเก็บข้อที่ยังต่ำ' : 'ยังไม่ถึงครึ่ง กลับไปอ่านหัวข้อที่คะแนนต่ำแล้วลองใหม่'} · เกณฑ์ผ่านคือ 50 จาก 100 คะแนนต่อขา</p></div></div>
+      <div class="card mt">${st.items.map((x, i) => `<div class="px-line"><span class="badge ${tot[i] >= 5 ? 'ok' : 'warn'}">${tot[i]}/10</span><div class="grow"><b>${st.items.length > 1 ? `ข้อ ${x.no || i + 1} · ` : ''}${esc((subj(x.subjectId) || {}).name || '')}</b><div class="li-meta ellipsis">${esc(stripMd(x.t || x.q))}</div></div>${x.sum ? `<a class="btn sm" href="${href('summary', x.sum)}" data-act="go" data-r="summary" data-a="${x.sum}">${ic('book')} อ่านสรุป</a>` : ''}</div>`).join('')}</div>
+      <div class="row mt"><button class="btn primary" data-act="px-close">เลือกโจทย์ใหม่</button><a class="btn" href="#plan" data-act="go" data-r="plan">ดูแผนเตรียมสอบ</a></div>`;
+  }
+  const list = P.pool.filter(x => P.inScope(x)), nq = list.filter(x => x.kind === 'q').length, recent = P.hist.slice(-8).reverse();
+  return head('ฝึกเขียนตอบ', 'ข้อสอบเนติฯ เป็นอัตนัย ขาละ 10 ข้อใน 4 ชั่วโมง เฉลี่ยข้อละ 24 นาที การเขียนจับเวลาจึงสำคัญพอ ๆ กับการอ่าน') +
+    (P.loading || !P.loaded ? `<div class="card"><span class="dg-spin">${ic('refresh')}</span> <span id="pxMsg">${esc(P.msg || 'กำลังรวบรวมโจทย์')}</span></div>` : !P.pool.length ? `<div class="card">${emptyBox('edit', 'ยังไม่มีโจทย์ — ระบบดึงโจทย์จากสรุปเนื้อหาและแนวข้อสอบในคลังสรุป', `<a class="btn primary" href="#digest" data-act="go" data-r="digest">${ic('sparkles')} ไปสรุปเนื้อหา</a>`)}</div>` : `
+    ${P.err ? `<div class="notice">${ic('alert')}<div class="n-body">${esc(P.err)}</div></div>` : ''}
+    <div class="grid c2"><div class="card"><h3>ฝึกทีละข้อ · ${MIN_PER_Q} นาที</h3>
+      <select data-act="px-scope" style="width:100%;margin:6px 0 10px"><option value="">ทุกขา</option>${LEGS.map(l => `<optgroup label="${l.name}"><option value="${l.id}" ${P.scope === l.id ? 'selected' : ''}>ทั้ง${l.name}</option>${subjects(l.id).filter(s => P.pool.some(x => x.subjectId === s.id)).map(s => `<option value="${s.id}" ${P.scope === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <p class="small muted">มีโจทย์ ${list.length} ข้อ${list.length ? ` · มีธงคำตอบจากเอกสาร ${nq} ข้อ ที่เหลือสร้างจากฎีกาและหัวข้อในสรุป` : ''}</p>
+      <button class="btn primary" data-act="px-one" ${list.length ? '' : 'disabled'}>${ic('edit')} สุ่มโจทย์</button></div>
+    <div class="card"><h3>จำลองสอบทั้งขา · 4 ชั่วโมง</h3><p class="small muted">เลือกโจทย์ตามผังข้อสอบ 10 ข้อ</p><div class="px-legs">${LEGS.map(l => { const n = Blueprint.get(l.id).filter(q => P.pool.some(p => q.s.includes(p.subjectId))).length; return `<button class="btn" data-act="px-mock" data-a="${l.id}" ${n ? '' : 'disabled'}><span class="leg-dot" style="background:${l.color}"></span>${l.name}<small>${n}/10 ข้อ</small></button>`; }).join('')}</div></div></div>`) +
+    `<div class="card mt"><h3>โครงเขียนตอบที่ใช้ได้ทุกข้อ</h3><ol class="px-how"><li><b>หลักกฎหมาย</b> ยกเฉพาะมาตราที่ใช้ตัดสินข้อนี้ เขียนให้ครบองค์ประกอบ จำเลขมาตราไม่ได้ให้เขียนหลักโดยไม่ใส่เลข ดีกว่าใส่เลขผิด</li><li><b>วินิจฉัย</b> แยกทีละประเด็น หยิบข้อเท็จจริงในโจทย์มาจับกับองค์ประกอบทีละข้อ แล้วบอกผลของประเด็นนั้น</li><li><b>สรุป</b> ตอบให้ตรงและครบทุกคำถามที่โจทย์ถาม</li></ol><p class="small muted">แบ่งเวลา: อ่านโจทย์และวางโครง 5 นาที · เขียน 16 นาที · ตรวจ 3 นาที ถ้าเกินเวลาให้ข้ามไปข้ออื่นก่อน</p></div>
+    ${recent.length ? `<div class="card mt"><h3>ที่ฝึกล่าสุด</h3>${recent.map(h => `<div class="px-line"><span class="badge ${h.score >= 5 ? 'ok' : 'warn'}">${h.score}/10</span><div class="grow"><b>${esc((subj(h.sid) || {}).name || '')}</b><div class="li-meta ellipsis">${esc(h.q)}</div></div><span class="small muted">${fmtTime(h.at)}</span></div>`).join('')}</div>` : ''}`;
+};
+
+/* =====================================================================
+ * แผนเตรียมสอบ: ดัชนีความพร้อมรายข้อ + สิ่งที่ควรทำต่อ + ตาราง 7 วัน
+ * ===================================================================== */
+function readyOf(s) {
+  const p = progress(s), d = digestInfo(s), sums = summariesOf(s.id), cards = Cards.list().filter(c => c.subjectId === s.id), known = cards.filter(c => c.reps > 0 && (c.ivl || 0) >= 3).length;
+  const h = Practice.ofSubject(s.id), avg = Practice.avg(s.id);
+  const parts = {
+    lec: p.n ? p.done / p.n : p.files.length ? 1 : 0,
+    dig: d.state === 'ok' ? 1 : d.state === 'stale' ? .6 : sums.length ? .4 : 0,
+    read: d.cur && Marks.get(d.cur.id).read ? 1 : sums.some(x => Marks.get(x.id).read) ? .6 : 0,
+    card: cards.length ? known / cards.length : 0,
+    write: avg == null ? 0 : avg / 10 * Math.min(1, h.length / 3)
+  };
+  const idx = Math.round(100 * (.2 * parts.lec + .2 * parts.dig + .15 * parts.read + .2 * parts.card + .25 * parts.write));
+  const due = cards.filter(c => Cards.isDue(c)).length;
+  const next = !d.files.length && !sums.length ? ['เพิ่มไฟล์คำบรรยาย', `data-act="dg-pick" data-a="${s.id}"`, 'upload']
+    : d.files.length && (d.state === 'none' || d.state === 'stale') ? [d.state === 'none' ? 'สรุปเนื้อหา' : 'อัปเดตสรุป', `data-act="dg-run" data-a="${s.id}"`, 'sparkles']
+      : d.cur && !Marks.get(d.cur.id).read ? ['อ่านสรุปเนื้อหา', `data-act="go" data-r="summary" data-a="${d.cur.id}"`, 'book']
+        : h.length < 3 ? ['ฝึกเขียนตอบ', `data-act="px-subject" data-a="${s.id}"`, 'edit']
+          : due ? [`ทบทวนการ์ด ${due} ใบ`, `data-act="rev-start" data-a="subj:${s.id}"`, 'cards'] : ['ฝึกเขียนตอบเพิ่ม', `data-act="px-subject" data-a="${s.id}"`, 'edit'];
+  return { s, idx, parts, next, due, n: h.length, avg };
+}
+const PLAN = { leg: '' };
+// ผังขาอาญาตามเอกสาร "วิธีการจัดสอบ" ของสำนักอบรมฯ (อาญา 6 ข้อ + ภาษีอากร แรงงาน รัฐธรรมนูญ ปกครอง)
+const EXTRA_SUBJECTS = [
+  { id: 'crim-05', leg: 'criminal', name: 'กฎหมายรัฐธรรมนูญ', lectures: 4, keywords: 'รัฐธรรมนูญ,ศาลรัฐธรรมนูญ,สิทธิและเสรีภาพ,รัฐสภา,คณะรัฐมนตรี,องค์กรอิสระ', sections: '' },
+  { id: 'crim-06', leg: 'criminal', name: 'กฎหมายปกครอง', lectures: 4, keywords: 'กฎหมายปกครอง,คำสั่งทางปกครอง,ศาลปกครอง,คดีปกครอง,สัญญาทางปกครอง,วิธีปฏิบัติราชการทางปกครอง', sections: '' }
+];
+const crimNotice = () => LS.get('nati.crimMap', '') || S.subjects.some(s => s.id === 'crim-05' && !Number(s.deleted)) ? '' : `<div class="notice">${ic('alert')}<div class="n-body"><b>ตรวจผังขาอาญา:</b> เอกสารวิธีการจัดสอบของสำนักอบรมฯ ที่ค้นพบ ระบุว่าขาอาญามีกฎหมายอาญา 6 ข้อ และภาษีอากร แรงงาน รัฐธรรมนูญ ปกครอง อย่างละ 1 ข้อ แต่ผังในเว็บตอนนี้ไม่มีรัฐธรรมนูญและปกครอง ถ้าตรงกับประกาศของสมัยที่จะสอบ กดปรับได้เลย<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="crim-map">เพิ่ม 2 วิชาและปรับผัง</button><button class="btn sm" data-act="crim-skip">ใช้ผังเดิม</button></div></div></div>`;
+function applyCrimMap() {
+  const now = Date.now(); let order = Math.max(0, ...S.subjects.map(s => Number(s.order) || 0));
+  EXTRA_SUBJECTS.forEach(s => Sync.queue('Subjects', Object.assign({ order: ++order, deleted: 0, updatedAt: now }, s)));
+  Blueprint.set('criminal', Array.from({ length: 6 }, () => ({ t: 'กฎหมายอาญา', s: ['crim-01', 'crim-02'] })).concat([{ t: 'กฎหมายภาษีอากร', s: ['crim-04'] }, { t: 'กฎหมายแรงงาน', s: ['crim-03'] }, { t: 'กฎหมายรัฐธรรมนูญ', s: ['crim-05'] }, { t: 'กฎหมายปกครอง', s: ['crim-06'] }]));
+}
+VIEWS.plan = () => {
+  const ex = examInfo(), R = {}; subjects().forEach(s => { R[s.id] = readyOf(s); });
+  const legIdx = l => { const qs = Blueprint.get(l.id); return Math.round(qs.reduce((a, q) => { const r = q.s.map(id => R[id]).filter(Boolean); return a + (r.length ? r.reduce((x, y) => x + y.idx, 0) / r.length : 0); }, 0) / qs.length); };
+  const pri = Object.values(R).map(r => ({ r, qs: Blueprint.questionsOf(r.s.id).length })).map(x => Object.assign(x, { w: (x.qs + .3) * (110 - x.r.idx) })).sort((a, b) => b.w - a.w);
+  const legs = PLAN.leg ? [LEG[PLAN.leg]] : LEGS, days = ex && ex.days > 0 ? ex.days : 0, goal = Number(Study.d.goal) || 60;
+  const phase = !days ? null : days > 45 ? ['ช่วงเก็บเนื้อหา', 'อ่านและสรุปให้ครบทุกวิชาก่อน แล้วเริ่มเขียนตอบสัปดาห์ละ 2–3 ข้อ'] : days > 14 ? ['ช่วงทบทวนและฝึกเขียน', 'ทบทวนการ์ดทุกวัน เขียนตอบวันละ 1–2 ข้อ และจำลองสอบทั้งขาสัปดาห์ละครั้ง'] : ['โค้งสุดท้าย', 'ไม่ขึ้นเรื่องใหม่ อ่านระดับ "อ่านเร็ว" ของทุกวิชา ท่องระยะเวลา และเขียนเฉพาะข้อที่เคยพลาด'];
+  const pool = pri.map(x => Object.assign({}, x)), wk = [];
+  for (let i = 0; i < Math.min(7, days || 7) && pool.length; i++) { const d = new Date(); d.setDate(d.getDate() + i); const two = pool.sort((a, b) => b.w - a.w).slice(0, Math.min(2, pool.length)); wk.push({ d, two: two.map(x => x.r) }); two.forEach(x => { x.w *= .42; }); }
+  const act = r => `<button class="btn sm" ${r.next[1]}>${ic(r.next[2])} ${r.next[0]}</button>`;
+  const meter = (t, v) => `<i title="${t} ${Math.round(v * 100)}%" style="--v:${Math.round(v * 100)}%"></i>`;
+  return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${ex ? `${esc(ex.label)} · ${ex.days > 0 ? 'อีก ' + ex.days + ' วัน' : ex.days === 0 ? 'วันนี้' : 'ผ่านไปแล้ว'}` : esc(selLabel())}</div><h1>แผนเตรียมสอบ</h1>
+    <p class="sub-title">ดูว่าแต่ละข้อพร้อมแค่ไหน และวันนี้ควรทำอะไรก่อน โดยให้น้ำหนักวิชาที่ออกหลายข้อแต่ยังเตรียมน้อย</p></div></div>
+  ${!ex || ex.days < 0 ? `<div class="notice info">${ic('calendar')}<div class="n-body">ตั้งวันสอบ${ex ? 'รอบใหม่' : ''}เพื่อให้แผนปรับตามเวลาที่เหลือ</div><button class="btn sm" data-act="exam-edit">ตั้งวันสอบ</button></div>` : ''}
+  ${crimNotice()}
+  <div class="grid c4">${LEGS.map(l => { const v = legIdx(l); return `<button class="card pl-leg ${PLAN.leg === l.id ? 'on' : ''}" style="--c:${l.color}" data-act="pl-leg" data-a="${PLAN.leg === l.id ? '' : l.id}"><span style="color:${l.color}">${ring(v, 74, l.color, 8)}</span><span><b>${l.name}</b><small>${v >= 70 ? 'พร้อมดี' : v >= 40 ? 'กำลังไปได้ดี' : 'ต้องเร่ง'}</small></span></button>`; }).join('')}</div>
+  <p class="small muted" style="margin-top:10px">ดัชนีคิดจาก คำบรรยายครบ 20 · มีสรุปล่าสุด 20 · อ่านสรุปแล้ว 15 · จำการ์ดได้ 20 · คะแนนฝึกเขียน 25 — ใช้บอกว่าเตรียมไปแค่ไหน ไม่ใช่คะแนนสอบที่จะได้</p>
+  <div class="grid c2 mt"><div class="card"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>ทำต่อเลย</h3></div>${pri.slice(0, 5).map(x => `<div class="px-line"><span class="leg-dot" style="background:${LEG[x.r.s.leg].color}"></span><div class="grow"><b>${esc(x.r.s.name)}</b><div class="li-meta">${x.qs ? 'ออกสอบ ' + x.qs + ' ข้อ · ' : ''}พร้อม ${x.r.idx}%</div></div>${act(x.r)}</div>`).join('')}</div>
+  <div class="card"><div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>${phase ? phase[0] : 'ตาราง 7 วัน'}</h3></div>${phase ? `<p class="small">${phase[1]} · อ่านวันละ ${goal} นาที เหลือราว ${Math.round(days * goal / 60).toLocaleString()} ชั่วโมงก่อนสอบ</p>` : ''}
+    <div class="pl-week">${wk.map((w, i) => `<div><span>${i === 0 ? 'วันนี้' : w.d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span><div>${w.two.map(r => `<a href="${href('leg', r.s.leg, r.s.id)}" data-act="go" data-r="leg" data-a="${r.s.leg}" data-b="${r.s.id}"><span class="leg-dot" style="background:${LEG[r.s.leg].color}"></span>${esc(r.s.name)}</a>`).join('')}</div></div>`).join('')}</div></div></div>
+  ${legs.map(l => `<div class="section-head"><h2>${l.name}</h2><span class="muted">รายข้อตามผังข้อสอบ</span></div><div class="card">${Blueprint.groups(l.id).map(g => { const r = g.s.map(id => R[id]).filter(Boolean); return `<div class="pl-q"><span class="pl-no">${qRange(g.from, g.to)}</span><div class="grow">${r.length ? r.map(x => `<div class="pl-s"><div class="grow"><b>${esc(x.s.name)}</b><div class="pl-m">${meter('คำบรรยาย', x.parts.lec)}${meter('สรุป', x.parts.dig)}${meter('อ่านแล้ว', x.parts.read)}${meter('การ์ด', x.parts.card)}${meter('เขียนตอบ', x.parts.write)}</div></div><span class="pl-i">${x.idx}%</span>${act(x)}</div>`).join('') : `<span class="muted">${esc(g.t || '-')} — ยังไม่ผูกกับวิชา</span>`}</div></div>`; }).join('')}<div class="small muted pl-key">แถบเรียงจากซ้าย: คำบรรยาย · สรุป · อ่านแล้ว · การ์ด · เขียนตอบ</div></div>`).join('')}`;
+};
+
+/* =====================================================================
+ * ท่องจำเร็ว: ระยะเวลา/ตัวเลขที่ต้องจำ และเรื่องที่มักสับสน (ใช้ได้โดยไม่ต้องอัปโหลดไฟล์)
+ * [ขา, เรื่อง, คำตอบ, มาตรา]
+ * ===================================================================== */
+const TIMES = [
+  ['civil', 'บอกล้างโมฆียะกรรม', '1 ปี นับแต่เวลาที่อาจให้สัตยาบันได้ แต่ไม่เกิน 10 ปี นับแต่ทำนิติกรรม', 'ป.พ.พ. 181'],
+  ['civil', 'อายุความทั่วไป เมื่อกฎหมายไม่ได้กำหนดไว้โดยเฉพาะ', '10 ปี', 'ป.พ.พ. 193/30'],
+  ['civil', 'สิทธิเรียกร้องตามคำพิพากษาถึงที่สุดหรือสัญญาประนีประนอมยอมความ', '10 ปี', 'ป.พ.พ. 193/32'],
+  ['civil', 'ดอกเบี้ยค้างชำระ ค่าเช่าอสังหาริมทรัพย์ค้างชำระ เงินผ่อนทุนคืนเป็นงวด', '5 ปี', 'ป.พ.พ. 193/33'],
+  ['civil', 'ผู้ประกอบการค้าเรียกค่าของหรือค่าการงานที่ได้ทำ', '2 ปี', 'ป.พ.พ. 193/34'],
+  ['civil', 'ฟ้องเพิกถอนการฉ้อฉล', '1 ปี นับแต่เจ้าหนี้รู้ต้นเหตุ แต่ไม่เกิน 10 ปี นับแต่ทำนิติกรรม', 'ป.พ.พ. 240'],
+  ['civil', 'เรียกคืนลาภมิควรได้', '1 ปี นับแต่รู้ว่ามีสิทธิเรียกคืน แต่ไม่เกิน 10 ปี นับแต่สิทธินั้นมีขึ้น', 'ป.พ.พ. 419'],
+  ['civil', 'ค่าเสียหายจากมูลละเมิด', '1 ปี นับแต่รู้ถึงการละเมิดและรู้ตัวผู้ต้องใช้ค่าสินไหมทดแทน แต่ไม่เกิน 10 ปี นับแต่วันทำละเมิด (ถ้าอายุความอาญายาวกว่าให้ใช้อายุความอาญา)', 'ป.พ.พ. 448'],
+  ['civil', 'ฟ้องผู้ขายให้รับผิดเพื่อชำรุดบกพร่อง', '1 ปี นับแต่เวลาที่พบเห็นความชำรุดบกพร่อง', 'ป.พ.พ. 474'],
+  ['civil', 'ฟ้องผู้ขายให้รับผิดเพื่อการรอนสิทธิ (ผู้ขายไม่ได้เป็นคู่ความในคดีเดิม)', '6 เดือน นับแต่คำพิพากษาคดีเดิมถึงที่สุด', 'ป.พ.พ. 481'],
+  ['civil', 'กำหนดไถ่ทรัพย์สินที่ขายฝาก', 'อสังหาริมทรัพย์ไม่เกิน 10 ปี สังหาริมทรัพย์ไม่เกิน 3 ปี', 'ป.พ.พ. 494'],
+  ['civil', 'ถอนคืนการให้เพราะเหตุเนรคุณ', '6 เดือน นับแต่ผู้มีสิทธิทราบเหตุ และไม่เกิน 10 ปี ภายหลังเหตุการณ์', 'ป.พ.พ. 533'],
+  ['civil', 'ผู้ให้เช่าฟ้องผู้เช่าเกี่ยวกับสัญญาเช่า', '6 เดือน นับแต่วันส่งคืนทรัพย์สินที่เช่า', 'ป.พ.พ. 563'],
+  ['civil', 'ฟ้องผู้รับจ้างทำของเพื่อการชำรุดบกพร่อง', '1 ปี นับแต่วันที่ความชำรุดบกพร่องปรากฏ', 'ป.พ.พ. 601'],
+  ['civil', 'เรียกค่าทดแทนเกี่ยวกับการยืมใช้คงรูป', '6 เดือน นับแต่วันสิ้นสัญญา', 'ป.พ.พ. 649'],
+  ['civil', 'เรียกค่าทดแทนหรือบำเหน็จเกี่ยวกับการฝากทรัพย์', '6 เดือน นับแต่วันสิ้นสัญญา', 'ป.พ.พ. 671'],
+  ['civil', 'เจ้าหนี้มีหนังสือบอกกล่าวผู้ค้ำประกันเมื่อลูกหนี้ผิดนัด', 'ภายใน 60 วัน นับแต่วันที่ลูกหนี้ผิดนัด', 'ป.พ.พ. 686'],
+  ['civil', 'บอกกล่าวลูกหนี้ก่อนฟ้องบังคับจำนอง', 'ให้เวลาชำระหนี้ไม่น้อยกว่า 60 วัน นับแต่วันที่ลูกหนี้ได้รับคำบอกกล่าว', 'ป.พ.พ. 728'],
+  ['civil', 'เรียกค่าสินไหมทดแทนตามสัญญาประกันวินาศภัย', '2 ปี นับแต่วันวินาศภัย', 'ป.พ.พ. 882'],
+  ['civil', 'ยื่นเช็คให้ธนาคารใช้เงิน', 'เมืองเดียวกันกับที่ออกเช็ค 1 เดือน ที่อื่น 3 เดือน นับแต่วันออกเช็ค', 'ป.พ.พ. 990'],
+  ['civil', 'ฟ้องผู้รับรองตั๋วแลกเงินหรือผู้ออกตั๋วสัญญาใช้เงิน', '3 ปี นับแต่วันตั๋วถึงกำหนดใช้เงิน', 'ป.พ.พ. 1001'],
+  ['civil', 'ผู้ทรงฟ้องผู้สลักหลังหรือผู้สั่งจ่าย', '1 ปี', 'ป.พ.พ. 1002'],
+  ['civil', 'ผู้สลักหลังฟ้องไล่เบี้ยกันเองหรือไล่เบี้ยผู้สั่งจ่าย', '6 เดือน', 'ป.พ.พ. 1003'],
+  ['civil', 'ขอให้ศาลเพิกถอนมติที่ประชุมใหญ่อันผิดระเบียบ', '1 เดือน นับแต่วันลงมติ', 'ป.พ.พ. 1195'],
+  ['civil', 'ฟ้องปลดเปลื้องการรบกวน หรือเอาคืนการครอบครอง', '1 ปี นับแต่ถูกรบกวนหรือถูกแย่งการครอบครอง', 'ป.พ.พ. 1374, 1375'],
+  ['civil', 'ครอบครองปรปักษ์', 'อสังหาริมทรัพย์ 10 ปี สังหาริมทรัพย์ 5 ปี ติดต่อกัน โดยความสงบ เปิดเผย และเจตนาเป็นเจ้าของ', 'ป.พ.พ. 1382'],
+  ['civil', 'คดีเกี่ยวกับการจัดการมรดก', '5 ปี นับแต่การจัดการมรดกสิ้นสุดลง', 'ป.พ.พ. 1733'],
+  ['civil', 'ฟ้องคดีมรดก', '1 ปี นับแต่เจ้ามรดกตายหรือควรได้รู้ แต่ไม่เกิน 10 ปี นับแต่เจ้ามรดกตาย', 'ป.พ.พ. 1754'],
+  ['criminal', 'อายุความฟ้องคดีอาญา', 'ประหารชีวิต จำคุกตลอดชีวิต หรือจำคุก 20 ปี = 20 ปี · จำคุกเกิน 7 ปีแต่ไม่ถึง 20 ปี = 15 ปี · เกิน 1 ปีถึง 7 ปี = 10 ปี · เกิน 1 เดือนถึง 1 ปี = 5 ปี · ตั้งแต่ 1 เดือนลงมาหรือโทษอย่างอื่น = 1 ปี', 'ป.อ. 95'],
+  ['criminal', 'ร้องทุกข์ในความผิดอันยอมความได้', '3 เดือน นับแต่รู้เรื่องความผิดและรู้ตัวผู้กระทำผิด', 'ป.อ. 96'],
+  ['criminal', 'โทษฐานพยายามกระทำความผิด', '2 ใน 3 ของโทษความผิดนั้น · ถ้าไม่สามารถบรรลุผลได้อย่างแน่แท้ ไม่เกินกึ่งหนึ่ง', 'ป.อ. 80, 81'],
+  ['criminal', 'โทษผู้สนับสนุน และผู้ใช้เมื่อความผิดยังมิได้กระทำลง', 'ผู้สนับสนุน 2 ใน 3 · ผู้ใช้เมื่อความผิดยังมิได้กระทำลง 1 ใน 3', 'ป.อ. 86, 84'],
+  ['criminal', 'ค่าชดเชยเมื่อเลิกจ้าง', 'ทำงานครบ 120 วันแต่ไม่ถึง 1 ปี = 30 วัน · 1–3 ปี = 90 วัน · 3–6 ปี = 180 วัน · 6–10 ปี = 240 วัน · 10–20 ปี = 300 วัน · ครบ 20 ปีขึ้นไป = 400 วัน (ปีหลังคือ "ไม่ครบ")', 'พ.ร.บ.คุ้มครองแรงงาน 118'],
+  ['criminal', 'อุทธรณ์การประเมินภาษีอากรต่อคณะกรรมการพิจารณาอุทธรณ์', '30 วัน นับแต่วันได้รับแจ้งการประเมิน', 'ป.รัษฎากร 30'],
+  ['criminal', 'อุทธรณ์คำสั่งทางปกครองต่อเจ้าหน้าที่ผู้ทำคำสั่ง', '15 วัน นับแต่วันได้รับแจ้งคำสั่ง', 'พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง 44'],
+  ['criminal', 'ฟ้องคดีปกครองทั่วไป', '90 วัน นับแต่วันที่รู้หรือควรรู้ถึงเหตุแห่งการฟ้องคดี', 'พ.ร.บ.จัดตั้งศาลปกครองฯ 49'],
+  ['civpro', 'จำเลยยื่นคำให้การ', '15 วัน นับแต่วันที่ได้ส่งหมายเรียกและคำฟ้อง', 'ป.วิ.พ. 177'],
+  ['civpro', 'โจทก์ร้องขอให้ส่งหมายเรียก มิฉะนั้นถือว่าทิ้งฟ้อง', '7 วัน นับแต่วันยื่นคำฟ้อง', 'ป.วิ.พ. 174(1)'],
+  ['civpro', 'จำเลยขาดนัดยื่นคำให้การ โจทก์ขอให้ศาลพิพากษา', '15 วัน นับแต่ระยะเวลายื่นคำให้การสิ้นสุดลง มิฉะนั้นศาลจำหน่ายคดี', 'ป.วิ.พ. 198'],
+  ['civpro', 'ขอให้พิจารณาคดีใหม่', '15 วัน นับจากวันส่งคำบังคับ และไม่เกิน 6 เดือน นับแต่วันยึดทรัพย์หรือบังคับตามคำพิพากษาโดยวิธีอื่น', 'ป.วิ.พ. 199 จัตวา'],
+  ['civpro', 'ขอเพิกถอนกระบวนพิจารณาที่ผิดระเบียบ', 'ก่อนมีคำพิพากษา แต่ต้องไม่ช้ากว่า 8 วัน นับแต่วันที่ทราบข้อความหรือพฤติการณ์', 'ป.วิ.พ. 27'],
+  ['civpro', 'แก้ไขคำฟ้องหรือคำให้การ', 'ก่อนวันชี้สองสถาน หรือก่อนวันสืบพยานไม่น้อยกว่า 7 วันถ้าไม่มีการชี้สองสถาน', 'ป.วิ.พ. 180'],
+  ['civpro', 'ยื่นอุทธรณ์ / ยื่นฎีกาคดีแพ่ง', '1 เดือน นับแต่วันอ่านคำพิพากษาหรือคำสั่ง', 'ป.วิ.พ. 229, 247'],
+  ['civpro', 'บังคับคดีตามคำพิพากษา', '10 ปี นับแต่วันมีคำพิพากษาหรือคำสั่ง', 'ป.วิ.พ. 274'],
+  ['civpro', 'เจ้าหนี้ขอรับชำระหนี้ในคดีล้มละลาย', '2 เดือน นับแต่วันโฆษณาคำสั่งพิทักษ์ทรัพย์เด็ดขาด', 'พ.ร.บ.ล้มละลาย 91'],
+  ['civpro', 'เจ้าหนี้ขอรับชำระหนี้ในการฟื้นฟูกิจการ', '1 เดือน นับแต่วันโฆษณาคำสั่งตั้งผู้ทำแผน', 'พ.ร.บ.ล้มละลาย 90/26'],
+  ['crimpro', 'นำตัวผู้ถูกจับไปศาล', '48 ชั่วโมง นับแต่ผู้ถูกจับถูกนำตัวไปถึงที่ทำการของพนักงานสอบสวน', 'ป.วิ.อ. 87'],
+  ['crimpro', 'ขังระหว่างสอบสวน', 'โทษจำคุกอย่างสูงไม่เกิน 6 เดือน: ครั้งเดียวไม่เกิน 7 วัน · เกิน 6 เดือนแต่ไม่ถึง 10 ปี: ครั้งละไม่เกิน 12 วัน รวมไม่เกิน 48 วัน · 10 ปีขึ้นไป: รวมไม่เกิน 84 วัน', 'ป.วิ.อ. 87'],
+  ['crimpro', 'โจทก์ไม่มาตามกำหนดนัดไต่สวนมูลฟ้อง ขอให้ยกคดีขึ้นไต่สวนใหม่', '15 วัน นับแต่วันที่ศาลยกฟ้อง', 'ป.วิ.อ. 166'],
+  ['crimpro', 'ยื่นอุทธรณ์ / ยื่นฎีกาคดีอาญา', '1 เดือน นับแต่วันอ่านหรือถือว่าได้อ่านคำพิพากษาหรือคำสั่ง', 'ป.วิ.อ. 198, 216'],
+  ['crimpro', 'ยื่นบัญชีระบุพยานคดีแพ่ง', 'ก่อนวันสืบพยานไม่น้อยกว่า 7 วัน และขอเพิ่มเติมได้ภายใน 15 วัน นับแต่วันสืบพยาน', 'ป.วิ.พ. 88'],
+  ['crimpro', 'อำนาจผู้พิพากษาคนเดียวในศาลชั้นต้น', 'คดีแพ่งทุนทรัพย์ไม่เกิน 300,000 บาท · คดีอาญาอัตราโทษอย่างสูงจำคุกไม่เกิน 3 ปี หรือปรับไม่เกิน 60,000 บาท แต่ลงโทษจำคุกเกิน 6 เดือน หรือปรับเกิน 10,000 บาทไม่ได้', 'พระธรรมนูญศาลฯ 25']
+];
+const COMPARE = [
+  ['civil', 'โมฆะ / โมฆียะ', ['', 'โมฆะ', 'โมฆียะ'], [['ผล', 'เสียเปล่ามาแต่ต้น', 'สมบูรณ์จนกว่าจะถูกบอกล้าง เมื่อบอกล้างแล้วถือว่าโมฆะมาแต่เริ่มแรก (ม.176)'], ['ผู้ยกขึ้นอ้าง', 'ผู้มีส่วนได้เสียคนใดก็ได้ (ม.172)', 'เฉพาะผู้มีสิทธิบอกล้าง (ม.175)'], ['สัตยาบัน', 'ให้สัตยาบันไม่ได้', 'ให้สัตยาบันได้ (ม.177)'], ['คืนทรัพย์', 'ใช้หลักลาภมิควรได้ (ม.172 วรรคสอง)', 'กลับคืนสู่ฐานะเดิม (ม.176)'], ['กำหนดเวลา', 'กล่าวอ้างเมื่อใดก็ได้', '1 ปี / 10 ปี (ม.181)']]],
+  ['civil', 'ขายฝาก / จำนอง / จำนำ', ['', 'ขายฝาก (ม.491)', 'จำนอง (ม.702)', 'จำนำ (ม.747)'], [['กรรมสิทธิ์', 'โอนไปยังผู้ซื้อทันที ผู้ขายมีสิทธิไถ่', 'ไม่โอน', 'ไม่โอน'], ['ส่งมอบทรัพย์', 'ไม่ใช่สาระสำคัญ', 'ไม่ต้องส่งมอบ', 'ต้องส่งมอบ'], ['แบบ', 'ตามแบบซื้อขายทรัพย์นั้น', 'หนังสือและจดทะเบียน (ม.714)', 'ไม่มีแบบ'], ['เมื่อไม่ชำระ', 'พ้นกำหนดไถ่ กรรมสิทธิ์ตกเด็ดขาด', 'ฟ้องบังคับจำนอง (ม.728, 729)', 'บอกกล่าวแล้วขายทอดตลาดได้เอง (ม.764)']]],
+  ['civil', 'จ้างแรงงาน / จ้างทำของ', ['', 'จ้างแรงงาน (ม.575)', 'จ้างทำของ (ม.587)'], [['สาระ', 'ลูกจ้างทำงานให้ ได้สินจ้างตลอดเวลาที่ทำงาน', 'มุ่งผลสำเร็จของงาน'], ['อำนาจบังคับบัญชา', 'นายจ้างมี', 'ผู้ว่าจ้างไม่มี'], ['ละเมิดต่อคนนอก', 'นายจ้างร่วมรับผิด ถ้าเป็นทางการที่จ้าง (ม.425)', 'ผู้ว่าจ้างไม่ต้องรับผิด เว้นแต่ผิดในงานที่สั่ง คำสั่ง หรือการเลือกผู้รับจ้าง (ม.428)']]],
+  ['civil', 'เช่าทรัพย์ / เช่าซื้อ', ['', 'เช่าทรัพย์ (ม.537)', 'เช่าซื้อ (ม.572)'], [['แบบ', 'เช่าอสังหาริมทรัพย์ต้องมีหลักฐานเป็นหนังสือ เกิน 3 ปีต้องทำเป็นหนังสือและจดทะเบียน (ม.538)', 'ต้องทำเป็นหนังสือ มิฉะนั้นเป็นโมฆะ (ม.572 วรรคสอง)'], ['กรรมสิทธิ์', 'ไม่โอนให้ผู้เช่า', 'โอนเมื่อชำระครบตามที่ตกลง'], ['ผิดนัด', 'ค่าเช่ารายเดือนขึ้นไป ต้องบอกกล่าวให้เวลาไม่น้อยกว่า 15 วันก่อนบอกเลิก (ม.560)', 'ผิดนัดสองคราวติดกัน หรือผิดสัญญาข้อสำคัญ เจ้าของบอกเลิกได้ (ม.574)']]],
+  ['criminal', 'ลักทรัพย์ / ยักยอก / ฉ้อโกง', ['', 'ลักทรัพย์ (ม.334)', 'ยักยอก (ม.352)', 'ฉ้อโกง (ม.341)'], [['การครอบครอง', 'อยู่กับผู้อื่น แล้วแย่งไป', 'อยู่กับผู้กระทำแล้ว จึงเบียดบัง', 'ได้ทรัพย์ไปเพราะหลอกลวง'], ['เจตนาทุจริต', 'มีขณะเอาไป', 'เกิดหลังได้ครอบครอง', 'มีตั้งแต่ขณะหลอกลวง'], ['ยอมความ', 'ไม่ได้ (ดู ม.71)', 'ได้ (ม.356)', 'ได้ เว้นแต่ฉ้อโกงประชาชน (ม.348)']]],
+  ['criminal', 'ป้องกัน / จำเป็น / บันดาลโทสะ', ['', 'ป้องกัน (ม.68)', 'จำเป็น (ม.67)', 'บันดาลโทสะ (ม.72)'], [['เหตุ', 'ภยันตรายจากการประทุษร้ายอันละเมิดต่อกฎหมาย และใกล้จะถึง', 'ถูกบังคับ หรือภยันตรายใกล้จะถึงที่ตนไม่ได้ก่อขึ้นเพราะความผิดของตน', 'ถูกข่มเหงอย่างร้ายแรงด้วยเหตุอันไม่เป็นธรรม'], ['ทำต่อ', 'ผู้ก่อภยันตราย', 'บุคคลที่สามได้', 'ผู้ข่มเหง ในขณะนั้น'], ['ผล', 'ไม่มีความผิด', 'มีความผิด แต่ไม่ต้องรับโทษ', 'มีความผิด ศาลลงโทษน้อยลงเพียงใดก็ได้']]],
+  ['criminal', 'ตัวการ / ผู้ใช้ / ผู้สนับสนุน', ['', 'ตัวการ (ม.83)', 'ผู้ใช้ (ม.84)', 'ผู้สนับสนุน (ม.86)'], [['การกระทำ', 'ร่วมกระทำและมีเจตนาร่วม', 'ก่อให้ผู้อื่นตัดสินใจกระทำ', 'ช่วยเหลือหรือให้ความสะดวก ก่อนหรือขณะกระทำ'], ['โทษ', 'เท่ากันทุกคน', 'เสมือนตัวการ ถ้าความผิดได้กระทำลง ถ้ายังไม่ได้กระทำ 1 ใน 3', '2 ใน 3']]],
+  ['civpro', 'ฟ้องซ้อน / ฟ้องซ้ำ / ดำเนินกระบวนพิจารณาซ้ำ', ['', 'ฟ้องซ้อน (ม.173(1))', 'ฟ้องซ้ำ (ม.148)', 'ดำเนินกระบวนซ้ำ (ม.144)'], [['คดีก่อน', 'ยังอยู่ระหว่างพิจารณา', 'ถึงที่สุดแล้ว', 'ศาลวินิจฉัยชี้ขาดแล้ว ไม่ต้องถึงที่สุด'], ['ผู้ต้องห้าม', 'โจทก์', 'คู่ความเดียวกันทั้งสองฝ่าย', 'คู่ความทุกฝ่าย'], ['เรื่อง', 'เรื่องเดียวกัน', 'ประเด็นที่ได้วินิจฉัยแล้วโดยอาศัยเหตุอย่างเดียวกัน', 'คดีหรือประเด็นที่วินิจฉัยชี้ขาดแล้ว']]],
+  ['civpro', 'ขาดนัดยื่นคำให้การ / ขาดนัดพิจารณา', ['', 'ขาดนัดยื่นคำให้การ (ม.197)', 'ขาดนัดพิจารณา (ม.200)'], [['เกิดเมื่อ', 'จำเลยไม่ยื่นคำให้การภายในกำหนด', 'คู่ความไม่มาศาลในวันสืบพยาน และไม่ได้รับอนุญาตให้เลื่อน'], ['ผล', 'โจทก์ต้องขอให้พิพากษาภายใน 15 วัน (ม.198)', 'ขาดทั้งสองฝ่าย: จำหน่ายคดี (ม.201) · โจทก์ขาด: จำหน่ายคดี เว้นแต่จำเลยขอให้ดำเนินต่อ (ม.202) · จำเลยขาด: พิจารณาฝ่ายเดียว (ม.204)']]],
+  ['crimpro', 'มาตรฐานการพิสูจน์ แพ่ง / อาญา', ['', 'คดีแพ่ง', 'คดีอาญา'], [['ชั่งน้ำหนัก', 'พยานฝ่ายใดมีน้ำหนักน่าเชื่อกว่ากัน (ป.วิ.พ. ม.104)', 'ต้องแน่ใจว่ามีการกระทำผิดจริงและจำเลยเป็นผู้กระทำ (ป.วิ.อ. ม.227)'], ['เมื่อสงสัย', 'ฝ่ายที่มีภาระการพิสูจน์แพ้ในประเด็นนั้น', 'ยกประโยชน์แห่งความสงสัยให้จำเลย (ม.227 วรรคสอง)']]]
+];
+const QK = { tab: 'time', leg: '', hide: false, q: '' };
+function quickBody() {
+  const q = thaiDigits(QK.q).trim(), ok = r => (!QK.leg || r[0] === QK.leg) && (!q || thaiDigits(JSON.stringify(r)).includes(q));
+  if (QK.tab === 'time') {
+    const L = TIMES.filter(ok);
+    return L.length ? `<div class="card">${L.map(r => `<div class="qk-row" style="--c:${LEG[r[0]].color}"><div><b>${esc(r[1])}</b><small>${esc(r[3])}</small></div><div class="qk-a ${QK.hide ? 'hid' : ''}" ${QK.hide ? 'data-act="qk-show" role="button" tabindex="0"' : ''}>${esc(r[2])}</div></div>`).join('')}</div>` : emptyBox('search', 'ไม่พบรายการที่ค้นหา');
+  }
+  const L = COMPARE.filter(ok);
+  return L.length ? L.map(c => `<div class="card flush qk-cmp"><h3><span class="leg-dot" style="background:${LEG[c[0]].color}"></span>${esc(c[1])}</h3><div class="table-wrap"><table><thead><tr>${c[2].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c[3].map(r => `<tr>${r.map((x, i) => i ? `<td><span class="qk-a ${QK.hide ? 'hid' : ''}" ${QK.hide ? 'data-act="qk-show" role="button" tabindex="0"' : ''}>${esc(x)}</span></td>` : `<th>${esc(x)}</th>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('') : emptyBox('search', 'ไม่พบรายการที่ค้นหา');
+}
+VIEWS.quick = () => `<div class="page-head"><div class="ph-main"><div class="eyebrow">ใช้ได้ทันที ไม่ต้องอัปโหลดไฟล์</div><h1>ท่องจำเร็ว</h1><p class="sub-title">ระยะเวลาและตัวเลขที่ต้องจำ ${TIMES.length} รายการ และเรื่องที่มักสับสน ${COMPARE.length} คู่</p></div></div>
+  <div class="notice info">${ic('info')}<div class="n-body">รวบรวมไว้ช่วยทบทวน กฎหมายแก้ไขได้เสมอ ก่อนสอบให้เทียบกับตัวบทฉบับปัจจุบันอีกครั้ง</div></div>
+  <div class="toolbar no-print"><div class="seg"><button class="${QK.tab === 'time' ? 'active' : ''}" data-act="qk-tab" data-a="time">ระยะเวลาและตัวเลข</button><button class="${QK.tab === 'cmp' ? 'active' : ''}" data-act="qk-tab" data-a="cmp">เรื่องที่มักสับสน</button></div>
+    <div class="seg"><button class="${!QK.leg ? 'active' : ''}" data-act="qk-leg" data-a="">ทุกขา</button>${LEGS.map(l => `<button class="${QK.leg === l.id ? 'active' : ''}" data-act="qk-leg" data-a="${l.id}">${LEG_AB[l.id]}</button>`).join('')}</div>
+    <button class="btn ${QK.hide ? 'on' : ''}" data-act="qk-hide">${ic('eye')} ${QK.hide ? 'แสดงคำตอบ' : 'ซ่อนคำตอบเพื่อท่อง'}</button>
+    <div class="field">${ic('search')}<input type="search" id="qkQ" placeholder="ค้นหา เช่น ขายฝาก, 448" value="${esc(QK.q)}"></div></div>
+  <div id="qkBody">${quickBody()}</div>`;
+
+/** คำสั่งของหน้าใหม่ทั้งหมด (เรียกจากตัวจัดการคลิกหลัก) */
+async function studyAct(act, a, b, el) {
+  const P = Practice, st = P.st;
+  switch (act) {
+    case 'dg-run': if (S.route.name !== 'digest') go('digest'); runDigest([a]); return;
+    case 'dg-all': { const t = digestTodo(); if (dgEngine() === 'ai' && t.length > 2 && !await ask(`สรุปด้วย AI ${t.length} วิชา?`, 'ใช้เวลาหลายนาทีและมีค่าใช้จ่าย API ตามจำนวนไฟล์ เปลี่ยนเป็น "สกัดอัตโนมัติ" ได้ถ้าต้องการแบบฟรี', { ok: 'เริ่มสรุป', icon: 'sparkles' })) return; runDigest(t.map(s => s.id)); return; }
+    case 'dg-stop': DG.stop = true; paintDigest(); return;
+    case 'dg-leg': DG.leg = a; saveDG(); paintDigest(); return;
+    case 'dg-engine': DG.engine = a; saveDG(); render(); return;
+    case 'dg-pick': UP.preset = a; UP.presetLecture = 0; if (S.route.name === 'digest') { paintDigest(); $('#fileInput').click(); } else go('digest'); return;
+    case 'dg-paste': {
+      const t = ($('#dgPaste') || {}).value || '', n = (($('#dgPasteT') || {}).value || '').trim() || 'ข้อความที่วาง ' + new Date().toLocaleDateString('th-TH');
+      if (t.trim().length < 40) { toast('ข้อความสั้นเกินไป', 'err'); return; }
+      DG.paste = DG.pasteT = ''; $('#dgPaste').value = ''; $('#dgPasteT').value = '';
+      addFiles([new File([t], n.replace(/[\\/:*?"<>|]/g, '-') + '.txt', { type: 'text/plain' })]); return;
+    }
+    case 'dg-clean': {
+      const s = subj(a), old = s ? digestInfo(s).old : [];
+      if (old.length && await ask(`ลบสรุปฉบับเก่า ${old.length} ฉบับ?`, `เก็บเฉพาะฉบับล่าสุดของ ${s.name}`, { danger: true, ok: 'ลบฉบับเก่า' })) { old.forEach(x => { Sync.queue('Summaries', { id: x.id, deleted: 1, updatedAt: Date.now() }); LS.del('nati.sum.' + x.id); }); paintDigest(); toast('ลบฉบับเก่าแล้ว'); }
+      return;
+    }
+    case 'sr-level': SR.level = a; LS.set('nati.sr', { level: a }); Smart.apply(); buildToc(); return;
+    case 'sr-recall': SR.recall = !SR.recall; Smart.apply(); if (SR.recall) toast('แตะช่องที่ซ่อนเพื่อเฉลยทีละคำ'); return;
+    case 'ref': Smart.refDialog(a); return;
+    case 'ref-go': closeModal(); go('summary', a); return;
+    case 'px-subject': P.scope = a; if (st && st.stage === 'done') { P.st = null; P.saveSt(); } go('practice'); return;
+    case 'px-one': P.start('one'); return;
+    case 'px-mock': P.start('mock', a); return;
+    case 'px-go': st.i = Number(a); P.saveSt(); render(); return;
+    case 'px-frame': { const t = $('#pxAns'); if (!t.value.trim()) { t.value = ANSWER_FRAME; } else t.value += '\n\n' + ANSWER_FRAME; st.ans[st.i] = t.value; P.saveSt(); t.focus(); t.setSelectionRange(12, 12); return; }
+    case 'px-finish': {
+      const blank = st.ans.filter(x => !x.trim()).length;
+      if (blank && !await ask('ส่งคำตอบเลยไหม?', `ยังไม่ได้ตอบ ${blank} ข้อ`, { ok: 'ส่งคำตอบ' })) return;
+      Study.add(0, '', { write: st.items.length }); st.stage = 'grade'; st.i = 0; P.saveSt(); render(); window.scrollTo(0, 0); return;
+    }
+    case 'px-rate': { const g = st.scores[st.i] || RUBRIC.map(() => null); g[Number(a)] = Number(b); st.scores[st.i] = g; P.saveSt(); const y = scrollY; render(); window.scrollTo(0, y); return; }
+    case 'px-next': {
+      const x = st.items[st.i], score = st.scores[st.i].reduce((n, v) => n + (v || 0), 0);
+      P.add({ id: x.id, sid: x.subjectId, at: Date.now(), score, sec: st.spent[st.i], q: clip(stripMd(x.q), 140), a: st.ans[st.i].slice(0, 4000), mode: st.mode });
+      if (st.i < st.items.length - 1) st.i++; else { st.stage = 'done'; if (st.items.length > 1) confetti(); }
+      P.saveSt(); render(); window.scrollTo(0, 0); return;
+    }
+    case 'px-ai': {
+      if (P.grading) return; const i = st.i, x = st.items[i]; P.grading = true; render(); setActivity('AI กำลังตรวจคำตอบ');
+      try { st.ai[i] = await Backend.call('gradeAnswer', { subjectName: (subj(x.subjectId) || {}).name || '', question: stripMd(x.q), key: stripMd(x.a), answer: st.ans[i] }); if (P.st === st) P.saveSt(); }
+      catch (e) { toast('AI ตรวจไม่สำเร็จ: ' + (e.message || e), 'err'); }
+      P.grading = false; setActivity(''); if (S.route.name === 'practice') render(); return;
+    }
+    case 'px-quit': if (await ask('เลิกทำชุดนี้?', 'คำตอบที่ยังไม่ได้บันทึกคะแนนจะหายไป', { danger: true, ok: 'เลิกทำ', icon: 'x' })) { P.st = null; P.saveSt(); render(); } return;
+    case 'px-close': P.st = null; P.saveSt(); render(); return;
+    case 'pl-leg': PLAN.leg = a; render(); return;
+    case 'crim-map': applyCrimMap(); render(); toast('เพิ่มวิชาและปรับผังขาอาญาแล้ว แก้ไขได้ในหน้าผังข้อสอบ', 'ok'); return;
+    case 'crim-skip': LS.set('nati.crimMap', 'keep'); render(); return;
+    case 'qk-tab': QK.tab = a; render(); return;
+    case 'qk-leg': QK.leg = a; render(); return;
+    case 'qk-hide': QK.hide = !QK.hide; render(); return;
+    case 'qk-show': el.classList.remove('hid'); return;
+  }
 }
 
 /* ---------- ตั้งค่า ---------- */
@@ -4263,6 +5467,10 @@ function showShortcuts() {
       <span>อัปโหลดคำบรรยาย</span>${k('U')}
       <span>เช็คลิสต์</span>${k('C')}
       <span>ผังข้อสอบ 10 ข้อ</span>${k('E')}
+      <span>สรุปเนื้อหา</span>${k('D')}
+      <span>แผนเตรียมสอบ</span>${k('G')}
+      <span>ฝึกเขียนตอบ</span>${k('W')}
+      <span>ท่องจำเร็ว</span>${k('T')}
       <span>ทำสรุป</span>${k('S')}
       <span>คลังสรุป</span>${k('L')}
       <span>ทบทวนการ์ด</span>${k('R')}
@@ -4311,7 +5519,7 @@ function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['ประกาศ & ข่าวสอบ', 'news', 'megaphone'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
+  [['ภาพรวม', 'home', 'home'], ['ประกาศ & ข่าวสอบ', 'news', 'megaphone'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปคำบรรยาย', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']]
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
   PAL_CMDS.forEach(c => all.push(Object.assign({ g: 'คำสั่ง' }, c)));
   LEGS.forEach(l => all.push({ g: 'ขา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
@@ -6486,6 +7694,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if (!e.target.closest('#selTb') && SEL.hl >= 0) hideSelTb();
+  const rs = e.target.closest('#sumBody.recall strong'); // โหมดท่องจำ: แตะเพื่อเฉลย / ซ่อน
+  if (rs && !rs.closest('h1,h2,h3,th')) { rs.classList.toggle('shown'); return; }
   const tm = e.target.closest('[data-tm-mode]');
   if (tm) { const [f, b] = tm.dataset.tmMode.split(',').map(Number); Timer.setMode(f, b); renderTimerMenu(); return; }
   const gs = e.target.closest('[data-gn] button');
@@ -6506,6 +7716,7 @@ document.addEventListener('click', async e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // เปิดแท็บใหม่ได้ตามปกติ
     e.preventDefault();
   }
+  if (/^(?:dg-|sr-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
   switch (act) {
     case 'go': e.preventDefault(); go(el.dataset.r, a, b); break;
     case 'side-sec': SIDE.secs[a] = !SIDE.secs[a]; saveSide(); el.closest('.sgrp').classList.toggle('collapsed', !!SIDE.secs[a]); break;
@@ -6726,6 +7937,9 @@ document.addEventListener('change', e => {
   switch (el.dataset.act) {
     case 'cl-leg': CL.leg = el.value; render(); break;
     case 'ex-leg': EX.leg = el.value; render(); break;
+    case 'dg-auto': DG.auto = el.checked; saveDG(); break;
+    case 'dg-terms': DG.allTerms = el.checked; saveDG(); paintDigest(); renderSidebar(); break;
+    case 'px-scope': Practice.scope = el.value; render(); break;
     case 'cl-only': CL.onlyMissing = el.checked; render(); break;
     case 'sl-leg': SL.leg = el.value; renderSummaryList(); break;
     case 'sl-style': SL.style = el.value; renderSummaryList(); break;
@@ -6756,6 +7970,13 @@ document.addEventListener('input', e => {
   if (e.target.id === 'vwRange') { Viewer.onRange(e.target); return; }
   if (e.target.id === 'vwHlRange') { Viewer.onHlRange(e.target); return; }
   if (e.target.id === 'vwColor') { const b = $('#cpBig'); if (b) b.style.setProperty('--c', e.target.value); const i = $('#cpIn'); if (i) i.value = e.target.value.replace('#', '').toUpperCase(); return; }
+  if (e.target.id === 'dgPaste') { DG.paste = e.target.value; return; }
+  if (e.target.id === 'dgPasteT') { DG.pasteT = e.target.value; return; }
+  if (e.target.id === 'pxAns') {
+    const st = Practice.st; if (!st) return; st.ans[st.i] = e.target.value; clearTimeout(Practice.t); Practice.t = setTimeout(() => Practice.saveSt(), 400);
+    const c = $('#pxCount'); if (c) c.textContent = `${e.target.value.length.toLocaleString()} ตัวอักษร`; return;
+  }
+  if (e.target.id === 'qkQ') { QK.q = e.target.value; $('#qkBody').innerHTML = quickBody(); return; }
   if (e.target.id === 'smExtra') SM.extra = e.target.value;
   else if (e.target.id === 'slQ') { SL.q = e.target.value; renderSummaryList(); }
   else if (e.target.id === 'palQ') { PAL.idx = 0; renderPalette(); }
@@ -6859,7 +8080,7 @@ window.addEventListener('offline', () => setSync('offline'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pingNow(); });
 
 // คีย์ลัด
-const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries', r: 'review', n: 'news' };
+const KEY_ROUTES = { h: 'home', u: 'upload', c: 'checklist', e: 'exam', s: 'summarize', l: 'summaries', r: 'review', n: 'news', d: 'digest', g: 'plan', w: 'practice', t: 'quick' };
 document.addEventListener('keydown', e => {
   const t = e.target;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
@@ -6873,6 +8094,7 @@ document.addEventListener('keydown', e => {
     else closeSidebar();
     return;
   }
+  if (e.key === 'Enter' && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset.act) { t.click(); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey || PAL.open || !$('#modal').classList.contains('hidden')) return;
   // หน้าทบทวนการ์ด: Space/Enter พลิก, 1-4 ให้คะแนน
   if (S.route.name === 'review' && REV.active && !REV.finished) {

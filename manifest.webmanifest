@@ -33,6 +33,16 @@
   ],
   "shortcuts": [
     {
+      "name": "สรุปเนื้อหา",
+      "url": "./#digest",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "ทบทวนการ์ด",
       "url": "./#review",
       "icons": [
