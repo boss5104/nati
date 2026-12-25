@@ -1139,6 +1139,7 @@ label.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-s
 .today{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .today .t-main{flex:1;min-width:220px}
 .today .t-name{font-family:var(--font-display);font-size:20px;font-weight:700;margin:2px 0}
+.today .t-why{margin-top:8px;font-size:14px;line-height:1.7}.today .t-why b{color:var(--muted);font-weight:500;margin-right:4px}
 
 /* heatmap */
 .heat-wrap{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -1466,7 +1467,11 @@ button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;curs
 .pl-leg small{color:var(--muted)}
 .pl-week > div{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
 .pl-week > div > span{color:var(--muted);font-size:13.5px}
-.pl-week a{display:flex;align-items:center;gap:4px;color:var(--text);line-height:1.7}
+.pl-week a b{font-weight:600}.pl-week a small{display:block;color:var(--muted);font-size:12.5px;line-height:1.55}
+.wk-acts{gap:6px;flex-wrap:wrap}
+.px-line.wk{flex-wrap:wrap;align-items:flex-start}.px-line.wk .grow{flex-basis:calc(100% - 90px)}.wk-acts{width:100%}
+.pl-main{align-items:start}
+.pl-week a{display:flex;align-items:baseline;gap:4px;padding:3px 0;color:var(--text);line-height:1.7}
 .pl-q{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--border)}
 .pl-q:first-child{border-top:0}
 .pl-no{flex:0 0 74px;font-weight:600;color:var(--gold)}
@@ -4748,6 +4753,7 @@ const StudySync = {
   },
   /** วาดเฉพาะส่วนที่เปลี่ยน ไม่รบกวนสิ่งที่กำลังทำ */
   repaint(kinds) {
+    Weak.memo = null;
     const busy = !$('#modal').classList.contains('hidden') || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
     if (S.route.name === 'summary') { if (kinds.has('hl') && !busy) refreshSummary(); return; }
     if (S.route.name === 'exam' && EX.edit || S.route.name === 'practice' || busy) return;
@@ -5064,30 +5070,27 @@ VIEWS.home = () => {
 };
 
 /** วิชาแนะนำวันนี้: ให้น้ำหนักวิชาที่ออกสอบหลายข้อ มีการ์ดรอ และช่วงนี้ยังอ่านน้อย */
+/** วิชาแนะนำวันนี้ = วิชาแรกของตาราง 7 วัน พร้อมเหตุผล */
 function todayPick() {
-  const subs = subjects(); if (!subs.length) return null;
-  const recent = Study.subjectSec(7), now = Date.now();
-  const dueBy = {}; Cards.list().forEach(c => { if (Cards.isDue(c, now)) dueBy[c.subjectId] = (dueBy[c.subjectId] || 0) + 1; });
-  const scored = subs.map(s => {
-    const qs = Blueprint.questionsOf(s.id).length, sums = summariesOf(s.id), p = progress(s), sec = recent[s.id] || 0, due = dueBy[s.id] || 0;
-    return { s, qs, sums, sec, due, p, score: qs * 3 + (sums.length ? 2 : 0) + Math.min(due, 20) * .3 + (p.files.length ? 1 : 0) - sec / 600 };
-  }).sort((a, b) => b.score - a.score);
-  const top = scored.slice(0, 3);
-  return top[Math.floor(startOfDay() / DAY) % top.length];
+  const rank = planRank(); if (!rank.length) return null;
+  const x = planFirst(rank), sums = summariesOf(x.s.id);
+  return { s: x.s, qs: x.qs, sums, sec: x.sec, due: x.r.due, p: progress(x.s), why: x.why, weak: x.weak[0] || null, days: x.days, next: x.r.next, stage: x.r.stage };
 }
 function todayCard() {
   const x = todayPick();
   if (!x) return `<div class="card">${emptyBox('book', 'ยังไม่มีวิชา — เพิ่มได้ที่หน้าตั้งค่า')}</div>`;
   const l = LEG[x.s.leg] || {};
-  return `<div class="card" style="border-top:3px solid ${l.color}"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>วิชาแนะนำวันนี้</h3><span class="hint">เลือกจากผังข้อสอบและสิ่งที่ยังอ่านน้อย</span></div>
+  return `<div class="card" style="border-top:3px solid ${l.color}"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>วิชาแนะนำวันนี้</h3><span class="hint">${x.days ? `อีก ${x.days} วันสอบ` : ''}</span></div>
     <div class="today"><div class="t-main"><div class="eyebrow" style="color:${l.color};margin:0"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</div>
       <div class="t-name">${esc(x.s.name)}</div>
-      <div class="li-meta">${x.qs ? `ออกสอบ ${qList(Blueprint.questionsOf(x.s.id))} · ` : ''}สรุป ${x.sums.length} เรื่อง · การ์ดรอ ${x.due} ใบ · 7 วันที่ผ่านมาอ่าน ${Math.round(x.sec / 60)} นาที</div></div>
+      <div class="li-meta">${x.qs ? `ออกสอบ ${qList(Blueprint.questionsOf(x.s.id))} · ` : ''}สรุป ${x.sums.length} เรื่อง · การ์ดรอ ${x.due} ใบ · 7 วันที่ผ่านมาอ่าน ${Math.round(x.sec / 60)} นาที</div>
+      ${x.why.length ? `<div class="t-why"><b>เหตุผล</b> ${esc(x.why.join(' · '))}</div>` : ''}</div>
       <div style="color:${l.color}">${ring(x.p.pct, 70, l.color, 7)}</div></div>
     <div class="row mt">
       <button class="btn primary" data-act="timer-start" data-a="${x.s.id}">${ic('timer')} โฟกัสวิชานี้</button>
       ${x.sums.length ? `<a class="btn" href="${href('summary', x.sums[0].id)}" data-act="go" data-r="summary" data-a="${x.sums[0].id}">${ic('book')} อ่านสรุป</a>` : `<button class="btn" data-act="summarize-for" data-a="${x.s.id}">${ic('pen')} ทำสรุป</button>`}
       ${x.due ? `<button class="btn" data-act="rev-start" data-a="subj:${x.s.id}">${ic('cards')} ทบทวน ${x.due} ใบ</button>` : ''}
+      ${x.weak ? `<button class="btn" data-act="wk-px" data-a="${x.s.id}" data-b="${esc(x.weak.t.name)}">${ic('edit')} ฝึกเรื่องที่อ่อน</button>` : ''}
     </div></div>`;
 }
 function studyCard() {
@@ -6362,6 +6365,7 @@ const Practice = {
     this.setHist(this.hist.concat(h));
   },
   setHist(l) {
+    Weak.memo = null;
     this.hist = l.slice(-400);
     this.hist.slice(0, -40).forEach(x => { delete x.a; }); // เก็บคำตอบเต็มไว้ 40 ข้อล่าสุด (ฉบับเต็มอยู่ใน Sheet)
     LS.set('nati.practice', this.hist);
@@ -6415,7 +6419,8 @@ const Practice = {
   choose(list, skip) {
     const n = {}; this.hist.forEach(h => { n[h.id] = (n[h.id] || 0) + 1; });
     const c = list.filter(x => !skip || !skip.has(x.id)); if (!c.length) return null;
-    const rank = x => (n[x.id] || 0) * 10 + (x.kind === 'q' ? 0 : x.kind === 'dika' ? 2 : 4), min = Math.min(...c.map(rank)), best = c.filter(x => rank(x) === min);
+    const weak = new Map(c.map(x => [x.id, Weak.isWeak(x.subjectId, Weak.itemTopic(x))])); // เรื่องที่อ่อนมาก่อน
+    const rank = x => (n[x.id] || 0) * 10 + (x.kind === 'q' ? 0 : x.kind === 'dika' ? 2 : 4) - Math.round(weak.get(x.id) * 6), min = Math.min(...c.map(rank)), best = c.filter(x => rank(x) === min);
     return best[Math.floor(Math.random() * best.length)];
   },
   start(mode, arg) {
@@ -6484,6 +6489,7 @@ VIEWS.practice = () => {
       <p class="small muted">มีโจทย์ ${list.length} ข้อ${list.length ? ` · มีธงคำตอบจากเอกสาร ${nq} ข้อ ที่เหลือสร้างจากฎีกาและหัวข้อในสรุป` : ''}</p>
       <button class="btn primary" data-act="px-one" ${list.length ? '' : 'disabled'}>${ic('edit')} สุ่มโจทย์</button></div>
     <div class="card"><h3>จำลองสอบทั้งขา · 4 ชั่วโมง</h3><p class="small muted">เลือกโจทย์ตามผังข้อสอบ 10 ข้อ</p><div class="px-legs">${LEGS.map(l => { const n = Blueprint.get(l.id).filter(q => P.pool.some(p => q.s.includes(p.subjectId))).length; return `<button class="btn" data-act="px-mock" data-a="${l.id}" ${n ? '' : 'disabled'}><span class="leg-dot" style="background:${l.color}"></span>${l.name}<small>${n}/10 ข้อ</small></button>`; }).join('')}</div></div></div>`) +
+    Weak.card(5, P.scope, 'เรื่องที่อ่อน') +
     `<div class="card mt"><h3>โครงเขียนตอบที่ใช้ได้ทุกข้อ</h3><ol class="px-how"><li><b>หลักกฎหมาย</b> ยกเฉพาะมาตราที่ใช้ตัดสินข้อนี้ เขียนให้ครบองค์ประกอบ จำเลขมาตราไม่ได้ให้เขียนหลักโดยไม่ใส่เลข ดีกว่าใส่เลขผิด</li><li><b>วินิจฉัย</b> แยกทีละประเด็น หยิบข้อเท็จจริงในโจทย์มาจับกับองค์ประกอบทีละข้อ แล้วบอกผลของประเด็นนั้น</li><li><b>สรุป</b> ตอบให้ตรงและครบทุกคำถามที่โจทย์ถาม</li></ol><p class="small muted">แบ่งเวลา: อ่านโจทย์และวางโครง 5 นาที · เขียน 16 นาที · ตรวจ 3 นาที ถ้าเกินเวลาให้ข้ามไปข้ออื่นก่อน</p></div>
     ${recent.length ? `<div class="card mt"><h3>ที่ฝึกล่าสุด</h3>${recent.map(h => `<div class="px-line"><span class="badge ${h.score >= 5 ? 'ok' : 'warn'}">${h.score}/10</span><div class="grow"><b>${esc((subj(h.sid) || {}).name || '')}</b><div class="li-meta ellipsis">${esc(h.q)}</div></div><span class="small muted">${fmtTime(h.at)}</span></div>`).join('')}</div>` : ''}`;
 };
@@ -6731,14 +6737,18 @@ const Ask = {
       return { f: h.d.id, p: Lib.pageOf(h), t: Lib.snip(h, 60, 200), scan: h.pc.src ? 1 : 0, near: h.near ? 1 : 0 };
     });
   },
-  /** ส่งเฉพาะช่วงที่ค้นเจอ จัดกลุ่มตามไฟล์ เรียงตามหน้า */
-  async send(E, got, ctx) {
-    const by = new Map(); got.forEach(x => { if (!by.has(x.d.id)) by.set(x.d.id, []); by.get(x.d.id).push(x.pc); });
+  /** ช่วงที่ค้นเจอ → เอกสารแนบ จัดกลุ่มตามไฟล์ เรียงตามหน้า */
+  async docs(got) {
+    const by = new Map(), raws = new Map(); got.forEach(x => { if (!by.has(x.d.id)) by.set(x.d.id, []); by.get(x.d.id).push(x.pc); });
     const files = [...by.keys()].map(id => S.files.find(f => f.id === id)).filter(Boolean).sort((a, b) => String(a.subjectId).localeCompare(b.subjectId) || Number(a.lectureNo) - Number(b.lectureNo)), docs = [];
     for (const f of files) {
-      const raw = await Lib.parts(f), s = subj(f.subjectId);
+      const raw = await Lib.parts(f), s = subj(f.subjectId); raws.set(f.id, raw);
       docs.push({ title: [s && s.name, f.lectureNo ? 'ครั้งที่ ' + f.lectureNo : '', f.title || f.fileName].filter(Boolean).join(' · '), text: by.get(f.id).sort((a, b) => a.i - b.i).map(pc => (pc.p && !pc.src ? `[หน้า ${pc.p}]\n` : '') + (raw[pc.i] || {}).raw).join('\n\n') });
     }
+    return { files, docs, raw: raws };
+  },
+  async send(E, got, ctx) {
+    const { files, docs } = await this.docs(got);
     this.say(`AI กำลังอ่าน ${got.length} ${got.some(x => x.pc.p) ? 'หน้า' : 'ช่วง'}จาก ${files.length} ไฟล์`);
     const r = await AI.call('ask', { question: E.q, docs, subjectName: this.scopeName(E.scope), prev: ctx ? { q: ctx.q, a: plainCites(ctx.short) } : null }, m => this.say(m));
     E.n += got.length; if (r.usage) E.usd += AI.cost(Object.assign({ in: 0, out: 0, cw: 0, cr: 0 }, r.usage));
@@ -6826,6 +6836,147 @@ async function askAct(act, a) {
 }
 
 /* =====================================================================
+ * หาเรื่องที่อ่อนระดับหัวข้อและมาตรา จากผลฝึกเขียนตอบ การ์ดที่ตอบผิด และเวลาอ่าน
+ * ===================================================================== */
+const Weak = {
+  memo: null, tp: new Map(), busy: '',
+  topicOf(s, text) { const c = codeOf(s), t = thaiDigits(String(text || '')); return Digest.topicFor(t, secRefs(t, c), topicsOf(s), c) || ''; },
+  cardTopic(s, c) { const k = c.id + c.f.length; if (!this.tp.has(k)) { if (this.tp.size > 8000) this.tp.clear(); this.tp.set(k, this.topicOf(s, stripCites(c.f + ' ' + c.b))); } return this.tp.get(k); },
+  /** สัดส่วนของแต่ละหัวข้อในไฟล์ (จำนวนหน้าที่พูดถึง) */
+  fileTopics(s, f) {
+    const d = Lib.docs.get(f.id); if (d && d.tps && d.tpSid === s.id) return d.tps;
+    const m = {}, ps = d ? d.ps.map(p => p.n) : [thaiDigits((f.title || '') + ' ' + (f.excerpt || ''))];
+    ps.forEach(n => { const t = Digest.topicFor(n, [], topicsOf(s), codeOf(s)); if (t) m[t] = (m[t] || 0) + 1; });
+    const r = { m, n: Object.values(m).reduce((a, x) => a + x, 0) };
+    if (d) { d.tps = r; d.tpSid = s.id; } return r;
+  },
+  all() {
+    if (this.memo && Date.now() - this.memo.at < 2500) return this.memo.list;
+    const now = Date.now(), T = new Map(), age = at => Math.pow(.5, Math.max(0, now - (at || now)) / (30 * DAY)), subs = new Map(subjects().map(s => [s.id, s]));
+    subs.forEach(s => topicsOf(s).concat({ name: '', sec: '', kw: [] }).forEach(t => T.set(s.id + '|' + t.name, { s, t, w: 0, b: 0, cw: 0, cb: 0, px: [], lapse: 0, sec: 0, pages: 0, secs: new Map() })));
+    const at = (sid, name) => T.get(sid + '|' + (name || '')) || T.get(sid + '|');
+    const addSec = (x, no, k) => x.secs.set(no, (x.secs.get(no) || 0) + k);
+    Practice.hist.slice(-200).forEach(h => {
+      const s = subs.get(h.sid); if (!s || h.score == null) return;
+      const names = h.tp && h.tp.length ? h.tp : [this.topicOf(s, h.q)], k = age(h.at) * 1.6 / names.length;
+      names.forEach(n => { const x = at(h.sid, n); if (!x) return; x.w += k; x.b += k * (1 - h.score / 10); x.px.push(h.score); if (h.score < 8) (h.ms || []).forEach(no => addSec(x, no, 2 * k)); });
+    });
+    Cards.list().forEach(c => {
+      const s = subs.get(c.subjectId); if (!s || !(c.reps || c.lapses)) return;
+      const x = at(s.id, this.cardTopic(s, c)); if (!x) return;
+      const k = .5 * age(c.last), n = Math.max(1, c.reps || 0), lp = c.lapses || 0, bad = lp ? Math.max(Math.min(1, lp / n), !c.ivl ? .85 : .3) : (c.ease || 2.5) < 2.2 ? .35 : 0;
+      x.cw += k; x.cb += k * bad; x.lapse += lp;
+      if (bad >= .3) secRefs(thaiDigits(c.f + ' ' + c.b), codeOf(s)).slice(0, 3).forEach(r => addSec(x, r.no, bad));
+    });
+    live(S.files).forEach(f => {
+      const s = subs.get(f.subjectId); if (!s) return;
+      const r = this.fileTopics(s, f), sec = fileSec(f.id); if (!r.n) return;
+      Object.keys(r.m).forEach(n => { const x = at(s.id, n); if (x) { x.pages += r.m[n]; x.sec += sec * r.m[n] / r.n; } });
+    });
+    const list = [...T.values()].map(x => {
+      const cap = x.cw > 3 ? 3 / x.cw : 1, w = x.w + x.cw * cap, b = x.b + x.cb * cap, p = (b + .28) / (w + .8);
+      const need = Math.min(40, Math.max(5, x.pages * 1.2)), low = x.pages ? 1 - Math.min(1, x.sec / 60 / need) : 0;
+      const lv = w >= .35 ? p >= .45 ? 'weak' : p <= .2 && w >= 1.2 ? 'good' : 'mid' : x.pages ? x.sec < 60 ? 'new' : 'few' : 'none';
+      const avg = x.px.length ? x.px.reduce((a, v) => a + v, 0) / x.px.length : null, why = [];
+      if (avg != null) why.push(`เขียนตอบได้เฉลี่ย ${Math.round(avg * 10) / 10}/10 จาก ${x.px.length} ข้อ`);
+      if (x.lapse) why.push(`ตอบการ์ดผิด ${x.lapse} ครั้ง`);
+      if (x.pages && low > .6) why.push(x.sec < 60 ? 'ยังไม่ได้อ่านไฟล์เรื่องนี้' : `อ่านไป ${Math.round(x.sec / 60)} นาที จากเนื้อหาราว ${x.pages} หน้า`);
+      const secs = [...x.secs].filter(([, k]) => k >= .5).sort((a, b2) => b2[1] - a[1]).slice(0, 5).map(z => z[0]);
+      return { s: x.s, t: x.t, name: x.t.name || 'เรื่องอื่นในวิชานี้', p, w, low, lv, why, secs, pages: x.pages, score: w >= .35 ? p * .8 + low * .2 : .2 + low * .2, px: x.px.length };
+    });
+    this.memo = { at: now, list }; return list;
+  },
+  of(sid) { return this.all().filter(x => x.s.id === sid); },
+  /** เรื่องที่มีหลักฐานว่าอ่อน เรียงตามความอ่อนและจำนวนข้อที่ออกสอบ */
+  top(n, sid) {
+    const k = {}; const imp = s => k[s.id] || (k[s.id] = 1 + .2 * Math.min(4, Blueprint.questionsOf(s.id).length));
+    return this.all().filter(x => (!sid || x.s.id === sid || x.s.leg === sid) && (x.lv === 'weak' || (x.lv === 'mid' && x.p >= .32))).sort((a, b) => (b.lv === 'weak') - (a.lv === 'weak') || b.score * imp(b.s) - a.score * imp(a.s)).slice(0, n);
+  },
+  isWeak(s, name) { const x = this.all().find(z => z.s.id === s && z.t.name === name); return x && x.lv === 'weak' ? x.p : 0; },
+  itemTopic(x) { const s = subj(x.subjectId); return s ? this.topicOf(s, stripMd(stripCites(x.t + ' ' + x.q + ' ' + x.a))) : ''; },
+  /** ข้อมูลที่เก็บไปกับผลฝึกแต่ละข้อ: หัวข้อ มาตราที่ธงใช้แต่ไม่ได้เขียน และข้อสังเกตของ AI */
+  note(x, ans, ai) {
+    const s = subj(x.subjectId), key = thaiDigits(stripMd(stripCites(x.a))), an = new Set(secRefs(thaiDigits(ans), '').map(r => r.no)), tp = this.itemTopic(x);
+    const o = { tp: tp ? [tp] : [], ms: [...new Set(secRefs(key, s ? codeOf(s) : '').map(r => r.no))].filter(n => !an.has(n)).slice(0, 8) };
+    if (ai) o.mi = (ai.missing || []).concat(ai.wrong || []).slice(0, 4).map(t => clip(t, 120));
+    this.memo = null; return o;
+  },
+  rows(list, opt) {
+    return list.map(x => `<div class="px-line wk"><span class="badge ${x.lv === 'weak' ? 'warn' : ''}">${x.lv === 'weak' ? 'อ่อน' : 'ควรทวน'}</span><div class="grow"><b>${esc(x.name)}</b>${x.t.sec ? ` <span class="muted small">ม.${esc(x.t.sec)}</span>` : ''}<div class="li-meta">${opt && opt.sub === false ? '' : esc(x.s.name) + ' · '}${x.why.join(' · ')}${x.secs.length ? ` · มาตราที่พลาดบ่อย ${x.secs.map(n => 'ม.' + esc(n)).join(', ')}` : ''}</div></div>
+      <div class="row wk-acts"><button class="btn sm" data-act="wk-read" data-a="${x.s.id}" data-b="${esc(x.t.name)}">${ic('book')} อ่าน</button><button class="btn sm" data-act="wk-px" data-a="${x.s.id}" data-b="${esc(x.t.name)}">${ic('edit')} ฝึก</button><button class="btn sm" data-act="wk-gen" data-a="${x.s.id}" data-b="${esc(x.t.name)}" ${this.busy ? 'disabled' : ''}>${ic('plus')} สร้างโจทย์</button></div></div>`).join('');
+  },
+  card(n, sid, title) {
+    const l = this.top(n, sid); if (!l.length) return '';
+    return `<div class="card mt"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>${title || 'เรื่องที่ควรเก็บก่อน'}</h3><span class="hint" id="wkMsg">${this.busy ? esc(this.busy) : Ask.ai() ? 'สร้างโจทย์ใช้ AI ครั้งละราว ' + usd(.1) : ''}</span></div>${this.rows(l)}</div>`;
+  },
+  query(s, name) { const t = topicsOf(s).find(x => x.name === name), w = this.of(s.id).find(x => x.t.name === name); return [name || s.name].concat(t ? t.kw : [], t && t.a ? ['มาตรา ' + String(t.sec).split('–')[0]] : [], (w ? w.secs : []).slice(0, 4).map(n => 'มาตรา ' + n)).join(' '); },
+  /** เปิดอ่านเรื่องนี้: หัวข้อในสรุปเนื้อหาก่อน ถ้าไม่มีเปิดไฟล์ตรงหน้าที่พูดถึงมากที่สุด */
+  async read(sid, name) {
+    const s = subj(sid), cur = digestInfo(s).cur;
+    if (cur && name) { const md = await getSummaryContent(cur.id).catch(() => ''); if (md.includes('### ' + name)) { S.find = name; go('summary', cur.id); return; } }
+    const files = Ask.files(sid); if (files.length) { await Lib.ready(files); const h = Lib.retrieve([[this.query(s, name), 1]], files, { max: 1 })[0]; if (h) { go('file', h.d.id, Lib.pageOf(Object.assign({ at: 0 }, h)) || ''); return; } }
+    if (cur) go('summary', cur.id); else go('leg', s.leg, sid);
+  },
+  async practice(sid, name) {
+    if (Practice.st && Practice.st.stage !== 'done' && !await ask('มีข้อที่ทำค้างอยู่', 'เริ่มข้อใหม่แล้วคำตอบที่ค้างจะหาย', { ok: 'เริ่มข้อใหม่', danger: true })) { go('practice'); return; }
+    if (!Practice.loaded || Practice.key !== Practice.srcKey()) { setActivity('กำลังรวบรวมโจทย์'); await Practice.load(); setActivity(''); }
+    const l = Practice.pool.filter(x => x.subjectId === sid && (!name || this.itemTopic(x) === name)), x = Practice.choose(l);
+    if (x) { go('practice'); Practice.start('one', x.id); return; }
+    if (await ask('ยังไม่มีโจทย์เรื่องนี้', `สร้างโจทย์จากไฟล์คำบรรยาย${Ask.ai() ? ' ใช้ AI ประมาณ ' + usd(.1) : ''}`, { ok: 'สร้างโจทย์', icon: 'edit' })) this.gen(sid, name);
+  },
+  say(m) { this.busy = m; setActivity(m); const el = $('#wkMsg'); if (el) el.textContent = m; },
+  /** สร้างโจทย์จากเนื้อหาในไฟล์ เก็บเป็นสรุปแบบแนวข้อสอบ "โจทย์เพิ่ม" ของวิชา (ซิงค์และแก้ไขได้เหมือนสรุปอื่น) */
+  async gen(sid, name) {
+    if (this.busy) return; const s = subj(sid), files = Ask.files(sid), label = name || s.name;
+    if (!files.length) { toast('ยังไม่มีไฟล์คำบรรยายของวิชานี้', 'err'); return; }
+    this.say('กำลังค้นเนื้อหาในไฟล์'); if (['plan', 'practice'].includes(S.route.name)) render();
+    try {
+      await Lib.ready(files, (i, n) => this.say(`เตรียมข้อความ ${i}/${n} ไฟล์`));
+      const got = Lib.retrieve([[this.query(s, name), 1]], files, { max: 14 }); if (!got.length) throw new Error('ไม่พบเนื้อหาเรื่องนี้ในไฟล์ที่อัปโหลด');
+      const D = await Ask.docs(got), w = this.of(sid).find(x => x.t.name === (name || '')); let items, model = 'สร้างอัตโนมัติ (ไม่ใช้ API)';
+      if (Ask.ai() && navigator.onLine !== false) {
+        this.say(`AI กำลังแต่งโจทย์เรื่อง${label}`);
+        const miss = Practice.hist.filter(h => h.sid === sid && (h.tp || []).includes(name)).slice(-3).flatMap(h => h.mi || []).slice(0, 6);
+        const avoid = Practice.pool.filter(x => x.subjectId === sid && x.kind === 'q' && this.itemTopic(x) === name).slice(-6).map(x => clip(stripMd(x.q), 200));
+        const r = await AI.call('makeQuestions', { subjectName: s.name, topic: label, sections: w ? w.secs : [], miss, avoid, docs: D.docs }, m => this.say(m));
+        items = r.items.map(x => ({ t: mdSafe(x.title), q: x.question, a: aliasCites(x.answer, D.files, true) })); model = r.model;
+      } else items = this.local(s, label, got, D);
+      items = items.filter(x => stripMd(x.q).length >= 40 && stripMd(x.a).length >= 30); if (!items.length) throw new Error('สร้างโจทย์ไม่ได้ ลองอีกครั้ง');
+      const same = x => 'q' + hashStr(stripMd(this.flat(x.q)).slice(0, 400)), old = Practice.pool.find(x => x.id === same(items[0]));
+      if (old && items.length === 1) { this.busy = ''; setActivity(''); toast('มีโจทย์เรื่องนี้จากไฟล์ชุดนี้แล้ว'); go('practice'); if (!Practice.st || Practice.st.stage === 'done') Practice.start('one', old.id); return; }
+      this.say('ตรวจเลขมาตราและบันทึก');
+      const id = await this.keep(s, items, D.files, model), first = same(items[0]);
+      await Practice.load(); this.busy = ''; setActivity('');
+      toast(`เพิ่มโจทย์เรื่อง${label} ${items.length} ข้อแล้ว`, 'ok');
+      const v = Verify.of(S.summaries.find(x => x.id === id)); if (v && v.bad) toast(`มีเลขมาตราหรือฎีกาที่ต้องตรวจสอบ ${v.bad} จุดในชุดโจทย์นี้`, 'err');
+      if (Practice.st && Practice.st.stage !== 'done') { if (S.route.name === 'practice') render(); return; }
+      go('practice'); Practice.start('one', (Practice.pool.find(x => x.id === first) || Practice.pool.filter(x => x.sum === id).pop() || {}).id);
+    } catch (e) { this.busy = ''; setActivity(''); toast('สร้างโจทย์ไม่สำเร็จ: ' + (e.message || e), 'err'); if (['plan', 'practice'].includes(S.route.name)) render(); }
+  },
+  /** หัวข้อในโจทย์/ธงทำให้ตัวแยกโจทย์ตัดผิดที่ จึงแปลงเป็นตัวหนา */
+  flat: t => String(t || '').replace(/\r/g, '').replace(/^[ \t]*#{1,6}[ \t]*(.+?)[ \t]*$/gm, '**$1**').replace(/^(\**)[ \t]*(โจทย์|ธงคำตอบ|แนวคำตอบ|เฉลย|คำตอบ)(\**)[ \t]*:?[ \t]*$/gm, '').trim(),
+  /** ไม่มี AI: โจทย์อธิบายหลัก โดยธงคือข้อความจริงจากไฟล์พร้อมเลขหน้า */
+  local(s, label, got, D) {
+    const t = topicsOf(s).find(x => x.name === label);
+    const a = got.filter(x => !x.near).slice(0, 6).map(x => { const f = S.files.find(z => z.id === x.d.id), raw = (D.raw.get(x.d.id)[x.pc.i] || {}).raw || ''; return `- ${mdSafe(clipTh(raw.replace(/\s+/g, ' ').trim(), 420))} ${citeLink(f, Lib.pageOf(Object.assign({ at: 0 }, x)), 0)}`; });
+    return [{ t: label, q: `อธิบายหลักกฎหมายเรื่อง **${label}**${t && t.sec ? ` (มาตรา ${t.sec})` : ''} พร้อมข้อยกเว้น และยกมาตราหรือฎีกาที่เกี่ยวข้องประกอบ`, a: 'เทียบกับข้อความในคำบรรยาย\n\n' + a.join('\n') }];
+  },
+  async keep(s, items, files, model) {
+    const title = 'โจทย์เพิ่ม ' + s.name, body = n => items.map((x, i) => `### ข้อ ${n + i + 1} · ${x.t}\n\n**โจทย์**\n\n${this.flat(x.q)}\n\n**ธงคำตอบ**\n\n${this.flat(x.a)}\n`).join('\n');
+    const base = { year: S.sel.year, term: S.sel.term, leg: s.leg, subjectId: s.id, subjectName: s.name, style: 'qa', title }, ids = files.map(f => f.id);
+    const old = editable() && live(S.summaries).filter(x => x.subjectId === s.id && x.style === 'qa' && x.title === title).sort((a, b) => b.createdAt - a.createdAt)[0];
+    for (let n = 0; old; n++) {
+      const cur = await AI.call('getSummary', { id: old.id }), had = (cur.content.match(/^### ข้อ \d+/gm) || []).length, content = cur.content.trimEnd() + '\n\n' + body(had);
+      const all = [...new Set(String(cur.fileIds || '').split(',').filter(Boolean).concat(ids))], c = await Verify.run(content, all.map(id => S.files.find(f => f.id === id && !Number(f.deleted))).filter(Boolean));
+      try { const r = await AI.call('updateSummary', { id: old.id, rev: Number(cur.rev) || 0, content, kind: Number(cur.edited) ? 'merge' : 'ai', note: `เพิ่มโจทย์ ${items.length} ข้อ`, title, fileIds: all, model, verify: Verify.pack(c.v) }); applySummary(r.summary); return old.id; }
+      catch (e) { if (e.code !== 'CONFLICT' || n > 2) throw e; }
+    }
+    const md = `# ${title}\n\n> โจทย์จากเรื่องที่ควรฝึกเพิ่ม ข้อเท็จจริงในโจทย์เป็นเรื่องสมมติ หลักกฎหมายในธงมาจากไฟล์ที่อ้าง\n\n` + body(0), c = await Verify.run(md, files);
+    const r = await AI.call('saveSummary', Object.assign({}, base, { newId: uid('s'), fileIds: ids, content: md, model, verify: Verify.pack(c.v) })); applySummary(r.summary); return r.summary.id;
+  }
+};
+
+/* =====================================================================
  * แผนเตรียมสอบ: ดัชนีความพร้อมรายข้อ + สิ่งที่ควรทำต่อ + ตาราง 7 วัน
  * ===================================================================== */
 function readyOf(s) {
@@ -6845,7 +6996,9 @@ function readyOf(s) {
       : d.cur && !Marks.get(d.cur.id).read ? ['อ่านสรุปเนื้อหา', `data-act="go" data-r="summary" data-a="${d.cur.id}"`, 'book']
         : h.length < 3 ? ['ฝึกเขียนตอบ', `data-act="px-subject" data-a="${s.id}"`, 'edit']
           : due ? [`ทบทวนการ์ด ${due} ใบ`, `data-act="rev-start" data-a="subj:${s.id}"`, 'cards'] : ['ฝึกเขียนตอบเพิ่ม', `data-act="px-subject" data-a="${s.id}"`, 'edit'];
-  return { s, idx, parts, next, due, n: h.length, avg };
+  // ยังอยู่ขั้นเตรียมเนื้อหา (อัปโหลด/สรุป/อ่าน) ต้องทำก่อนฝึก
+  const stage = ['upload', 'sparkles', 'book'].includes(next[2]);
+  return { s, idx, parts, next, due, n: h.length, avg, stage };
 }
 const PLAN = { leg: '' };
 // ผังขาอาญาตามเอกสาร "วิธีการจัดสอบ" ของสำนักอบรมฯ (อาญา 6 ข้อ + ภาษีอากร แรงงาน รัฐธรรมนูญ ปกครอง)
@@ -6859,25 +7012,66 @@ function applyCrimMap() {
   EXTRA_SUBJECTS.forEach(s => Sync.queue('Subjects', Object.assign({ order: ++order, deleted: 0, updatedAt: now }, s)));
   Blueprint.set('criminal', Array.from({ length: 6 }, () => ({ t: 'กฎหมายอาญา', s: ['crim-01', 'crim-02'] })).concat([{ t: 'กฎหมายภาษีอากร', s: ['crim-04'] }, { t: 'กฎหมายแรงงาน', s: ['crim-03'] }, { t: 'กฎหมายรัฐธรรมนูญ', s: ['crim-05'] }, { t: 'กฎหมายปกครอง', s: ['crim-06'] }]));
 }
+/** จัดลำดับวิชาที่ควรทำก่อน: จำนวนข้อที่ออก × (ส่วนที่ยังไม่พร้อม + จุดอ่อน) โดยยิ่งใกล้สอบยิ่งให้น้ำหนักจุดอ่อน */
+function planRank() {
+  const ex = examInfo(), days = ex && ex.days > 0 ? ex.days : 0, near = !days ? .45 : days <= 14 ? 1 : days <= 45 ? .7 : .35, sec7 = Study.subjectSec(7);
+  const has = s => s.r.parts.lec || s.r.parts.dig || s.r.n || s.r.due;
+  const list = subjects().map(s => {
+    const r = readyOf(s), qs = Blueprint.questionsOf(s.id).length, W = Weak.of(s.id), weak = W.filter(x => x.lv === 'weak' || (x.lv === 'mid' && x.p >= .32)).sort((a, b) => b.score - a.score), fresh = W.filter(x => x.lv === 'new').sort((a, b) => b.pages - a.pages);
+    const hurt = weak.slice(0, 3).reduce((a, x) => a + x.p, 0) / 3, sec = sec7[s.id] || 0, P = r.parts;
+    const w = (qs + .3) * ((110 - r.idx) * (1 - .4 * near) + 100 * hurt * near) * (1 - Math.min(.35, sec / 18000));
+    const why = []; if (qs) why.push(`ออกสอบ ${qs} ข้อ`);
+    if (weak[0]) why.push(`อ่อนเรื่อง${weak[0].name} (${weak[0].why[0] || 'คะแนนยังน้อย'})`);
+    const gap = [[P.lec, .5, 'คำบรรยายยังไม่ครบ'], [P.dig, .5, 'ยังไม่มีสรุปเนื้อหา'], [P.read, .1, 'ยังไม่ได้อ่านสรุป'], [P.write, .01, 'ยังไม่เคยฝึกเขียน']].find(g => g[0] < g[1]); if (gap && why.length < 3) why.push(gap[2]);
+    if (r.due && why.length < 3) why.push(`การ์ดถึงกำหนด ${r.due} ใบ`);
+    if (sec < 300 && (r.idx > 0 || W.some(x => x.pages)) && why.length < 3) why.push('7 วันนี้แทบไม่ได้อ่าน');
+    return { r, s, qs, w, weak, fresh, sec, why, days };
+  });
+  // วิชาที่ยังไม่มีเนื้อหาเลย: ใกล้สอบให้เก็บวิชาที่มีของอยู่แล้วก่อน
+  if (list.some(has)) list.forEach(x => { if (!has(x)) { x.empty = true; x.w *= days && days <= 14 ? .35 : .7; } });
+  return list.sort((a, b) => b.w - a.w);
+}
+/** วิชาแรกของวันนี้: หมุนเวียนรายวันเฉพาะวิชาที่น้ำหนักใกล้กัน */
+function planFirst(rank) { const near = rank.filter(x => rank[0].w > 0 && x.w >= rank[0].w * .88).slice(0, 3); return near.length ? near[Math.floor(startOfDay() / DAY) % near.length] : rank[0]; }
+/** ตาราง 7 วัน: วันละ 2 วิชา แต่ละครั้งบอกเรื่องที่ควรทำและเหตุผล */
+function planWeek(rank) {
+  const days = rank.length ? rank[0].days : 0, n = Math.min(7, days || 7), used = {}, wk = [], first = planFirst(rank), pool = rank.map(x => ({ x, w: x === first ? Infinity : x.w }));
+  const task = x => {
+    const k = used[x.s.id] = (used[x.s.id] || 0) + 1, wkT = x.weak[k - 1 - (x.r.stage ? 1 : 0)], nw = x.fresh[Math.max(0, k - 1 - x.weak.length)];
+    if (x.empty || !x.r.idx && !x.weak.length) return k === 1 ? { t: 'เพิ่มไฟล์คำบรรยาย', why: 'วิชานี้ยังไม่มีเนื้อหาในระบบ' } : { t: 'อ่านคำบรรยายของวิชานี้', why: '' };
+    if (k === 1 && x.r.stage) return { t: x.r.next[0], why: x.why.filter(w => !/^ออกสอบ/.test(w))[0] || '' };
+    if (wkT) return { t: (k % 2 ? 'ฝึกเขียนเรื่อง' : 'ทวนแล้วฝึกเรื่อง') + wkT.name, why: wkT.why[0] || '', act: ['wk-px', x.s.id, wkT.t.name] };
+    if (nw && !(days && days <= 14)) return { t: 'อ่านเรื่อง' + nw.name, why: 'ยังไม่ได้อ่าน', act: ['wk-read', x.s.id, nw.t.name] };
+    return k % 2 ? { t: 'ฝึกเขียนตอบ 1 ข้อ', why: x.r.n ? `เฉลี่ย ${Math.round((x.r.avg || 0) * 10) / 10}/10` : 'ยังไม่เคยฝึกเขียน', act: ['px-subject', x.s.id, ''] } : { t: 'ทบทวนการ์ดและจุดที่พลาด', why: '' };
+  };
+  const mock = days && days <= 45 && n >= 6 ? LEGS.map(l => ({ l, w: rank.filter(x => x.s.leg === l.id).reduce((a, x) => a + x.w, 0) })).sort((a, b) => b.w - a.w)[0].l : null;
+  for (let i = 0; i < n && pool.length; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i); pool.sort((a, b) => b.w - a.w);
+    const two = []; pool.forEach(p => { if (two.length < (mock && i === 5 ? 1 : 2) && !(p.x.empty && two.some(q => q.x.empty) && pool.some(q => !q.x.empty && !two.includes(q)))) two.push(p); }); // วิชาที่ยังไม่มีเนื้อหาไม่เกินวันละหนึ่ง
+    wk.push({ d, two: two.map(p => Object.assign({ r: p.x.r }, task(p.x))), mock: mock && i === 5 ? mock : null });
+    two.forEach(p => { p.w = (p.w === Infinity ? p.x.w : p.w) * .42; });
+  }
+  return wk;
+}
 VIEWS.plan = () => {
   const ex = examInfo(), R = {}; subjects().forEach(s => { R[s.id] = readyOf(s); });
   const legIdx = l => { const qs = Blueprint.get(l.id); return Math.round(qs.reduce((a, q) => { const r = q.s.map(id => R[id]).filter(Boolean); return a + (r.length ? r.reduce((x, y) => x + y.idx, 0) / r.length : 0); }, 0) / qs.length); };
-  const pri = Object.values(R).map(r => ({ r, qs: Blueprint.questionsOf(r.s.id).length })).map(x => Object.assign(x, { w: (x.qs + .3) * (110 - x.r.idx) })).sort((a, b) => b.w - a.w);
+  const pri = planRank();
   const legs = PLAN.leg ? [LEG[PLAN.leg]] : LEGS, days = ex && ex.days > 0 ? ex.days : 0, goal = Number(Study.d.goal) || 60;
   const phase = !days ? null : days > 45 ? ['ช่วงเก็บเนื้อหา', 'อ่านและสรุปให้ครบทุกวิชาก่อน แล้วเริ่มเขียนตอบสัปดาห์ละ 2–3 ข้อ'] : days > 14 ? ['ช่วงทบทวนและฝึกเขียน', 'ทบทวนการ์ดทุกวัน เขียนตอบวันละ 1–2 ข้อ และจำลองสอบทั้งขาสัปดาห์ละครั้ง'] : ['โค้งสุดท้าย', 'ไม่ขึ้นเรื่องใหม่ อ่านระดับ "อ่านเร็ว" ของทุกวิชา ท่องระยะเวลา และเขียนเฉพาะข้อที่เคยพลาด'];
-  const pool = pri.map(x => Object.assign({}, x)), wk = [];
-  for (let i = 0; i < Math.min(7, days || 7) && pool.length; i++) { const d = new Date(); d.setDate(d.getDate() + i); const two = pool.sort((a, b) => b.w - a.w).slice(0, Math.min(2, pool.length)); wk.push({ d, two: two.map(x => x.r) }); two.forEach(x => { x.w *= .42; }); }
+  const wk = planWeek(pri);
   const act = r => `<button class="btn sm" ${r.next[1]}>${ic(r.next[2])} ${r.next[0]}</button>`;
   const meter = (t, v) => `<i title="${t} ${Math.round(v * 100)}%" style="--v:${Math.round(v * 100)}%"></i>`;
   return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${ex ? `${esc(ex.label)} · ${ex.days > 0 ? 'อีก ' + ex.days + ' วัน' : ex.days === 0 ? 'วันนี้' : 'ผ่านไปแล้ว'}` : esc(selLabel())}</div><h1>แผนเตรียมสอบ</h1>
-    <p class="sub-title">ดูว่าแต่ละข้อพร้อมแค่ไหน และวันนี้ควรทำอะไรก่อน โดยให้น้ำหนักวิชาที่ออกหลายข้อแต่ยังเตรียมน้อย</p></div></div>
+    <p class="sub-title">ดูว่าแต่ละข้อพร้อมแค่ไหน และวันนี้ควรทำอะไรก่อน โดยดูจากจำนวนข้อที่ออก ความพร้อม เรื่องที่อ่อน และวันสอบ</p></div></div>
   ${!ex || ex.days < 0 ? `<div class="notice info">${ic('calendar')}<div class="n-body">ตั้งวันสอบ${ex ? 'รอบใหม่' : ''}เพื่อให้แผนปรับตามเวลาที่เหลือ</div><button class="btn sm" data-act="exam-edit">ตั้งวันสอบ</button></div>` : ''}
   ${crimNotice()}
   <div class="grid c4">${LEGS.map(l => { const v = legIdx(l); return `<button class="card pl-leg ${PLAN.leg === l.id ? 'on' : ''}" style="--c:${l.color}" data-act="pl-leg" data-a="${PLAN.leg === l.id ? '' : l.id}"><span style="color:${l.color}">${ring(v, 74, l.color, 8)}</span><span><b>${l.name}</b><small>${v >= 70 ? 'พร้อมดี' : v >= 40 ? 'กำลังไปได้ดี' : 'ต้องเร่ง'}</small></span></button>`; }).join('')}</div>
   <p class="small muted" style="margin-top:10px">ดัชนีคิดจาก คำบรรยายครบ 20 · มีสรุปล่าสุด 20 · อ่านสรุปแล้ว 15 · จำการ์ดได้ 20 · คะแนนฝึกเขียน 25 — ใช้บอกว่าเตรียมไปแค่ไหน ไม่ใช่คะแนนสอบที่จะได้</p>
-  <div class="grid c2 mt"><div class="card"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>ทำต่อเลย</h3></div>${pri.slice(0, 5).map(x => `<div class="px-line"><span class="leg-dot" style="background:${LEG[x.r.s.leg].color}"></span><div class="grow"><b>${esc(x.r.s.name)}</b><div class="li-meta">${x.qs ? 'ออกสอบ ' + x.qs + ' ข้อ · ' : ''}พร้อม ${x.r.idx}%</div></div>${act(x.r)}</div>`).join('')}</div>
+  <div class="grid c2 mt pl-main"><div><div class="card"><div class="card-head"><span class="card-ic">${ic('target')}</span><h3>ทำต่อเลย</h3></div>${pri.slice(0, 5).map(x => `<div class="px-line"><span class="leg-dot" style="background:${LEG[x.r.s.leg].color}"></span><div class="grow"><b>${esc(x.r.s.name)}</b><div class="li-meta">${esc(['พร้อม ' + x.r.idx + '%'].concat(x.why).join(' · '))}</div></div>${act(x.r)}</div>`).join('')}</div>
+  ${Weak.card(8, PLAN.leg) || `<div class="card mt"><h3>เรื่องที่ควรเก็บก่อน</h3><p class="muted" style="margin:0">ยังไม่มีข้อมูลพอ ฝึกเขียนตอบหรือทบทวนการ์ดสักสองสามครั้ง ระบบจะบอกได้ว่าอ่อนเรื่องไหน มาตราไหน</p></div>`}</div>
   <div class="card"><div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>${phase ? phase[0] : 'ตาราง 7 วัน'}</h3></div>${phase ? `<p class="small">${phase[1]} · อ่านวันละ ${goal} นาที เหลือราว ${Math.round(days * goal / 60).toLocaleString()} ชั่วโมงก่อนสอบ</p>` : ''}
-    <div class="pl-week">${wk.map((w, i) => `<div><span>${i === 0 ? 'วันนี้' : w.d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span><div>${w.two.map(r => `<a href="${href('leg', r.s.leg, r.s.id)}" data-act="go" data-r="leg" data-a="${r.s.leg}" data-b="${r.s.id}"><span class="leg-dot" style="background:${LEG[r.s.leg].color}"></span>${esc(r.s.name)}</a>`).join('')}</div></div>`).join('')}</div></div></div>
+    <div class="pl-week">${wk.map((w, i) => `<div><span>${i === 0 ? 'วันนี้' : w.d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span><div>${w.two.map(({ r, t, why, act: ac }) => `<a href="${href('leg', r.s.leg, r.s.id)}" ${ac ? `data-act="${ac[0]}" data-a="${ac[1]}" data-b="${esc(ac[2])}"` : `data-act="go" data-r="leg" data-a="${r.s.leg}" data-b="${r.s.id}"`}><span class="leg-dot" style="background:${LEG[r.s.leg].color}"></span><span><b>${esc(r.s.name)}</b><small>${esc(t)}${why ? ' · ' + esc(why) : ''}</small></span></a>`).join('')}${w.mock ? `<a href="#practice" data-act="go" data-r="practice"><span class="leg-dot" style="background:${w.mock.color}"></span><span><b>จำลองสอบ${w.mock.name}</b><small>4 ชั่วโมง · ขานี้ยังต้องเก็บมากที่สุด</small></span></a>` : ''}</div></div>`).join('')}</div></div></div>
   ${legs.map(l => `<div class="section-head"><h2>${l.name}</h2><span class="muted">รายข้อตามผังข้อสอบ</span></div><div class="card">${Blueprint.groups(l.id).map(g => { const r = g.s.map(id => R[id]).filter(Boolean); return `<div class="pl-q"><span class="pl-no">${qRange(g.from, g.to)}</span><div class="grow">${r.length ? r.map(x => `<div class="pl-s"><div class="grow"><b>${esc(x.s.name)}</b><div class="pl-m">${meter('คำบรรยาย', x.parts.lec)}${meter('สรุป', x.parts.dig)}${meter('อ่านแล้ว', x.parts.read)}${meter('การ์ด', x.parts.card)}${meter('เขียนตอบ', x.parts.write)}</div></div><span class="pl-i">${x.idx}%</span>${act(x)}</div>`).join('') : `<span class="muted">${esc(g.t || '-')} — ยังไม่ผูกกับวิชา</span>`}</div></div>`; }).join('')}<div class="small muted pl-key">แถบเรียงจากซ้าย: คำบรรยาย · สรุป · อ่านแล้ว · การ์ด · เขียนตอบ</div></div>`).join('')}`;
 };
 
@@ -7009,7 +7203,7 @@ async function studyAct(act, a, b, el) {
     case 'px-rate': { const g = st.scores[st.i] || RUBRIC.map(() => null); g[Number(a)] = Number(b); st.scores[st.i] = g; P.saveSt(); const y = scrollY; render(); window.scrollTo(0, y); return; }
     case 'px-next': {
       const x = st.items[st.i], score = st.scores[st.i].reduce((n, v) => n + (v || 0), 0);
-      P.add({ id: x.id, sid: x.subjectId, at: Date.now(), score, sec: st.spent[st.i], q: clip(stripMd(x.q), 140), a: st.ans[st.i].slice(0, 4000), mode: st.mode });
+      P.add({ ...Weak.note(x, st.ans[st.i], st.ai[st.i]), id: x.id, sid: x.subjectId, at: Date.now(), score, sec: st.spent[st.i], q: clip(stripMd(x.q), 140), a: st.ans[st.i].slice(0, 4000), mode: st.mode });
       if (st.i < st.items.length - 1) st.i++; else { st.stage = 'done'; if (st.items.length > 1) confetti(); }
       P.saveSt(); render(); window.scrollTo(0, 0); return;
     }
@@ -9460,6 +9654,7 @@ document.addEventListener('click', async e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // เปิดแท็บใหม่ได้ตามปกติ
     e.preventDefault();
   }
+  if (/^wk-/.test(act)) { e.preventDefault(); ({ 'wk-read': () => Weak.read(a, b), 'wk-px': () => Weak.practice(a, b), 'wk-gen': () => Weak.gen(a, b) })[act](); return; }
   if (/^ask-(?!ok$)/.test(act) && act !== 'ask-scope') { askAct(act, a); return; }
   if (/^(?:dg-|sr-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
   switch (act) {
