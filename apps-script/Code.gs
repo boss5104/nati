@@ -272,7 +272,6 @@ function setup() {
     }));
   }
   if (!getConfig_('dataRev')) setConfig_('dataRev', String(Date.now()));
-  if (!getConfig_('forceToken')) setConfig_('forceToken', '1');
 }
 
 function ensureSetup_() {
@@ -328,6 +327,13 @@ function writeRows_(name, rows) {
   if (appendRows.length) sh.getRange(sh.getLastRow() + 1, 1, appendRows.length, head.length).setValues(appendRows);
 }
 
+/** เลขสั่งรีเฟรชต้องเป็นค่าเดียวกันทุกบัญชี จึงเก็บนอกชีต (ชีตของแต่ละบัญชีมี Config ของตัวเอง) */
+function forceToken_(renew) {
+  const p = PropertiesService.getScriptProperties();
+  if (renew) p.setProperty('FORCE_TOKEN', String(Date.now()));
+  return p.getProperty('FORCE_TOKEN') || '1';
+}
+
 function getConfig_(key) {
   const rows = readTable_('Config');
   for (let i = 0; i < rows.length; i++) if (rows[i].key === key) return rows[i].value;
@@ -367,7 +373,7 @@ function meta_() {
   return {
     appVersion: APP_VERSION,
     apiVersion: API_VERSION,
-    forceToken: getConfig_('forceToken'),
+    forceToken: forceToken_(),
     dataRev: getConfig_('dataRev'),
     studyRev: getConfig_('studyRev'),
     serverTime: Date.now(),
@@ -405,7 +411,7 @@ function ping_() {
   return {
     appVersion: APP_VERSION,
     apiVersion: API_VERSION,
-    forceToken: getConfig_('forceToken'),
+    forceToken: forceToken_(),
     dataRev: getConfig_('dataRev'),
     studyRev: getConfig_('studyRev'),
     serverTime: Date.now()
@@ -1754,7 +1760,9 @@ function provision_(a) {
     a.sheetId = book.getId();
   }
 }
-function bumpAcct_() { PropertiesService.getScriptProperties().setProperty('ACCT_REV', String(Date.now())); }
+/** เลขเวอร์ชันของข้อมูลต้องเพิ่มเสมอ แม้มีสองเหตุการณ์ในมิลลิวินาทีเดียวกัน ไม่เช่นนั้นจะได้แคชเก่า */
+function bumpProp_(k) { const p = PropertiesService.getScriptProperties(); p.setProperty(k, String(Math.max(Date.now(), (Number(p.getProperty(k)) || 0) + 1))); }
+function bumpAcct_() { bumpProp_('ACCT_REV'); }
 /** ทำงานกับ Sheet หลักชั่วคราวระหว่างคำขอของผู้ใช้ */
 function asMain_(fn) { const c = CTX, b = BOOK; CTX = null; BOOK = null; try { return fn(); } finally { CTX = c; BOOK = b; } }
 function addUsed_(bytes) {
@@ -1791,7 +1799,7 @@ function bySession_(rows, token) {
 /** ข้อมูลที่เจ้าของบัญชีได้รับ */
 function self_(a) {
   return { uid: a.id, login: a.login, name: a.name, role: a.role, status: a.status, vault: a.vault, recover: a.recover ? 1 : 0, question: a.question,
-    createdAt: a.createdAt, mustChange: a.mustChange, bio: a.bio, prefs: json_(a.prefs, {}), salt: a.salt, hash: a.hash, sessions: json_(a.sessions, []).length };
+    createdAt: a.createdAt, mustChange: a.mustChange, bio: a.bio, prefs: json_(a.prefs, {}), sessions: json_(a.sessions, []).length };
 }
 function acctConfig_() { return { open: getConfig_('acctOpen') !== '0', maint: getConfig_('acctMaint') === '1', notice: getConfig_('acctNotice'), ai: getConfig_('commAi') === '1' }; }
 function checkMaint_(a) { if (a.role !== 'admin' && getConfig_('acctMaint') === '1') throw coded_('MAINT', 'ปิดปรับปรุงระบบชั่วคราว กรุณาลองใหม่ภายหลัง'); }
@@ -1859,7 +1867,7 @@ function acctTouch_(x) {
   if (Object.keys(change).length || Date.now() - a.lastSeen > 10 * 60000) {
     a = withLock_(function () { rows = accounts_(); const b = bySession_(rows, x.token); if (change.name) checkName_(rows, change.name, b); Object.assign(b, change, { lastSeen: Date.now() }); saveAccount_(b); return b; });
   }
-  const out = Object.assign({ account: self_(a), forceToken: getConfig_('forceToken'), comm: commPulse_(a) }, acctConfig_());
+  const out = Object.assign({ account: self_(a), forceToken: forceToken_(), comm: commPulse_(a) }, acctConfig_());
   if (a.role === 'admin') {
     try { out.storage = storeStatus_(false); } catch (e) { console.warn('ตรวจพื้นที่ไม่ได้', e.message); }
     const since = Number(x.since) || 0, users = rows.filter(function (r) { return r.role !== 'admin'; });
@@ -1971,14 +1979,14 @@ function acctAdmin_(x) {
       if (x.userAi !== undefined) setConfig_('acctAi', x.userAi ? '1' : '0');
       if (x.aiDaily !== undefined) setConfig_('acctAiDaily', String(Math.max(1, Math.min(1000, Number(x.aiDaily) || 30))));
       if (x.quota !== undefined) setConfig_('acctQuota', String(Math.max(0, Math.min(100000, Number(x.quota) || 0))));
-      if (x.refresh) setConfig_('forceToken', String(Date.now()));
+      if (x.refresh) forceToken_(true);
       return listOut(rows);
     }
     const a = rows.filter(function (r) { return r.id === x.uid; })[0];
     if (!a) throw coded_('NOT_FOUND', 'ไม่พบบัญชีนี้ อาจถูกลบไปแล้ว');
     if (a.id === me.id) throw coded_('BAD_DATA', 'จัดการบัญชีของผู้ดูแลเองได้ที่หน้าบัญชีของฉัน');
     if (x.op === 'remove') { removeAccount_(a); return listOut(accounts_()); }
-    if (x.op === 'status') { a.status = x.status === 'suspended' ? 'suspended' : 'active'; if (a.status === 'suspended') a.sessions = ''; }
+    if (x.op === 'status') { a.status = x.status === 'suspended' ? 'suspended' : 'active'; } // เก็บ session ไว้ เครื่องของผู้ใช้จึงบอกได้ว่าถูกระงับ (ทุกคำสั่งถูกปฏิเสธที่ enter_ อยู่แล้ว)
     else if (x.op === 'password') Object.assign(a, secret_({ salt: x.salt, hash: x.hash }), { sessions: '', mustChange: 1 }); // ผู้ดูแลตั้งรหัสชั่วคราว ส่วนที่เข้ารหัสด้วยรหัสเดิมจึงใช้ต่อไม่ได้
     else if (x.op === 'kick') a.sessions = '';
     else if (x.op === 'note') a.note = str_(x.note, 200);
@@ -2027,7 +2035,7 @@ function comm_(x) {
   const map = {}; rows.forEach(function (r) { map[r.id] = r; });
   return { me: me, rows: rows, map: map, admin: me.role === 'admin' };
 }
-function bumpComm_(kind) { PropertiesService.getScriptProperties().setProperty('COMM_REV_' + kind, String(Date.now())); }
+function bumpComm_(kind) { bumpProp_('COMM_REV_' + kind); }
 function commRev_(kind) { return PropertiesService.getScriptProperties().getProperty('COMM_REV_' + kind) || '0'; }
 function commSecret_() {
   const p = PropertiesService.getScriptProperties(); let s = p.getProperty('COMM_SECRET');
@@ -2454,7 +2462,7 @@ function linkHtml_(url, label, extra) {
 /** ทุกหน้าเว็บที่เปิดอยู่จะถูกบังคับรีเฟรชภายใน ~30 วินาที (เรียกจากเมนูใน Google Sheet เท่านั้น) */
 function forceRefreshAllClients() {
   SpreadsheetApp.getUi();
-  setConfig_('forceToken', String(Date.now()));
+  forceToken_(true);
 }
 
 /** แก้ไขข้อมูลใน Sheet โดยตรง → แจ้งให้หน้าเว็บซิงค์ใหม่ (ติดตั้งเป็น trigger "เมื่อแก้ไข" ได้) */
