@@ -1913,8 +1913,11 @@ button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;curs
   .ex-strip span{border-color:#999}
 }
 </style>
+<script src="config.js"></script>
 </head>
 <body>
+<script>try{if(!localStorage.getItem('nati.auth')&&!sessionStorage.getItem('nati.auth'))document.body.className='guest';}catch(e){document.body.className='guest';}</script>
+<div id="auth" class="auth"></div>
 
 <div class="topline" id="topline"></div>
 <div class="read-prog hidden" id="readProg"></div>
@@ -2155,12 +2158,47 @@ const live = arr => arr.filter(x => !Number(x.deleted));
 const currentBE = () => new Date().getFullYear() + 543;
 const termOfYear = y => Number(y) - 2490; // ปีการศึกษา 2569 = สมัยที่ 79
 
+/* ข้อมูลในเครื่องแยกตามบัญชี: ทั้งแอปเรียกชื่อ nati.xxx เหมือนเดิม แต่ของจริงเก็บเป็น nati.u.<รหัสบัญชี>.xxx
+ * ns ว่าง = พื้นที่เดิมก่อนมีระบบบัญชี (เป็นของบัญชีที่ nati.claim ระบุ) · คีย์ของทั้งเครื่องไม่แยก */
+const DEVICE_KEYS = /^nati\.(?:theme|auth|accts|center|claim|temp|reloadedFor)$/;
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  onSet: null,
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (this.onSet) this.onSet(k, true); return true; } catch (e) { if (this.onSet) this.onSet(k, false); return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+  ns: '', ro: false, onSet: null,
+  key(k) { return this.ns && !DEVICE_KEYS.test(k) && k.startsWith('nati.') ? 'nati.u.' + this.ns + '.' + k.slice(5) : k; },
+  /** ชื่อจริงใน localStorage → ชื่อที่แอปใช้ คืน '' ถ้าเป็นของบัญชีอื่นหรือของทั้งเครื่อง */
+  logical(real) {
+    if (!real || !real.startsWith('nati.') || DEVICE_KEYS.test(real)) return '';
+    if (!this.ns) return real.startsWith('nati.u.') ? '' : real;
+    const p = 'nati.u.' + this.ns + '.'; return real.startsWith(p) ? 'nati.' + real.slice(p.length) : '';
+  },
+  keys() { return Object.keys(localStorage).map(k => this.logical(k)).filter(Boolean); },
+  raw(k) { try { return localStorage.getItem(this.key(k)); } catch (e) { return null; } },
+  get(k, d) { try { const v = localStorage.getItem(this.key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { if (this.ro && !DEVICE_KEYS.test(k)) return true; try { localStorage.setItem(this.key(k), JSON.stringify(v)); if (this.onSet) this.onSet(k, true); return true; } catch (e) { if (this.onSet) this.onSet(k, false); return false; } },
+  del(k) { try { localStorage.removeItem(this.key(k)); } catch (e) { /* ignore */ } }
 };
+
+/* =====================================================================
+ * บัญชีที่เข้าสู่ระบบอยู่ในเครื่องนี้ (เก็บเฉพาะรหัสยืนยันการเข้าใช้ ไม่เก็บรหัสผ่าน)
+ * จดจำไว้ = localStorage · ไม่จดจำ (เครื่องสาธารณะ) = sessionStorage หายเมื่อปิดเบราว์เซอร์
+ * mode: center = ระบบบัญชีเปิดแล้ว · owner = ผู้ดูแลกำลังตั้งค่าระบบในเครื่องของตัวเอง
+ * ===================================================================== */
+const isApiUrl = u => /^https:\/\/script\.google(usercontent)?\.com\//.test(String(u || ''));
+const CENTER_URL = [(window.NATI_CONFIG || {}).accountApi, LS.get('nati.center', '')].find(isApiUrl) || '';
+const ADMIN_LOGIN = 'boss54', ADMIN_LINE = 'bossnnw';
+const SESSION = (() => {
+  let s = LS.get('nati.auth', null);
+  if (!s) { try { s = JSON.parse(sessionStorage.getItem('nati.auth')); } catch (e) { s = null; } }
+  return s && s.account && s.account.uid && (s.mode === 'owner' || (s.token && CENTER_URL)) ? s : null;
+})();
+const isAdmin = () => !!SESSION && SESSION.account.role === 'admin';
+LS.ns = !SESSION ? 'guest' : LS.get('nati.claim', '') === SESSION.account.uid ? '' : SESSION.account.uid;
+LS.ro = !SESSION;
+document.body.classList.toggle('guest', !SESSION);
+const DB_NS = LS.ns ? '-' + LS.ns : '';
+function saveSession() {
+  const v = JSON.stringify(SESSION);
+  try { if (sessionStorage.getItem('nati.auth')) sessionStorage.setItem('nati.auth', v); else localStorage.setItem('nati.auth', v); } catch (e) { /* ignore */ }
+}
 
 const _libs = {};
 /** โหลดสคริปต์ครั้งเดียว แล้วใช้ซ้ำ */
@@ -2200,23 +2238,28 @@ function count(hay, needle) {
  * Backend: fetch ไปที่ Web App ของ Apps Script (Code.gs) / local (โหมดทดลอง)
  * ===================================================================== */
 const settings = LS.get('nati.settings', { apiUrl: '', accessKey: '' });
-const isApiUrl = u => /^https:\/\/script\.google(usercontent)?\.com\//.test(String(u || ''));
 
 /** ลิงก์เชื่อมต่อ: …#connect?api=<Web App URL>&key=<ACCESS_KEY>
  *  มาจากการเปิดลิงก์ Apps Script (ระบบพามาเอง) หรือปุ่ม "คัดลอกลิงก์เชื่อมต่อ" ในหน้าตั้งค่า
  *  ใช้ # เพื่อไม่ให้ค่าเหล่านี้ถูกส่งไปที่เซิร์ฟเวอร์ของ GitHub Pages */
 const CONNECT = (function readConnectLink() {
   const m = location.hash.match(/^#connect\?(.*)$/);
-  if (!m) return null;
-  const q = new URLSearchParams(m[1]);
-  const api = (q.get('api') || '').trim();
-  try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (e) { /* ignore */ }
-  if (!isApiUrl(api)) return { ok: false };
-  if (api !== settings.apiUrl) LS.del('nati.cache.v1');
-  settings.apiUrl = api;
-  if (q.has('key')) settings.accessKey = q.get('key');
+  if (m) {
+    const q = new URLSearchParams(m[1]), api = (q.get('api') || '').trim();
+    try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (e) { /* ignore */ }
+    if (!isApiUrl(api)) return { ok: false };
+    // ยังไม่ได้เข้าสู่ระบบ: พักไว้ก่อน แล้วเชื่อมให้หลังผู้ดูแลเข้าสู่ระบบ
+    try { sessionStorage.setItem('nati.conn', JSON.stringify({ api, key: q.get('key') || '' })); } catch (e) { /* ignore */ }
+  }
+  let c = null; try { c = JSON.parse(sessionStorage.getItem('nati.conn')); } catch (e) { /* ignore */ }
+  if (!c || !SESSION) return c ? { wait: true } : null;
+  try { sessionStorage.removeItem('nati.conn'); } catch (e) { /* ignore */ }
+  if (SESSION.mode !== 'owner') return { center: true };
+  // มีการเชื่อมต่อเดิมอยู่แล้ว: ห้ามลิงก์สลับไป Sheet อื่นเงียบ ๆ ให้เจ้าของยืนยันก่อน
+  if (settings.apiUrl && settings.apiUrl !== c.api) return { ask: c };
+  settings.apiUrl = c.api; if (c.key) settings.accessKey = c.key;
   LS.set('nati.settings', settings);
-  return { ok: true, key: q.has('key') };
+  return { ok: true, key: !!c.key };
 })();
 
 function rpcError(r) {
@@ -2228,22 +2271,39 @@ function rpcError(r) {
 }
 
 const Backend = {
-  mode: settings.apiUrl ? 'http' : 'local',
+  center: !!SESSION && SESSION.mode === 'center',
+  mode: SESSION && SESSION.mode === 'center' || settings.apiUrl ? 'http' : 'local',
+  url() { return this.center ? CENTER_URL : settings.apiUrl; },
+  post(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request: ไม่ต้อง preflight CORS
+      body: JSON.stringify(body)
+    }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(r => (r && r.ok) ? r.data : Promise.reject(rpcError(r)));
+  },
+  /** ข้อมูลของบัญชี: เซิร์ฟเวอร์ใช้ token หาไฟล์ Google Sheet ของบัญชีนี้เอง */
   call(action, args) {
     args = args || {};
-    if (this.mode === 'http') {
-      return fetch(settings.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request: ไม่ต้อง preflight CORS
-        body: JSON.stringify({ action, args, key: settings.accessKey || '' })
-      }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(r => (r && r.ok) ? r.data : Promise.reject(rpcError(r)));
-    }
+    if (this.center) return this.post(CENTER_URL, { action, args, token: SESSION.token }).catch(e => { sessionLost(e); throw e; });
+    if (this.mode === 'http') return this.post(settings.apiUrl, { action, args, key: settings.accessKey || '' });
     return Local.call(action, args);
+  },
+  /** ระบบบัญชีและชุมชน (ประกาศ กระดาน ข้อความ) */
+  acct(action, args) {
+    return this.post(CENTER_URL, { action, args: Object.assign({ token: SESSION ? SESSION.token : '' }, args) }).catch(e => { if (SESSION) sessionLost(e); throw e; });
   }
 };
+/** ผู้ดูแลระงับบัญชี เปลี่ยนรหัสจากเครื่องอื่น หรือปิดปรับปรุง: กลับไปหน้าเข้าสู่ระบบ ข้อมูลในเครื่องยังอยู่ */
+function sessionLost(e) {
+  if (!e || !/^(?:NO_SESSION|SUSPENDED|MAINT)$/.test(e.code || '') || sessionLost.done) return;
+  sessionLost.done = true;
+  try { sessionStorage.setItem('nati.why', J({ code: e.code, msg: e.message, login: SESSION.account.login })); sessionStorage.removeItem('nati.auth'); } catch (x) { /* ignore */ }
+  if (e.code !== 'MAINT') LS.del('nati.auth'); else { try { sessionStorage.setItem('nati.maint', '1'); } catch (x) { /* ignore */ } LS.del('nati.auth'); }
+  location.reload();
+}
 
-/** โหมดทดลองในเบราว์เซอร์ (ยังไม่เชื่อม Google Sheet) — ทำงานเหมือนเซิร์ฟเวอร์แบบย่อ */
+/** ก่อนผู้ดูแลเชื่อม Google Sheet: ทำงานในเบราว์เซอร์เหมือนเซิร์ฟเวอร์แบบย่อ แล้วย้ายขึ้นบัญชีให้เมื่อเปิดระบบ (ดู Migrate) */
 const Local = {
   db: null,
   load() {
@@ -2445,7 +2505,7 @@ function renderSyncBar() {
     pending: `มีการแก้ไขรอซิงค์ ${pend} รายการ`,
     offline: 'ออฟไลน์ — จะซิงค์อัตโนมัติเมื่อกลับมาออนไลน์',
     error: 'ซิงค์ไม่สำเร็จ',
-    local: 'โหมดทดลอง (ยังไม่เชื่อม Google Sheet)',
+    local: 'ยังไม่เชื่อม Google Sheet',
     busy: S.activity
   };
   bar.dataset.s = st;
@@ -3642,7 +3702,7 @@ function openCite(hash) {
 }
 
 /* ---------- ข้อความเต็มของไฟล์ (เก็บในเครื่องไว้ตรวจอ้างอิงและค้นหา) ---------- */
-const DataDB = makeDB('nati-data', ['texts', 'kv']);
+const DataDB = makeDB('nati-data' + DB_NS, ['texts', 'kv']);
 const Texts = {
   key: f => [Number(f.textChars) || 0, f.hash || '', readInfoOf(f).at || ''].join('|'),
   /** คืน [{ f, text }] ตามลำดับ files · ดึงจากเซิร์ฟเวอร์ทีละ 4 ไฟล์เฉพาะที่ยังไม่มีหรือเปลี่ยนไปแล้ว */
@@ -5340,9 +5400,9 @@ const Backup = {
 const StudySync = {
   sh: null, over: new Set(), running: null, again: false, timer: 0, first: 0, due: 0, err: '', last: 0, retry: 0, busy: '', applying: false, raw: {}, stamp: 0,
   // คีย์ที่ว่างตั้งแต่เปิดหน้า = เครื่องใหม่หรือข้อมูลหาย ไม่ใช่ผู้ใช้ลบ
-  lost: new Set(Object.values(STUDY_KINDS).flatMap(k => k.keys).filter(k => { try { return localStorage.getItem(k) == null; } catch (e) { return true; } })),
+  lost: new Set(Object.values(STUDY_KINDS).flatMap(k => k.keys).filter(k => LS.raw(k) == null)),
   on: () => Backend.mode === 'http' && apiV() >= 4,
-  ns: () => 'sd:' + hashStr(settings.apiUrl || '') + ':',
+  ns: () => 'sd:' + hashStr((Backend.url() || '') + (Backend.center && !isAdmin() ? '|' + SESSION.account.uid : '')) + ':',
   items(id) { return (this.sh.docs[id] || {}).it || {}; },
   item(id, k) { return this.sh ? this.items(id)[k] : null; },
   each(kind, fn) { Object.keys(this.sh.docs).forEach(id => { if (id.split(':')[0] === kind) fn(id, this.items(id)); }); },
@@ -5367,7 +5427,7 @@ const StudySync = {
   collect() {
     const now = Date.now(), dirty = new Set();
     Object.keys(STUDY_KINDS).forEach(name => {
-      const K = STUDY_KINDS[name], raw = K.keys.concat(name === 'prefs' ? ['nati.study'] : []).map(k => localStorage.getItem(k));
+      const K = STUDY_KINDS[name], raw = K.keys.concat(name === 'prefs' ? ['nati.study'] : []).map(k => LS.raw(k));
       if (this.raw[name] && !K.keys.some(k => this.over.has(k)) && raw.every((r, i) => r === this.raw[name][i]) && name !== 'note') return;
       this.raw[name] = raw;
       const out = K.out(), gone = K.del && !K.keys.some(k => this.lost.has(k) || this.over.has(k)) && raw.some(r => r != null);
@@ -5430,7 +5490,7 @@ const StudySync = {
     await this.load();
     const firstTime = !this.sh.since;
     if (firstTime && !Object.keys(this.sh.docs).length) {
-      const has = STUDY_KEYS.some(k => localStorage.getItem(k) != null) || (await FileDB.entries('ink')).length;
+      const has = STUDY_KEYS.some(k => LS.raw(k) != null) || (await FileDB.entries('ink')).length;
       LS.set('nati.bkat', Date.now()); if (has) await Backup.make('ก่อนซิงค์ครั้งแรก', true); // สำรองไม่ได้ = ไม่เริ่มซิงค์ (error จะแสดงในหน้าตั้งค่า)
     } else if (Date.now() - LS.get('nati.bkat', 0) > DAY) { LS.set('nati.bkat', Date.now()); await Backup.make('อัตโนมัติรายวัน').catch(() => {}); }
     if (this.lost.size) { // ข้อมูลในเบราว์เซอร์หาย: เอาคืนจากเงาก่อน แล้วค่อยหาว่าอะไรเปลี่ยน
@@ -5492,7 +5552,7 @@ const StudySync = {
   },
   counts() { const n = { ink: 0 }; if (this.sh) Object.keys(this.sh.docs).forEach(id => { const k = id.split(':')[0]; if (k === 'ink') n.ink++; else n[k] = (n[k] || 0) + Object.values(this.items(id)).filter(x => !x.x).length; }); return n; },
   state() {
-    if (Backend.mode !== 'http') return '<span class="badge outline">โหมดทดลอง: ข้อมูลอยู่ในเครื่องนี้เท่านั้น</span>';
+    if (Backend.mode !== 'http') return '<span class="badge outline">ยังไม่เชื่อม Google Sheet: ข้อมูลอยู่ในเครื่องนี้เท่านั้น</span>';
     if (!this.on()) return '<span class="badge warn">ต้องอัปเดต Code.gs ก่อนจึงจะซิงค์ได้</span>';
     if (this.running) return `<span class="badge info">${ic('refresh')}กำลังซิงค์</span>`;
     if (this.err) return `<span class="badge warn">${ic('alert')}ยังซิงค์ไม่สำเร็จ</span> <span class="small muted">${esc(this.err)} · ข้อมูลยังอยู่ในเครื่องและจะลองใหม่เอง</span>`;
@@ -5511,16 +5571,19 @@ LS.onSet = (k, ok) => {
 };
 // แท็บอื่นของเบราว์เซอร์นี้แก้ข้อมูล: อ่านค่าใหม่มาแทนของที่ค้างในหน่วยความจำ
 addEventListener('storage', e => {
+  // เข้าหรือออกจากระบบในแท็บอื่น: แท็บนี้ต้องเปลี่ยนตาม ไม่อย่างนั้นข้อมูลจะปนบัญชี
+  if (e.key === 'nati.auth') { let n = null; try { n = JSON.parse(e.newValue); } catch (x) { /* ignore */ } if ((n && n.account && n.account.uid) !== (SESSION && SESSION.account.uid) && !sessionStorage.getItem('nati.auth')) location.reload(); return; }
+  const key = LS.logical(e.key); if (!key) return;
   const v = (k, d) => LS.get(k, d) || d;
-  if (e.key === 'nati.cards') { const n = v(e.key, {}); Object.keys(Cards.d).forEach(k => { if (!n[k]) delete Cards.d[k]; }); Object.keys(n).forEach(k => { if (Cards.d[k]) Object.assign(Cards.d[k], n[k]); else Cards.d[k] = n[k]; }); }
-  else if (e.key === 'nati.hl') HL.d = v(e.key, {});
-  else if (e.key === 'nati.notes') Notes.d = v(e.key, {});
-  else if (e.key === 'nati.marks') Marks.data = v(e.key, {});
-  else if (e.key === 'nati.study') Study.d = Object.assign({ days: {}, goal: 60 }, v(e.key, {}));
-  else if (e.key === 'nati.studyo') Study.oth = v(e.key, {});
-  else if (e.key === 'nati.practice') Practice.hist = v(e.key, []);
-  else if (e.key === 'nati.blueprint') Blueprint.custom = v(e.key, {});
-  else if (e.key === 'nati.seen') Seen.d = v(e.key, {});
+  if (key === 'nati.cards') { const n = v(key, {}); Object.keys(Cards.d).forEach(k => { if (!n[k]) delete Cards.d[k]; }); Object.keys(n).forEach(k => { if (Cards.d[k]) Object.assign(Cards.d[k], n[k]); else Cards.d[k] = n[k]; }); }
+  else if (key === 'nati.hl') HL.d = v(key, {});
+  else if (key === 'nati.notes') Notes.d = v(key, {});
+  else if (key === 'nati.marks') Marks.data = v(key, {});
+  else if (key === 'nati.study') Study.d = Object.assign({ days: {}, goal: 60 }, v(key, {}));
+  else if (key === 'nati.studyo') Study.oth = v(key, {});
+  else if (key === 'nati.practice') Practice.hist = v(key, []);
+  else if (key === 'nati.blueprint') Blueprint.custom = v(key, {});
+  else if (key === 'nati.seen') Seen.d = v(key, {});
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { Notes.flush(); if (StudySync.due) StudySync.run(); } });
 
@@ -5989,7 +6052,7 @@ const NEWS_EXAM_RE = /สอบ|ผลการ|ประกาศผล|เล�
 const NEWS_DOC_RE = /เอกสาร|แบบฟอร์ม|ใบสมัคร|คำร้อง|ใบรับรอง|ระเบียบ|ค่าธรรมเนียม|ขึ้นทะเบียน|หลักฐาน|ดาวน์โหลด/;
 const News = {
   st: Object.assign({ items: [], fetchedAt: 0, seen: 0, q: '' }, LS.get('nati.news', {}) || {}),
-  busy: false, err: '', cat: '', errors: [],
+  busy: false, err: '', tab: '', errors: [],
   save() { LS.set('nati.news', this.st); },
   cat(it) { return it.cat || (NEWS_DOC_RE.test(it.title) ? 'doc' : NEWS_EXAM_RE.test(it.title) ? 'exam' : 'general'); },
   isNew(it) { const since = this.st.seen || (Date.now() - 7 * DAY); return (it.ts || 0) > since; },
@@ -6019,7 +6082,7 @@ const News = {
 const gSearch = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
 VIEWS.news = () => {
   const N = News, st = N.st;
-  const items = st.items.filter(it => !N.cat || N.cat(it) === N.cat);
+  const items = st.items.filter(it => !N.tab || N.cat(it) === N.tab);
   const counts = { exam: 0, doc: 0, general: 0 }; st.items.forEach(it => counts[N.cat(it)]++);
   const row = it => { const c = N.cat(it); return `<a class="news-item" href="${esc(it.link)}" target="_blank" rel="noopener">
       <span class="ni-ic ${c}">${ic(NEWS_CATS[c].i)}</span>
@@ -6045,7 +6108,7 @@ VIEWS.news = () => {
       <button class="btn primary" data-act="news-search">${ic('search')} ค้นหาออนไลน์</button>
       <a class="btn" id="newsG" href="${esc(gSearch((q || 'ประกาศ สอบ') + ' site:thethaibar.or.th'))}" target="_blank" rel="noopener">${ic('external')} ค้นใน Google</a></div>
     <div class="toolbar" style="margin:14px 0 0">
-      <div class="seg"><button class="${!N.cat ? 'active' : ''}" data-act="news-cat" data-a="">ทั้งหมด ${st.items.length}</button>${Object.keys(NEWS_CATS).map(k => `<button class="${N.cat === k ? 'active' : ''}" data-act="news-cat" data-a="${k}">${NEWS_CATS[k].t} ${counts[k]}</button>`).join('')}</div>
+      <div class="seg"><button class="${!N.tab ? 'active' : ''}" data-act="news-cat" data-a="">ทั้งหมด ${st.items.length}</button>${Object.keys(NEWS_CATS).map(k => `<button class="${N.tab === k ? 'active' : ''}" data-act="news-cat" data-a="${k}">${NEWS_CATS[k].t} ${counts[k]}</button>`).join('')}</div>
       <span class="spacer" style="flex:1"></span>
       ${q ? `<button class="btn sm" data-act="news-clear">${ic('x')} ล้างคำค้น</button>` : ''}
       <span class="small muted">${st.fetchedAt ? 'อัปเดต ' + fmtTime(st.fetchedAt) : 'ยังไม่เคยดึงข้อมูล'}</span>
@@ -6662,7 +6725,7 @@ async function getSummaryContent(id) {
 /** สรุปที่เคยเปิดเก็บใน IndexedDB (localStorage เล็กเกินไป): โหลดเข้าหน่วยความจำตอนเปิดหน้า และย้ายของรุ่นเก่ามา */
 async function warmSummaries() {
   if (Backend.mode === 'local') return;
-  for (const k of Object.keys(localStorage).filter(k => k.startsWith('nati.sum.'))) {
+  for (const k of LS.keys().filter(k => k.startsWith('nati.sum.'))) {
     const id = k.slice(9), text = LS.get(k, null);
     if (typeof text === 'string' && !(await DataDB.get('texts', 'sum:' + id))) await DataDB.put('texts', 'sum:' + id, { rev: 0, text });
     LS.del(k);
@@ -8853,7 +8916,7 @@ function makeDB(name, stores) { return {
     });
   }
 }; }
-const FileDB = makeDB('nati-files', ['blobs', 'ink']);
+const FileDB = makeDB('nati-files' + DB_NS, ['blobs', 'ink']);
 /** เก็บไฟล์ต้นฉบับไว้ในเครื่อง (ตอนอัปโหลด / ตอนเปิดครั้งแรก) */
 function cacheFileBlob(id, name, type, blob) {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -11200,7 +11263,7 @@ document.addEventListener('click', async e => {
     }
     case 'clear-cache': {
       if (!await ask('ล้างแคชในเครื่อง?', Sync.pendingCount() ? 'ยังมีการแก้ไขที่ไม่ได้ซิงค์ ล้างแคชจะทำให้การแก้ไขนั้นหาย' : 'ข้อมูลจะถูกดึงจาก Google Sheet ใหม่ทั้งหมด', { danger: true, ok: 'ล้างแคช' })) return;
-      Object.keys(localStorage).filter(k => k.startsWith('nati.') && !['nati.settings', 'nati.theme', 'nati.localdb'].concat(STUDY_KEYS, KEEP_KEYS).includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
+      LS.keys().filter(k => !['nati.settings', 'nati.localdb'].concat(STUDY_KEYS, KEEP_KEYS).includes(k) && !k.startsWith('nati.localtext.')).forEach(k => LS.del(k));
       location.reload();
       break;
     }

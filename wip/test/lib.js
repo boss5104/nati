@@ -1,0 +1,7 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+const ROOT=process.env.ROOT||'/home/user/nati';
+const NM='/tmp/claude-0/s/780398624078/scratchpad/cdn/node_modules/';
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.gs':'text/plain; charset=utf-8'};
+exports.serve=(port,opt={})=>new Promise(r=>{const s=http.createServer((q,a)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';if(opt.files&&opt.files[p]!==undefined){a.writeHead(200,{'content-type':MIME[path.extname(p)]||'text/plain'});return a.end(typeof opt.files[p]==='function'?opt.files[p]():opt.files[p]);}const f=path.join(opt.root||ROOT,p);fs.readFile(f,(e,b)=>{if(e){a.writeHead(404);return a.end('nf')}a.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});a.end(b)})});s.listen(port,()=>r(s))});
+exports.cdn=async ctx=>{await ctx.route('https://cdn.jsdelivr.net/**',r=>{const u=new URL(r.request().url()).pathname;const m=u.match(/^\/npm\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.*)$/);const f=m&&NM+m[1]+'/'+m[2];if(f&&fs.existsSync(f))return r.fulfill({path:f,contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});console.log('CDN MISS',u);return r.abort()});};
+exports.errs=(p,list)=>{p.on('pageerror',e=>list.push('PAGEERR '+(e.stack||e).toString().slice(0,400)));p.on('console',m=>{if(m.type()==='error')list.push('CONSOLE '+m.text().slice(0,300))})};
