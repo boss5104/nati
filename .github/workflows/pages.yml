@@ -33,9 +33,15 @@ jobs:
           # ไฟล์เล็ก ๆ ให้เครื่องที่เปิดค้างไว้ใช้เช็กเวอร์ชันใหม่ แทนการโหลดหน้าเว็บทั้งหน้า
           sed -n "s/^const STATIC_VERSION = '\([^']*\)'.*/{\"v\":\"\1\"}/p" _site/index.html > _site/version.json
           grep -q "+${SHORT_SHA}\"}" _site/version.json
-          cp -r sw.js config.js manifest.webmanifest icons _site/
+          cp -r sw.js config.js manifest.webmanifest icons guide _site/
           # ปุ่ม "คัดลอกโค้ด" ในคู่มือของผู้ดูแลอ่านจากไฟล์นี้
           cp apps-script/Code.gs _site/Code.gs
+          # ที่อยู่เว็บในโค้ดและไฟล์แอปมาจากชื่อ repo เอง เปลี่ยนชื่อ repo (= เปลี่ยนลิงก์) แล้วไม่ต้องแก้ไฟล์
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          sed -i "s#^const WEB_URL_DEFAULT = '.*';#const WEB_URL_DEFAULT = '${SITE}';#" _site/Code.gs
+          grep -qF "const WEB_URL_DEFAULT = '${SITE}';" _site/Code.gs
+          sed -i "s#\"url\": \"https://[^\"]*/manifest.webmanifest\"#\"url\": \"${SITE}manifest.webmanifest\"#" _site/manifest.webmanifest
+          grep -qF "\"${SITE}manifest.webmanifest\"" _site/manifest.webmanifest
           touch _site/.nojekyll
       - name: Build app icons from icons/source.*
         run: |
