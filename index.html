@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="สรุปเนติ">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=3" sizes="48x48" type="image/png">
+<link rel="icon" href="icons/tab-48.png?v=3" sizes="48x48" type="image/png">
 <link rel="icon" href="icons/icon-192.png?v=3" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=3">
 <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.natiInstall=e;});</script>
@@ -2519,7 +2519,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
   <aside class="sidebar" id="sidebar" aria-label="เมนูหลัก">
     <div class="side-top">
       <a class="side-brand" href="#home" data-act="go" data-r="home" title="สรุปเนติบัณฑิต">
-        <img class="logo-img" src="icons/logo-256.webp?v=3" alt="" width="44" height="44">
+        <img class="logo-img" src="icons/logo.webp?v=3" alt="" width="44" height="44">
         <span class="side-brand-txt"><span class="name">สรุปเนติบัณฑิต</span><small>คลังคำบรรยายและสรุป</small></span>
       </a>
       <button class="side-mini-btn only-desktop" data-act="side-mini" title="ย่อ/ขยายแถบด้านข้าง ([)" aria-label="ย่อ/ขยายแถบด้านข้าง" data-ic="panelLeft"></button>
@@ -2531,7 +2531,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
   <div class="shell">
     <header class="topbar">
       <button class="icon-btn only-mobile" id="btnMenu" aria-label="เมนู" data-ic="menu"></button>
-      <a class="mobile-brand only-mobile" href="#home" data-act="go" data-r="home"><img class="logo-img sm" src="icons/logo-256.webp?v=3" alt="" width="32" height="32"><span class="t">สรุปเนติบัณฑิต</span></a>
+      <a class="mobile-brand only-mobile" href="#home" data-act="go" data-r="home"><img class="logo-img sm" src="icons/logo.webp?v=3" alt="" width="32" height="32"><span class="t">สรุปเนติบัณฑิต</span></a>
       <button class="search-btn" id="btnSearch" aria-label="ค้นหา" title="ค้นหา (Ctrl+K)">
         <span data-ic="search"></span><span class="ph">ค้นหาวิชา ไฟล์ หรือสรุป…</span><kbd>Ctrl K</kbd>
       </button>
@@ -12622,7 +12622,7 @@ const Auth = {
     let c = $('#auth .au-card'); const still = c && c.dataset.v === this.v;
     if (!c) {
       $('#auth').innerHTML = `${Scene.html({ h: art('user', { now: 1, c: 'wt' }) }, { h: art('lock', { now: 1, c: 'wt' }) }, this.FLOAT)}
-      <div class="au-wrap"><section class="au-side"><div class="au-brand"><img src="icons/logo-256.webp?v=3" alt="" width="56" height="56"><div><b>สรุปเนติบัณฑิต</b><small>คลังคำบรรยายและสรุป</small></div></div>
+      <div class="au-wrap"><section class="au-side"><div class="au-brand"><img src="icons/logo.webp?v=3" alt="" width="56" height="56"><div><b>สรุปเนติบัณฑิต</b><small>คลังคำบรรยายและสรุป</small></div></div>
         <h1>เตรียมสอบเนติฯ อย่างเป็น<em>ระบบ</em></h1><p class="au-lead">พื้นที่อ่านหนังสือส่วนตัวของคุณ ทุกไฟล์ ทุกโน้ต ทุกความคืบหน้า<br>อยู่ครบไม่ว่าจะเปิดจากเครื่องไหน</p></section>
       <section class="au-panel"><div class="au-card"></div>${Inst.can() ? `<button type="button" class="au-ins" data-act="install" data-ins>${ic('download')} ติดตั้งแอปลงเครื่องนี้</button>` : ''}
       <footer class="au-foot"><button type="button" class="au-link" data-au="line">ติดต่อผู้ดูแล LINE: ${ADMIN_LINE}</button><span>v${esc(CLIENT_VERSION)}</span><span class="au-cr">${Credit.html()}</span></footer></section></div>`;
