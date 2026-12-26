@@ -1,10 +1,11 @@
 /* Service Worker ของสรุปเนติบัณฑิต
  * - หน้าเว็บ: ดึงจากเครือข่ายก่อนเสมอ (ได้เวอร์ชันล่าสุดทันที) ถ้าออฟไลน์จึงใช้สำเนาล่าสุด
  * - ไลบรารี/ฟอนต์จาก CDN: ใช้สำเนาในเครื่องก่อน (URL มีเลขเวอร์ชันอยู่แล้ว) → เปิดเร็วขึ้นมาก
- * - config.js: เครือข่ายก่อน ออฟไลน์จึงใช้สำเนา (version.json ไม่เก็บสำเนา)
+ *   ยกเว้นตอนเปลี่ยนเป็นเวอร์ชันใหม่ (?_u=) ใช้หน้าที่โหลดเตรียมไว้แล้วใน nati-next จึงเปลี่ยนได้ทันที
+ * - config.js: เครือข่ายก่อน ออฟไลน์จึงใช้สำเนา (release.json ไม่เก็บสำเนา)
  * - คำขอไปยัง Apps Script (Google Sheet) ไม่ผ่านแคช
  * - เปลี่ยนชื่อลิงก์เป็น /natibyboss/ แล้ว: เครื่องที่ติดตั้งหรือเคยเปิดลิงก์เดิมจะได้ไฟล์จากที่ใหม่แทนหน้า 404 จึงใช้ต่อได้เหมือนเดิม */
-const CACHE = 'nati-v18';
+const CACHE = 'nati-v19', NEXT = 'nati-next';
 const HERE = new URL('./', location).pathname, MOVED = '/natibyboss/';
 const get = async req => {
   const res = await fetch(req); if (res.status !== 404 || HERE === MOVED) return res;
@@ -22,17 +23,22 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('nati-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('nati-') && k !== CACHE && k !== NEXT).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate' && url.origin === location.origin) {
-    e.respondWith(get(req).then(res => {
+    const net = () => get(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
       return res;
-    }).catch(() => caches.match('./').then(r => r || Response.error())));
+    }).catch(() => caches.open(CACHE).then(c => c.match('./')).then(r => r || Response.error()));
+    const want = url.searchParams.get('_u');
+    e.respondWith(!want ? net() : caches.open(NEXT).then(c => c.match('./')).then(hit => {
+      if (!hit || decodeURIComponent(hit.headers.get('X-Nati') || '') !== want) return net();
+      const copy = hit.clone(); caches.open(CACHE).then(c => c.put('./', copy)); return hit;
+    }).catch(net));
     return;
   }
   if (url.origin === location.origin && /\/config\.js$/.test(url.pathname)) {

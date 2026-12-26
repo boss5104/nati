@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 # ทุกครั้งที่ merge เข้า main หน้าเว็บ (index.html) จะขึ้น GitHub Pages ให้เอง
-# และต่อท้ายเลขเวอร์ชันด้วยรหัส commit เพื่อให้ทุกเครื่องที่เปิดค้างไว้รีเฟรชเป็นเวอร์ชันล่าสุด
+# และต่อท้ายเลขเวอร์ชันด้วยรหัส commit เพื่อให้ทุกเครื่องที่เปิดค้างไว้เปลี่ยนเป็นเวอร์ชันล่าสุดเองแบบไม่รบกวน
 on:
   push:
     branches: [main]
@@ -31,8 +31,11 @@ jobs:
           sed "s/const STATIC_VERSION = '\([^'+]*\)[^']*';/const STATIC_VERSION = '\1+${SHORT_SHA}';/" index.html > _site/index.html
           grep -q "const STATIC_VERSION = '[^']*+${SHORT_SHA}';" _site/index.html
           # ไฟล์เล็ก ๆ ให้เครื่องที่เปิดค้างไว้ใช้เช็กเวอร์ชันใหม่ แทนการโหลดหน้าเว็บทั้งหน้า
-          sed -n "s/^const STATIC_VERSION = '\([^']*\)'.*/{\"v\":\"\1\"}/p" _site/index.html > _site/version.json
-          grep -q "+${SHORT_SHA}\"}" _site/version.json
+          sed -n "s/^const STATIC_VERSION = '\([^']*\)'.*/{\"v\":\"\1\"}/p" _site/index.html > _site/release.json
+          grep -q "+${SHORT_SHA}\"}" _site/release.json
+          # หน้าเว็บ 4.3.0 ที่ยังเปิดค้างอยู่อ่านไฟล์นี้และจะขึ้นหน้าต่างนับถอยหลังทันทีที่เลขเปลี่ยน จึงตรึงเลขเดิมไว้
+          # เครื่องเหล่านั้นได้เวอร์ชันใหม่เองเมื่อเปิดเว็บครั้งถัดไป
+          echo '{"v":"4.3.0+2ae3455"}' > _site/version.json
           cp -r sw.js config.js manifest.webmanifest icons guide _site/
           # ปุ่ม "คัดลอกโค้ด" ในคู่มือของผู้ดูแลอ่านจากไฟล์นี้
           cp apps-script/Code.gs _site/Code.gs

@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=3">
 <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.natiInstall=e;});</script>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("nati.theme"));if(t==="light"||t==="dark"||t==="sepia"||t==="slate")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>(function(){try{var u=new URL(location.href),k=["_u","_r"].filter(function(x){return u.searchParams.has(x)});if(k.length){k.forEach(function(x){u.searchParams.delete(x)});history.replaceState(null,"",u)}var s=sessionStorage.getItem("nati.snap");if(s){sessionStorage.removeItem("nati.snap");s=JSON.parse(s);if(Date.now()-s.at<30000){window.natiSnap=s;if(s.h){document.documentElement.classList.add("upd");var c=document.createElement("style");c.id="updVt";c.textContent="@view-transition{navigation:auto}::view-transition-group(root){animation:none}::view-transition-old(root){animation:updHold 3s both;z-index:2;mix-blend-mode:normal}::view-transition-new(root){animation:none;mix-blend-mode:normal}@keyframes updHold{from,to{opacity:1}}";document.head.appendChild(c);addEventListener("pagereveal",function(e){window.natiVt=e.viewTransition})}}}}catch(e){}})();</script>
 <title>สรุปเนติบัณฑิต</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -132,6 +133,10 @@
  * ===================================================================== */
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+/* ระหว่างเปลี่ยนเป็นเวอร์ชันใหม่: ภาพหน้าจอเดิม (#snap) บังไว้จนหน้าใหม่วาดเสร็จ */
+#snap{position:fixed;inset:0 auto 0 0;z-index:2147483000;overflow:hidden;padding:inherit;background:var(--bg);pointer-events:none}
+html.upd body>:not(#snap){visibility:hidden}
+html.upd *,html.upd ::before,html.upd ::after,#snap *{animation:none!important;transition:none!important}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;transition:background-color .25s,color .25s}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -899,7 +904,7 @@ body:not([data-view=account]) .page-head{padding-left:148px}
 body:not([data-view=account]) .page-head::after{content:"";position:absolute;left:22px;top:50%;width:112px;height:112px;margin-top:-56px;background:var(--art,url(icons/3d/bookf.webp)) center/contain no-repeat;animation:artIn .6s var(--spring) both}
 @keyframes artIn{from{opacity:0;transform:translateY(14px) rotate(-14deg) scale(.7)}}
 body[data-view=news],body[data-view=notices],body[data-view=notice]{--art:url(icons/3d/horn.webp)}
-body[data-view=digest]{--art:url(icons/3d/openf.webp)}body[data-view=ask],body[data-view=ideas]{--art:url(icons/3d/bulb.webp)}
+body[data-view=digest]{--art:url(icons/3d/openf.webp)}body[data-view=ask],body[data-view=ideas]{--art:url(icons/3d/bulb.webp)}body[data-view=whatsnew]{--art:url(icons/3d/trophy.webp)}
 body[data-view=lectures]{--art:url(icons/3d/phones.webp)}body[data-view=summaries]{--art:url(icons/3d/stack.webp)}
 body[data-view=review]{--art:url(icons/3d/cards.webp)}body[data-view=plan]{--art:url(icons/3d/calendar.webp)}
 body[data-view=practice]{--art:url(icons/3d/pen.webp)}body[data-view=quick]{--art:url(icons/3d/bolt.webp)}
@@ -1838,6 +1843,21 @@ body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transpa
 .px-nav button{width:40px;height:36px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600}
 .px-nav .has{background:var(--ok-soft);color:var(--ok)}
 .px-nav .on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.wn h2{margin:0 0 4px}
+.wn ul{list-style:none;margin:0;padding:0}
+.wn li{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--border)}
+.wn h2+ul>li:first-child{border-top:0}
+.wn li>div{flex:1;min-width:0}
+.wn li p{margin:2px 0 0;color:var(--muted);line-height:1.7}
+.wn li .btn{flex:none;align-self:center}
+.wn-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--primary-soft);color:var(--primary)}
+.wn>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-width:0}
+.wn>summary::-webkit-details-marker{display:none}
+.wn>summary b{font-size:17px}
+.wn>summary span{flex:1;min-width:0}
+.wn>summary svg{flex:none;color:var(--muted);transition:transform .2s}
+.wn[open]>summary svg{transform:rotate(180deg)}
+.wn[open]>summary{padding-bottom:12px}
 .eo-busy b{display:block;font-size:17px}
 .eo-bar{height:8px;border-radius:9px;background:var(--surface-2,var(--border));overflow:hidden;margin:12px 0}
 .eo-bar i{display:block;height:100%;border-radius:9px;background:var(--primary);transition:width .3s}
@@ -2646,6 +2666,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
 <div id="toast"></div>
 <div id="job" class="job" role="status" aria-live="polite" hidden></div>
 
+<script>(function(){var s=window.natiSnap;if(!s||!s.h)return;try{var d=document.createElement("div");d.id="snap";d.setAttribute("aria-hidden","true");d.style.width=s.w+"px";d.innerHTML=s.h;document.body.className=s.c;document.body.dataset.view=s.d;d.style.visibility="hidden";document.body.appendChild(d);d.scrollTop=s.y;var on=function(){d.scrollTop=s.y;d.style.visibility=""},f=document.fonts;if(f&&f.status==="loading"){f.ready.then(on);setTimeout(on,600)}else on();setTimeout(function(){document.documentElement.classList.remove("upd");d.remove()},6000)}catch(e){document.documentElement.classList.remove("upd")}})();</script>
 <script>
 'use strict';
 
@@ -2946,7 +2967,12 @@ const Backend = {
   center: !!SESSION && SESSION.mode === 'center',
   mode: SESSION && SESSION.mode === 'center' || settings.apiUrl ? 'http' : 'local',
   url() { return this.center ? CENTER_URL : settings.apiUrl; },
+  n: 0, // คำขอที่ยังไม่ได้คำตอบ
   post(url, body, n = 0) {
+    const own = !/^(?:ping|acctTouch|acctInfo)$/.test(body.action); if (own) this.n++;
+    return this.send(url, body, n).finally(() => { if (own) this.n--; });
+  },
+  send(url, body, n) {
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request: ไม่ต้อง preflight CORS
@@ -2959,7 +2985,7 @@ const Backend = {
       throw new Error(r.ok ? 'เซิร์ฟเวอร์ตอบกลับไม่สมบูรณ์ กรุณาลองใหม่อีกครั้ง' : 'HTTP ' + r.status);
     }).catch(e => { // คนใช้พร้อมกันมาก: คำขอนี้ยังไม่ได้ทำงาน จึงรอแล้วส่งใหม่ให้เอง เวลารอสุ่มเพื่อไม่ให้ทุกเครื่องกลับมาพร้อมกันอีก
       if (e.code !== 'BUSY' || n >= 3) throw e;
-      return sleep(1500 * Math.pow(2, n) * jitter()).then(() => this.post(url, body, n + 1));
+      return sleep(1500 * Math.pow(2, n) * jitter()).then(() => this.send(url, body, n + 1));
     });
   },
   /** ข้อมูลของบัญชี: เซิร์ฟเวอร์ใช้ token หาไฟล์ Google Sheet ของบัญชีนี้เอง */
@@ -3305,65 +3331,182 @@ function applySnapshot(snap) {
 }
 
 /* =====================================================================
- * ตรวจเวอร์ชัน + บังคับรีเฟรช
+ * อัปเดตหน้าเว็บ
+ * มีเวอร์ชันใหม่: โหลดเก็บไว้ก่อน รอจังหวะที่ไม่มีงานค้าง บันทึกทุกอย่าง แล้วเปลี่ยนให้เองโดยหน้าจอไม่กะพริบ
+ * ผู้ใช้ทั่วไปไม่เห็นข้อความใด ผู้ดูแลได้รับแจ้งและกดอัปเดตเองได้
  * ===================================================================== */
 let forcing = false;
 function checkVersion(meta) {
   if (!meta || forcing) return;
   if (S.bootForceToken == null) S.bootForceToken = meta.forceToken || '';
-  // หน้าเว็บกับ Code.gs อัปเดตแยกกันได้ แจ้งเตือนเฉพาะเมื่อ Code.gs เก่าเกินกว่าที่หน้าเว็บนี้ต้องใช้
-  if (Backend.mode === 'http' && Number(meta.apiVersion || 1) < REQUIRED_API) {
+  // หน้าเว็บกับ Code.gs อัปเดตแยกกันได้ แจ้งเฉพาะผู้ดูแล และเมื่อ Code.gs เก่าเกินกว่าที่หน้าเว็บนี้ต้องใช้
+  if (Backend.mode === 'http' && isAdmin() && Number(meta.apiVersion || 1) < REQUIRED_API) {
     showBanner('Code.gs ใน Apps Script เป็นเวอร์ชันเก่า — คัดลอก apps-script/Code.gs จาก GitHub ไปวางแทน แล้ว Deploy เวอร์ชันใหม่ (ระหว่างนี้ยังอ่านและทบทวนของเดิมได้ แต่ฟีเจอร์ใหม่จะยังไม่ทำงาน)');
   }
-  if (meta.forceToken && S.bootForceToken && meta.forceToken !== S.bootForceToken) {
-    return forceRefresh('ผู้ดูแลระบบสั่งให้รีเฟรชหน้าเว็บทุกเครื่อง', 'ft:' + meta.forceToken);
-  }
-  LS.del('nati.reloadedFor');
+  if (meta.forceToken && S.bootForceToken && meta.forceToken !== S.bootForceToken) Upd.order(); // ผู้ดูแลสั่งรีเฟรชทุกเครื่อง
 }
-
-async function forceRefresh(reason, tag) {
-  // กันรีโหลดวนไม่รู้จบ ถ้ารีโหลดไปแล้วรอบหนึ่งแต่ยังได้หน้าเก่า ให้แจ้งเตือนแทน
-  if (LS.get('nati.reloadedFor', '') === tag) {
-    showBanner(`${reason} — กรุณาปิดแล้วเปิดหน้าเว็บใหม่`);
-    return;
-  }
-  forcing = true;
-  openModal(`
-    <div class="dlg-icon">${ic('refresh')}</div>
-    <h3>ต้องรีเฟรชหน้าเว็บ</h3>
-    <p>${esc(reason)}</p>
-    <p class="muted small">ระบบกำลังบันทึกการแก้ไขที่ค้างอยู่ แล้วจะรีเฟรชให้อัตโนมัติ</p>
-    <div class="countdown" id="cd">5</div>
-    <div class="row" style="justify-content:center">
-      <button class="btn primary" id="reloadLink">รีเฟรชตอนนี้</button>
-    </div>`, { locked: true });
-  $('#reloadLink').addEventListener('click', () => doReload(tag));
-  if (Sync.pendingCount()) { try { await Promise.race([Sync.run(), sleep(4000)]); } catch (e) { /* ignore */ } }
-  for (let i = 5; i > 0; i--) { const cd = $('#cd'); if (cd) cd.textContent = i; await sleep(1000); }
-  doReload(tag);
-}
-
-function doReload(tag) {
-  if (tag) LS.set('nati.reloadedFor', tag);
-  // บังคับข้ามแคช: ใส่พารามิเตอร์เวลาเพื่อให้ได้หน้าล่าสุดเสมอ
-  const u = new URL(location.href);
-  u.searchParams.set('_r', Date.now());
-  location.replace(u.toString());
-}
-
-// ตรวจว่ามีหน้าเว็บเวอร์ชันใหม่บน GitHub Pages หรือไม่ ถ้ามีให้รีเฟรช
-async function checkStaticVersion() {
-  if (forcing || !/^https?:/.test(location.protocol)) return;
-  try {
-    // version.json สร้างตอน deploy (ไม่กี่ไบต์) ถ้าไม่มีจึงโหลดทั้งหน้ามาตรวจ แต่ไม่เกินชั่วโมงละครั้ง
-    const u = new URL(location.href); u.search = u.hash = ''; const base = u.href.replace(/[^/]*$/, ''), v = checkStaticVersion.no ? null : await fetch(base + 'version.json?_v=' + Date.now(), { cache: 'no-store' });
-    let m = null;
-    if (v && v.ok) m = [0, (await v.json()).v]; else {
-      if (v) checkStaticVersion.no = true; if (Date.now() - (checkStaticVersion.at || 0) < 3600000) return; checkStaticVersion.at = Date.now(); u.searchParams.set('_v', Date.now());
-      m = (await (await fetch(u.toString(), { cache: 'no-store' })).text()).match(/const STATIC_VERSION = '([^']+)'/);
+const verOf = v => String(v || '').split('+')[0];
+const Upd = {
+  ready: '', at: 0, full: 0, chk: false, going: false, told: '', last: Date.now(), hid: document.hidden ? Date.now() : 0, back: 0,
+  // หน้าที่เปลี่ยนให้ได้แม้เปิดอยู่ตรงหน้า ถ้าไม่ได้แตะจอสักพัก: เป็นหน้ารายการ ไม่มีสิ่งที่พิมพ์หรืออ่านค้าง
+  CALM: new Set(['home', 'news', 'lectures', 'summaries', 'leg', 'plan', 'checklist', 'exam', 'quick', 'notices', 'board', 'ideas', 'review', 'whatsnew']),
+  // ตัวกรองและคำค้นของแต่ละหน้าที่อยู่ในหน่วยความจำ
+  STATE: { SL: () => [SL, 'leg,style,q,starred,unread,allTerms'], LC: () => [LC, 'q,in,subj,only,n'], CL: () => [CL, 'leg,onlyMissing'], EX: () => [EX, 'leg'], QK: () => [QK, 'tab,leg,hide,q'], PLAN: () => [PLAN, 'leg'], News: () => [News, 'tab'], REV: () => [REV, 'scope'], Ask: () => [Ask, 'open,q'], bd: () => [CM.bd, 'q,cat,sort'], nt: () => [CM.nt, 'q,cat'], Admin: () => [Admin, 'q,f,g'], S: () => [S, 'back'] },
+  base() { return location.origin + location.pathname.replace(/[^/]*$/, ''); },
+  async check(force) {
+    if (this.chk || this.going || !/^https?:/.test(location.protocol) || navigator.onLine === false || (!force && Date.now() - this.at < 24e4)) return;
+    this.chk = true; this.at = Date.now();
+    try {
+      // release.json สร้างตอน deploy (ไม่กี่ไบต์) เว็บที่ไม่มีไฟล์นี้จึงโหลดทั้งหน้ามาเทียบ ไม่เกินชั่วโมงละครั้ง
+      const r = await fetch(this.base() + 'release.json?_v=' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.json()).v : '';
+      if (v ? v !== CLIENT_VERSION && v !== this.ready : Date.now() - this.full > 36e5) await this.fetchNew(v);
+    } catch (e) { /* ออฟไลน์ ลองใหม่รอบหน้า */ }
+    this.chk = false;
+  },
+  /** โหลดหน้าใหม่มาเก็บไว้ก่อน ตรวจว่าเป็นรุ่นที่ประกาศจริง (ช่วงเพิ่ง deploy บางเครื่องยังได้ของเก่า) */
+  async fetchNew(v) {
+    if (v && this.tried(v) > 1) return; if (!v) this.full = Date.now();
+    const html = await (await fetch(this.base() + '?_v=' + Date.now(), { cache: 'no-store' })).text(), m = html.match(/const STATIC_VERSION = '([^']+)'/);
+    if (!m || m[1] === CLIENT_VERSION || (v && m[1] !== v) || !/<\/html>\s*$/.test(html)) return;
+    try { await (await caches.open('nati-next')).put('./', new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Nati': encodeURIComponent(m[1]) } })); } catch (e) { /* ไม่มีแคช ใช้เครือข่ายตามปกติ */ }
+    this.ready = m[1]; this.tell(); this.tick();
+  },
+  /** เปลี่ยนแล้วแต่ยังได้ของเดิมกี่ครั้ง: กันรีโหลดวนไม่รู้จบ */
+  tried(v) { try { const t = JSON.parse(sessionStorage.getItem('nati.upd') || '{}'); return t.v === v && Date.now() - t.at < 18e5 ? t.n : 0; } catch (e) { return 0; } },
+  order() { if (!this.ready) { this.ready = CLIENT_VERSION; this.tick(); } },
+  tell() {
+    if (!isAdmin() || !this.ready || this.ready === CLIENT_VERSION || this.told === this.ready) return; this.told = this.ready;
+    toast(verOf(this.ready) !== verOf(CLIENT_VERSION) ? `เวอร์ชัน ${verOf(this.ready)} พร้อมใช้แล้ว` : 'มีการแก้ไขเพิ่มในเวอร์ชันนี้', 'ok', { t: 'อัปเดตเลย', f: () => this.go(true) }); CM.badges();
+  },
+  /** สิ่งที่ทำค้างอยู่ ถ้ามีจะรอจนเสร็จก่อน — away = ไม่ได้มองหน้านี้อยู่ */
+  busy(away) {
+    const shown = q => [...document.querySelectorAll(q)].some(e => !e.classList.contains('hidden')), txt = o => Object.values(o || {}).some(v => v && (typeof v === 'string' ? v.trim() : (v.body || '').trim() || (v.images || []).length || v.sticker)), n = S.route.name, P = Practice.st;
+    if (shown('#modal,#palette') || A4.el || document.fullscreenElement) return 'หน้าต่าง';
+    if (Job.l.length || Backend.n || Sync.running || Drafts.busy || S.activity) return 'กำลังทำงาน';
+    if (UP.busy || UP.items.length || SM.busy || SM.selected.size || DG.busy || String(DG.paste || '').trim() || Exam.busy || Exam.filling || Exam.pub || Ask.busy || Tutor.busy || News.busy || REV.building) return 'งานค้าง';
+    if (TTS.on || Timer.st.running) return 'เสียง';
+    if (n === 'file' || REV.active || EX.edit || (n === 'practice' && P && P.stage !== 'done') || (n === 'notices' && CM.form && $('#ntTopic,#ntDate'))) return 'อ่านหรือทำอยู่';
+    if (txt(CM.drafts) || txt(Tutor.draft)) return 'พิมพ์ค้าง';
+    if ([...document.querySelectorAll('#view input,#view textarea,#view [contenteditable=true]')].some(e => e.isContentEditable ? e.textContent.trim() : !/^(?:checkbox|radio|range|file|button|hidden|submit)$/.test(e.type) && e.value !== e.defaultValue && !(away && e.type === 'search'))) return 'พิมพ์ค้าง';
+    if (away) return '';
+    const a = document.activeElement; if (a && /^(?:INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return 'กำลังพิมพ์';
+    return shown('.menu') || $('.scrim') || !getSelection().isCollapsed || !this.CALM.has(n) ? 'ใช้อยู่' : '';
+  },
+  /** ถามทุก 5 วินาทีเมื่อมีของใหม่รออยู่: ตอนไปแท็บอื่น ตอนเพิ่งกลับมาและยังไม่แตะจอ หรือเปิดหน้ารายการทิ้งไว้ */
+  tick() {
+    if (!this.ready || this.going || forcing || !S.ready) return; const now = Date.now();
+    if (document.hidden) { if (now - this.hid > 2e4 && !this.busy(true)) this.go(); return; }
+    if (this.back && now - this.back < 8e3 && this.last < this.back) { if (!this.busy(true)) this.go(); return; }
+    if (!isAdmin() && now - this.last > 45e3 && !this.busy()) this.go();
+  },
+  /** บันทึกทุกอย่างที่ค้าง แล้วเปลี่ยนเป็นเวอร์ชันใหม่ · now = ผู้ดูแลกดเอง */
+  async go(now) {
+    if (this.going) return; this.going = true; const t0 = this.last, was = document.hidden;
+    try {
+      Notes.flush(); Viewer.flushSave(); Timer.flush();
+      await Promise.race([Promise.all([Object.keys(Drafts.d).length ? Drafts.flush() : 0, Sync.pendingCount() ? Sync.run() : 0, StudySync.due ? StudySync.run() : 0].map(p => Promise.resolve(p).catch(() => {}))), sleep(8000)]);
+      const why = now ? (this.busy(true) || '') : this.busy(document.hidden || this.last < this.back) || (Sync.pendingCount() ? 'ยังไม่ได้ส่ง' : '') || (!was && this.last !== t0 ? 'ใช้อยู่' : '');
+      if (why) { if (now) toast(`ยังมี${why === 'พิมพ์ค้าง' ? 'ข้อความที่พิมพ์ค้าง' : 'งานที่กำลังทำ'} จะอัปเดตให้เองเมื่อเสร็จ`, ''); this.going = false; return; }
+      this.keep(); forcing = true;
+      if (!document.hidden) { const c = document.createElement('style'); c.textContent = '@view-transition{navigation:auto}'; document.head.appendChild(c); } // เบราว์เซอร์รุ่นใหม่ค้างภาพเดิมไว้ให้จนหน้าใหม่วาดเสร็จ
+      const u = new URL(location.href); u.searchParams.set('_u', this.ready); location.replace(u.toString());
+      setTimeout(() => { forcing = false; this.going = false; }, 15000); // เปลี่ยนหน้าไม่สำเร็จ ใช้ต่อได้ตามเดิม
+    } catch (e) { this.going = false; }
+  },
+  /** จำหน้าจอ ตำแหน่งที่อ่าน และตัวกรอง ไว้คืนหลังเปลี่ยน */
+  keep() {
+    const v = this.ready, st = {}; Object.keys(this.STATE).forEach(k => { const [o, f] = this.STATE[k](); st[k] = f.split(',').map(x => o[x] === undefined ? null : o[x]); });
+    const s = { at: Date.now(), y: scrollY, st, r: location.hash, h: '' };
+    if (!document.hidden) { try { Object.assign(s, { h: this.shot(), w: document.documentElement.clientWidth, c: document.body.className, d: document.body.dataset.view }); } catch (e) { /* ไม่มีภาพก็ยังคืนตำแหน่งได้ */ } }
+    try { sessionStorage.setItem('nati.upd', JSON.stringify({ v, n: this.tried(v) + 1, at: Date.now() })); sessionStorage.setItem('nati.snap', JSON.stringify(s)); } catch (e) { try { s.h = ''; sessionStorage.setItem('nati.snap', JSON.stringify(s)); } catch (x) { /* พื้นที่เต็ม */ } }
+  },
+  /** ภาพหน้าจอปัจจุบันเป็น HTML นิ่ง ๆ */
+  shot() {
+    const out = [];
+    for (const el of document.body.children) {
+      if (/^(?:SCRIPT|STYLE)$/.test(el.tagName) || el.id === 'snap' || el.id === 'toast' || el.classList.contains('hidden') || el.hidden) continue; const c = el.cloneNode(true);
+      const src = [el, ...el.querySelectorAll('img,canvas,select,input')], to = [c, ...c.querySelectorAll('img,canvas,select,input')];
+      src.forEach((a, i) => {
+        const b = to[i]; if (a.tagName === 'SELECT') [...b.options].forEach((o, k) => o.toggleAttribute('selected', k === a.selectedIndex));
+        else if (a.tagName === 'INPUT' && /^(?:checkbox|radio)$/.test(a.type)) b.toggleAttribute('checked', a.checked);
+        else if (a.tagName === 'IMG') { b.removeAttribute('loading'); b.setAttribute('decoding', 'sync'); if (/^blob:/.test(a.src) && a.naturalWidth && a.width) { const k = document.createElement('canvas'), z = Math.min(2, a.naturalWidth / a.width); k.width = a.width * z; k.height = a.height * z; k.getContext('2d').drawImage(a, 0, 0, k.width, k.height); b.src = k.toDataURL('image/jpeg', .85); } }
+        else if (a.tagName === 'CANVAS' && a.width) { const g = document.createElement('img'); g.src = a.toDataURL(); g.className = a.className; g.style.cssText = a.style.cssText; b.replaceWith(g); }
+      });
+      c.querySelectorAll('.view-enter').forEach(x => x.classList.remove('view-enter')); out.push(c.outerHTML);
     }
-    if (m && m[1] !== CLIENT_VERSION) forceRefresh(`มีระบบเวอร์ชันใหม่ ${m[1]} (หน้าเว็บนี้เป็นเวอร์ชัน ${CLIENT_VERSION})`, 'v:' + m[1]);
-  } catch (e) { /* ออฟไลน์ ข้ามไป */ }
+    const h = out.join(''); return h.length < 16e5 ? h : '';
+  },
+  /** เปิดหน้าใหม่: คืนตัวกรองก่อนวาดครั้งแรก */
+  async restore() {
+    const s = window.natiSnap; if (!s) return; Object.keys(s.st || {}).forEach(k => { if (!this.STATE[k]) return; const [o, f] = this.STATE[k](); f.split(',').forEach((x, i) => { if (s.st[k][i] != null) o[x] = s.st[k][i]; }); });
+    if (S.route.name === 'summary') S.back = { hash: s.r, y: s.y };
+    this.quiet = true; if (Backend.center && CM.views.has(S.route.name)) await Promise.race([CM.warm(), sleep(900)]);
+  },
+  /** วาดเสร็จแล้ว: เลื่อนไปที่เดิมและเอาภาพหน้าจอเดิมออก */
+  async show() {
+    const s = window.natiSnap; if (!s) return; window.natiSnap = null; this.quiet = false; const end = Date.now() + 2500, root = document.documentElement, seen = () => [...document.querySelectorAll('#view img,.topbar img,.sidebar img')].filter(i => { const b = i.getBoundingClientRect(); return b.width && b.bottom > 0 && b.top < innerHeight; });
+    const set = () => window.scrollTo({ top: s.y, behavior: 'instant' });
+    while (Date.now() < end && (root.scrollHeight < s.y + innerHeight - 2 || $('#view .dg-spin') || $('#view .skeleton'))) await sleep(30);
+    set(); await Promise.race([Promise.all(seen().map(i => i.decode().catch(() => {}))), sleep(500)]); await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(400)]);
+    root.classList.remove('upd'); document.getAnimations && document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* วนไม่รู้จบ */ } }); set();
+    const el = $('#snap'); if (!el) return; await Promise.race([new Promise(z => requestAnimationFrame(() => requestAnimationFrame(z))), sleep(120)]); el.remove(); await sleep(60); if (window.natiVt) { try { window.natiVt.skipTransition(); } catch (e) { /* จบไปแล้ว */ } } const c = $('#updVt'); if (c) c.remove();
+  },
+  boot() {
+    const now = verOf(CLIENT_VERSION), was = LS.get('nati.ver', ''); LS.set('nati.ver', now);
+    try { const t = JSON.parse(sessionStorage.getItem('nati.upd') || 'null'); if (t && t.v === CLIENT_VERSION) sessionStorage.removeItem('nati.upd'); } catch (e) { /* ignore */ }
+    if (isAdmin() && was && was !== now) setTimeout(() => toast(`อัปเดตเป็นเวอร์ชัน ${now} แล้ว`, 'ok', { t: 'มีอะไรใหม่', f: () => go('whatsnew') }), 1500);
+    const mark = () => { this.last = Date.now(); }; ['pointerdown', 'keydown', 'wheel', 'touchmove', 'input'].forEach(t => addEventListener(t, mark, { passive: true, capture: true }));
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) mark(); }, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', () => {
+      const t = Date.now(); if (document.hidden) { this.hid = t; return; }
+      if (t - this.hid > 6e4) this.back = t; if (this.ready) this.tick(); else if (t - this.at > 6e4) this.check(true);
+    });
+    setInterval(() => this.tick(), 5000); setInterval(() => this.check(), 3e5 * (.8 + Math.random() * .4)); this.check(true);
+  }
+};
+
+/** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
+const RELEASES = [
+  ['4.4.0', [
+    ['edit', 'ฝึกเขียนตอบจากข้อสอบเก่า', 'เลือกทำทีละข้อหรือทั้งชุดแบบจับเวลา เทียบคำตอบกับธง และขอโจทย์แนวเดียวกันเพิ่มได้ โจทย์ดัดแปลงจากข้อสอบเก่าโดยคงประเด็นกฎหมายเดิม', 'practice'],
+    ['upload', 'อัปโหลดข้อสอบเก่า', 'รับ PDF, Word และรูปถ่าย ไฟล์ใหญ่ได้ ระบบแยกโจทย์กับธงเป็นรายข้อ แต่งโจทย์ใหม่ และเทียบธงก่อนเผยแพร่ ต้นฉบับอยู่ในเครื่องของผู้ดูแล', 'practice/up', 1],
+    ['calendar', 'กำหนดการสำคัญในประกาศ', 'อ่านวันที่จากไฟล์ประกาศแล้วสรุปว่าวันไหนต้องทำอะไร ไม่นับวันที่อ้างอิงหรือวันเดิมที่เลื่อนแล้ว', 'notices'],
+    ['eye', 'ใครเห็นประกาศแล้ว', 'เปิดประกาศจะเห็นจำนวนและรายชื่อคนที่เข้าดู', 'notices'],
+    ['pen', 'ปากกาในคลังคำบรรยาย', 'เส้นนิ่งและต่อเนื่องขึ้น ขีดฆ่าไปมาเพื่อลบสิ่งที่เขียน ค้างปลายปากกาให้เป็นรูปทรง และกันฝ่ามือแตะ แตะปุ่มปากกาซ้ำเพื่อปรับ', 'lectures'],
+    ['tablet', 'ส่งสรุปไป GoodNotes', 'แก้การสร้าง PDF ที่ไม่สำเร็จ และให้หน้ากระดาษเป็นพื้นขาวทุกโหมดสี', 'summaries'],
+    ['book', 'กล่องอธิบายเพิ่ม', 'ถ้าไม่มีคำอธิบายที่อ่านรู้เรื่อง จะไม่แสดงข้อความที่ถูกตัดท่อน', 'summaries'],
+    ['users', 'สถานะผู้ใช้แบบเรียลไทม์', 'เห็นว่าใครใช้อยู่ ใช้ล่าสุดเมื่อไร และบัญชีไหนถูกลบ', 'admin/users', 1],
+    ['refresh', 'อัปเดตแบบไม่รบกวน', 'เครื่องของผู้ใช้เปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อไม่มีงานค้าง เฉพาะผู้ดูแลที่ได้รับแจ้ง', '', 1]]],
+  ['4.3.0', [
+    ['palette', 'หน้าตาใหม่ทั้งเว็บ', 'ฉากตาชั่ง 3 มิติพื้นกรมท่า-ทอง ภาพประจำแต่ละหน้า และตาชั่งหน้าแรกที่เอียงตามความคืบหน้าจริง', 'home'],
+    ['tablet', 'จอเล็กใช้ง่ายขึ้น', 'จัดแถบบนและเมนูใหม่สำหรับมือถือ เปลี่ยนหน้าเร็วขึ้น', ''],
+    ['printer', 'พิมพ์พื้นขาวในโหมดมืด', 'สั่งพิมพ์ได้โดยไม่เปลืองหมึก', '']]],
+  ['4.2.0', [
+    ['exam', 'ผังข้อสอบ 10 ข้อแบบตาราง', 'พิมพ์ลง A4 หน้าเดียว', 'exam'],
+    ['megaphone', 'ประกาศอ่านไฟล์ให้', 'ลากไฟล์มาวาง ระบบกรอกรายละเอียดให้ และดูภาพไฟล์จริงได้', 'notices'],
+    ['folder', 'คลังคำบรรยาย', 'ค้นหา จัดการ และลบได้ทีละหลายไฟล์', 'lectures'],
+    ['camera', 'รูปโปรไฟล์', 'เลือกรูปแล้วครอบได้', 'account'],
+    ['calendar', 'เลือกภาคและปีการศึกษา', 'บอกสมัยให้เอง', '']]],
+  ['4.1.0', [
+    ['download', 'ติดตั้งเป็นแอป', 'มีปุ่มติดตั้งพร้อมภาพขั้นตอนตามเครื่องที่ใช้', ''],
+    ['tablet', 'แก้ปัญหาบน iPhone และ iPad', 'ไม่ซูมเองเมื่อแตะช่องกรอก และเว้นที่ให้รอยบากกับแถบล่าง', '']]],
+  ['4.0.0', [
+    ['user', 'บัญชีผู้ใช้', 'สมัครและเข้าสู่ระบบได้ ข้อมูลแยกตามบัญชี', 'account'],
+    ['chat', 'กระดานถาม-ตอบและข้อความส่วนตัว', 'ถามเพื่อน ส่งรูปและสติกเกอร์ได้', 'board'],
+    ['bulb', 'เสนอแนะ', 'บอกผู้ดูแลได้ว่าอยากให้เพิ่มอะไร', 'ideas'],
+    ['shield', 'หน้าจัดการระบบ', 'ดูแลผู้ใช้ พื้นที่เก็บข้อมูล และการตั้งค่า', 'admin', 1]]]
+];
+const WhatsNew = {
+  /** ผู้ดูแลยังไม่ได้เปิดดูของเวอร์ชันนี้ */
+  unseen: () => isAdmin() && !!RELEASES.length && LS.get('nati.wnSeen', '') !== verOf(CLIENT_VERSION),
+  ready: () => isAdmin() && Upd.ready && Upd.ready !== CLIENT_VERSION ? verOf(Upd.ready) : '',
+  list: l => l.filter(x => !x[4] || isAdmin()).map(([i, t, d, to]) => { const [r, a] = to.split('/'); return `<li><span class="wn-ic">${ic(i)}</span><div><b>${t}</b><p>${d}</p></div>${to ? `<a class="btn sm" href="${href(r, a)}" data-act="go" data-r="${r}" data-a="${a || ''}" aria-label="เปิด ${t}">เปิด</a>` : ''}</li>`; }).join(''),
+  seen() { if (!this.unseen()) return; LS.set('nati.wnSeen', verOf(CLIENT_VERSION)); renderSidebar(); CM.badges(); }
+};
+
+function doReload() {
+  // บังคับข้ามแคช: ใส่พารามิเตอร์เวลาเพื่อให้ได้หน้าล่าสุดเสมอ
+  const u = new URL(location.href); u.searchParams.set('_r', Date.now()); location.replace(u.toString());
 }
 
 function showBanner(text) {
@@ -3389,12 +3532,10 @@ function accessProblem(err) {
 async function pingNow() {
   if (document.hidden || forcing || !SESSION) return;
   // ศูนย์กลางรุ่นใหม่บอกเลขรุ่นของข้อมูลมากับ CM.touch อยู่แล้ว จึงถามตรงเพียงทุก 10 นาทีเผื่อพลาด
-  if (Backend.center && CM.revs && Date.now() - (pingNow.at || 0) < 600000 * Pace.x(3)) { await checkStaticVersion(); if (!forcing && Sync.pendingCount()) Sync.run(); if (Lib.docs.size && !Lib.busy && Lib.todo().length) Lib.start(); return; }
+  if (Backend.center && CM.revs && Date.now() - (pingNow.at || 0) < 600000 * Pace.x(3)) { Upd.check(); if (Sync.pendingCount()) Sync.run(); if (Lib.docs.size && !Lib.busy && Lib.todo().length) Lib.start(); return; }
   try {
     const p = await Backend.call('ping'); pingNow.at = Date.now();
-    checkVersion(p);
-    await checkStaticVersion();
-    if (forcing) return;
+    checkVersion(p); Upd.check();
     if (StudySync.on() && StudySync.sh && Number(p.studyRev) && Number(p.studyRev) !== StudySync.sh.since) StudySync.run();
     if (String(p.dataRev) !== String(S.meta.dataRev) || Sync.pendingCount()) Sync.run();
     else if (S.sync.status === 'error' || S.sync.status === 'offline') setSync(Backend.mode === 'local' ? 'local' : 'synced');
@@ -6628,7 +6769,7 @@ function render(opts) {
   const v = VIEWS[S.route.name] || VIEWS.home;
   document.body.dataset.view = VIEWS[S.route.name] ? S.route.name : 'home';
   const view = $('#view');
-  const key = [S.route.name, S.route.a, S.route.b].join('/'), fresh = key !== lastRouteKey;
+  const key = [S.route.name, S.route.a, S.route.b].join('/'), fresh = key !== lastRouteKey && !Upd.quiet;
   // ใส่คลาสก่อนวางเนื้อหา: ชิ้นใหม่เริ่มแอนิเมชันเองโดยไม่ต้องสั่งให้เบราว์เซอร์จัดหน้าซ้ำ (เปลี่ยนหน้าไวขึ้น) · วาดหน้าเดิมซ้ำไม่ต้องเล่นใหม่
   view.classList.toggle('view-enter', fresh); lastRouteKey = key;
   view.innerHTML = v(S.route.a, S.route.b);
@@ -6644,6 +6785,7 @@ function render(opts) {
   }
   if (!soft && CM.views.has(S.route.name)) { if (S.route.name === 'admin') Admin.enter(S.route.a); else CM.enter(); } else if (S.route.name === 'home') CM.enter();
   if (S.route.name === 'digest') paintDigest();
+  if (S.route.name === 'whatsnew') WhatsNew.seen();
   if (S.route.name === 'summaries') renderSummaryList();
   if (S.route.name === 'lectures') LC.paint();
   if (S.route.name === 'practice') {
@@ -6725,7 +6867,8 @@ function renderSidebar() {
     nav('lectures', 'folder', 'คลังคำบรรยาย', LC.count()) +
     nav('summaries', 'library', 'คลังสรุป', summariesOf().length) +
     nav('review', 'cards', 'ทบทวนการ์ด', dueCount() || null, 'warn') +
-    (Inst.can() ? `<button class="nav-item" data-act="install" data-ins title="ติดตั้งแอป">${ic('download')}<span>ติดตั้งแอป</span></button>` : ''));
+    (Inst.can() ? `<button class="nav-item" data-act="install" data-ins title="ติดตั้งแอป">${ic('download')}<span>ติดตั้งแอป</span></button>` : '') +
+    nav('whatsnew', 'star', 'มีอะไรใหม่', WhatsNew.ready() || WhatsNew.unseen() ? 'ใหม่' : null, 'warn'));
   const P = CM.pulse, bd = (P.items || []).filter(i => !i.read && /^(?:reply|also|best|react)$/.test(i.kind)).length, idN = (P.items || []).filter(i => !i.read && /^idea/.test(i.kind)).length;
   html += grp('comm', 'ชุมชน',
     nav('notices', 'megaphone', 'อัปเดตประกาศ', P.notices || null, 'warn') +
@@ -10464,7 +10607,7 @@ function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['อัปเดตประกาศ', 'notices', 'megaphone'], ['กระดานถาม-ตอบ', 'board', 'chat'], ['สรุปถาม-ตอบ', 'boardsum', 'sparkles'], ['ข้อความส่วนตัว', 'chat', 'mail'], ['เสนอแนะ', 'ideas', 'bulb'], ['บัญชีของฉัน', 'account', 'user']].concat(isAdmin() ? [['จัดการระบบ', 'admin', 'shield']] : [], [['ข่าวจากเว็บเนติฯ', 'news', 'globe'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['คลังคำบรรยาย', 'lectures', 'folder'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปแบบเลือกไฟล์และรูปแบบเอง', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']])
+  [['ภาพรวม', 'home', 'home'], ['อัปเดตประกาศ', 'notices', 'megaphone'], ['กระดานถาม-ตอบ', 'board', 'chat'], ['สรุปถาม-ตอบ', 'boardsum', 'sparkles'], ['ข้อความส่วนตัว', 'chat', 'mail'], ['เสนอแนะ', 'ideas', 'bulb'], ['มีอะไรใหม่', 'whatsnew', 'star'], ['บัญชีของฉัน', 'account', 'user']].concat(isAdmin() ? [['จัดการระบบ', 'admin', 'shield']] : [], [['ข่าวจากเว็บเนติฯ', 'news', 'globe'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['คลังคำบรรยาย', 'lectures', 'folder'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปแบบเลือกไฟล์และรูปแบบเอง', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']])
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
   PAL_CMDS.forEach(c => all.push(Object.assign({ g: 'คำสั่ง' }, c)));
   LEGS.forEach(l => all.push({ g: 'กลุ่มวิชา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
@@ -12921,7 +13064,8 @@ document.addEventListener('click', async e => {
       } catch (err) { setSync('error', err.message); }
       break;
     }
-    case 'reload-page': doReload(''); break;
+    case 'reload-page': doReload(); break;
+    case 'upd-now': Upd.go(true); break;
     case 'open-menu': $('#btnMenu').click(); break;
     case 'timer-open': toggleTimerMenu(true); break;
     case 'timer-start': {
@@ -14110,7 +14254,7 @@ const CM = {
   d: {}, busy: {}, err: {}, last: 0, drafts: {}, react: '', bd: { q: '', cat: '', sort: 'new' }, nt: { q: '', cat: '' }, ch: { q: '', found: null },
   on: () => Backend.center,
   views: new Set(['notices', 'notice', 'board', 'post', 'boardsum', 'chat', 'ideas', 'account', 'admin']),
-  unread() { return this.on() ? (this.pulse.notices || 0) + (this.pulse.unread || 0) + (this.pulse.dm || 0) + this.fresh().length + (this.storageLevel() ? 1 : 0) : 0; },
+  unread() { return this.on() ? (this.pulse.notices || 0) + (this.pulse.unread || 0) + (this.pulse.dm || 0) + this.fresh().length + (this.storageLevel() ? 1 : 0) + (WhatsNew.ready() || WhatsNew.unseen() ? 1 : 0) : 0; },
   fresh() { return isAdmin() && this.users ? this.users.fresh || [] : []; },
   storageLevel() { const s = isAdmin() && this.storage; return s ? Math.max(s.level || 0, s.down ? 1 : 0) : 0; },
   /** ถามเซิร์ฟเวอร์สั้น ๆ ว่ามีอะไรใหม่ ถ้าเลขรุ่นเปลี่ยนจึงค่อยดึงเนื้อหา */
@@ -14216,6 +14360,7 @@ const CM = {
     const row = (i, t, s, at, r, a, isNew) => `<a class="bl-i ${isNew ? 'new' : ''}" href="${href(r, a)}" data-act="go" data-r="${r}" data-a="${esc(a || '')}"><span class="bl-ic">${ic(i)}</span><span class="bl-t"><span>${t}</span><small class="ellipsis">${esc(s)}</small></span><time>${at ? ago(at) : ''}</time></a>`;
     const p = this.pulse, st = this.storage, lv = this.storageLevel(); let h = '';
     if (lv) h += row('database', st.down && !st.level ? 'พื้นที่เสริมไม่ตอบ' : ['', 'พื้นที่ใกล้เต็ม', 'ควรเพิ่มพื้นที่เก็บข้อมูล', 'พื้นที่กำลังจะเต็ม'][st.level], `ใช้ไป ${fmtGB(st.used)} จาก ${fmtGB(st.limit)} (${st.pct}%)`, 0, 'admin', 'store', 1);
+    if (WhatsNew.ready()) h += row('refresh', `เวอร์ชัน ${esc(WhatsNew.ready())} พร้อมใช้แล้ว`, 'กดเพื่อดูและอัปเดต', 0, 'whatsnew', '', 1); else if (WhatsNew.unseen()) h += row('star', `อัปเดตเป็นเวอร์ชัน ${esc(verOf(CLIENT_VERSION))} แล้ว`, 'ดูว่ามีอะไรใหม่', 0, 'whatsnew', '', 1);
     this.fresh().slice().reverse().forEach(u => { h += row('user', `<b>${esc(u.name)}</b> สมัครใช้งานใหม่`, '@' + u.login, u.createdAt, 'admin', 'users', 1); });
     (p.items || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 25).forEach(x => { const t = to(x); h += row(icn[x.kind] || 'bell', say(x) + (x.n > 1 && x.kind !== 'notice' ? ` <em>${x.n}</em>` : ''), x.text, x.createdAt, t[0], t[1], !x.read); });
     $('#bellMenu').innerHTML = `<div class="bl-h"><b>การแจ้งเตือน</b>${this.unread() ? `<button type="button" data-cm="readall">อ่านทั้งหมดแล้ว</button>` : ''}</div><div class="bl-l">${!this.on() ? emptyBox('bell', 'จะแสดงเมื่อเปิดระบบบัญชีแล้ว') : h || emptyBox('bell', 'ยังไม่มีการแจ้งเตือน')}</div>`;
@@ -14226,6 +14371,7 @@ const CM = {
       <button class="m-item" data-act="go" data-r="account"><span class="ic-box">${ic('user')}</span><span>บัญชีของฉัน<small>ชื่อ รหัสผ่าน คำถามกู้รหัส</small></span></button>
       ${isAdmin() ? `<button class="m-item" data-act="go" data-r="admin"><span class="ic-box">${ic('shield')}</span><span>จัดการระบบ<small>ผู้ใช้ พื้นที่ และการตั้งค่า</small></span></button>` : ''}
       <button class="m-item" data-act="go" data-r="ideas"><span class="ic-box">${ic('bulb')}</span><span>เสนอแนะ<small>อยากให้ทำอะไรเพิ่มเติม</small></span></button>
+      <button class="m-item" data-act="go" data-r="whatsnew"><span class="ic-box">${ic('star')}</span><span>มีอะไรใหม่<small>เวอร์ชัน ${esc(verOf(CLIENT_VERSION))}</small></span></button>
       <button class="m-item only-mobile-i" data-act="sync-now"><span class="ic-box">${ic('refresh')}</span><span>ซิงค์ข้อมูลตอนนี้<small>ดึงและส่งข้อมูลล่าสุด</small></span></button>
       <div class="me-th" role="group" aria-label="โหมดการแสดงผล">${th.map(t => `<button data-theme-opt="${t[0]}" class="${cur === t[0] ? 'active' : ''}" title="${t[1]}"><i style="background:${t[2]}"></i><span>${t[1]}</span></button>`).join('')}</div>
       <button class="m-item" data-cm="logout"><span class="ic-box">${ic('logout')}</span><span>ออกจากระบบ</span></button>`;
@@ -14569,7 +14715,7 @@ document.addEventListener('click', async e => {
   switch (el.dataset.cm) {
     case 'reload': CM.err[a] = ''; CM.load(a); break;
     case 'logout': Auth.logout(); break; case 'logout-all': Auth.logout(true); break;
-    case 'readall': { if (isAdmin()) { LS.set('nati.usersSeen', Date.now()); if (CM.users) CM.users.fresh = []; } const r = await CM.act('commRead', { all: 1, notices: Date.now() }); if (r) CM.setPulse(r.comm); break; }
+    case 'readall': { if (isAdmin()) { WhatsNew.seen(); LS.set('nati.usersSeen', Date.now()); if (CM.users) CM.users.fresh = []; } const r = await CM.act('commRead', { all: 1, notices: Date.now() }); if (r) CM.setPulse(r.comm); break; }
     case 'user': CM.profile(a); break; case 'chat': closeModal(); go('chat', a); break;
     case 'block': { const r = await CM.act('commPrefs', { block: a }); if (r) { SESSION.account.prefs = r.prefs; saveSession(); toast((r.prefs.blocked || []).includes(a) ? 'บล็อกแล้ว บัญชีนี้ส่งข้อความหาคุณไม่ได้' : 'เลิกบล็อกแล้ว', 'ok'); closeModal(); } break; }
     case 'zoom': { const f = await CM.file(a).catch(() => null); if (f) openModal(`<img class="zoom" src="${f.url}" alt="รูปแนบ"><div class="modal-actions"><a class="btn" href="${f.url}" download="image">${ic('download')} บันทึกรูป</a><button class="btn primary" data-act="modal-close">ปิด</button></div>`, { wide: true }); break; }
@@ -14652,6 +14798,13 @@ setInterval(() => { if (!CM.on() || document.hidden || navigator.onLine === fals
  * บัญชีของฉัน
  * ===================================================================== */
 const fld = (id, label, attrs, hint) => `<div class="fm-r"><label for="${id}">${label}</label><input id="${id}" ${attrs}>${hint ? `<small>${hint}</small>` : ''}</div>`;
+VIEWS.whatsnew = () => {
+  const up = WhatsNew.ready(), gs = isAdmin() && CM.on() && CM.cfg && !gsNew(GS_WANT) ? CM.app || 'เก่า' : '';
+  return `<div class="page-head"><div class="ph-main"><h1>มีอะไรใหม่</h1><p class="sub-title">เวอร์ชัน ${esc(verOf(CLIENT_VERSION))}</p></div></div>
+    ${up ? `<div class="notice gold">${ic('refresh')}<div class="n-body"><b>${up === verOf(CLIENT_VERSION) ? 'มีการแก้ไขเพิ่มในเวอร์ชันนี้' : `เวอร์ชัน ${esc(up)} พร้อมใช้แล้ว`}</b><br>เครื่องของผู้ใช้คนอื่นจะเปลี่ยนให้เองเมื่อไม่มีงานค้าง</div><button class="btn primary" data-act="upd-now">อัปเดตเลย</button></div>` : ''}
+    ${gs ? `<div class="notice gold">${ic('info')}<div class="n-body"><b>Code.gs ในชีตยังเป็นรุ่น ${esc(gs)}</b><br>ต้องวางรุ่น ${GS_WANT} แล้ว deploy ใหม่ รายชื่อคนที่เห็นประกาศ สถานะเรียลไทม์ และการเผยแพร่ข้อสอบเก่าจึงจะทำงาน</div><button class="btn" data-ad="gd" data-a="update">ดูวิธี</button></div>` : ''}
+    ${RELEASES.map(([v, l], i) => i ? `<details class="card mt wn"><summary><b>${v}</b><span class="muted small ellipsis">${l.filter(x => !x[4] || isAdmin()).map(x => x[1]).join(' · ')}</span>${ic('chevronDown')}</summary><ul>${WhatsNew.list(l)}</ul></details>` : `<section class="card mt wn"><h2>${v}</h2><ul>${WhatsNew.list(l)}</ul></section>`).join('')}`;
+};
 VIEWS.account = () => {
   const a = SESSION.account, own = SESSION.mode === 'owner', p = a.prefs || {};
   const head = `<div class="page-head"><div class="ph-main ac-h"><label class="ac-pic" title="เปลี่ยนรูปโปรไฟล์">${avatar(a.name, 'xl', Photo.mine())}<i>${ic('camera')}</i><input type="file" id="acPic" accept="image/*" class="hidden" aria-label="เปลี่ยนรูปโปรไฟล์"></label><div><h1>${esc(a.name)}</h1><p class="sub-title">@${esc(a.login)}${isAdmin() ? ' · ผู้ดูแลระบบ' : ''}</p><div class="row ac-pb"><label for="acPic" class="link-btn">${Photo.mine() ? 'เปลี่ยนรูป' : 'เพิ่มรูปโปรไฟล์'}</label>${Photo.mine() ? '<button type="button" class="link-btn" data-cm="pic-del">ลบรูป</button>' : ''}</div></div></div><button class="btn" data-cm="logout">${ic('logout')} ออกจากระบบ</button></div>`;
@@ -14804,7 +14957,7 @@ const Admin = {
       <div class="card"><div class="card-head"><span class="card-ic">${ic('sparkles')}</span><h3>AI</h3>${c.hasKey ? '' : '<span class="badge">ยังไม่ได้ใส่ API key</span>'}</div>${c.hasKey ? '' : '<p class="small muted" style="margin-top:0">ใส่ ANTHROPIC_API_KEY ในคุณสมบัติสคริปต์ก่อนจึงจะเปิดใช้ได้</p>'}${sw('userAi', 'ให้ผู้ใช้ทุกคนใช้ AI', 'คิดเงินจาก API key ของคุณ ตั้งรายบุคคลได้ในหน้าผู้ใช้', c.userAi)}
         <div class="fm-r" style="margin:10px 0"><label for="cfDaily">จำนวนครั้งต่อวันต่อบัญชี</label><input type="number" id="cfDaily" min="1" max="1000" value="${c.aiDaily}" data-ad-num="aiDaily"></div>${sw('ai', 'AI สรุปกระดานและอ่านประกาศ', 'สรุปกระดานถาม-ตอบให้ทุกบัญชี และช่วยกรอกรายละเอียดจากไฟล์ประกาศ', c.ai)}</div>
       <div class="card"><div class="card-head"><span class="card-ic">${ic('database')}</span><h3>พื้นที่ต่อบัญชี</h3></div><div class="fm-r"><label for="cfQuota">จำกัดไฟล์ของแต่ละบัญชี (MB)</label><input type="number" id="cfQuota" min="0" max="100000" step="100" value="${c.quota}" data-ad-num="quota"><small>0 = ไม่จำกัด</small></div>${old ? '' : '<p class="small muted" style="margin:14px 0 0">ข้อมูลของผู้ใช้เก็บใน Google Drive ของคุณ โฟลเดอร์ <b>nati</b> แยกโฟลเดอร์ละหนึ่งบัญชี</p>'}${c.folderUrl ? `<a class="btn" style="margin-top:10px" href="${esc(c.folderUrl)}" target="_blank" rel="noopener">${ic('external')} เปิดโฟลเดอร์ nati</a>` : ''}</div>
-      <div class="card"><div class="card-head"><span class="card-ic">${ic('refresh')}</span><h3>รีเฟรชทุกเครื่อง</h3></div><p class="small muted" style="margin-top:0">ทุกเครื่องที่เปิดเว็บอยู่จะบันทึกงานแล้วโหลดหน้าใหม่ภายใน 1 นาที</p><button class="btn" data-ad="cf-refresh">${ic('refresh')} สั่งรีเฟรช</button></div></div>`;
+      <div class="card"><div class="card-head"><span class="card-ic">${ic('refresh')}</span><h3>รีเฟรชทุกเครื่อง</h3></div><p class="small muted" style="margin-top:0">ทุกเครื่องที่เปิดเว็บอยู่จะบันทึกงานแล้วโหลดหน้าใหม่เองเมื่อไม่มีงานค้าง เจ้าของเครื่องไม่เห็นข้อความแจ้ง</p><button class="btn" data-ad="cf-refresh">${ic('refresh')} สั่งรีเฟรช</button></div></div>`;
   },
   guide() {
     const cf = (window.NATI_CONFIG || {}).accountApi; return `<div class="cm-bar"><div class="seg">${Object.keys(GUIDES).map(k => `<button class="${this.g === k ? 'active' : ''}" data-ad="gd" data-a="${k}">${GUIDES[k].t}</button>`).join('')}</div></div><div class="card"><p class="muted" style="margin-top:0">${GUIDES[this.g].s}</p>${guideHtml(this.g)}</div>
@@ -14854,7 +15007,7 @@ document.addEventListener('click', async e => {
     case 'st-name': { const s = A.st.list.find(x => x.id === a); openModal(`<h3>เปลี่ยนชื่อพื้นที่</h3><form class="fm" data-ad-form="stname" data-a="${a}">${fld('stNm', 'ชื่อเรียก', `type="text" maxlength="40" value="${esc(s.name)}"`)}<div class="modal-actions"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" type="submit">บันทึก</button></div></form>`); break; }
     case 'cf-note': A.op('config', { notice: $('#cfNote').value.trim() }, 'บันทึกข้อความแล้ว'); break;
     case 'cf-credit': { const v = $('#cfCredit').value.trim(), r = await A.op('config', { credit: v === CREDIT ? '' : v }); if (!r) break; if (r.config.credit === undefined) { toast('ต้องอัปเดต Code.gs เป็นรุ่น 2.7.0 ก่อนจึงจะบันทึกชื่อได้ ดูแท็บคู่มือแบบภาพ', 'err'); break; } Credit.took(r.config.credit); A.paint(); toast('บันทึกชื่อแล้ว', 'ok'); break; }
-    case 'cf-refresh': if (await ask('สั่งรีเฟรชทุกเครื่อง?', 'งานที่ค้างของผู้ใช้จะถูกบันทึกก่อน', { ok: 'สั่งรีเฟรช', icon: 'refresh' })) await A.op('config', { refresh: 1 }, 'สั่งแล้ว ทุกเครื่องจะรีเฟรชภายใน 1 นาที'); break;
+    case 'cf-refresh': if (await ask('สั่งรีเฟรชทุกเครื่อง?', 'แต่ละเครื่องจะรอจนไม่มีงานค้างแล้วโหลดหน้าใหม่เอง', { ok: 'สั่งรีเฟรช', icon: 'refresh' })) await A.op('config', { refresh: 1 }, 'สั่งแล้ว แต่ละเครื่องจะรีเฟรชเองเมื่อว่าง'); break;
     case 'relogin': LS.del('nati.auth'); try { sessionStorage.removeItem('nati.auth'); } catch (x) { /* ignore */ } location.reload(); break;
   }
 });
@@ -14891,8 +15044,8 @@ document.addEventListener('input', e => { if (e.target.id === 'adQ') { Admin.q =
   readHash();
   const hadCache = loadCache();
   S.warm = warmSummaries().catch(() => {});
-  render(); S.ready = 1; CM.badges();
-  setSync('syncing');
+  await Upd.restore(); render(); S.ready = 1; CM.badges(); const calm = !!window.natiSnap; S.warm.then(() => Upd.show());
+  setSync(calm && hadCache ? 'synced' : 'syncing'); // เพิ่งเปลี่ยนเวอร์ชันเงียบ ๆ ไม่ต้องขึ้นแถบซิงค์
   await S.warm;
   try {
     const snap = await Backend.call('bootstrap', hadCache ? { base: haveRev() } : {}); // ข้อมูลในเครื่องตรงกับเซิร์ฟเวอร์แล้วจะไม่ส่งซ้ำทั้งชุด
@@ -14916,7 +15069,7 @@ document.addEventListener('input', e => { if (e.target.id === 'adQ') { Admin.q =
   // เปิดลิงก์จาก Google Sheet อีกไฟล์ขณะเข้าสู่ระบบอยู่
   if (CONNECT && CONNECT.link && isAdmin() && CONNECT.link.api !== CENTER_URL && await ask('เพิ่มเป็นพื้นที่เสริมไหม?', 'ลิงก์นี้มาจาก Google Sheet อีกบัญชี ไฟล์ใหม่จะไปเก็บที่นั่นเมื่อพื้นที่หลักใกล้เต็ม ข้อมูลเดิมไม่ถูกย้าย', { ok: 'เพิ่มพื้นที่', icon: 'database' })) { go('admin', 'store'); Admin.addStore(CONNECT.link.api, CONNECT.link.key, '').catch(e => toast(e.message, 'err')); }
   if (CONNECT && CONNECT.ask && await ask('เปลี่ยนไปเชื่อม Google Sheet อีกไฟล์?', 'เครื่องนี้เชื่อมกับ Sheet เดิมอยู่แล้ว ลิงก์นี้เป็นของอีกไฟล์หนึ่ง', { ok: 'เปลี่ยนไฟล์', icon: 'link' })) { settings.apiUrl = CONNECT.ask.api; settings.accessKey = CONNECT.ask.key; LS.set('nati.settings', settings); LS.del('nati.cache.v1'); location.reload(); }
-  checkStaticVersion();
+  Upd.boot();
   setInterval(pingNow, Backend.center ? PING_MS * 2 : PING_MS); // ทุกบัญชีใช้โควตา Apps Script ร่วมกัน จึงถามห่างขึ้น
   // เตรียมตัวแสดงสรุปไว้ล่วงหน้า เพื่อให้เปิดอ่านได้ทันที
   idle(() => ensureMd().catch(() => {}));
