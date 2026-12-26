@@ -1306,6 +1306,7 @@ body.zen .zen-exit{display:inline-flex}
 .gn-stage{position:fixed;left:-20000px;top:0;z-index:-1;pointer-events:none}
 .gn-page{position:relative;width:794px;height:1123px;background:#fff;color:#111827;font-family:var(--font);overflow:hidden;display:flex;flex-direction:column;padding:46px 50px 40px}
 .gn-page.letter{height:1027px;width:816px}
+:root .gn-stage mark.hl-y{background:#fde68a99} :root .gn-stage mark.hl-g{background:#a7f3d099} :root .gn-stage mark.hl-p{background:#fbcfe8b3} :root .gn-stage mark.hl-b{background:#bfdbfeb3}
 .gn-page.cream{background:#fbf7ee}
 .gn-head{display:flex;align-items:center;gap:8px;font-size:11px;color:#6b7280;padding-bottom:10px;border-bottom:1.5px solid #c9a35b;margin-bottom:16px;flex:none}
 .gn-head .dot{width:8px;height:8px;border-radius:50%}
@@ -5603,11 +5604,46 @@ function splitBlock(b, main) {
   return { head, rest };
 }
 
-/** ตัวสร้างภาพของ PDF อ่านสีแบบ color(srgb …) ที่ได้จาก color-mix ไม่ได้ จึงแปลงเป็น rgba ก่อน */
-function plainColors(root) {
-  const P = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'textDecorationColor', 'outlineColor', 'boxShadow', 'backgroundImage'];
-  const rgb = v => v.replace(/color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)(?: \/ ([\d.e+-]+))?\)/g, (m, r, g, b, a) => `rgba(${[r, g, b].map(x => Math.round(Math.max(0, Math.min(1, Number(x))) * 255)).join(',')},${a == null ? 1 : Number(a)})`);
-  [root, ...root.querySelectorAll('*')].forEach(x => { const c = getComputedStyle(x), set = []; P.forEach(k => { if (/color\(/.test(c[k])) set.push([k, rgb(c[k])]); }); set.forEach(([k, v]) => { x.style[k] = /color\(/.test(v) ? (k === 'color' ? '#111827' : k === 'boxShadow' || k === 'backgroundImage' ? 'none' : 'transparent') : v; }); });
+/* ตัวสร้างภาพของ PDF (html2canvas) รู้จักสีแค่ rgb/hsl/# แต่เบราว์เซอร์คืนสีที่ผสมด้วย color-mix เป็น color(srgb …)
+ * ทุกครั้งที่จะสร้างภาพจึงแปลงค่าสีที่เบราว์เซอร์คืนให้เป็น rgba ก่อน ครอบคลุมทั้งตัวองค์ประกอบ เลขลำดับ/เครื่องหมายที่วาดด้วย ::before ::after และพื้นหลังของหน้า */
+const NEW_COLOR = /\b(?:color|color-mix|oklch|oklab|lab|lch|hwb|light-dark)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi, _rgb = new Map();
+let _px = null;
+function rgbOf(v) {
+  if (_rgb.has(v)) return _rgb.get(v);
+  const m = v.match(/^color\(srgb\s+(\S+)\s+(\S+)\s+([^\s/)]+)(?:\s*\/\s*([^\s)]+))?\)$/i), n = x => x === 'none' ? 0 : /%$/.test(x) ? parseFloat(x) / 100 : Number(x), k = x => Math.max(0, Math.min(1, x));
+  let out = '';
+  if (m) { const c = [m[1], m[2], m[3]].map(n), a = m[4] === undefined ? 1 : n(m[4]); if (c.every(isFinite) && isFinite(a)) out = `rgba(${c.map(x => Math.round(k(x) * 255)).join(',')},${+k(a).toFixed(4)})`; }
+  if (!out) { // ปริภูมิสีอื่น: ให้เบราว์เซอร์ระบายลงผืนผ้าใบแล้วอ่านค่ากลับ
+    if (!_px) { const c = document.createElement('canvas'); c.width = c.height = 1; _px = c.getContext('2d', { willReadFrequently: true }); }
+    _px.fillStyle = '#010203'; _px.fillStyle = v;
+    if (_px.fillStyle === '#010203') out = 'rgba(0,0,0,0)';
+    else { _px.clearRect(0, 0, 1, 1); _px.fillRect(0, 0, 1, 1); const d = _px.getImageData(0, 0, 1, 1).data; out = `rgba(${d[0]},${d[1]},${d[2]},${+(d[3] / 255).toFixed(4)})`; }
+  }
+  if (_rgb.size > 800) _rgb.clear(); _rgb.set(v, out); return out;
+}
+const plainColor = v => typeof v === 'string' && v.indexOf('(') > 0 ? v.replace(NEW_COLOR, rgbOf) : v;
+/** html2canvas ที่รับสีได้ทุกแบบ · ใช้ตัวนี้แทนการเรียก html2canvas ตรง ๆ ทุกที่ */
+const drawHtml = {
+  n: 0, real: null,
+  async run(el, opt) {
+    await loadLib('h2c');
+    if (!this.n++) {
+      const real = this.real = window.getComputedStyle;
+      window.getComputedStyle = function (e, pseudo) {
+        const cs = real.call(window, e, pseudo);
+        return cs && new Proxy(cs, { get: (t, k) => { const v = t[k]; return typeof v === 'function' ? (...a) => plainColor(v.apply(t, a)) : plainColor(v); } });
+      };
+    }
+    try { return await html2canvas(el, opt); } finally { if (!--this.n) window.getComputedStyle = this.real; }
+  }
+};
+/** ให้หน้ากระดาษใช้สีชุดโหมดสว่างเสมอ ไม่ว่าตอนนั้นแอปอยู่ธีมไหน (กระดาษเป็นสีขาว/ครีม ตัวหนังสือสีอ่อนของโหมดมืดจะมองไม่เห็น) */
+function paperVars(el) {
+  for (const sh of document.styleSheets) {
+    let rules; try { rules = sh.cssRules; } catch (e) { continue; } // สไตล์จากเว็บอื่น (ฟอนต์) อ่านไม่ได้
+    for (const r of rules) if (r.selectorText === ':root') for (const k of r.style) if (k.startsWith('--')) el.style.setProperty(k, r.style.getPropertyValue(k));
+  }
+  el.style.colorScheme = 'light';
 }
 
 async function buildGoodNotesPdf(id) {
@@ -5623,7 +5659,7 @@ async function buildGoodNotesPdf(id) {
     status('กำลังโหลดตัวสร้าง PDF…');
     await Promise.all([loadLib('h2c'), loadLib('jspdf')]);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    document.body.appendChild(stage);
+    paperVars(stage); document.body.appendChild(stage);
 
     // เนื้อหาต้นทาง
     const src = document.createElement('div'); src.className = 'md';
@@ -5708,8 +5744,7 @@ async function buildGoodNotesPdf(id) {
     const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight();
     for (let i = 0; i < pages.length; i++) {
       status(`กำลังสร้างหน้า ${i + 1} จาก ${pages.length}…`);
-      plainColors(pages[i]);
-      const canvas = await html2canvas(pages[i], { scale: 2, backgroundColor: String(GN.cream) === 'true' ? '#fbf7ee' : '#ffffff', logging: false, useCORS: true });
+      const canvas = await drawHtml.run(pages[i], { scale: 2, backgroundColor: String(GN.cream) === 'true' ? '#fbf7ee' : '#ffffff', logging: false, useCORS: true });
       if (i) pdf.addPage(fmt, 'portrait');
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, W, H, undefined, 'FAST');
       canvas.width = canvas.height = 0;
@@ -11552,7 +11587,7 @@ const Viewer = {
         const pg = this.pages[0];
         let full;
         if (this.kind === 'img') { full = document.createElement('canvas'); full.width = this.img.naturalWidth; full.height = this.img.naturalHeight; full.getContext('2d').drawImage(this.img, 0, 0); }
-        else { await loadLib('h2c'); full = await html2canvas(pg.doc, { scale: 1400 / pg.doc.offsetWidth, backgroundColor: '#ffffff', logging: false }); }
+        else full = await drawHtml.run(pg.doc, { scale: 1400 / pg.doc.offsetWidth, backgroundColor: '#ffffff', logging: false });
         inkOn(full, 0);
         const sliceH = Math.round(full.width * 842 / 595);
         for (let y = 0; y < full.height; y += sliceH) {
