@@ -12961,49 +12961,167 @@ const MON_RE = TH_MONTHS.map((x, i) => x + '|' + TH_MON[i].replace(/\./g, '\\.?\
 const monOf = w => { const k = w.replace(/\s/g, ''); return TH_MONTHS.findIndex((x, n) => x === k || TH_MON[n].replace(/\./g, '') === k.replace(/\./g, '')); };
 /** ตัวเลขที่อ่านไม่ชัด (□) ทำให้เลขทั้งกลุ่มใช้ไม่ได้ จึงไม่เดาวันที่จากเลขที่เหลือ */
 const sureNum = t => thaiDigits(t).replace(/[\d.,:/]*□[\d□.,:/]*/g, '□').replace(/[ \u00a0]+/g, ' ');
-/** หาวันที่ประกาศจากข้อความในไฟล์: ให้ "ประกาศ/สั่ง ณ วันที่" มาก่อนวันที่อื่นซึ่งมักเป็นวันสอบ */
-function findNoticeDate(text) {
-  const t = sureNum(text), re = new RegExp(`(ณ\\s*วันที่\\s*|วันที่\\s*)?(\\d{1,2})\\s*(?:เดือน\\s*)?(${MON_RE})\\s*(?:พ\\.?\\s?ศ\\.?\\s?|พุทธศักราช\\s*)?(\\d{4}|\\d{2})(?!\\d)`, 'g'), all = [];
-  for (let m; (m = re.exec(t));) { const i = monOf(m[3]), iso = i < 0 ? '' : isoOf(m[4], i, m[2]); if (iso) all.push({ iso, at: /^ณ/.test(m[1] || '') }); }
-  const sign = all.filter(x => x.at).pop(); if (sign) return sign.iso; if (/ณ\s*วันที่\s*(?:□|\d{1,2}[^\d□]{3,24}□)/.test(t)) return '';
-  const past = all.map(x => x.iso).filter(x => x <= dayKey()).sort(); return past.pop() || '';
+/* ---------- อ่านประกาศ: ซ่อมข้อความ → หาวันที่ทุกแห่ง → จับคู่กับเรื่องที่ทำในวันนั้น ----------
+ * หลัก: เอาเฉพาะที่พิมพ์อยู่ในประกาศจริง วันที่อ้างอิง (ลงวันที่ / เมื่อวันที่ / วันเดิมที่ถูกเลื่อน) ไม่นับเป็นกำหนดการ */
+const AM_WORDS = ['สานัก', 'กาหนด', 'กาลัง', 'กากับ', 'คาร้อง', 'คาขอ', 'คาสั่ง', 'คาตอบ', 'คาถาม', 'คาแนะนา', 'คาว่า', 'คานวณ', 'คานึง', 'ถ้อยคา', 'ชาระ', 'ชารุด', 'ทาการ', 'ทาให้', 'ทาบัตร', 'ทาหนังสือ', 'จัดทา', 'กระทา', 'นามา', 'นาส่ง', 'นาไป', 'นาหลักฐาน', 'นาบัตร', 'แนะนา', 'จานวน', 'จาเป็น', 'จากัด', 'ประจา(?!น)', 'จาหน่าย', 'สาเนา', 'สาเร็จ', 'สาหรับ', 'สาคัญ', 'สารอง(?!ค์|ง)', 'สารวจ', 'ดาเนิน', 'ลาดับ', 'อานาจ', 'อานวย', 'อาเภอ', 'ตาบล', 'ตาแหน่ง', 'ตารา(?!ง)', 'รามคาแหง', 'เวียงคา', 'บารุง', 'บาเหน็จ', 'ภาคค่า(?!ธรรม|ใช้|บ|ส)', 'ต่ากว่า', 'ซ้า(?!ย)', 'น้าท่วม'].map(w => [new RegExp((/^[คช]า/.test(w) ? '(รา|วิ)?' : '()') + w, 'g'), w.replace(/\(.*$/, '')]);
+const AM_LAST = { แนะนา: 'แนะนำ', คาแนะนา: 'คำแนะนำ', รามคาแหง: 'รามคำแหง', เวียงคา: 'เวียงคำ', ถ้อยคา: 'ถ้อยคำ', จัดทา: 'จัดทำ', กระทา: 'กระทำ', ประจา: 'ประจำ', ภาคค่า: 'ภาคค่ำ' };
+const MON_FIX = [[/มก?รา?คม/g, 'มกราคม'], [/กุ?มภ[าำ]พั?นธ์?ุ?์?/g, 'กุมภาพันธ์'], [/ม[ีิ]?นาคม/g, 'มีนาคม'], [/เม[ษศย]ายน/g, 'เมษายน'], [/พฤ[ษศ]ภาคม/g, 'พฤษภาคม'], [/ม[ิี]?ถุ?นายน/g, 'มิถุนายน'], [/กรก[ฎฏภ]าคม/g, 'กรกฎาคม'], [/ส[ิี]?งหาคม/g, 'สิงหาคม'], [/กั?นยายน/g, 'กันยายน'], [/ตุ?ลาคม/g, 'ตุลาคม'], [/พฤ[ศษ]จ[ิี]?กายน/g, 'พฤศจิกายน'], [/ธั?นวาคม/g, 'ธันวาคม']];
+/** ข้อความดิบจาก PDF หรือตัวอ่านภาพ → ข้อความที่สะกดถูก (PDF ของสำนักอบรมฯ มักเก็บสระอำ/สระอาสลับกัน) */
+function noticeText(t) {
+  t = String(t || '').replace(/\r\n?/g, '\n').replace(/([\u0E48-\u0E4C])([\u0E31\u0E34-\u0E39\u0E47\u0E4D])/g, '$2$1');
+  if ((t.match(/ประกำศ|ศึกษำ|กฎหมำย|บัณฑิตยสภำ|เวลำ|นำฬิกำ|ภำค|สถำน|รำย|กำร[ก-ฮเแโ]|[ก-ฮ]ำคม/g) || []).length > 2) t = t.replace(/ำ/g, 'า');
+  t = ocrThai(t); AM_WORDS.forEach(([re, w]) => { t = t.replace(re, (m, no) => no ? m : AM_LAST[w] || w.replace('า', 'ำ')); }); MON_FIX.forEach(([re, w]) => { t = t.replace(re, w); });
+  return t;
 }
-const TITLE_STOP = '(?:[-–_—=*.]{3,}|ด้วย|ตาม|เพื่อ|อาศัย|เนื่อง|ประกาศ|ณ|สำนักอบรม|เนติบัณฑิตยสภา|คณะกรรมการ|นักศึกษา|จึง|ทั้งนี้|ผู้|ให้|ขอ|โดย|บัดนี้|เริ่ม|รับสมัคร|[(]|[0-9๐-๙□]+[.)]|\\n)';
+const NX = {
+  DOW: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], S: '[ \\n]*',
+  W: '(?:วัน[ \\n]*)?(อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัส(?:บดี)?|ศุกร์|เสาร์)',
+  /** เลขไทย→อารบิก ช่องว่างเหลือหนึ่ง แต่คงการขึ้นบรรทัดไว้ (ใช้แยกช่องของตาราง) · เลขที่อ่านไม่ชัด (□) เติมให้เมื่อวันในสัปดาห์ชี้ได้วันเดียว */
+  prep(text) {
+    let t = thaiDigits(text).replace(/[ \t\u00a0\f]+/g, ' ').replace(/ *\n[ \n]*/g, '\n').trim(); const now = new Date().getFullYear() + 543;
+    if (t.includes('□')) {
+      t = t.replace(new RegExp(`${this.W}(${this.S}ที่${this.S})([\\d□]{1,2})(${this.S})(${MON_RE})(${this.S}(?:พ\\.?\\s?ศ\\.?\\s?)?)([\\d□]{4})`, 'g'), (m, w, a, d, b, mo, c, y) => {
+        if (!(d + y).includes('□')) return m; const like = (p, v) => p.length === v.length && [...p].every((x, i) => x === '□' || x === v[i]), dw = this.DOW.findIndex(x => x.startsWith(w)), hit = [];
+        for (let yy = now - 1; yy <= now + 1; yy++) if (like(y, String(yy))) for (let dd = 1; dd <= 31; dd++) if (like(d, String(dd))) { const iso = isoOf(yy, monOf(mo), dd); if (iso && new Date(iso).getUTCDay() === dw) hit.push([dd, yy]); }
+        return hit.length === 1 ? m.slice(0, m.indexOf(w) + w.length) + a + hit[0][0] + b + mo + c + hit[0][1] : m;
+      }).replace(/[\d.,:/]*□[\d□.,:/]*/g, '□');
+    }
+    return t;
+  },
+  /** วันที่ทุกแห่งในข้อความ คืน [{ a, b: ตำแหน่ง, pre: จุดเริ่มรวมคำว่า "วัน…ที่", segs: [[เริ่ม, จบ?]…], time, end: จุดจบรวมเวลา }] · base = ปีที่ใช้เมื่อไม่ได้พิมพ์ปีไว้ */
+  dates(t, base) {
+    const S = this.S, out = [], TIME = `(?:(?:ตั้งแต่|ระหว่าง|ใน|ก่อน|ภายใน)?${S}เวลา${S}(?:ประมาณ${S})?)?(\\d{1,2})(?:[.:](\\d{2}))?${S}(น\\.?(?![ก-๙])|นาฬิกา)?`, now = new Date().getFullYear() + 543;
+    const re = new RegExp(`(\\d{1,2})${S}(?:เดือน${S})?(${MON_RE})(?:${S}(?:พ\\.?\\s?ศ\\.?|พุทธศักราช|ปี)?${S}(\\d{4}|\\d{2})(?![\\d]|[.:,/]\\d))?|(\\d{1,2})([/.-])(\\d{1,2})\\5(\\d{4}|\\d{2})(?![\\d]|[.:,/]\\d)`, 'g');
+    const lead = new RegExp(`(?:(?:${this.W}${S}(?:-|–|ถึง)${S})?${this.W}(?:${S}ที่)?|วันที่|วัน|ที่)${S}$`), JOIN = `(จนถึง|ถึง|-|–|—|และ|กับ|หรือ|,)${S}$`;
+    const back = i => { const m = t.slice(Math.max(0, i - 60), i).match(lead); return m ? [i - m[0].length, m[1], m[2]] : [i]; };
+    const year = y => { if (!y) return 0; let n = Number(y); if (y.length === 2) { n += 2500; if (Math.abs(n - now) > 4) return 0; } else if (n < 2400) n += 543; return Math.abs(n - now) < 60 ? n : 0; };
+    let last = 0;
+    for (let m; (m = re.exec(t));) {
+      if (/[\d.,:/]/.test(t[m.index - 1] || '') && !/[^\d],$/.test(t.slice(Math.max(0, m.index - 2), m.index)) && !/\d,$/.test(t.slice(0, m.index))) continue;
+      const num = !!m[4], mo = num ? Number(m[6]) - 1 : monOf(m[2]), y = year(num ? m[7] : m[3]); if (mo < 0 || mo > 11 || (num && !y)) continue; let e = m.index + m[0].length;
+      if (!num && m[3] && !y) e = m.index + m[0].replace(/\s*\d+$/, '').length; // ตัวเลขท้ายไม่ใช่ปี
+      let ds = [{ d: Number(num ? m[4] : m[1]), mo, y }], js = [], a = m.index, [p, w1, w2] = back(a); ds[0].w = w2;
+      for (;;) { // ไล่ไปทางซ้าย: "๓, ๑๐ และ ๑๗ ตุลาคม" / "๑ ถึงวันที่ ๕ มิถุนายน"
+        const L = t.slice(Math.max(last, p - 40), p), q = L.match(new RegExp(`(\\d{1,2})${S}${JOIN}`)); if (!q || /[\d.:/]/.test(L[q.index - 1] || '') || Number(q[1]) < 1 || Number(q[1]) > 31) break;
+        const at = p - (L.length - q.index), b = back(at); js.unshift(q[2]); ds.unshift({ d: Number(q[1]), w: b[2] }); if (w1 && !ds[0].w) { ds[0].w = w1; w1 = ''; } a = at; p = b[0];
+      }
+      if (w1 && ds.length > 1 && !ds[0].w) ds[0].w = w1;
+      const P = out[out.length - 1], gap = P ? t.slice(P.b, p) : null, g = P && gap.match(new RegExp(`^${S}(?:${TIME})?${S}(จนถึง|ถึง|-|–|—|และ|กับ|หรือ|,)${S}$`));
+      if (g && (!g[1] || g[3] || g[2])) { if (g[1]) P.t0 = this.clock(g[1], g[2]); P.js.push(g[4], ...js); P.ds.push(...ds); P.b = e; } else out.push({ a, pre: p, b: e, ds, js }); last = e;
+    }
+    let y0 = base || 0; const full = out.flatMap(x => x.ds).filter(d => d.y); if (!y0) y0 = full.length ? full[0].y : now;
+    out.forEach(x => {
+      for (let i = x.ds.length - 1, mo, y; i >= 0; i--) { const d = x.ds[i], nx = x.ds[i + 1]; if (d.mo === undefined) d.mo = mo; if (!d.y) d.y = y ? (nx && d.mo > nx.mo ? y - 1 : y) : 0; mo = d.mo; y = d.y; }
+      x.ds.forEach(d => { if (d.y) { y0 = d.y; return; } x.guess = 1; const dw = d.w ? this.DOW.findIndex(k => k.startsWith(d.w)) : -1; d.y = [y0, y0 + 1, y0 - 1].find(v => dw >= 0 && isoOf(v, d.mo, d.d) && new Date(isoOf(v, d.mo, d.d)).getUTCDay() === dw) || y0; });
+      const iso = x.ds.map(d => isoOf(d.y, d.mo, d.d)); x.bad = x.ds.some((d, i) => d.w && iso[i] && !this.DOW[new Date(iso[i]).getUTCDay()].startsWith(d.w)); x.segs = [];
+      iso.forEach((v, i) => { if (!v) { x.bad = true; return; } const s = x.segs[x.segs.length - 1]; if (i && s && !s[1] && !/และ|กับ|หรือ|,/.test(x.js[i - 1]) && v > s[0]) s[1] = v; else x.segs.push([v]); });
+      const r = t.slice(x.b, x.b + 100), h = r.match(new RegExp(`^${S}(?:(?:\\([^)\\d]*\\)|ตามลำดับ|ทุกวัน|รวม)${S})?${TIME}(?:${S}(?:จนถึง|ถึง|-|–|—)${S}(?:เวลา${S})?(\\d{1,2})[.:](\\d{2})${S}(น\\.?(?![ก-๙])|นาฬิกา)?)?`));
+      x.end = x.b; if (h && Number(h[1]) < 25 && (h[3] || h[6] || (h[2] && (h[4] || /เวลา/.test(h[0]))))) { x.time = this.clock(h[1], h[2]) + (h[4] ? '–' + this.clock(h[4], h[5]) : ''); x.end = x.b + h[0].length; }
+    });
+    return out.filter(x => x.segs.length);
+  },
+  clock: (h, m) => Number(h) + '.' + (m || '00'),
+  /** วันที่หลายวันเขียนสั้น ๆ: 2 พ.ค.–31 ก.ค. 2569 · 3, 10 และ 17 ก.ค. 2569 */
+  fmt(segs, t0, time) {
+    const all = segs.flat(); if (t0 && all.length === 2) return `${thDate(all[0], 1)} เวลา ${t0} น. ถึง ${thDate(all[1], 1)}${time ? ` เวลา ${time} น.` : ''}`;
+    const one = (v, i) => { const n = all[i + 1], s = thDate(v, 1).split(' '); return n && n.slice(0, 7) === v.slice(0, 7) ? s[0] : n && n.slice(0, 4) === v.slice(0, 4) ? s[0] + ' ' + s[1] : s.join(' '); };
+    let i = 0; const out = segs.map(s => s.map(v => one(v, i++)).join('–')); return (out.length > 1 ? out.slice(0, -1).join(', ') + ' และ ' + out[out.length - 1] : out[0]) + (time ? ` เวลา ${time} น.` : '');
+  },
+  // เรียงจากเฉพาะเจาะจงไปกว้าง: ช่วงข้อความที่ถูกจับแล้วจะไม่ถูกจับซ้ำด้วยคำที่กว้างกว่า ("ค่าธรรมเนียมการสอบ" ไม่ใช่การสอบ)
+  KEY: [[/(?:ประกาศ|ทราบ|แจ้ง|ฟัง)ผล(?:การ)?(?:สอบ)?(ปากเปล่า|ข้อเขียน)?/g, m => 'ประกาศผลสอบ' + (m[1] || '')], [/ประกาศรายชื่อ/g, 'ประกาศรายชื่อ'], [/(?:ขอ)?(?:ตรวจ)?(?:ดู)?สมุดคำตอบ/g, 'ขอดูสมุดคำตอบ'], [/(?:แจ้ง|ขอ|ยื่น)(?:ขอ)?(?:แก้ไข|ทักท้วง)/g, 'แจ้งแก้ไข'], [/(?:ยื่น|ส่ง)?คำ(?:ร้อง|ขอ)(?!ท้าย)|คัดค้าน|อุทธรณ์/g, 'ยื่นคำร้อง'],
+    [/ตรวจ(?:สอบ|ดู)*(?:ราย(?:ชื่อ|นาม)|เลขที่|เลขประจำตัว|ที่นั่ง|สถานที่|ห้อง|ผัง)[ก-๙]*/g, m => /ที่นั่ง|ห้อง|สถานที่|ผัง/.test(m[0]) ? 'ตรวจเลขที่นั่งสอบ' : 'ตรวจรายชื่อ'], [/ชำระ(?:เงิน)?(?:ค่า[ก-๙]*)?/g, m => /ธรรมเนียม/.test(m[0]) ? 'ชำระค่าธรรมเนียม' : 'ชำระเงิน'], [/ค่า(?:ธรรมเนียม|สมัคร|บำรุง|ปรับ)[ก-๙]*/g, ''],
+    [/สมัคร[ก-๙]{0,14}(?:ล่าช้า|(?:ภาย)?หลังกำหนด)/g, 'สมัครภายหลังกำหนด'], [/(?:เปิด)?(?:รับ|การ|ใบ|ยื่น|ขอ)*สมัคร(?:เข้า)?สอบ/g, 'รับสมัครสอบ'], [/(?:เปิด)?รับสมัคร(?:เข้า)?(?:เป็น)?นักศึกษา/g, 'รับสมัครนักศึกษา'], [/(?:เปิด)?(?:รับ|การ|ใบ|ยื่น|ขอ)*สมัคร/g, 'รับสมัคร'], [/ขึ้นทะเบียน[ก-๙]{0,12}/g, 'ขึ้นทะเบียน'], [/ลงทะเบียน/g, 'ลงทะเบียน'], [/รายงานตัว/g, 'รายงานตัว'],
+    [/(?:ยื่น|ส่ง|นำส่ง)(?:เอกสาร|หลักฐาน|แบบ|หนังสือ|ใบ)/g, 'ส่งเอกสาร'], [/(?:มา|ขอ|ติดต่อ|แจก)รับ?(?:เอกสาร|หนังสือ|บัตร|ใบ|ชุด|ประกาศนียบัตร)[ก-๙]{0,12}/g, 'รับเอกสาร'], [/(?:ฝึก)?ซ้อม(?:ใหญ่|ย่อย|รับ)?/g, m => 'ซ้อม' + (/ใหญ่|ย่อย/.exec(m[0]) || [''])[0]], [/พิธี(?:มอบ|รับ|พระราชทาน)?(?:ประกาศนียบัตร)?/g, m => /ประกาศนียบัตร/.test(m[0]) ? 'พิธีมอบประกาศนียบัตร' : 'พิธี'], [/ปฐมนิเทศ/g, 'ปฐมนิเทศ'], [/ปัจฉิมนิเทศ/g, 'ปัจฉิมนิเทศ'],
+    [/(?:การ)?(?:บรรยาย|สอน|เรียน)?(?:เพิ่มเติม)?ชดเชย|บรรยายเพิ่มเติม/g, 'บรรยายชดเชย'], [/(?:งด|หยุด)(?:การ)?(?:บรรยาย|เรียน|สอน)/g, 'งดบรรยาย'], [/(?:เริ่ม|เปิด)(?:ต้น)?(?:การ|ภาค)*(?:บรรยาย|เรียน|สอน|การศึกษา)/g, m => /เปิดภาค/.test(m[0]) ? 'เปิดภาคเรียน' : 'เริ่มบรรยาย'], [/(?:วันสุดท้าย|สิ้นสุด|เสร็จสิ้น|ปิด)(?:ของ|การ|ภาค)*(?:บรรยาย|เรียน|การศึกษา)/g, 'บรรยายวันสุดท้าย'], [/เปิด(?:ทำการ|ให้บริการ)/g, 'เปิดทำการ'], [/(?:วัน)?หยุด(?:ทำการ|ราชการ|ปีใหม่|สงกรานต์|เทศกาล|เนื่อง|ชดเชย|พิเศษ)|ปิดทำการ|วันหยุด/g, 'หยุดทำการ'], [/ปิด(?:ปรับปรุง|ระบบ|ให้บริการ)/g, 'ปิดปรับปรุงระบบ'],
+    [/(?:สอบ)?ปากเปล่า/g, 'สอบปากเปล่า'], [/สอบ(ข้อเขียน)?/g, m => m[1] ? 'สอบข้อเขียน' : 'สอบ'], [/บรรยาย/g, 'บรรยาย'], [/(?:โครงการ|จัด|เข้า)?(อบรม|สัมมนา|เสวนา|ประชุมวิชาการ)/g, m => m[1]], [/ทุนการศึกษา/g, 'ทุนการศึกษา'], [/เลือกตั้ง/g, 'เลือกตั้ง']],
+  // คำที่มี "สอบ/อบรม/บรรยาย" อยู่ข้างในแต่ไม่ใช่เหตุการณ์
+  MASK: /สำนักอบรม(?:ศึกษากฎหมาย)?(?:แห่ง)?|เนติบัณฑิตยสภา|สอบถาม|สอบสวน|ผู้(?:เข้า|มีสิทธิ(?:เข้า)?|สมัคร(?:เข้า)?|ที่)?สอบ(?:ไล่|ได้|ผ่าน|ข้อเขียน|ตก)*|(?:ก่อน)?เวลา(?:เริ่ม)?สอบ|วิธีสอบ|ผู้บรรยาย|ห้อง(?:บรรยาย|สอบ|เรียน)|คำบรรยาย|ผู้สมัคร/g,
+  keys(s) {
+    s = s.replace(this.MASK, x => ' '.repeat(x.length)); const got = [];
+    this.KEY.forEach(([re, k]) => { for (const m of s.matchAll(re)) { const a = m.index, b = a + m[0].length; if (!m[0] || got.some(g => a < g.b && b > g.a)) continue; if (/ตรวจ$/.test(s.slice(0, a)) && /^สอบ/.test(m[0])) continue; got.push({ a, b, k: typeof k === 'function' ? k(m) : k }); } });
+    return got.filter(g => g.k).sort((x, y) => x.a - y.a);
+  },
+  subs(s) { const out = []; for (const m of s.matchAll(/(?:กลุ่มวิชา|วิชา|ขา|กฎหมาย|ภาค|สอบ|และ|[\s(/]|^)(?:กฎหมาย)?(วิธีพิจารณาความ|วิ\.?\s?)?(แพ่ง(?:และพาณิชย์)?|อาญา)/g)) out.push((m[1] ? 'วิ.' : '') + m[2].slice(0, 4)); return out; },
+  /** ประกาศทั้งฉบับ → { title, date, cat, plan: [{ k: เรื่อง, v: ข้อความ, start, end, kind }], more: [[หัวข้อ, ข้อความ]] } */
+  read(text) {
+    const t = this.prep(text), title = findNoticeTitle(t), date = findNoticeDate(t), cat = noticeCat(title, t), plan = [], more = [], D = this.dates(t, date ? Number(date.slice(0, 4)) + 543 : 0), S = this.S;
+    const line = i => { const a = t.lastIndexOf('\n', i - 1) + 1, b = t.indexOf('\n', i); return [a, b < 0 ? t.length : b]; }, bare = s => s.replace(/^\s*(?:ข้อ\s*)?(?:\d{1,2}(?:\.\d{1,2})*[.)]|\d{1,2}(?=\s[ก-ฮเ-ไ])|[-•*–●▪✓])\s*/, '').trim(), th = s => (s.match(/[ก-ฮ]/g) || []).length, fill = s => th(s.replace(/(?:และ|ใน|คือ|ดังนี้|ได้แก่|กำหนด|วันที่|วัน|ระหว่าง|ตั้งแต่|ถึง|ภายใน|เวลา|นาฬิกา|พ\.ศ\.)/g, '')) < 2;
+    // หัวตาราง: คอลัมน์วันที่อยู่ก่อนหรือหลังรายการ
+    let after = 0; t.split('\n').forEach(l => { if (after || l.length > 60 || /\d/.test(l)) return; const d = l.search(/วัน|กำหนด/), k = l.search(/รายการ|กิจกรรม|กลุ่มวิชา|วิชา|รายละเอียด|เรื่อง|การดำเนินการ/); if (d >= 0 && k >= 0 && l.split(/\s+/).length > 1 && !/^\s*เรื่อง\s/.test(l)) after = d < k ? 1 : -1; });
+    let prev = null; const tk = this.keys(title);
+    // "ตามที่ได้ประกาศ … แล้วนั้น" เล่าของเดิม ใช้เป็นกำหนดการเฉพาะเมื่อทั้งฉบับไม่มีวันอื่น
+    const told = [...t.matchAll(/(?:ตามที่|ตามประกาศ|อ้างถึง)[^]{0,600}?(?:แล้วนั้น|ไปแล้ว|แจ้งแล้ว|ดังกล่าวแล้ว|\sนั้น)/g)].map(m => [m.index, m.index + m[0].length]);
+    const items = []; D.forEach((x, i) => {
+      const L0 = i ? D[i - 1].end : 0, R1 = D[i + 1] ? D[i + 1].pre : t.length, ctx = t.slice(Math.max(L0, x.pre - 220), x.pre), [la, lb] = line(x.pre), alone = th(t.slice(la, x.pre) + t.slice(x.end, lb)) < 2, first = x.segs[0][0];
+      if (/(?:^|[^ก-๙])ณ\s*$/.test(ctx) || /(?:ลง|เมื่อ|ฉบับ|อนุมัติ|มีมติ|ประชุม|ข้อมูล\s*ณ|ปรับปรุง|พิมพ์|เผยแพร่|โพสต์)\s*$/.test(ctx) || (alone && first === date && x.segs.flat().length === 1 && !x.time)) return;
+      const gapR = t.slice(x.end, R1);
+      if (/\(?\s*เดิม(?:กำหนด)?(?:ไว้)?\s*(?:ใน|คือ|เป็น)?\s*$/.test(ctx) && prev && !/^\s*[ก-๙]{0,8}เป็น/.test(gapR)) { prev.old = this.fmt(x.segs); return; }
+      if (D[i + 1] && /^\s*(?:ไป|เปลี่ยน|เลื่อน|แก้ไข|ให้)*\s*(?:ไป)?เป็น(?:ใน)?\s*$/.test(gapR)) { D[i + 1].from = x; return; } // วันเดิมที่ถูกเลื่อน
+      const o = x.from, C = o ? o.ctx0 !== undefined ? o.ctx0 : t.slice(Math.max(i > 1 ? D[i - 2].end : 0, o.pre - 220), o.pre) : ctx; x.ctx0 = C;
+      const pre = o ? C.slice(C.lastIndexOf('\n') + 1) : t.slice(Math.max(la, L0), x.pre), pk = this.keys(pre), pline = bare(pre), post = t.slice(x.end, Math.min(R1, x.end + 200)), same = post.slice(0, (post + '\n').indexOf('\n')), nearA = after >= 0 && fill(pline);
+      const lineA = th(same) > 2 ? same : post.slice(0, post.search(/\n[^\n]*$/) > 0 && after <= 0 ? post.search(/\n[^\n]*$/) : undefined), ak = this.keys(lineA), near = s => s.length ? s[s.length - 1].k : '';
+      let k = '', zone = '';
+      if (pk.length && !(after > 0 && la >= x.pre)) { k = near(pk); zone = pre; }
+      else if (nearA && (ak.length || this.subs(lineA).length)) { k = ak.length ? ak[0].k : tk.length ? near(tk.filter(z => /สอบ/.test(z.k))) || near(tk) : 'สอบ'; zone = lineA; }
+      else if (this.subs(pre).length) { const wide = near(this.keys(C)) || (prev && prev.ln === la ? prev.k0 : ''); k = /^สอบ/.test(wide) ? wide : near(tk.filter(z => /^สอบ/.test(z.k))) || wide || 'สอบ'; zone = pre; }
+      else { const ck = this.keys(C); k = near(ck); zone = C; if (!k && ak.length && (fill(pline) || th(same) > 2) && after >= 0) { k = ak[0].k; zone = lineA; } if (!k && prev && prev.ln === la) { k = prev.k0; zone = pre; } if (!k) { const s = bare(pline).replace(/^(?:และ|โดย|ให้|จะ|ทั้งนี้)+\s*|(?:กำหนด|จะมีขึ้น|จัดขึ้น|มีขึ้น|ระหว่าง|ตั้งแต่|ภายใน|จัด|ใน|เป็น|[:\s])+$/g, ''); if (th(s) > 3 && s.length < 48) k = clip(s, 38); } if (!k && tk.length) { k = near(tk); zone = title; } if (!k) k = 'กำหนดการ'; }
+      const k0 = k, each = /^[^\n]{0,40}ตามลำดับ/.test(t.slice(x.b, x.b + 80)); let sb = [];
+      if (/^สอบ(?:ข้อเขียน)?$/.test(k)) { sb = this.subs(zone); if (!sb.length) sb = this.subs(pre); if (!sb.length) sb = this.subs(same); if (!sb.length && !o) sb = this.subs(C).slice(-1); if (!sb.length) sb = this.subs(title); if (zone !== lineA && !each) sb = sb.slice(-1); }
+      const lim = (o ? t.slice(o.end, x.pre) : ctx), til = /(?:ภายใน|ไม่เกิน|อย่างช้า|ก่อน|(?:จน)?ถึง)\s*(?:กำหนด)?\s*$/.exec(lim), aft = t.slice(x.b, x.b + 30), solo = x.segs.length === 1 && !x.segs[0][1];
+      const kind = solo && til ? 'by' : solo && (/^\s*เป็นต้นไป/.test(aft) || /ตั้งแต่\s*(?:บัดนี้)?\s*$/.test(lim)) ? 'from' : 'on', head = kind === 'by' ? (/ก่อน/.test(til[0]) ? 'ก่อน ' : /ถึง/.test(til[0]) ? 'ถึง ' : 'ภายใน ') : kind === 'from' ? 'ตั้งแต่ ' : '';
+      const put = (segs, s) => { const it = { k: /^สอบ/.test(k) && s ? 'สอบ' + s : k === 'สอบ' ? 'วันสอบ' : k, k0, ln: la, segs, start: segs[0][0], end: segs[segs.length - 1].slice(-1)[0], kind, head, time: x.time || '', t0: x.t0, old: o ? this.fmt(o.segs) : '', bad: x.bad, told: told.some(z => x.pre >= z[0] && x.pre < z[1]) }; items.push(it); prev = it; };
+      if (each && sb.length > 1 && sb.length === x.segs.length) x.segs.forEach((s, j) => put([s], sb[j])); else put(x.segs, sb[zone === lineA ? 0 : sb.length - 1]);
+    });
+    (items.some(x => !x.told) ? items.filter(x => !x.told) : items).forEach(x => { const v = x.head + this.fmt(x.segs, x.t0, x.time) + (x.old && x.old !== this.fmt(x.segs) ? ` (เดิม ${x.old})` : ''); if (!plan.some(p => p.k === x.k && p.v === v)) plan.push({ k: x.k, v, start: x.start, end: x.end, kind: x.kind, bad: x.bad }); });
+    // กำหนดเวลาที่นับจากเหตุการณ์
+    for (const m of t.matchAll(/ภายใน\s*(?:กำหนด\s*)?(\d{1,3})\s*(วัน|เดือน|ปี)\s*(?:นับ|หลัง)(?:แต่|จาก|ตั้งแต่)*\s*([ก-๙]{3,40})/g)) { const c = this.keys(t.slice(Math.max(0, m.index - 160), m.index)), k = c.length ? c[c.length - 1].k : 'กำหนดเวลา', v = `ภายใน ${m[1]} ${m[2]}นับแต่${m[3]}`; if (!plan.some(p => p.v === v)) plan.push({ k, v, start: '', end: '', kind: 'rel' }); }
+    this.places(t).forEach(v => more.push(['สถานที่', v]));
+    const fee = [...t.matchAll(/(ค่า(?:ธรรมเนียม|สมัคร|บำรุง|ปรับ|ขึ้นทะเบียน|ลงทะเบียน)[ก-๙]*(?:\n?[ก-๙]+)?)[^\d□\n]{0,40}?((?:กลุ่มวิชา|วิชา|คน|ภาค|ฉบับ|ชุด|ครั้ง)ละ)?\s*(\d[\d,]{1,7})\s*บาท/g)].map(m => [m[1].replace(/\n/g, ''), `${m[2] ? m[2] + ' ' : ''}${m[3]} บาท`]);
+    fee.slice(0, 3).forEach(f => { const v = [fee.length > 1 && f[0].length <= 40 ? f[0] : 'ค่าธรรมเนียม', f[1]]; if (!more.some(m => m[0] === v[0] && m[1] === v[1])) more.push(v); });
+    const n = t.match(/ผู้(?:สอบได้|สอบผ่าน|ผ่านการสอบ)[^\d□\n]{0,24}(\d[\d,]*)\s*คน/); if (n) more.push(['ผู้สอบได้', n[1] + ' คน']);
+    return { title, date, cat, plan: plan.slice(0, 12), more: more.slice(0, 6) };
+  },
+  PL: '(?:มหาวิทยาลัย|โรงเรียน|วิทยาลัย|อาคาร|ห้อง|ศูนย์|สนาม|หอประชุม|เนติบัณฑิตยสภา|สำนักอบรม|โรงแรม|ชั้น)',
+  places(t) {
+    const cut = s => s.replace(/\n/g, ' ').replace(/\s*(?:ถนน|แขวง|เขต|ตำบล|อำเภอ|จังหวัด|กรุงเทพ|ให้|โดย|ใน|เวลา|จึง|ทั้งนี้|ตั้งแต่|วัน|ระหว่าง|ตาม|เพื่อ|ซึ่ง|กลุ่มวิชา|ส่วน|ผู้|เรียน|ประกาศ|\d+\.\s|[(;]).*$/, '').trim(), out = [], add = v => { v = clip(v, 90); if (v.length > 4 && out.length < 2 && !out.some(x => x.includes(v) || v.includes(x))) out.push(v); };
+    const ch = t.match(new RegExp(`(?:จากเดิม|เดิม)\\s*(?:ณ\\s*|คือ\\s*)?(${this.PL}[^]{2,90}?)\\s*(?:เปลี่ยน)?(?:ไป)?เป็น\\s*(?:ณ\\s*)?(${this.PL}[^]{2,90})`)); if (ch) { add(`${cut(ch[2])} (เดิม ${cut(ch[1])})`); return out; }
+    for (const m of t.matchAll(new RegExp(`(?:สถานที่(?:จัด)?(?:สอบ|บรรยาย|จัดงาน)?|สนามสอบ|(?:^|[^ก-๙])ณ)\\s*(?:คือ|ได้แก่|ณ|:)?\\s*(${this.PL}[^]{2,120})`, 'g'))) add(cut(m[1]));
+    return out;
+  }
+};
+/** หาวันที่ประกาศ: "ประกาศ/สั่ง ณ วันที่" มาก่อน แล้วจึงบรรทัดที่มีแต่วันที่ (หัวหนังสือ/ท้ายประกาศ) · ไม่เดาจากวันสอบหรือวันที่อ้างอิง */
+function findNoticeDate(text) {
+  const t = NX.prep(text), all = NX.dates(t).filter(x => x.segs.flat().length === 1 && !x.guess), of = l => l.length ? l[l.length - 1].segs[0][0] : '';
+  const sign = all.filter(x => /(?:^|[^ก-๙])ณ\s*$/.test(t.slice(Math.max(0, x.pre - 6), x.pre)) && !/ข้อมูล\s*ณ\s*$/.test(t.slice(Math.max(0, x.pre - 14), x.pre))); if (sign.length) return of(sign);
+  if (/ณ\s*วันที่\s*(?:□|\d{1,2}[^\d□]{3,24}□)/.test(t)) return ''; // มีลายเซ็นวันที่แต่อ่านเลขไม่ชัด
+  return of(all.filter(x => { const a = t.lastIndexOf('\n', x.pre - 1) + 1, b = (t + '\n').indexOf('\n', x.b); return x.segs[0][0] <= dayKey() && !/[ก-ฮ]{2}/.test(t.slice(a, x.pre).replace(/ประกาศ|วันที่/g, '') + t.slice(x.b, b)); })) || (all.length === 1 && t.length < 260 && all[0].segs[0][0] <= dayKey() && !/สอบ|บรรยาย/.test(t) ? of(all) : '');
+}
+const TITLE_BODY = /^(?:[-–_—=*.~]{3,}|ด้วย|ตามที่|ตามประกาศ|ตามความ|เพื่อให้|เพื่อ(?:อนุวัติ|ประโยชน์)|อาศัย|เนื่อง|โดยที่|จึง|บัดนี้|ทั้งนี้|ประกาศ|ณ\s|ณ$|เรียน|อ้างถึง|สิ่งที่ส่งมา|สำนักอบรม|คณะกรรมการ|เนติบัณฑิตยสภา|ให้(?:ผู้|นักศึกษา)|ขอ(?:ให้|แจ้ง|เชิญ)|นักศึกษา[ก-๙]*(?:ที่|ซึ่ง|ผู้)|วัน\s?เดือน|วัน(?:ที่|สอบ|จันทร์|อังคาร|พุธ|พฤหัส|ศุกร์|เสาร์|อาทิตย์)|ลำดับ|รายการ|[□\d]+[.)]|[□\d]{1,2}\s*(?:-|–|ถึง|[ก-ฮ]))/;
+/* บรรทัดถัดไปที่ยังเป็นชื่อเรื่อง: ขึ้นต้นด้วยคำขยาย หรือบรรทัดแรกยาวจนต้องตัดขึ้นบรรทัดใหม่ */
+const TITLE_MORE = /^(?:ภาค|สมัย|ปีการศึกษา|ประจำปี|ครั้งที่|ฉบับที่|\((?:ฉบับ|แก้ไข|เพิ่มเติม|ภาค|ครั้ง|รอบ|ใหม่)|ของ|และ|สำหรับ|แก่|ในการ|กลุ่มวิชา|ความรู้ชั้น|หลักสูตร|เพื่อ|พ\.ศ\.|ใน(?!วัน))/, TITLE_DATE = new RegExp(`\\d{1,2}\\s*(?:${MON_RE})\\s*\\d|\\d+/\\d+/\\d|เวลา|ตั้งแต่|บาท`);
+const TITLE_KEY = /กำหนด|ตาราง|ผล(?:การ)?สอบ|รายชื่อ|รับสมัคร|สมัคร|เลื่อน|เปลี่ยน|แก้ไข|งด|หยุด|ปฐมนิเทศ|พิธี|ลงทะเบียน|ชำระ|ค่าธรรมเนียม|บรรยาย|สถานที่|โครงการ|อบรม|ทุนการศึกษา|แจ้ง/;
 function findNoticeTitle(text) {
-  const m = String(text || '').slice(0, 4000).match(new RegExp(`(?:^|\\n|\\s)เรื่อง\\s*[:：]?\\s*([^\\n]+(?:\\n(?!\\s*${TITLE_STOP})[^\\n]+){0,2})`)); if (!m) return '';
-  return m[1].replace(/[-–_—=*.]{3,}.*$/s, '').replace(/\s+/g, ' ').trim().slice(0, 220);
+  const L = thaiDigits(text).slice(0, 5000).split('\n').map(x => x.replace(/[ \t\u00a0]+/g, ' ').trim()), tidy = s => s.replace(/[-–_—=*.~]{3,}.*$/, '').replace(/\s+/g, ' ').replace(/^[:：\s"“]+|["”\s]+$/g, '').trim().slice(0, 220);
+  const take = (i, s) => { for (let j = i + 1, n = 0; j < L.length && n < 3 && s.length < 200; j++) { const l = L[j]; if (!l) { if (s) break; continue; } if (/[-–_—=*.~]{3,}$/.test(s) || (s && TITLE_BODY.test(l)) || (/^\(/.test(l) && !/^\((?:ฉบับ|แก้ไข|เพิ่มเติม|ภาค|ครั้ง|รอบ|ใหม่)/.test(l)) || l.length > 130 || !(TITLE_MORE.test(l) || (s.length >= 45 && !TITLE_DATE.test(l)) || !s)) break; s += (s ? ' ' : '') + l; n++; } return tidy(s); };
+  for (let i = 0; i < L.length; i++) { const m = L[i].match(/^(.{0,90}?)(?:^|\s)เรื่อง\s*[:：]?\s*(.*)$/) || L[i].match(/^()เรื่อง\s*[:：]?\s*(.*)$/); if (!m || (/[ก-ฮ]{3}/.test(m[1]) && !/ประกาศ|สำนักอบรม|เนติบัณฑิต|คำสั่ง|ฉบับ/.test(m[1]))) continue; const s = take(i, m[2]); if ((s.match(/[ก-ฮ]/g) || []).length > 5) return s; }
+  // โปสเตอร์หรือใบแจ้งที่ไม่มีคำว่า "เรื่อง": ใช้หัวข้อบรรทัดแรก ๆ
+  for (let i = 0; i < Math.min(L.length, 8); i++) if (L[i].length >= 8 && L[i].length <= 160 && TITLE_KEY.test(L[i]) && !/^ประกาศ(?:สำนัก|เนติ|คณะ)/.test(L[i]) && !TITLE_BODY.test(L[i].replace(/^(?:ประกาศ|แจ้ง)\s*/, ''))) return take(i, L[i]);
+  return '';
 }
 /** หมวดของประกาศ ดูจากชื่อเรื่องก่อน เพราะเนื้อหามักกล่าวถึงเรื่องอื่นด้วย */
 function noticeCat(title, text) {
-  const of = t => /ผล(?:การ)?สอบ|ผลคะแนน|รายชื่อผู้(?:สอบได้|สอบผ่าน|ผ่าน)/.test(t) ? 'result' : /(?:รับ|การ)สมัคร|ขึ้นทะเบียน|ลงทะเบียน|แบบฟอร์ม|เอกสาร|ค่าธรรมเนียม/.test(t) ? 'doc' : /(?:วัน|ตาราง|กำหนดการ|สถานที่|เลื่อน(?:การ)?|จัดการ|ห้อง)สอบ|สอบข้อเขียน|สอบปากเปล่า/.test(t) ? 'exam' : /บรรยาย/.test(t) ? 'schedule' : /หลักสูตร|ทบทวน|ปฐมนิเทศ|ทุนการศึกษา|ประกาศนียบัตร|ปีการศึกษา/.test(t) ? 'study' : '';
-  return of(title || '') || of(String(text || '').slice(0, 1500));
+  const of = t => /ผล(?:การ)?สอบ|ผลคะแนน|รายชื่อผู้(?:สอบได้|สอบผ่าน|ผ่าน)|สมุดคำตอบ/.test(t) ? 'result' : /อบรม|สัมมนา|เสวนา|โครงการ/.test(t.replace(/สำนักอบรม/g, '')) ? 'study' : /(?:รับ|การ|ใบ)สมัคร|ขึ้นทะเบียน|ลงทะเบียน|แบบฟอร์ม|เอกสาร|ค่าธรรมเนียม/.test(t) ? 'doc' : /(?:วัน|เวลา|ตาราง|กำหนด(?:การ)?|สถานที่|เลื่อน(?:การ)?|จัดการ|ห้อง|ที่นั่ง)สอบ|สอบข้อเขียน|สอบปากเปล่า|สอบความรู้ชั้น/.test(t) ? 'exam' : /บรรยาย/.test(t) ? 'schedule' : /หลักสูตร|ทบทวน|ปฐมนิเทศ|ทุนการศึกษา|ประกาศนียบัตร|กำหนดการศึกษา|ปฏิทินการศึกษา|ปีการศึกษา/.test(t) ? 'study' : /หยุดทำการ|ปิดทำการ|วันหยุด/.test(t) ? 'other' : '';
+  return of(title || '') || of(String(text || '').slice(0, 900)) || (title ? 'other' : '');
 }
-const FACT_WHAT = [['ประกาศผล', /ประกาศผล|ทราบผล/g], ['ชำระเงิน', /ชำระ/g], ['ยื่นคำร้อง', /คำร้อง|ขอดูสมุด|คัดค้าน/g], ['รับสมัคร', /สมัคร/g], ['ลงทะเบียน', /(?:ลง|ขึ้น)ทะเบียน/g], ['รายงานตัว', /รายงานตัว/g], ['สอบปากเปล่า', /ปากเปล่า/g], ['สอบ', /(?:วัน|กำหนด|ข้อเขียน|จัด|การ|จะ|\s|^)สอบ/g], ['บรรยาย', /บรรยาย/g], ['ปฐมนิเทศ', /ปฐมนิเทศ/g], ['พิธีมอบประกาศนียบัตร', /ประกาศนียบัตร/g], ['วันหยุด', /หยุด|งด/g]];
-/** ดึงกำหนดการสำคัญจากเนื้อประกาศ คืน [[หัวข้อ, ข้อความ]] เฉพาะที่ปรากฏในไฟล์จริง */
-function noticeFacts(text) {
-  const t = sureNum(text).replace(/\s*\n\s*/g, ' '), out = [], add = (k, v) => { v = v.replace(/\s+/g, ' ').trim(); if (v && out.length < 10 && !out.some(x => x[0] === k && x[1] === v)) out.push([k, v]); };
-  const Y = '\\s*(?:พ\\.?\\s?ศ\\.?\\s?)?(\\d{4})(?!\\d)', re = new RegExp(`(?:(\\d{1,2})\\s*(${MON_RE})?(?:${Y})?\\s*(?:ถึง|จนถึง|-|–)\\s*(?:วัน[ก-๙]{0,14}\\s*)?(?:ที่\\s*)?)?(\\d{1,2})\\s*(${MON_RE})${Y}`, 'g'); let end = 0;
-  for (let m; (m = re.exec(t));) {
-    const ctx = t.slice(Math.max(end, m.index - 170), m.index); end = m.index + m[0].length; const iso = isoOf(m[6], monOf(m[5]), m[4]); if (!iso || /ณ\s*วันที่\s*$/.test(ctx) || /เมื่อ\s*(?:วัน[ก-๙]*\s*)?(?:ที่\s*)?$/.test(ctx)) continue;
-    const wd = ctx.match(/วัน(อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์)\s*ที่\s*$/); if (wd && !m[1] && ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'].indexOf(wd[1]) !== new Date(iso).getUTCDay()) continue; // วันในสัปดาห์ไม่ตรงกับวันที่ = อ่านเลขพลาด
-    let v = thDate(iso, 1), to = !m[1]; if (m[1]) { const f = isoOf(m[3] || m[6], m[2] ? monOf(m[2]) : monOf(m[5]), m[1]); if (f && f < iso) v = (f.slice(0, 7) === iso.slice(0, 7) ? String(Number(m[1])) : f.slice(0, 4) === iso.slice(0, 4) ? thDate(f, 1).replace(/ \d{4}$/, '') : thDate(f, 1)) + '–' + v; else to = true; }
-    const tm = t.slice(end, end + 70).match(/^\s*(?:ตั้งแต่\s*)?เวลา\s*(?:ประมาณ\s*)?(\d{1,2})[.:](\d{2})\s*(?:น\.|นาฬิกา)?\s*(?:(?:ถึง|-|–)\s*(?:เวลา\s*)?(\d{1,2})[.:](\d{2}))?/); if (tm) v += ` เวลา ${tm[1]}.${tm[2]}${tm[3] ? `–${tm[3]}.${tm[4]}` : ''} น.`;
-    let what = '', at = -1; FACT_WHAT.forEach(([k, x]) => { for (const y of ctx.matchAll(x)) if (y.index > at || (y.index === at && k !== 'สอบ')) { at = y.index; what = k; } }); if (!what) continue;
-    if (what === 'สอบ') { const g = [...ctx.matchAll(/(?:กลุ่มวิชา|กฎหมาย|ภาค)[^\d]{0,12}?(วิธีพิจารณาความแพ่ง|วิธีพิจารณาความอาญา|แพ่ง|อาญา)/g)].pop(); what = g ? 'สอบ' + g[1].replace('วิธีพิจารณาความ', 'วิ.') : /ข้อเขียน/.test(ctx) ? 'สอบข้อเขียน' : 'วันสอบ'; }
-    if (what === 'บรรยาย' && /(?:งด|หยุด)(?:การ)?บรรยาย[^\d]*$/.test(ctx)) what = 'งดบรรยาย';
-    add(what, (/ภายใน\s*(?:วัน[ก-๙]*\s*)?(?:ที่\s*)?$/.test(ctx) ? 'ภายใน ' : to && /ถึง\s*(?:วัน[ก-๙]*\s*)?(?:ที่\s*)?$/.test(ctx + (m[1] ? m[0].slice(0, m[0].search(/ที่?\s*\d{1,2}\s*[ก-ฮ]/) + 3) : '')) ? 'ถึง ' : to && /ตั้งแต่\s*(?:วัน[ก-๙]*\s*)?(?:ที่\s*)?$/.test(ctx) ? 'ตั้งแต่ ' : '') + v);
-  }
-  const PLACE = '(?:มหาวิทยาลัย|โรงเรียน|วิทยาลัย|อาคาร|ห้อง|ศูนย์|สนาม|หอประชุม|เนติบัณฑิตยสภา|สำนักอบรม)', pl = t.match(new RegExp(`(?:สถานที่(?:จัด)?(?:สอบ|บรรยาย)?|สนามสอบ|ณ)\\s*(?:คือ|ได้แก่|ณ|:)?\\s*(${PLACE}[^\\d]{2,60}?)(?=\\s(?:ถนน|แขวง|ให้|โดย|ใน|เวลา|จึง|ทั้งนี้|ตั้งแต่|วัน)|$)`)); if (pl && out.length) add('สถานที่', pl[1]);
-  const fee = t.match(/(?:ค่าธรรมเนียม|ค่าสมัคร|ค่าบำรุง)[^\d□]{0,50}?((?:กลุ่มวิชา|วิชา|คน|ภาค)ละ)?\s*([\d,]{2,8})\s*บาท/); if (fee) add('ค่าธรรมเนียม', `${fee[1] ? fee[1] + ' ' : ''}${fee[2]} บาท`);
-  const got = t.match(/ผู้สอบได้[^\d□]{0,20}([\d,]+)\s*คน/); if (got) add('ผู้สอบได้', got[1] + ' คน'); return out;
-}
+/** กำหนดการและรายละเอียดเป็นคู่ [หัวข้อ, ข้อความ] ตามรูปแบบที่เก็บในช่องรายละเอียด */
+function noticeFacts(text) { const r = NX.read(text); return r.plan.map(p => [p.k, p.v]).concat(r.more); }
 /** รายละเอียดเก็บเป็นบรรทัด "หัวข้อ: ข้อความ" แยกกลับมาเป็นแถวของตาราง ส่วนที่เหลือคือข้อความอธิบาย */
 function noteParts(note) {
   const facts = [], rest = []; String(note || '').split('\n').forEach(l => { const m = l.match(/^\s*([^:：\n]{2,40}?)\s*[:：]\s+(\S.*)$/); if (m && !/https?$/.test(m[1])) facts.push([m[1], m[2].trim()]); else rest.push(l); }); return { facts, rest: rest.join('\n').trim() };
 }
 /** คำที่ตัวอ่านภาพมักทำวรรณยุกต์หรือสระบนหล่น แก้เฉพาะคำที่พบในประกาศและไม่กำกวม */
-const OCR_FIX = 'เรื่อง ครั้งที่ ฉบับที่ สมัยที่ วันที่ ภาคที่ กลุ่มที่ ปีการศึกษา ความรู้ชั้นเนติบัณฑิต เนติบัณฑิตยสภา สถานที่สอบ สำนักอบรม กำหนดวัน กำหนดการ ข้อเขียน ปากเปล่า บรรยาย กลุ่มวิชา แพ่งและพาณิชย์ วิธีพิจารณาความ เพิ่มเติม แก้ไข เลื่อน ตั้งแต่ ภาคหนึ่ง ทั่วกัน เมื่อวันที่ ยื่นคำร้อง ผู้ประสงค์'.split(' ').map(w => [new RegExp(w.replace(/[ิ-ฺ็-๎ั]/g, '$&?').replace(/ /g, '\\s?'), 'g'), w]);
-const ocrThai = t => OCR_FIX.reduce((x, [re, w]) => x.replace(re, w), fixThai(t)).replace(/ณ\s*ว+(?=วันที่)/g, 'ณ ').replace(/(วันที่|สมัยที่|ครั้งที่|ฉบับที่|ภาคที่)(?=\S)/g, '$1 ');
+const OCR_FIX = 'เรื่อง ครั้งที่ ฉบับที่ สมัยที่ วันที่ ภาคที่ กลุ่มที่ ปีการศึกษา ความรู้ชั้นเนติบัณฑิต เนติบัณฑิตยสภา สถานที่สอบ สำนักอบรม กำหนดวัน กำหนดการ ข้อเขียน ปากเปล่า บรรยาย กลุ่มวิชา แพ่งและพาณิชย์ วิธีพิจารณาความ เพิ่มเติม แก้ไข เลื่อน ตั้งแต่ ภาคหนึ่ง ทั่วกัน เมื่อวันที่ ยื่นคำร้อง ผู้ประสงค์'.split(' ').map(w => [new RegExp(w.replace(/ที่$/, '').replace(/[ิ-ฺ็-๎ั]/g, '$&?').replace(/ /g, '\\s?') + (/ที่$/.test(w) ? 'ท(?:ี่?|่|(?=\\s*[\\d๐-๙□]))' : ''), 'g'), w]);
+const ocrThai = t => OCR_FIX.reduce((x, [re, w]) => x.replace(re, w), fixThai(t)).replace(/ณ\s*ว+(?=วันที่)/g, 'ณ ').replace(/(วันที่|สมัยที่|ครั้งที่|ฉบับที่|ภาคที่)(?=[\d๐-๙□])/g, '$1 ');
 /** ภาพถ่ายไม่มีข้อความให้อ่าน จึงใช้ชื่อไฟล์ช่วยเดา (ชื่อจากกล้องหรือแอป เช่น IMG_1234 จะไม่ใช้) */
 function noticeFromName(name) {
   const b = String(name || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_+]+/g, ' ').replace(/\s+/g, ' ').trim(), date = findNoticeDate(b);
