@@ -396,7 +396,7 @@ body.vw-mode main{max-width:none;padding-top:0}
 body.zen .vw-bar{top:0}
 .vw-bar .sep{width:1px;height:26px;background:var(--border);flex:none;margin:0 3px}
 .vw-title{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;line-height:1.25}
-.vw-title b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);letter-spacing:.005em}
+.vw-title b{font-size:14px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);letter-spacing:.005em}
 .vw-title small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:6px}
 .vw-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vw-chip svg.ic{width:13px;height:13px}
@@ -507,6 +507,8 @@ button.vw-chip:hover{background:color-mix(in srgb,var(--primary) 16%,transparent
 .vw-page{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 .vw.drawing.pen-only .vw-page canvas.live{touch-action:pan-x pan-y}
 .vw.t-eraser .vw-page canvas.live{cursor:cell}
+.vw.t-hl .vw-page canvas.live{mix-blend-mode:multiply}.vw.t-hl.paper-night .vw-page canvas.live{mix-blend-mode:normal}
+.vw.drawing .vw-stage,.vw.drawing .vw-doc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .vw.t-text .vw-page canvas.live{cursor:text}
 .vw-page .pg-no{position:absolute;right:8px;bottom:6px;font-size:11px;color:#9ca3af;pointer-events:none;font-variant-numeric:tabular-nums}
 .vw-page .pg-bm{position:absolute;right:14px;top:-4px;width:18px;height:28px;background:#dc2626;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.2)}
@@ -10010,7 +10012,7 @@ const MORE_COLORS = ['#000000', '#374151', '#6b7280', '#9ca3af', '#7f1d1d', '#b9
   '#eab308', '#84cc16', '#16a34a', '#047857', '#0d9488', '#06b6d4', '#0284c7', '#2563eb', '#1e3a8a',
   '#4f46e5', '#7c3aed', '#a21caf', '#db2777', '#f472b6', '#92400e', '#a16207', '#c2a878', '#ffffff'];
 const THAI_COLORS = { 'ดำ': '#111827', 'ขาว': '#ffffff', 'แดง': '#dc2626', 'ส้ม': '#ea580c', 'เหลือง': '#eab308', 'เขียว': '#16a34a', 'ฟ้า': '#0ea5e9', 'น้ำเงิน': '#1d4ed8', 'คราม': '#3730a3', 'ม่วง': '#7c3aed', 'ชมพู': '#ec4899', 'น้ำตาล': '#92400e', 'เทา': '#6b7280', 'ทอง': '#b07d2e' };
-const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null, hlMode: 'line', hlFit: true, book: false, bkSpread: 'auto', bkSound: true }, LS.get('nati.vw', {}) || {});
+const VWC = Object.assign({ tool: 'pen', color: {}, size: {}, sizeX: {}, penType: 'ball', recent: [], shape: 'line', eraser: 'stroke', penOnly: false, paper: '', side: true, snap: true, ruler: null, hlMode: 'line', hlFit: true, steady: 1, scrib: true, hold: true, book: false, bkSpread: 'auto', bkSound: true }, LS.get('nati.vw', {}) || {});
 if (!PEN_TYPES[VWC.penType]) VWC.penType = 'ball';
 if (VWC.hlMode !== 'free') VWC.hlMode = 'line';
 /** สีพาสเทลสำหรับไฮไลท์ (อ่อน สบายตา ตัวหนังสือยังชัด) */
@@ -10043,6 +10045,9 @@ const HL_MODES = {
 };
 ['sizeX', 'color', 'size'].forEach(k => { if (!VWC[k] || typeof VWC[k] !== 'object') VWC[k] = {}; });
 if (!Array.isArray(VWC.recent)) VWC.recent = [];
+/** ความนิ่งของเส้น [ชื่อ, ความถี่ต่ำสุด, อัตราเพิ่มตามความเร็ว] · เส้นตามหลังปากกาไม่เกิน 1 / (2π × ค่าที่สอง) พิกเซล */
+const STEADY = [['ปิด', 0, 0], ['ปกติ', 3, .16], ['นิ่ง', 2, .06], ['นิ่งมาก', 1.2, .028]];
+if (!STEADY[VWC.steady]) VWC.steady = 1;
 const saveVWC = () => LS.set('nati.vw', VWC);
 const vwColor = t => VWC.color[t] || (INK_TOOLS[t].colors || ['#111'])[0];
 const vwSize = t => { if (VWC.sizeX[t] != null) return Number(VWC.sizeX[t]); const z = INK_TOOLS[t].sizes; return z ? z[VWC.size[t] != null ? VWC.size[t] : 1] : 0; };
@@ -10256,18 +10261,43 @@ function buildRuler(kind, w, h, pc, unit, P) {
 }
 
 /* ---------- วาดเส้น (พิกัดเทียบความกว้างหน้า: x,y ∈ หน่วยความกว้าง) ---------- */
-function inkPath(ctx, p, W) {
+/** เส้นโค้งต่อเนื่องผ่านกึ่งกลางของจุดที่จดไว้ · parts = ช่วงดัชนีจุดที่ต้องวาด (ไม่ระบุ = ทั้งเส้น) */
+function inkPath(ctx, p, W, parts) {
+  const n = p.length, X = i => p[i][0] * W, Y = i => p[i][1] * W;
   ctx.beginPath();
-  ctx.moveTo(p[0][0] * W, p[0][1] * W);
-  if (p.length === 1) { ctx.lineTo(p[0][0] * W + .01, p[0][1] * W + .01); return; }
-  for (let i = 1; i < p.length - 1; i++) {
-    const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2;
-    ctx.quadraticCurveTo(p[i][0] * W, p[i][1] * W, mx * W, my * W);
+  if (n === 1) { ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(0) + .01, Y(0) + .01); return; }
+  (parts || [[1, n - 1]]).forEach(([a, b]) => {
+    a = Math.max(1, a); if (a <= 1) ctx.moveTo(X(0), Y(0)); else ctx.moveTo((X(a - 1) + X(a)) / 2, (Y(a - 1) + Y(a)) / 2);
+    for (let i = a; i <= Math.min(b, n - 2); i++) ctx.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2);
+    if (b >= n - 1) ctx.lineTo(X(n - 1), Y(n - 1));
+  });
+}
+/** เติมเส้นหนาบางเป็นรูปเดียว: แถบต่อเนื่องตามแนวเส้น หักมุมแรงให้ต่อด้วยวงกลม จึงไม่มีรอยต่อหรือเหลี่ยม */
+function ribbon(ctx, P) {
+  const n = P.length, dot = q => { ctx.moveTo(q[0] + q[2], q[1]); ctx.arc(q[0], q[1], q[2], 0, Math.PI * 2); };
+  if (!n) return; dot(P[0]); if (n === 1) return;
+  let A = [], B = [], pn = null, pd = null;
+  const put = (q, nx, ny) => { A.push(q[0] - nx * q[2], q[1] - ny * q[2]); B.push(q[0] + nx * q[2], q[1] + ny * q[2]); };
+  const end = () => { if (A.length > 2) { ctx.moveTo(A[0], A[1]); for (let i = 2; i < A.length; i += 2) ctx.lineTo(A[i], A[i + 1]); for (let i = B.length - 2; i >= 0; i -= 2) ctx.lineTo(B[i], B[i + 1]); ctx.closePath(); } A = []; B = []; };
+  for (let i = 0; i < n; i++) {
+    let d = pd; if (i < n - 1) { const x = P[i + 1][0] - P[i][0], y = P[i + 1][1] - P[i][1], l = Math.hypot(x, y) || 1; d = [x / l, y / l]; }
+    const N = [-d[1], d[0]];
+    if (!pn) put(P[i], N[0], N[1]);
+    else {
+      const c = pd[0] * d[0] + pd[1] * d[1]; let ok = c > .94;
+      if (ok) {
+        const mx = pn[0] + N[0], my = pn[1] + N[1], ml = Math.hypot(mx, my) || 1, x = mx / ml, y = my / ml, q = P[i], k = A.length;
+        const fa = (q[0] - x * q[2] - A[k - 2]) * pd[0] + (q[1] - y * q[2] - A[k - 1]) * pd[1], fb = (q[0] + x * q[2] - B[k - 2]) * pd[0] + (q[1] + y * q[2] - B[k - 1]) * pd[1];
+        if (fa > 0 && fb > 0) put(q, x, y); else ok = false; // ขอบด้านในพลิกกลับ = โค้งแคบกว่าหัวปากกา
+      }
+      if (!ok) { put(P[i], pn[0], pn[1]); end(); dot(P[i]); put(P[i], N[0], N[1]); }
+    }
+    pn = N; pd = d;
   }
-  const l = p[p.length - 1]; ctx.lineTo(l[0] * W, l[1] * W);
+  end(); dot(P[n - 1]);
 }
 const TEXT_FONT = "'IBM Plex Sans Thai Looped','IBM Plex Sans Thai','Sarabun',sans-serif";
-function drawStroke(ctx, s, W) {
+function drawStroke(ctx, s, W, parts) {
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = s.c;
@@ -10277,12 +10307,12 @@ function drawStroke(ctx, s, W) {
     if (s.q) { // แถบตามตัวหนังสือ: แถบตรงมุมโค้งมน ขอบบน-ล่างนุ่มเล็กน้อย
       const xs = p.map(q => q[0] * W), x0 = Math.min(...xs), x1 = Math.max(...xs), y = p[0][1] * W;
       rrPath(ctx, x0, y - lw / 2, Math.max(lw * .3, x1 - x0), lw, lw * .42); ctx.fill();
-    } else { ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); }
+    } else { ctx.lineWidth = lw; inkPath(ctx, p, W, parts); ctx.stroke(); }
   }
   else if (s.t === 'pencil') {
-    ctx.globalAlpha = .82; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke();
-    ctx.globalAlpha = .16; ctx.lineWidth = lw * 2.3; inkPath(ctx, p, W); ctx.stroke();
-  } else if (s.t === 'pen') drawPen(ctx, s, W, lw);
+    ctx.globalAlpha = .82; ctx.lineWidth = lw; inkPath(ctx, p, W, parts); ctx.stroke();
+    ctx.globalAlpha = .16; ctx.lineWidth = lw * 2.3; inkPath(ctx, p, W, parts); ctx.stroke();
+  } else if (s.t === 'pen') drawPen(ctx, s, W, lw, parts);
   else if (s.t === 'line' || s.t === 'arrow') {
     ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(p[0][0] * W, p[0][1] * W); ctx.lineTo(p[1][0] * W, p[1][1] * W); ctx.stroke();
     if (s.t === 'arrow') {
@@ -10307,27 +10337,37 @@ function drawStroke(ctx, s, W) {
   ctx.restore();
 }
 /** ปากกาแต่ละชนิด: ลูกลื่น (ตามแรงกด) · หมึกซึม (ตามทิศทาง) · พู่กัน (หัวเรียว) · เมจิก · หัวเข็ม */
-function drawPen(ctx, s, W, lw) {
-  const p = s.p, k = s.k || 'ball', pr = p.length > 2 && p[0].length > 2;
-  if (k === 'felt') { ctx.globalAlpha = .93; ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); return; }
-  if (k === 'fine' || p.length < 3 || (k === 'ball' && !pr)) { ctx.lineWidth = lw; inkPath(ctx, p, W); ctx.stroke(); return; }
-  const n = p.length, cum = [0], wN = Math.max(lw / W, 1e-4);
+function drawPen(ctx, s, W, lw, parts) {
+  const p = s.p, k = s.k || 'ball', n = p.length, pr = n > 2 && p[0].length > 2;
+  if (k === 'felt') { ctx.globalAlpha = .93; ctx.lineWidth = lw; inkPath(ctx, p, W, parts); ctx.stroke(); return; }
+  if (k === 'fine' || n < 3 || (k === 'ball' && !pr)) { ctx.lineWidth = lw; inkPath(ctx, p, W, parts); ctx.stroke(); return; }
+  const cum = [0], wN = Math.max(lw / W, 1e-4), R = new Array(n);
   for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
   const L = cum[n - 1], tl = Math.max(wN * 4, Math.min(L * .3, wN * 14));
   let f0 = null;
-  for (let i = 1; i < n; i++) {
-    const a = p[i - 1], b = p[i], P = pr ? (b[2] || .5) : .5;
+  for (let i = 0; i < n; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], P = pr ? (p[i][2] || .5) : .5;
     let f;
-    if (k === 'ball') f = .45 + P * 1.1;
-    else if (k === 'fountain') f = (.28 + .95 * Math.abs(Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 4))) * (pr ? .55 + P * .9 : 1);
-    else { // พู่กัน: เรียวที่หัว-ท้าย และบางลงเมื่อลากเร็ว
-      const e = Math.max(0, Math.min(1, cum[i] / tl, (L - cum[i - 1]) / tl)), sp = Math.min(1, (cum[i] - cum[i - 1]) / (wN * 2.5));
-      f = (.15 + .85 * Math.pow(e, .7)) * (pr ? .35 + P * 1.15 : 1.12 - sp * .5);
-    }
-    f0 = f0 == null ? f : f0 * .55 + f * .45;
-    ctx.lineWidth = Math.max(.4, lw * f0);
-    ctx.beginPath(); ctx.moveTo(a[0] * W, a[1] * W); ctx.lineTo(b[0] * W, b[1] * W); ctx.stroke();
+    if (k === 'ball') f = .66 + P * .68;
+    else if (k === 'fountain') f = (.28 + .95 * Math.abs(Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 4))) * (pr ? .62 + P * .76 : 1);
+    else f = pr ? .42 + P * 1.05 : 1.12 - Math.min(1, (cum[i] - cum[Math.max(0, i - 1)]) / (wN * 2.5)) * .5; // พู่กัน: บางลงเมื่อลากเร็ว
+    f0 = f0 == null ? f : f0 * .68 + f * .32; R[i] = f0;
   }
+  if (k === 'brush') for (let i = 0; i < n; i++) R[i] *= .12 + .88 * Math.pow(Math.max(0, Math.min(1, cum[i] / tl, (L - cum[i]) / tl)), .7); // เรียวที่หัวและท้าย
+  const h = lw / 2, min = .2; ctx.beginPath();
+  (parts || [[1, n - 1]]).forEach(([a, b]) => {
+    a = Math.max(1, a); const out = [], add = (x, y, r) => { const q = out[out.length - 1]; if (!q || Math.hypot(x - q[0], y - q[1]) > .25) out.push([x, y, Math.max(min, r * h)]); };
+    let x0 = a > 1 ? (p[a - 1][0] + p[a][0]) / 2 * W : p[0][0] * W, y0 = a > 1 ? (p[a - 1][1] + p[a][1]) / 2 * W : p[0][1] * W, r0 = a > 1 ? (R[a - 1] + R[a]) / 2 : R[0];
+    add(x0, y0, r0);
+    for (let i = a; i <= Math.min(b, n - 2); i++) {
+      const cx = p[i][0] * W, cy = p[i][1] * W, x1 = (cx + p[i + 1][0] * W) / 2, y1 = (cy + p[i + 1][1] * W) / 2, r1 = (R[i] + R[i + 1]) / 2, m = Math.max(1, Math.min(14, Math.ceil((Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy)) / 2.6)));
+      for (let q = 1; q <= m; q++) { const t = q / m, u = 1 - t; add(u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1, u * r0 + t * r1); }
+      x0 = x1; y0 = y1; r0 = r1;
+    }
+    if (b >= n - 1) add(p[n - 1][0] * W, p[n - 1][1] * W, R[n - 1]);
+    ribbon(ctx, out);
+  });
+  ctx.fill();
 }
 let _measure = null;
 function textBox(txt, fs) {
@@ -10351,7 +10391,70 @@ function strokeOutline(s) {
   }
   return p;
 }
+/* กรอบของเส้น (พิกัดหน้า) จำไว้ต่อเส้น ใช้ข้ามเส้นที่อยู่ไกลและวาดใหม่เฉพาะบริเวณที่เปลี่ยน */
+const INK_BOX = new WeakMap();
+const boxOf = (pts, pad) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of pts) { if (q[0] < a) a = q[0]; if (q[0] > c) c = q[0]; if (q[1] < b) b = q[1]; if (q[1] > d) d = q[1]; } return [a - pad, b - pad, c + pad, d + pad]; };
+const boxAdd = (a, b) => !a ? b : !b ? a : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+const boxHit = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+function inkBox(s) {
+  let b = INK_BOX.get(s); if (b) return b;
+  if (s.t === 'text') { const [w, h] = s.bb || textBox(s.txt, s.fs), c = Math.cos(s.a || 0), n = Math.sin(s.a || 0), o = s.p[0]; b = boxOf([[0, 0], [w, 0], [w, h], [0, h]].map(q => [o[0] + q[0] * c - q[1] * n, o[1] + q[0] * n + q[1] * c]), s.fs * .4); }
+  else b = boxOf(strokeOutline(s), s.w * (s.t === 'arrow' ? 4.5 : 1.3) + (s.t === 'arrow' ? .017 : .003));
+  INK_BOX.set(s, b); return b;
+}
+/** จุดบนเส้น ห่างเท่า ๆ กัน (หน่วยหน้า) */
+function evenPts(p, step, max) {
+  const out = [p[0]]; let left = step;
+  for (let i = 1; i < p.length && out.length < (max || 4000); i++) { const a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); let at = left; while (at <= d) { out.push([a[0] + (b[0] - a[0]) * at / d, a[1] + (b[1] - a[1]) * at / d]); at += step; } left = at - d; }
+  return out;
+}
+/**
+ * ท่าขีดฆ่า: ลากกลับไปกลับมาถี่ ๆ ในบริเวณเดียว · คืนเขตที่ขีดทับ หรือ null ถ้าเป็นการเขียนปกติ
+ * นับการกลับทิศตามแกนยาวและแกนสั้นของเส้น จึงใช้ได้ทั้งขีดแนวนอน แนวเฉียง และซิกแซกไล่ไปตามคำ
+ */
+function scribbleOf(p, px) {
+  if (p.length < 12) return null;
+  const q = evenPts(p, 2.5 * px, 1600), n = q.length; if (n < 24) return null;
+  let mx = 0, my = 0; q.forEach(v => { mx += v[0] / n; my += v[1] / n; });
+  let a = 0, b = 0, c = 0; q.forEach(v => { const x = v[0] - mx, y = v[1] - my; a += x * x; b += x * y; c += y * y; });
+  const best = [0, 0], th = Math.atan2(2 * b, a - c) / 2, len = n * 2.5;
+  const turns = (ang, k) => {
+    const ux = Math.cos(ang), uy = Math.sin(ang), t = q.map(v => ((v[0] - mx) * ux + (v[1] - my) * uy) / px), lo = Math.min(...t), hi = Math.max(...t), ext = hi - lo, h = Math.max(5, ext * .3);
+    let dir = 0, ref = t[0], a0 = t[0], b0 = t[0], cnt = 0;
+    for (const v of t) {
+      if (!dir) { a0 = Math.min(a0, v); b0 = Math.max(b0, v); if (v - a0 > h) { dir = 1; ref = v; } else if (b0 - v > h) { dir = -1; ref = v; } }
+      else if (dir > 0 ? v > ref : v < ref) ref = v; else if (Math.abs(v - ref) > h) { cnt++; dir = -dir; ref = v; }
+    }
+    best[k] = cnt; return ext;
+  };
+  const e0 = turns(th, 0), e1 = turns(th + Math.PI / 2, 1), T = Math.max(best[0], best[1]);
+  if (T < 4 || e0 < 12 || len < 2.1 * (e0 + e1)) return null;
+  // เขตที่ขีดทับ = ระยะใกล้เส้นที่ขีด กว้างตามช่องไฟระหว่างรอบ
+  const gap = Math.max(5, Math.min(22, e0 * Math.max(6, e1) / len * 1.6)) * px;
+  return { q, gap, box: boxOf(q, gap), T };
+}
+/** สัดส่วนของเส้น s ที่อยู่ใต้รอยขีดฆ่า */
+function scribbled(S, s) {
+  if (!boxHit(S.box, inkBox(s))) return 0;
+  let pts; if (s.t === 'text') { const b = inkBox(s); pts = []; for (let i = 1; i < 8; i++) for (let j = 1; j < 4; j++) pts.push([b[0] + (b[2] - b[0]) * i / 8, b[1] + (b[3] - b[1]) * j / 4]); } else { const o = strokeOutline(s); pts = o.length < 2 ? o : evenPts(o, Math.max(.0015, S.gap / 3), 400); }
+  let hit = 0; const g = S.gap;
+  pts.forEach(v => { if (v[0] < S.box[0] || v[0] > S.box[2] || v[1] < S.box[1] || v[1] > S.box[3]) return; for (const q of S.q) if (Math.abs(q[0] - v[0]) < g && Math.abs(q[1] - v[1]) < g && Math.hypot(q[0] - v[0], q[1] - v[1]) < g) { hit++; return; } });
+  return hit / pts.length;
+}
+/** วาดแล้วค้างไว้: เส้นเกือบตรง → เส้นตรง · รูปปิด → วงรี/วงกลม หรือสี่เหลี่ยม · อย่างอื่นคืน null */
+function holdShape(p, px) {
+  const q = evenPts(p, 2 * px, 3000), n = q.length; if (n < 14) return null;
+  const a = p[0], b = p[p.length - 1], ch = Math.hypot(b[0] - a[0], b[1] - a[1]), len = n * 2 * px;
+  if (ch > 26 * px && len < ch * 1.15 && Math.max(...q.map(v => distSeg(v[0], v[1], a, b))) < Math.max(4 * px, ch * .06)) return { t: 'line', a, b };
+  const B = boxOf(q, 0), w = B[2] - B[0], h = B[3] - B[1], cx = (B[0] + B[2]) / 2, cy = (B[1] + B[3]) / 2; if (ch > len * .2 || Math.min(w, h) < 20 * px || len > 3.2 * (w + h)) return null;
+  const rs = q.map(v => Math.hypot((v[0] - cx) / (w / 2), (v[1] - cy) / (h / 2))), dev = Math.sqrt(rs.reduce((m, v) => m + (v - 1) * (v - 1), 0) / n);
+  const side = q.reduce((m, v) => m + Math.min(v[0] - B[0], B[2] - v[0], v[1] - B[1], B[3] - v[1]), 0) / n / Math.min(w, h);
+  if (side < .045 && dev > .1) return { t: 'rect', B };
+  if (dev < .14) { const k = Math.abs(w - h) < .14 * Math.max(w, h) ? (w + h) / 4 : 0; return { t: 'ellipse', cx, cy, rx: k || w / 2, ry: k || h / 2 }; }
+  return null;
+}
 function hitStroke(s, x, y, r) {
+  const bx = inkBox(s); if (x < bx[0] - r || x > bx[2] + r || y < bx[1] - r || y > bx[3] + r) return false;
   if (s.t === 'text') {
     const [w, h] = s.bb || textBox(s.txt, s.fs), a = s.a || 0, dx = x - s.p[0][0], dy = y - s.p[0][1];
     const lx = dx * Math.cos(a) + dy * Math.sin(a), ly = -dx * Math.sin(a) + dy * Math.cos(a);
@@ -10528,6 +10631,7 @@ const Viewer = {
   },
   status(t) { const s = $('#vwStage'); if (s && !this.pages.length) s.innerHTML = `<div class="vw-msg card"><div class="skeleton"><i style="width:60%"></i><i></i><i style="width:85%"></i></div><p class="muted small" style="text-align:center">${esc(t)}</p></div>`; },
   async close() {
+    if (this.act) this.finish();
     if (this.textEd) this.commitText();
     this.flushSave();
     if (this.io) { this.io.disconnect(); this.io = null; }
@@ -10689,16 +10793,24 @@ const Viewer = {
   },
   free(pg) {
     if (!pg.on) return;
+    if (this.act && this.act.pg === pg) this.finish(); // ห้ามทิ้งเส้นที่กำลังเขียน
     pg.on = false;
     if (pg.task) { try { pg.task.cancel(); } catch (e) { /* ignore */ } pg.task = null; }
     [pg.ink, pg.live].concat(pg.base ? [pg.base] : []).forEach(c => { c.width = 0; c.height = 0; });
   },
   strokes(i) { return this.ink.pages[i] || []; },
-  drawInk(pg) {
+  /** วาดเส้นของหน้า · box = วาดใหม่เฉพาะบริเวณนั้น */
+  drawInk(pg, box) {
     if (!pg.on) return;
-    const ctx = pg.ink.getContext('2d'), W = pg.ink.width;
-    ctx.clearRect(0, 0, pg.ink.width, pg.ink.height);
-    this.strokes(pg.i).forEach(s => drawStroke(ctx, s, W));
+    const cv = pg.ink, ctx = cv.getContext('2d'), W = cv.width, l = this.strokes(pg.i);
+    if (!box) { ctx.clearRect(0, 0, cv.width, cv.height); l.forEach(s => drawStroke(ctx, s, W)); return; }
+    this.clip(ctx, box, W, () => l.forEach(s => { if (boxHit(box, inkBox(s))) drawStroke(ctx, s, W); }));
+  },
+  /** ล้างแล้ววาดเฉพาะในกรอบ (ขอบกรอบเป็นพิกเซลเต็ม จึงไม่มีรอยต่อ) */
+  clip(ctx, b, W, draw) {
+    const x = Math.max(0, Math.floor(b[0] * W) - 1), y = Math.max(0, Math.floor(b[1] * W) - 1), w = Math.min(ctx.canvas.width, Math.ceil(b[2] * W) + 1) - x, h = Math.min(ctx.canvas.height, Math.ceil(b[3] * W) + 1) - y;
+    if (w <= 0 || h <= 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.clearRect(x, y, w, h); draw(); ctx.restore();
   },
 
   /* ---------- เครื่องมือ ---------- */
@@ -10709,20 +10821,34 @@ const Viewer = {
     VWC.tool = t; saveVWC(); this.applyClasses(); this.updateBar();
     if (t === 'hl' && VWC.hlMode === 'line') this.pages.forEach(pg => { if (pg.on) this.linesNow(pg); });
   },
-  pt(e, pg) {
-    const r = pg.live.getBoundingClientRect();
+  pt(e, pg, r) {
+    r = r || pg.live.getBoundingClientRect();
     const p = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width];
     if (e.pointerType === 'pen') p.push(Math.round((e.pressure || .5) * 100) / 100);
     return p;
+  },
+  /** กำลังเขียนด้วยปากกา หรือเพิ่งยกปากกา: สัมผัสอื่นที่เข้ามาคือฝ่ามือ */
+  penBusy() { return (!!this.act && this.act.type === 'pen') || performance.now() - (this.penAt || -1e4) < 400; },
+  /** กรองมือสั่น: ลากช้ากรองมาก ลากเร็วแทบไม่กรอง เส้นจึงนิ่งโดยไม่หน่วงตามหลังปากกา */
+  steady(a, q, t) {
+    const [, fc0, beta] = STEADY[VWC.steady] || STEADY[1], f = a.f, W = a.pg.W;
+    if (q.length > 2) { f.p += (q[2] - f.p) * .35; q = [q[0], q[1], Math.round(f.p * 100) / 100]; }
+    const dt = Math.max(.002, Math.min(.05, (t - f.t) / 1000 || .008)); f.t = t;
+    f.v += (Math.hypot(q[0] - f.rx, q[1] - f.ry) * W / dt - f.v) * .4; f.rx = q[0]; f.ry = q[1]; a.raw = q;
+    if (!fc0) return q;
+    const k = 1 / (1 + 1 / (2 * Math.PI * (fc0 + beta * f.v) * dt)); f.x += (q[0] - f.x) * k; f.y += (q[1] - f.y) * k;
+    return q.length > 2 ? [f.x, f.y, q[2]] : [f.x, f.y];
   },
   onDown(e) {
     if (this.bk && !this.act && this.bkDown(e)) return;
     if (this.bk && this.bk.anim) return;
     const cv = e.target.closest && e.target.closest('canvas.live'); if (!cv) return;
     const tool = VWC.tool; if (tool === 'hand') return;
+    if (this.act && e.pointerType === 'pen' && this.act.type === 'touch') { const a = this.act; this.act = null; this.drop(a); if (a.changed) this.ink.pages[a.pg.i] = a.before; this.drawInk(a.pg); a.pg.live.getContext('2d').clearRect(0, 0, a.pg.live.width, a.pg.live.height); } // ฝ่ามือลงก่อนปากกา: รอยฝ่ามือไม่ใช่การเขียน
+    if (this.act && (e.pointerType !== 'touch' || this.act.pid === e.pointerId)) this.finish(); // เบราว์เซอร์ไม่ได้แจ้งว่ายกปากกา: เก็บเส้นเดิมแล้วเริ่มเส้นใหม่ทันที
     if (this.act) { // นิ้วที่สองแตะลงมา = ไม่ใช่การเขียน (เช่น แตะสองนิ้วเพื่อเลิกทำ) → ยกเลิกเส้นที่กำลังลาก
-      if (e.pointerType === 'touch' && this.act.pid !== e.pointerId) {
-        const a = this.act; this.act = null;
+      if (e.pointerType === 'touch' && this.act.type === 'touch' && this.act.pid !== e.pointerId) {
+        const a = this.act; this.act = null; this.drop(a);
         if (a.changed) { this.ink.pages[a.pg.i] = a.before; this.drawInk(a.pg); }
         a.pg.live.getContext('2d').clearRect(0, 0, a.pg.live.width, a.pg.live.height);
       }
@@ -10735,52 +10861,114 @@ const Viewer = {
     if (VWC.penOnly && e.pointerType === 'touch') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const pg = this.pages[Number(cv.dataset.pg)]; if (!pg || !pg.on) return;
-    e.preventDefault();
+    e.preventDefault(); if (e.pointerType === 'pen') this.penAt = performance.now(); this.unfade();
     if (pg.live.width !== pg.ink.width || pg.live.height !== pg.ink.height) { pg.live.width = pg.ink.width; pg.live.height = pg.ink.height; }
     const p = this.pt(e, pg);
     if (tool === 'text') { this.openText(pg, p); return; }
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     const tool2 = e.pointerType === 'pen' && (e.buttons & 32) ? 'eraser' : tool; // ปลายยางลบของปากกา Stylus (Surface/Wacom)
-    this.act = { pg, tool: tool2, pid: e.pointerId, pts: [p], start: p, before: this.strokes(pg.i).slice(), changed: false, snap: null };
+    this.act = { pg, tool: tool2, pid: e.pointerId, type: e.pointerType, pts: [p], raw: p, start: p, before: this.strokes(pg.i).slice(), changed: false, snap: null, f: { x: p[0], y: p[1], rx: p[0], ry: p[1], p: p[2] || .5, v: 0, t: e.timeStamp } };
     if (['pen', 'pencil', 'hl', 'shape'].includes(tool) && this.rulerOn && VWC.snap) this.act.snap = this.rulerSnap(e, pg);
-    if (tool2 === 'eraser') { this.eraseAt(p); return; }
+    if (tool2 === 'eraser') { this.eraseAt(p); this.eraseShow(); return; }
     if (tool === 'laser') { this.laser = { pg, pts: [[p[0], p[1], performance.now()]] }; this.animLaser(); }
     else this.drawLive(e);
   },
   onMove(e) {
     const a = this.act; if (!a || e.pointerId !== a.pid) return;
-    e.preventDefault();
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (e.cancelable) e.preventDefault();
+    if (a.type === 'pen') this.penAt = performance.now();
+    if (a.type === 'mouse' && !e.buttons) { this.finish(); return; } // ปล่อยเมาส์นอกหน้าต่าง
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [], r = a.pg.live.getBoundingClientRect(), one = 1 / a.pg.W;
     (evs.length ? evs : [e]).forEach(ev => {
-      const p = this.pt(ev, a.pg), last = a.pts[a.pts.length - 1];
-      if (a.tool === 'eraser') { const n = Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / .004); for (let k = 1; k <= n; k++) this.eraseAt([last[0] + (p[0] - last[0]) * k / n, last[1] + (p[1] - last[1]) * k / n]); a.pts.push(p); return; }
-      if (a.tool === 'laser') { this.laser.pts.push([p[0], p[1], performance.now()]); return; }
-      if (Math.hypot(p[0] - last[0], p[1] - last[1]) < .0007) return;
-      a.pts.push(p);
+      const q = this.pt(ev, a.pg, r), last = a.pts[a.pts.length - 1];
+      if (a.tool === 'eraser') { const n = Math.ceil(Math.hypot(q[0] - last[0], q[1] - last[1]) / Math.max(.002, vwSize('eraser') / REF_W / 5)); for (let k = 1; k <= n; k++) this.eraseAt([last[0] + (q[0] - last[0]) * k / n, last[1] + (q[1] - last[1]) * k / n]); a.pts.push(q); a.raw = q; return; }
+      if (a.tool === 'laser') { this.laser.pts.push([q[0], q[1], performance.now()]); return; }
+      const p = this.steady(a, q, ev.timeStamp);
+      if (Math.hypot(p[0] - last[0], p[1] - last[1]) < Math.max(.0002, .7 * one)) return;
+      this.addPt(a, p);
     });
-    if (a.tool !== 'eraser' && a.tool !== 'laser') this.drawLive(e);
+    if (a.tool === 'laser') return;
+    if (a.tool === 'eraser') { this.eraseShow(); return; }
+    this.holdWatch(a);
+    this.drawLive(e);
   },
-  onUp(e) {
-    const a = this.act; if (!a || e.pointerId !== a.pid) return;
-    this.act = null;
+  /** เพิ่มจุด แล้วรีดจุดก่อนหน้าให้เรียบด้วยจุดสองข้าง (ปลายเส้นไม่ถูกรีด จึงไม่หน่วง) · มุมหักคงคมไว้ */
+  addPt(a, p) {
+    const lv = VWC.steady, n = a.pts.push(p) - 1; if (!lv) return;
+    const s = a.src || (a.src = [a.pts[0]]), q = a.q1 || (a.q1 = [a.pts[0]]), lim = [0, 1.1, 2, 3.4][lv] / a.pg.W; s[n] = p; q[n] = p;
+    const mid = (l, i) => {
+      const u = l[i - 1], c = l[i], v = l[i + 1], ax = c[0] - u[0], ay = c[1] - u[1], bx = v[0] - c[0], by = v[1] - c[1], cos = (ax * bx + ay * by) / ((Math.hypot(ax, ay) * Math.hypot(bx, by)) || 1);
+      let dx = (u[0] + v[0]) / 2 - c[0], dy = (u[1] + v[1]) / 2 - c[1]; const k = cos > .5 ? .55 : cos > 0 ? .3 : .06, d = Math.hypot(dx, dy) * k, m = d > lim ? k * lim / d : k; dx *= m; dy *= m;
+      return c.length > 2 ? [c[0] + dx, c[1] + dy, Math.round((u[2] + 2 * c[2] + v[2]) * 25) / 100] : [c[0] + dx, c[1] + dy];
+    };
+    if (n > 1) { q[n - 1] = mid(s, n - 1); a.pts[n - 1] = q[n - 1]; } if (n > 2) a.pts[n - 2] = mid(q, n - 2);
+  },
+  /** หยุดนิ่งท้ายเส้นครู่หนึ่ง = จัดเส้นให้ตรงหรือเป็นรูปทรง */
+  holdWatch(a) {
+    if (!VWC.hold || a.snap || !(a.tool === 'pen' || a.tool === 'pencil' || (a.tool === 'hl' && VWC.hlMode === 'free'))) return;
+    const c = a.raw; if (a.hp && Math.hypot(c[0] - a.hp[0], c[1] - a.hp[1]) * a.pg.W < 3.5) return;
+    a.hp = c; clearTimeout(a.holdT);
+    if (!a.fit) a.holdT = setTimeout(() => { if (this.act !== a) return; const f = holdShape(a.pts.concat([a.raw]), 1 / a.pg.W); if (!f || (a.tool === 'hl' && f.t !== 'line')) return; a.fit = f; if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* ไม่รองรับ */ } this.drawLive(); }, 520);
+  },
+  fitPts(a) {
+    const f = a.fit, out = [], P = (x, y) => out.push([Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]), seg = (u, v, n) => { for (let k = 0; k <= n; k++) P(u[0] + (v[0] - u[0]) * k / n, u[1] + (v[1] - u[1]) * k / n); };
+    if (f.t === 'line') { const b = a.raw, n = Math.max(1, Math.ceil(Math.hypot(b[0] - f.a[0], b[1] - f.a[1]) / .01)); seg(f.a, b, n); }
+    else if (f.t === 'rect') { const [x0, y0, x1, y1] = f.B, c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]; for (let i = 0; i < 4; i++) { seg(c[i], c[i + 1], 12); P(c[i + 1][0], c[i + 1][1]); } }
+    else for (let k = 0; k <= 64; k++) P(f.cx + f.rx * Math.cos(k / 32 * Math.PI - Math.PI / 2), f.cy + f.ry * Math.sin(k / 32 * Math.PI - Math.PI / 2));
+    return out;
+  },
+  onUp(e) { const a = this.act; if (a && e.pointerId === a.pid) this.finish(e); },
+  drop(a) { clearTimeout(a.holdT); if (a.raf) cancelAnimationFrame(a.raf); a.raf = 0; },
+  /** จบเส้น: ยกปากกา หรือระบบตัดการสัมผัสกลางคัน เส้นที่เขียนไปแล้วต้องไม่หาย */
+  finish(e) {
+    const a = this.act; if (!a) return;
+    this.act = null; this.drop(a); if (a.type === 'pen') this.penAt = performance.now();
     const ctx = a.pg.live.getContext('2d');
     if (a.tool === 'laser') return;
-    if (a.tool === 'eraser') { if (a.changed) this.pushUndo(a.pg.i, a.before); return; }
+    if (a.tool === 'eraser') { if (a.dirty) { this.drawInk(a.pg, a.dirty); a.dirty = null; } this.eraseHide(a.pg); if (a.changed) this.pushUndo(a.pg.i, a.before); return; }
     ctx.clearRect(0, 0, a.pg.live.width, a.pg.live.height);
-    const s = this.makeStroke(a, e);
+    if (e && e.type === 'pointercancel' && a.type === 'touch' && a.pts.length < 8) return; // นิ้วแตะเพื่อเลื่อนหน้า ไม่ใช่การเขียน
+    if (e && e.type === 'pointerup') { const q = this.pt(e, a.pg); if (q.length > 2) q[2] = Math.round(a.f.p * 100) / 100; if (Math.hypot(q[0] - a.raw[0], q[1] - a.raw[1]) * a.pg.W < 60) a.raw = q; }
+    if (!a.fit && a.pts.length > 1) { // ปลายเส้นต้องถึงจุดที่ยกปากกา แม้ตัวกรองยังตามมาไม่ทัน
+      const l = a.pts[a.pts.length - 1], b = a.raw, d = Math.hypot(b[0] - l[0], b[1] - l[1]) * a.pg.W, n = Math.min(4, Math.ceil(d / 2)); if (d > .3) for (let k = 1; k <= n; k++) a.pts.push(l.map((v, i) => i > 1 ? b[2] != null ? b[2] : v : v + (b[i] - v) * k / n));
+    }
+    const s = this.makeStroke(a, e || a.ev);
     if (!s) return;
     if (!Array.isArray(s) && s.t !== 'pen' && s.t !== 'pencil' && s.t !== 'hl' && Math.hypot(s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]) < .004) return;
     const list = [].concat(s);
     if (a.noText && !this.noTextSaid) { this.noTextSaid = true; toast('หน้านี้ไม่มีชั้นตัวหนังสือ (ไฟล์สแกน/รูปภาพ) — ไฮไลท์เป็นเส้นตรงแนวนอนแทน'); }
     if (!list.length) return;
     const now = this.strokes(a.pg.i).slice(); // ไม่ใช้ a.before เพราะระหว่างลากเส้นอาจมีเส้นจากอีกเครื่องซิงค์เข้ามา
+    if (VWC.scrib && !a.fit && !a.snap && (a.tool === 'pen' || a.tool === 'pencil')) {
+      const gone = this.scribble(a.pg, a.pts, now);
+      if (gone.length) {
+        this.ink.pages[a.pg.i] = now.filter(x => !gone.includes(x));
+        this.drawInk(a.pg, gone.map(inkBox).reduce(boxAdd)); this.fade(a.pg, gone.concat(list)); this.pushUndo(a.pg.i, now);
+        const n = LS.get('nati.scribN', 0) || 0; if (n < 2) { LS.set('nati.scribN', n + 1); toast('ขีดฆ่าเพื่อลบแล้ว แตะสองนิ้วเพื่อเลิกทำ'); }
+        return;
+      }
+    }
     this.ink.pages[a.pg.i] = now.concat(list);
     list.forEach(x => drawStroke(a.pg.ink.getContext('2d'), x, a.pg.ink.width));
     this.pushUndo(a.pg.i, now);
   },
-  makeStroke(a, e) {
+  /** เส้นที่ถูกขีดฆ่า: ต้องโดนทับเกินครึ่งเส้น · ลบลายมือก่อน ไม่โดนลายมือเลยจึงลบไฮไลต์ */
+  scribble(pg, pts, list) {
+    const S = scribbleOf(pts, 1 / pg.W); if (!S) return [];
+    const hit = list.map(s => [s, scribbled(S, s)]), ink = hit.filter(x => x[0].t !== 'hl' && x[1] >= .55);
+    return (ink.length ? ink : hit.filter(x => x[0].t === 'hl' && x[1] >= .7)).map(x => x[0]);
+  },
+  /** เส้นที่ลบค่อย ๆ จางหาย ไม่หายวับ */
+  fade(pg, list) {
+    this.unfade(); const cv = pg.live; if (!cv.width) return; const ctx = cv.getContext('2d'); list.forEach(s => drawStroke(ctx, s, cv.width));
+    cv.style.transition = 'none'; cv.style.opacity = '.75'; void cv.offsetWidth; cv.style.transition = 'opacity .2s ease-out'; cv.style.opacity = '0'; this.fd = { cv, t: setTimeout(() => this.unfade(), 220) };
+  },
+  unfade() { const f = this.fd; if (!f) return; this.fd = null; clearTimeout(f.t); f.cv.style.transition = f.cv.style.opacity = ''; f.cv.getContext('2d').clearRect(0, 0, f.cv.width, f.cv.height); },
+  makeStroke(a, e, live) {
     const tool = a.tool, k = VWC.penType, w = vwSize(tool) * (tool === 'pen' ? PEN_TYPES[k].m : 1) / REF_W, c = vwColor(tool);
     let p = a.pts;
+    if (a.fit) { const s = { t: tool, c, w, p: this.fitPts(a) }; if (tool === 'pen' && k !== 'ball') s.k = k; return s; }
+    if (live && (tool === 'pen' || tool === 'pencil' || tool === 'hl') && !a.snap && !(tool === 'hl' && VWC.hlMode === 'line')) { const s = { t: tool, c, w, p: VWC.steady < 2 && a.raw !== p[p.length - 1] ? p.concat([a.raw]) : p }; if (tool === 'pen' && k !== 'ball') s.k = k; return s; }
     const rnd = q => [Math.round(q[0] * 1e5) / 1e5, Math.round(q[1] * 1e5) / 1e5];
     if (tool === 'hl' && VWC.hlMode === 'line' && !a.snap) return this.hlStraight(a, c, w);
     if (a.snap) p = this.rulerTrace(a.snap, a.pg, a.lastClient || [e.clientX, e.clientY]);
@@ -10789,7 +10977,7 @@ const Viewer = {
         if (!a.snap.straight) return { t: 'pen', k: 'fine', c, w, p: p.map(rnd) };
         return { t: VWC.shape === 'arrow' ? 'arrow' : 'line', c, w, p: [p[0], p[p.length - 1]].map(q => [q[0], q[1]]) };
       }
-      let b = p[p.length - 1];
+      let b = a.raw;
       if (e && e.shiftKey) b = this.constrain(a.start, b, VWC.shape);
       return { t: VWC.shape, c, w, p: [a.start, b].map(q => [q[0], q[1]]) };
     }
@@ -10802,13 +10990,31 @@ const Viewer = {
     const a = Math.round(Math.atan2(b[1] - s[1], b[0] - s[0]) / (Math.PI / 12)) * (Math.PI / 12), d = Math.hypot(b[0] - s[0], b[1] - s[1]);
     return [s[0] + d * Math.cos(a), s[1] + d * Math.sin(a)];
   },
+  /** เส้นที่กำลังลาก: รวมเป็นเฟรมละครั้ง และวาดใหม่เฉพาะปลายเส้น จึงลื่นเท่าเดิมแม้เส้นยาวมาก */
   drawLive(e) {
     const a = this.act; if (!a) return;
-    const cv = a.pg.live, ctx = cv.getContext('2d');
-    if (e) a.lastClient = [e.clientX, e.clientY];
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const s = this.makeStroke(a, e);
-    if (s) [].concat(s).forEach(x => drawStroke(ctx, x, cv.width));
+    if (e) { a.lastClient = [e.clientX, e.clientY]; a.ev = { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey }; }
+    if (!a.raf) a.raf = requestAnimationFrame(() => { a.raf = 0; if (this.act === a) this.paintLive(a); });
+  },
+  paintLive(a) {
+    const cv = a.pg.live, ctx = cv.getContext('2d'), W = cv.width; if (!W) return;
+    const s = this.makeStroke(a, a.ev, true), list = s ? [].concat(s) : [], p = s && !Array.isArray(s) ? s.p : null;
+    const inc = p && !a.fit && !a.snap && p.length > 12 && (s.t === 'pencil' || s.t === 'hl' || (s.t === 'pen' && s.k !== 'brush'));
+    if (inc && a.done) { // เพิ่มเฉพาะปลาย: กรอบ = ปลายเดิมที่ยังไม่นิ่ง + จุดใหม่
+      const pad = s.w * 1.3 + .004, from = Math.max(0, a.done - 6), C = 32, box = boxAdd(a.tip, boxOf(p.slice(from), pad)), parts = [];
+      a.cb = a.cb || []; const nc = Math.ceil(p.length / C);
+      for (let c = 0; c < nc; c++) {
+        let b = a.cb[c]; if (!b) { b = boxOf(p.slice(Math.max(0, c * C - 2), (c + 1) * C + 2), pad); if ((c + 1) * C + 2 < a.done) a.cb[c] = b; }
+        if (boxHit(b, box)) { const l = parts[parts.length - 1], x = [c * C, (c + 1) * C]; if (l && l[1] === x[0]) l[1] = x[1]; else parts.push(x); }
+      }
+      this.clip(ctx, box, W, () => drawStroke(ctx, s, W, parts));
+      a.tip = boxOf(p.slice(Math.max(0, p.length - 7)), pad); a.box = boxAdd(a.box, box);
+    } else {
+      const nb = list.length ? list.map(x => boxOf(strokeOutline(x), x.w * (x.t === 'arrow' ? 4.5 : 1.3) + (x.t === 'arrow' ? .017 : .004))).reduce(boxAdd) : null, box = boxAdd(a.box, nb);
+      if (box) this.clip(ctx, box, W, () => list.forEach(x => drawStroke(ctx, x, W)));
+      a.box = nb; a.cb = null; if (inc) a.tip = nb;
+    }
+    a.done = inc ? p.length : 0;
   },
   /** บรรทัดข้อความของหน้า — PDF โหลดแบบไม่รอ (คืน null ระหว่างโหลด) · Word/ข้อความคำนวณจากจอ · รูปภาพไม่มีข้อความ */
   linesNow(pg) {
@@ -10831,7 +11037,7 @@ const Viewer = {
   /** ไฮไลท์ตามตัวหนังสือ: แถบตรงตามแนวบรรทัด ตัวหนังสืออยู่กลางแถบ ปลายแถบจับขอบตัวอักษร
    *  ลากข้ามบรรทัด = ไฮไลท์ต่อเนื่องหลายบรรทัดแบบเลือกข้อความ · ไม่พบตัวหนังสือ = เส้นตรงแนวนอน */
   hlStraight(a, c, w) {
-    const P0 = a.start, P1 = a.pts[a.pts.length - 1], lines = this.linesNow(a.pg);
+    const P0 = a.start, P1 = a.raw, lines = this.linesNow(a.pg);
     const r5 = v => Math.round(v * 1e5) / 1e5;
     const mk = (xa, xb, y, th, q) => {
       if (xb - xa < .001) return null;
@@ -10841,7 +11047,8 @@ const Viewer = {
       return s;
     };
     a.noText = !!lines && !lines.length;
-    const L0 = lines && lines.length ? lineAt(lines, P0) : null;
+    let L0 = lines && lines.length ? lineAt(lines, P0) : null;
+    if (!L0 && lines && lines.length) { const n = lineAt(lines, P0, true); if (n && Math.abs(P0[1] - n.c) < (n.y1 - n.y0) * 1.3 && P0[0] > n.x0 - .05 && P0[0] < n.x1 + .05) L0 = n; } // วางปากกาในช่องไฟระหว่างบรรทัด: จับบรรทัดที่ใกล้ที่สุด
     if (!L0) { const s = mk(Math.min(P0[0], P1[0]), Math.max(P0[0], P1[0]), P0[1], w, 1); return s ? [s] : []; }
     const cuts = L => L.dom ? domCuts(L, a.pg.el) : L.cuts;
     const snap = (L, x) => lineSnap(cuts(L), Math.max(L.x0, Math.min(L.x1, x)));
@@ -10859,19 +11066,26 @@ const Viewer = {
     return segs.map(([L, xa, xb], k) => { const pad = Math.min(th[k] * .2, .006); return mk(xa - pad, xb + pad, L.c, th[k], 1); }).filter(Boolean);
   },
   eraseAt(p) {
-    const a = this.act, list = this.strokes(a.pg.i), r = vwSize('eraser') / REF_W / 2;
-    let changed = false; const out = [];
-    list.forEach(s => {
-      if (VWC.eraser === 'partial') { const res = eraseSplit(s, p[0], p[1], r); if (res) { changed = true; out.push.apply(out, res); } else out.push(s); }
-      else if (hitStroke(s, p[0], p[1], r)) changed = true; else out.push(s);
+    const a = this.act, list = this.strokes(a.pg.i), r = vwSize('eraser') / REF_W / 2; a.at = p;
+    let out = null;
+    list.forEach((s, i) => {
+      const res = VWC.eraser === 'partial' ? eraseSplit(s, p[0], p[1], r) : hitStroke(s, p[0], p[1], r) ? [] : null;
+      if (res) { if (!out) out = list.slice(0, i); out.push.apply(out, res); a.dirty = boxAdd(a.dirty, inkBox(s)); } else if (out) out.push(s);
     });
-    if (changed) { this.ink.pages[a.pg.i] = out; a.changed = true; this.drawInk(a.pg); }
-    // แสดงวงยางลบ
-    const cv = a.pg.live, ctx = cv.getContext('2d'), W = cv.width;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.beginPath(); ctx.arc(p[0] * W, p[1] * W, r * W, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(100,116,139,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke();
-    clearTimeout(this.eraserT); this.eraserT = setTimeout(() => { if (!this.act) ctx.clearRect(0, 0, cv.width, cv.height); }, 400);
+    if (out) { this.ink.pages[a.pg.i] = out; a.changed = true; }
   },
+  /** วาดหน้าหลังลบ (เฉพาะบริเวณที่ลบ เฟรมละครั้ง) และวงยางลบ */
+  eraseShow() {
+    const a = this.act; if (!a || a.raf) return;
+    a.raf = requestAnimationFrame(() => {
+      a.raf = 0; if (this.act !== a) return;
+      if (a.dirty) { this.drawInk(a.pg, a.dirty); a.dirty = null; }
+      const cv = a.pg.live, ctx = cv.getContext('2d'), W = cv.width, r = vwSize('eraser') / REF_W / 2, p = a.at, b = boxOf([p], r + .004); if (!W) return;
+      this.clip(ctx, boxAdd(a.box, b), W, () => { ctx.beginPath(); ctx.arc(p[0] * W, p[1] * W, r * W, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(100,116,139,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); });
+      a.box = b;
+    });
+  },
+  eraseHide(pg) { clearTimeout(this.eraserT); this.eraserT = setTimeout(() => { if (!this.act) pg.live.getContext('2d').clearRect(0, 0, pg.live.width, pg.live.height); }, 250); },
   animLaser() {
     if (this.laserRaf) return;
     const step = () => {
@@ -10947,9 +11161,8 @@ const Viewer = {
   },
   changed() {
     this.ink.updatedAt = Date.now();
-    clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flushSave(), 500);
-    this.updateBar(true);
-    this.renderSide(true);
+    clearTimeout(this.saveT); const save = () => { if (this.act) this.saveT = setTimeout(save, 400); else this.flushSave(); }; this.saveT = setTimeout(save, 700); // ไม่บันทึกระหว่างลากเส้น
+    clearTimeout(this.uiT); this.uiT = setTimeout(() => { if (S.route.name === 'file') { this.updateBar(true); this.renderSide(true); } }, 90);
   },
   flushSave() {
     if (!this.saveT || !this.id || !this.ink) return;
@@ -11733,10 +11946,12 @@ const Viewer = {
     const sizeTool = kind === 'size' ? VWC.tool : kind;
     const rng = t => { const R = SIZE_RANGE[t]; if (!R) return ''; const v = vwSize(t);
       return `<div class="m-head">${t === 'text' ? 'ขนาดตัวอักษร' : t === 'eraser' ? 'ขนาดยางลบ' : t === 'hl' ? 'ขนาดปากกาไฮไลท์' + (hlFitOn() ? ' · เทียบกับความสูงตัวอักษร' : '') : 'ความหนาเส้น'}</div><div class="rng"><input type="range" id="vwRange" data-t="${t}" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${v}"><output id="vwRangeOut">${fmtInk(t)}</output></div>`; };
+    const feel = () => `<div class="m-sep"></div><div class="m-head">ความนิ่งของเส้น</div><div class="rs-row">${STEADY.map((x, i) => `<button class="rs txt ${VWC.steady === i ? 'on' : ''}" data-act="vw" data-a="steady" data-b="${i}">${x[0]}</button>`).join('')}</div>` +
+      it('scrib', '', 'eraser', 'ขีดฆ่าเพื่อลบ', 'ขีดไปมาทับลายมือ แล้วยกปากกา ลายมือนั้นจะหาย', VWC.scrib) + it('hold', '', 'shapes', 'วาดแล้วค้างไว้ให้เป็นรูปทรง', 'เส้นตรง วงกลม วงรี สี่เหลี่ยม', VWC.hold);
     const pv = t => t === 'eraser' || t === 'laser' ? '' : `<div class="pv"><canvas data-pv="${t}"></canvas></div>`;
     if (kind === 'pen') {
       d.classList.add('wide');
-      d.innerHTML = '<div class="m-head">ชนิดปากกา</div><div class="pt-list">' + Object.keys(PEN_TYPES).map(k => `<button class="pt ${VWC.penType === k ? 'on' : ''}" data-act="vw" data-a="pentype" data-b="${k}"><span><b>${PEN_TYPES[k].t}</b><small>${PEN_TYPES[k].s}</small></span><canvas data-pv="pen:${k}"></canvas></button>`).join('') + '</div><div class="m-sep"></div>' + rng('pen') + pv('pen');
+      d.innerHTML = '<div class="m-head">ชนิดปากกา</div><div class="pt-list">' + Object.keys(PEN_TYPES).map(k => `<button class="pt ${VWC.penType === k ? 'on' : ''}" data-act="vw" data-a="pentype" data-b="${k}"><span><b>${PEN_TYPES[k].t}</b><small>${PEN_TYPES[k].s}</small></span><canvas data-pv="pen:${k}"></canvas></button>`).join('') + '</div><div class="m-sep"></div>' + rng('pen') + pv('pen') + feel();
     } else if (kind === 'color') {
       d.classList.add('wide');
       const t = VWC.tool, cur = vwColor(t), x = INK_TOOLS[t];
@@ -11769,7 +11984,7 @@ const Viewer = {
         '<div class="m-sep"></div>' + rng('hl') + pv('hl');
     }
     else if (kind === 'eraser') d.innerHTML = '<div class="m-head">ยางลบ</div>' + it('eraser', 'stroke', 'eraser', 'ลบทั้งเส้น', 'แตะเส้นไหน เส้นนั้นหายทั้งเส้น', VWC.eraser === 'stroke') + it('eraser', 'partial', 'eraser', 'ลบเฉพาะส่วน', 'ลบเหมือนยางลบจริง', VWC.eraser === 'partial') + '<div class="m-sep"></div>' + rng('eraser') + '<div class="m-sep"></div>' + it('clear', '', 'trash', 'ล้างโน้ตหน้านี้', 'หน้า ' + this.cur);
-    else if (SIZE_RANGE[sizeTool]) { d.classList.add('wide'); d.innerHTML = `<div class="m-head">${esc(INK_TOOLS[sizeTool].t)}</div>` + rng(sizeTool) + pv(sizeTool); }
+    else if (SIZE_RANGE[sizeTool]) { d.classList.add('wide'); d.innerHTML = `<div class="m-head">${esc(INK_TOOLS[sizeTool].t)}</div>` + rng(sizeTool) + pv(sizeTool) + (kind === 'pencil' ? feel() : ''); }
     else d.innerHTML = `<div class="m-head">การเขียน</div>
       ${it('penonly', '', 'penTip', 'เขียนด้วยปากกาเท่านั้น', 'ใช้นิ้วเลื่อนหน้า กันฝ่ามือโดนจอ (iPad + Apple Pencil)', VWC.penOnly)}
       ${it('snap', '', 'ruler', 'เขียนตามขอบไม้บรรทัด', 'เขียนชิดขอบ / ในช่องแม่แบบ แล้วเส้นวิ่งตามขอบเอง', VWC.snap)}
@@ -11855,7 +12070,7 @@ const Viewer = {
   },
   closePop() { const p = $('#vwPop'); if (p) p.remove(); },
   async cmd(a, b, el) {
-    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit', 'hlmode', 'hlfit'].includes(a)) this.closePop();
+    if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit', 'hlmode', 'hlfit', 'steady', 'scrib', 'hold'].includes(a)) this.closePop();
     const f = this.file() || {};
     switch (a) {
       case 'back': if (S.back && S.back.hash) { go(...S.back.hash.replace(/^#/, '').split('/').map(decodeURIComponent)); break; } go('leg', f.leg || 'civil', f.subjectId || ''); break;
@@ -11906,6 +12121,7 @@ const Viewer = {
       case 'more': if ($('#vwPop')) this.closePop(); else this.pop('more', el); break;
       case 'penonly': VWC.penOnly = !VWC.penOnly; saveVWC(); this.applyClasses(); toast(VWC.penOnly ? 'เขียนด้วยปากกาเท่านั้น — ใช้นิ้วเลื่อนหน้า' : 'เขียนด้วยนิ้วได้แล้ว'); break;
       case 'snap': VWC.snap = !VWC.snap; saveVWC(); break;
+      case 'steady': case 'scrib': case 'hold': { if (a === 'steady') VWC.steady = Number(b) || 0; else VWC[a] = !VWC[a]; saveVWC(); const o = $('#vwPop'), y = o ? o.scrollTop : 0; this.pop(VWC.tool === 'pencil' ? 'pencil' : 'pen'); const n = $('#vwPop'); if (n) n.scrollTop = y; break; }
       case 'paper': VWC.paper = b || ''; saveVWC(); this.applyClasses(); break;
       case 'export': this.exportPdf(b === 'inked'); break;
       case 'orig': if (this.src) { const u = URL.createObjectURL(this.src.blob), l = document.createElement('a'); l.href = u; l.download = this.src.name || f.fileName || 'file'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } break;
@@ -11989,19 +12205,22 @@ document.addEventListener('keydown', e => { if (Viewer.key(e)) { e.preventDefaul
 const isStylus = e => Array.prototype.some.call(e.changedTouches || [], t => t.touchType === 'stylus');
 document.addEventListener('touchstart', e => {
   if (S.route.name !== 'file' || VWC.tool === 'hand' || !e.target.closest || !e.target.closest('canvas.live')) return;
-  if (isStylus(e) || !VWC.penOnly) e.preventDefault();
+  if (isStylus(e) || !VWC.penOnly || Viewer.penBusy()) e.preventDefault();
 }, { passive: false });
-document.addEventListener('touchmove', e => { if (Viewer.act && (isStylus(e) || !VWC.penOnly)) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (Viewer.act && e.cancelable && (isStylus(e) || !VWC.penOnly || Viewer.act.type === 'pen')) e.preventDefault(); }, { passive: false });
+/** มีปากกาหรือฝ่ามืออยู่ในการสัมผัสนี้: ไม่ใช่ท่าสองนิ้ว (เลิกทำ / ซูม) */
+const palmy = e => Viewer.penBusy() || Array.prototype.some.call(e.touches, t => t.touchType === 'stylus' || Math.max(t.radiusX || 0, t.radiusY || 0) > 45);
+addEventListener('blur', () => { if (Viewer.act) Viewer.finish(); });
 // แตะสองนิ้วพร้อมกัน = เลิกทำ (แบบ GoodNotes)
 let twoTap = null;
 document.addEventListener('touchstart', e => {
   if (S.route.name !== 'file' || !e.target.closest || !e.target.closest('#vwStage')) return;
-  twoTap = e.touches.length === 2 ? { t: Date.now(), xy: Array.from(e.touches).map(t => [t.clientX, t.clientY]) } : (e.touches.length > 2 ? null : twoTap);
+  twoTap = palmy(e) ? null : e.touches.length === 2 ? { t: Date.now(), xy: Array.from(e.touches).map(t => [t.clientX, t.clientY]) } : (e.touches.length > 2 ? null : twoTap);
 }, { passive: true });
 document.addEventListener('touchmove', e => { if (twoTap && Array.from(e.touches).some((t, i) => twoTap.xy[i] && Math.hypot(t.clientX - twoTap.xy[i][0], t.clientY - twoTap.xy[i][1]) > 14)) twoTap = null; }, { passive: true });
 document.addEventListener('touchend', e => {
   if (!twoTap || e.touches.length) return;
-  const ok = Date.now() - twoTap.t < 300; twoTap = null;
+  const ok = Date.now() - twoTap.t < 300 && !Viewer.penBusy(); twoTap = null;
   if (ok && S.route.name === 'file' && Viewer.undo.length) { Viewer.doUndo(false); toast('เลิกทำ'); }
 }, { passive: true });
 // จีบนิ้ว (สองนิ้ว) = ย่อ/ขยาย และเลื่อนหน้า · ใช้ได้ทุกเครื่องมือ (ปากกา/นิ้ว/เลื่อน)
@@ -12010,12 +12229,12 @@ const tMid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clien
 const tDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
 document.addEventListener('touchstart', e => {
   if (S.route.name !== 'file' || !e.target.closest || !e.target.closest('#vwStage')) return;
-  if (e.touches.length === 2) { pinch = { d0: tDist(e.touches), c0: tMid(e.touches), on: false }; e.preventDefault(); }
+  if (e.touches.length === 2 && !palmy(e)) { pinch = { d0: tDist(e.touches), c0: tMid(e.touches), on: false }; e.preventDefault(); }
   else if (e.touches.length > 2 && pinch) { if (pinch.on) Viewer.zoomEnd(); pinch = null; }
 }, { passive: false });
 document.addEventListener('touchmove', e => {
   if (!pinch || e.touches.length < 2) return;
-  e.preventDefault();
+  if (e.cancelable) e.preventDefault();
   const d = tDist(e.touches), c = tMid(e.touches);
   if (!pinch.on) {
     if (Math.abs(d - pinch.d0) < 10 && Math.hypot(c[0] - pinch.c0[0], c[1] - pinch.c0[1]) < 10) return;
@@ -12051,7 +12270,7 @@ document.addEventListener('wheel', e => {
   clearTimeout(wheelZoomT); wheelZoomT = setTimeout(() => Viewer.zoomEnd(), 220);
 }, { passive: false });
 let vwResizeT = 0;
-addEventListener('resize', () => { if (S.route.name !== 'file') return; clearTimeout(vwResizeT); vwResizeT = setTimeout(() => { Viewer.setTopbarH(); Viewer.applyClasses(); Viewer.relayout(); Viewer.updateBar(); }, 200); });
+addEventListener('resize', () => { if (S.route.name !== 'file') return; clearTimeout(vwResizeT); const go2 = () => { if (Viewer.act) { vwResizeT = setTimeout(go2, 250); return; } Viewer.setTopbarH(); Viewer.applyClasses(); Viewer.relayout(); Viewer.updateBar(); }; vwResizeT = setTimeout(go2, 200); });
 addEventListener('pagehide', () => Viewer.flushSave());
 document.addEventListener('visibilitychange', () => { if (document.hidden) Viewer.flushSave(); });
 
