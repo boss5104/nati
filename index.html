@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mali:wght@400;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
  * Design tokens — โทน "ห้องสมุดกฎหมายยุคใหม่": คราม-ม่วง + ทอง
@@ -1538,6 +1538,169 @@ button.style-opt{font:inherit;color:inherit;text-align:left;align-items:flex-sta
   .sm-sec[data-k="must"] > ol > li{padding-left:36px}
 }
 @media print{.tp > summary{break-after:avoid}.tp > summary::after{display:none}.ent,.tp-b li{break-inside:avoid}}
+
+/* ---------- สมุดโน้ต ---------- */
+.n-key,.n-map{display:none}
+.note-paper{--n-bg:#fffdf6;--n-dot:#e6dfcb;--hy:#ffe98a;--hp:#ffd0d8;--hg:#c5efcf;--hb:#cfe6ff;--n-ink:#2f3350;--n-blue:#2d54c4;--n-red:#cf3f56;--n-green:#1d7f4b;--n-mut:#7b7a8c;
+  --c1:#ffe3d3;--c2:#d9efe0;--c3:#e6defa;--c4:#d5e9fb;--c5:#fff0b8;background:radial-gradient(var(--n-dot) 1.1px,transparent 1.3px) 0 0/22px 22px,var(--n-bg);position:relative}
+:root[data-theme="sepia"] .note-paper{--n-bg:#fbf3df;--n-dot:#e2d3ae;--n-ink:#43351f}
+:root[data-theme="dark"] .note-paper{--n-bg:#1c1f33;--n-dot:#2d3150;--hy:#6b5a1c;--hp:#5b2a3a;--hg:#1f4f39;--hb:#28406b;--n-ink:#eceaf6;--n-blue:#9db8ff;--n-red:#ff9aa8;--n-green:#86e0ac;--n-mut:#a5a6bf;--c1:#4a3430;--c2:#274336;--c3:#3a3358;--c4:#283f5a;--c5:#453d1f}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .note-paper,:root[data-theme="auto"] .note-paper{--n-bg:#1c1f33;--n-dot:#2d3150;--hy:#6b5a1c;--hp:#5b2a3a;--hg:#1f4f39;--hb:#28406b;--n-ink:#eceaf6;--n-blue:#9db8ff;--n-red:#ff9aa8;--n-green:#86e0ac;--n-mut:#a5a6bf;--c1:#4a3430;--c2:#274336;--c3:#3a3358;--c4:#283f5a;--c5:#453d1f}}
+.note{font-family:'Mali',var(--font);color:var(--n-ink);line-height:1.85;font-size:calc(var(--reader-size)*.98)}
+.note h2,.note h3{font-family:'Mali',var(--font)}
+.note .n-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 18px;font-size:.84em;color:var(--n-mut)}
+.note mark.y,.note mark.g,.note mark.p{color:var(--n-ink);padding:1px 7px;border-radius:4px 9px 5px 8px;background:var(--hy)}
+.note mark.g{background:var(--hg)}.note mark.p{background:var(--hp)}
+.note .n-key > *::before{content:attr(data-t)}
+.note .n-key .c{color:var(--n-blue)}
+body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transparent 1.3px) 0 0/22px 22px,var(--n-bg)}
+.note > blockquote{font-size:.8em;line-height:1.7;background:none;border:0;padding:0;margin:0 0 14px;color:var(--n-mut)}
+.note > blockquote p{margin:0}
+.note .sm-sec > h2{border:0;padding:0;font-size:1.42em;line-height:1.6;font-weight:700;color:var(--n-ink);text-decoration:underline .4em var(--hb);text-underline-offset:-.14em;text-decoration-skip-ink:none}
+.note strong{font-weight:700;color:inherit;background:linear-gradient(transparent 52%,var(--hy) 52% 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.note .ref{text-decoration:none;color:var(--n-blue);font-weight:600}
+.note .cite{font-family:var(--font);font-size:.62em;font-weight:500;background:none;color:var(--n-mut);padding:2px 4px;vertical-align:.25em;opacity:.85}
+.note .cite:hover{color:var(--n-blue);opacity:1}
+.note li::marker{color:var(--n-mut)}
+.note .nk{font-style:normal;font-weight:700}
+.note .nk::before{white-space:pre-wrap;content:"\A↳ ";color:var(--n-blue)}
+.note .nk[data-k="r"]::before{content:"\A⇒ ";color:var(--n-green)}
+.note .nk[data-k="x"]::before{content:"\A✗ ";color:var(--n-red)}
+.note .nk[data-k="n"]::before{content:"\A"}.note br + .nk[data-k="n"]::before{content:none}
+.note .nk[data-k="p"]::before{content:"\A+ ";color:var(--n-mut)}
+.note .nm{box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px 9px 5px 8px;padding:1px 4px;background:var(--hg)}
+.note .nm[data-k="x"]{background:var(--hp)}
+.note .nm strong{background:none}
+.note .na{display:none}
+.note .n-map{display:flex;flex-wrap:wrap;gap:8px 10px;padding:10px 0 2px}
+.note .n-map i{font-style:normal;display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border:2px solid color-mix(in srgb,var(--n-ink) 55%,transparent);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;background:var(--n-bg);font-size:.92em}
+.note .n-map i::before{content:attr(data-a);padding:0 9px;border-radius:10px;background:var(--c);font-weight:700}
+.note .n-map i::after{content:attr(data-b)}
+.note .sm-sec[data-k="must"]{position:relative;margin:26px 0 34px;padding:20px 24px 12px;border-radius:3px 3px 26px 3px;background:var(--c5);box-shadow:0 10px 22px -14px rgba(60,45,0,.5)}
+.note .sm-sec[data-k="must"]::before,.note .tp::before{content:"";position:absolute;top:-12px;left:50%;width:118px;height:24px;transform:translateX(-50%) rotate(-2deg);background:repeating-linear-gradient(45deg,var(--tape,#f7a8b8) 0 7px,var(--tape2,#fbc4cf) 7px 14px);opacity:.85;border-radius:2px}
+.note .sm-sec[data-k="must"] > h2{margin-top:.3em;text-decoration:none}
+.note .sm-sec[data-k="must"] li ul{list-style:none;padding-left:0}
+.note .sm-sec[data-k="must"] li li{margin:.55em 0}
+.note .sm-sec[data-k="must"] > ol > li{border-top:2px dashed color-mix(in srgb,var(--n-ink) 16%,transparent)}
+.note .sm-sec[data-k="must"] > ol > li:first-child{border-top:0}
+.note .sm-sec[data-k="must"] > ol > li::before{background:var(--n-ink);color:var(--c5);border-radius:48% 52% 55% 45%/52% 46% 54% 48%}
+.note .sm-sec[data-k="must"] > ol > li > strong{font-size:1.12em;background:none}
+.note .sm-sec[data-k="must"] strong{background:none}
+.note .sm-sec[data-k="must"] li.warn{padding:6px 12px;border-radius:6px 14px 8px 12px;background:var(--hp)}
+.note .sm-sec[data-k="must"] li.warn .nm{background:none;padding:0}
+.note .sm-sec[data-k="must"] li.warn > strong{color:var(--n-red)}
+.note .tp{--c:var(--c1);position:relative;margin:34px 0;border:2px solid color-mix(in srgb,var(--n-ink) 72%,transparent);border-radius:18px 8px 20px 10px/10px 20px 8px 18px;background:var(--n-bg);overflow:visible;box-shadow:4px 5px 0 var(--c)}
+.note .tp:nth-of-type(5n+2){--c:var(--c2);--tape:#9fd8b4;--tape2:#c1e8ce}
+.note .tp:nth-of-type(5n+3){--c:var(--c3);--tape:#bba8ee;--tape2:#d5c8f7}
+.note .tp:nth-of-type(5n+4){--c:var(--c4);--tape:#93c5f3;--tape2:#b9dbf8}
+.note .tp:nth-of-type(5n+5){--c:var(--c5);--tape:#f3cf5e;--tape2:#f9e08f}
+.note .tp > summary{background:var(--c);border-radius:15px 6px 0 0/8px 17px 0 0;padding:18px 20px 12px}
+.note .tp:not([open]) > summary{border-radius:15px 6px 17px 8px/8px 17px 6px 15px}
+.note .tp > summary h3{font-size:1.32em;font-weight:700;color:var(--n-ink)}
+.note .tp-m{font-size:.85em;color:var(--n-ink);opacity:.75}
+.note .tp-s{font-size:.95em;color:#e39a00}
+.note .tp-in{padding:8px 20px 18px}
+.note .tp-b{display:block;padding:14px 0 0}
+.note .tp-b + .tp-b{border:0}
+.note .tp-b > .tp-h{font-size:0;padding:0 0 4px;line-height:1.3}
+.note .tp-b > .tp-h::before{content:attr(data-n);font-size:calc(var(--reader-size)*1.02);font-weight:700}
+.note .tp-b li{line-height:1.85;margin:.5em 0}
+.note .tp-b > ul{list-style:none;padding-left:.2em}
+.note strong.no{display:inline-block;padding:0 9px;margin-right:3px;border:2px solid var(--n-blue);border-radius:12px 6px 13px 7px/7px 13px 6px 12px;background:var(--n-bg);line-height:1.5;font-size:.92em}
+.note .tp-b[data-t="gist"]{margin:14px 0 4px;padding:12px 16px;border-radius:4px 18px 6px 16px;background:var(--hy)}
+.note .tp-b[data-t="gist"] > .tp-h{color:var(--n-ink)}
+.note .tp-b[data-t="gist"] p{margin:0;font-size:1.04em}
+.note .tp-b[data-t="gist"] strong{background:none;text-decoration:underline wavy var(--n-red);text-underline-offset:4px}
+.note .tp-b[data-t="elem"] ol{list-style:none;padding:0;counter-reset:e}
+.note .tp-b[data-t="elem"] ol > li{counter-increment:e;position:relative;padding-left:38px;margin:.6em 0}
+.note .tp-b[data-t="elem"] ol > li::before{content:counter(e);position:absolute;left:0;top:.12em;width:25px;height:25px;display:grid;place-items:center;border:2px solid var(--n-green);border-radius:7px 10px 6px 9px;color:var(--n-green);font-weight:700;font-size:.82em;line-height:1}
+.note .tp-b[data-t="exc"]{margin-top:16px;padding:12px 16px 8px;border-radius:4px 18px 6px 16px;background:var(--hp)}
+.note .tp-b[data-t="exc"] > .tp-h{color:var(--n-red)}
+.note .tp-b[data-t="exc"] li{padding-left:22px;position:relative}
+.note .tp-b[data-t="exc"] li::before{content:"✗";position:absolute;left:0;color:var(--n-red);font-weight:700}
+.note .tp-b[data-t="exc"] strong{background:none}
+.note .tp-b[data-t="exc"] .nm{background:none;padding:0}
+.note .tp-b[data-t="dika"] li{padding:10px 14px;border:2px dashed color-mix(in srgb,var(--n-ink) 28%,transparent);border-radius:14px 8px 16px 9px}
+.note .tp-b[data-t="more"] > .tp-h{color:var(--n-mut)}
+.note .sheet{border:2px solid color-mix(in srgb,var(--n-ink) 60%,transparent);border-radius:6px 16px 8px 14px;background:var(--n-bg)}
+.note .sheet-r{border-left:0;padding:10px 16px 12px;border-color:color-mix(in srgb,var(--n-ink) 22%,transparent)}
+.note .sheet-r + .sheet-r{border-top-style:dashed;border-top-width:2px}
+.note .sheet-r[data-s="end"]{background:var(--hg)}
+.note .sheet-h{font-size:1em}
+.note .sheet-b .nm{background:none;padding:0}
+.note .ent-h b{color:var(--n-blue)}
+.note .ent{border-top:2px dashed color-mix(in srgb,var(--n-ink) 16%,transparent)}
+.note.recall strong.no{background:var(--n-bg)}
+@media (max-width:700px){.note .tp-in{padding:4px 14px 14px}.note .tp > summary{padding:16px 14px 10px}.note .sm-sec[data-k="must"]{padding:16px 16px 8px}.note .tp-b[data-t="elem"] ol > li{padding-left:34px}}
+@media print{.note-paper{background:none}.note .tp{box-shadow:none}.note *{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* ---------- หน้า A4 ---------- */
+#a4View{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--surface-3);--a4s:1}
+.a4-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border)}
+.a4-n{font-size:13px;color:var(--muted);margin-right:auto}
+.a4-pages{flex:1;overflow:auto;padding:16px 12px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.a4-wrap{width:calc(794px*var(--a4s));height:calc(1122px*var(--a4s));margin:0 auto 18px;box-shadow:0 8px 26px -10px rgba(20,24,50,.4)}
+.a4-wrap:has(.free){height:auto;overflow:visible}
+:root #a4View .a4-page.note-paper{--n-bg:#fff;--n-dot:#e6dfcb;--hy:#ffe98a;--hp:#ffd0d8;--hg:#c5efcf;--hb:#cfe6ff;--n-ink:#2f3350;--n-blue:#2d54c4;--n-red:#cf3f56;--n-green:#1d7f4b;--n-mut:#74738a;--c1:#ffe3d3;--c2:#d9efe0;--c3:#e6defa;--c4:#d5e9fb;--c5:#fff0b8;
+  --surface:#fff;--surface-2:#f3f3f9;--surface-3:#e9e9f2;--border:#d9dae6;--text:#2f3350;--muted:#74738a;--primary:#2d54c4;--primary-soft:#e4eafd;--ok:#1d7f4b;--ok-soft:#dff3e6;--warn:#a5630b;--warn-soft:#fdeccd;--err:#cf3f56;--gold:#b07d2e;--gold-line:#e5cf9d;--gold-soft:#fff0b8;--reader-size:12.6px;
+  width:794px;height:1122px;padding:26px 30px 22px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;color-scheme:light;color:var(--n-ink);background:#fff;border:0;border-radius:0;box-shadow:none;transform:scale(var(--a4s));transform-origin:0 0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+:root #a4View .a4-page.free{height:auto;overflow:visible}
+.a4-page *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.a4-hd{display:flex;align-items:baseline;gap:10px;padding-bottom:6px;margin-bottom:8px;border-bottom:2px solid var(--n-ink);font:400 12px 'Mali',var(--font)}
+.a4-hd b{font-size:16px}.a4-hd span{color:var(--n-mut)}.a4-hd i{margin-left:auto;font-style:normal;color:var(--n-mut)}
+.a4-cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.a4-col{min-height:0;overflow:hidden;padding:8px 5px 0 2px;line-height:1.62}
+#a4View .a4-page .md{font-size:calc(var(--reader-size)*.98)} /* ชนะขนาดอักษรของโหมดพิมพ์ทั่วไป หน้าที่พิมพ์จึงตรงกับที่วัดไว้ */
+.a4-page.free .a4-col{overflow:visible}
+.a4-page .note strong{background:var(--hy);border-radius:3px;padding:0 1px}
+.a4-page .note strong.no{background:var(--n-bg)}
+.a4-page .note .nm strong,.a4-page .note .sm-sec[data-k="must"] strong,.a4-page .note .tp-b[data-t="gist"] strong,.a4-page .note .tp-b[data-t="exc"] strong,.a4-page .note .ent-h strong{background:none}
+.a4-page .a4-key .n-key{margin:0 0 4px}
+.a4-page .sm-sec > h2{font-size:1.35em;margin:.7em 0 .3em}
+.a4-page .sm-sec:first-child > h2:first-child{margin-top:.1em}
+.a4-page .sm-sec[data-k="must"]{margin:6px 0 12px;padding:10px 14px 4px;border-radius:3px 3px 16px 3px;box-shadow:none}
+.a4-page .sm-sec[data-k="must"] > h2{margin:.1em 0 0}
+.a4-page .sm-sec[data-k="must"]::before,.a4-page .tp::before{width:74px;height:14px;top:-7px}
+.a4-page .sm-sec[data-k="must"] > ol{margin:0}
+.a4-page .sm-sec[data-k="must"] > ol > li{padding:6px 0 6px 26px}
+.a4-page .sm-sec[data-k="must"] > ol > li::before{width:19px;height:19px;top:8px;font-size:11px}
+.a4-page .sm-sec[data-k="must"] li li{margin:.25em 0;line-height:1.6}
+.a4-page .sm-sec[data-k="must"] li.warn{padding:3px 8px}
+.a4-page .tp{margin:14px 3px 10px 0;border-width:1.5px;box-shadow:3px 3px 0 var(--c)}
+.a4-page .tp > summary{padding:9px 12px 6px;gap:3px 8px}
+.a4-page .tp > summary::after,.a4-page .cont.tp::before,.a4-page .cont.sm-sec::before{display:none!important}
+.md .a4-page .tp > summary h3,.a4-page .note .tp > summary h3{font-size:1.2em;line-height:1.4;margin:0}
+.a4-page .cont.tp > summary{padding:7px 12px 5px;font-size:.85em}
+.a4-page .tp-in{padding:2px 12px 9px}
+.a4-page .tp-b{padding:7px 0 0}
+.a4-page .tp-b > ul,.a4-page .tp-b > ol{margin:0 0 .2em}
+.a4-page .tp-b li{line-height:1.62;margin:.25em 0}
+.a4-page .tp-b[data-t="gist"],.a4-page .tp-b[data-t="exc"]{margin:8px 0 2px;padding:6px 10px 5px}
+.a4-page .tp-b[data-t="exc"] li{padding-left:16px}
+.a4-page .tp-b[data-t="dika"] li{padding:5px 9px;border-width:1.5px}
+.a4-page .tp-b[data-t="elem"] ol > li{padding-left:25px;margin:.3em 0}
+.a4-page .tp-b[data-t="elem"] ol > li::before{width:16px;height:16px;border-width:1.5px;border-radius:4px 6px 4px 6px}
+.a4-page strong.no{padding:0 6px;border-width:1.5px}
+.a4-page .n-map{gap:4px 6px;padding:6px 0 0}.a4-page .n-map i{padding:1px 8px 1px 2px;border-width:1.5px;gap:5px}.a4-page .n-map i::before{padding:0 6px}
+.a4-page .sheet{margin:.2em 0 .4em;border-width:1.5px}
+.a4-page .sheet-r{padding:5px 10px 6px}
+.a4-page .sheet-r + .sheet-r{border-top-width:1.5px}
+.a4-page .sheet-h{margin:0;gap:6px}.a4-page .sheet-h i{width:16px;height:16px;font-size:10px}
+.a4-page .sheet-b{line-height:1.6;padding-left:22px}
+.a4-page .sm-key{margin:.4em 0;padding:6px 10px}
+.a4-page .ent{padding:6px 0}.a4-page .ent-b{line-height:1.6}.a4-page .ent-f,.a4-page .ent-r{display:block}.a4-page .ent-f > i,.a4-page .ent-r > i{margin-right:7px}
+.a4-page table{font-size:.92em}.a4-page th,.a4-page td{padding:4px 6px}
+.a4-page .ref{cursor:auto;text-decoration:none}
+.a4-page li.cont{counter-increment:none!important;list-style:none}.a4-page li.cont::before{visibility:hidden}
+@media (max-width:700px){.a4-bar{padding-left:10px;padding-right:10px}.a4-bar .seg{order:5;width:100%}.a4-bar .seg button{flex:1;text-align:center;justify-content:center}}
+@media print{
+  body.a4-on > *:not(#a4View){display:none!important}
+  #a4View{position:static;display:block;background:none}
+  .a4-bar{display:none}.a4-pages{overflow:visible;padding:0}
+  .a4-wrap{width:210mm;height:296.8mm;margin:0;box-shadow:none;overflow:hidden;break-after:page}
+  .a4-wrap:last-child{break-after:auto}
+  :root #a4View .a4-page.note-paper{transform:none}
+}
 .md .ref{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--primary) 55%,transparent);text-underline-offset:4px}
 .md .ref:hover{color:var(--primary)}
 .md.recall strong:not(.shown),.md.recall strong:not(.shown) *{color:transparent!important;background:none;text-decoration:none}
@@ -1759,7 +1922,7 @@ button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;curs
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '3.2.0';
+const STATIC_VERSION = '3.3.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3140,10 +3303,10 @@ const DG_H = {
 // ลำดับนี้คือลำดับการอ่าน: รู้ก่อนว่าต้องจำอะไร → ทีละเรื่อง → ตัวเลขที่ต้องท่อง → ลองทำ → ของไว้เปิดค้น
 const DG_KEYS = [['must', /^⚡|จำให้ได้|อ่านแค่นี้/], ['topic', /^📖|แยกตามเรื่อง/], ['time', /^⏱|ระยะเวลา/], ['qa', /^📝|ฝึกตอบ|ข้อสอบ/], ['trap', /^⚠|ข้อยกเว้นและจุดหลอก/], ['dika', /^⚖|ฎีกาที่ต้องรู้/], ['sec', /^§|มาตราสำคัญ/], ['rank', /^🎯|ควรเน้น|แนวโน้ม/], ['gap', /^🧭|ยังไม่พบ/], ['src', /^🔗|ที่มา/]];
 /** ส่วนย่อยในแต่ละเรื่อง เรียงตามลำดับที่ใช้คิดตอนตอบข้อสอบ */
-const TP_H = { rule: 'หลัก', elem: 'องค์ประกอบ', exc: 'ข้อยกเว้น / จุดที่มักพลาด', time: 'ระยะเวลา', dika: 'ฎีกา', ans: 'แนวเขียนตอบ', more: 'รายละเอียดเพิ่ม' };
-const TP_KEYS = [['more', /^รายละเอียดเพิ่ม|^อ่านเพิ่ม/], ['ans', /^แนว(?:การ)?เขียนตอบ|^แนวตอบ/], ['elem', /^องค์ประกอบ|^หลักเกณฑ์/], ['exc', /^ข้อยกเว้น|^จุดที่มัก|^จุดหลอก|^ข้อสังเกต|^ข้อควรระวัง/], ['time', /^ระยะเวลา|^อายุความ|^กำหนดเวลา/], ['dika', /^ฎีกา|^แนวฎีกา/], ['rule', /^หลัก/]];
+const TP_H = { gist: 'จำง่าย ๆ', rule: 'หลัก', elem: 'องค์ประกอบ', exc: 'ข้อยกเว้น / จุดที่มักพลาด', time: 'ระยะเวลา', dika: 'ฎีกา', ans: 'แนวเขียนตอบ', more: 'รายละเอียดเพิ่ม' };
+const TP_KEYS = [['gist', /^จำง่าย|^เข้าใจง่าย|^สรุปสั้น/], ['more', /^รายละเอียดเพิ่ม|^อ่านเพิ่ม/], ['ans', /^แนว(?:การ)?เขียนตอบ|^แนวตอบ/], ['elem', /^องค์ประกอบ|^หลักเกณฑ์/], ['exc', /^ข้อยกเว้น|^จุดที่มัก|^จุดหลอก|^ข้อสังเกต|^ข้อควรระวัง/], ['time', /^ระยะเวลา|^อายุความ|^กำหนดเวลา/], ['dika', /^ฎีกา|^แนวฎีกา/], ['rule', /^หลัก/]];
 const tpKey = h => (TP_KEYS.find(([, re]) => re.test(h)) || [''])[0];
-const LOCAL_MODEL = 'สกัดอัตโนมัติ (ไม่ใช้ AI)', LOCAL_V = LOCAL_MODEL + ' · รูปแบบ 3';
+const LOCAL_MODEL = 'สกัดอัตโนมัติ (ไม่ใช้ AI)', LOCAL_V = LOCAL_MODEL + ' · รูปแบบ 4';
 const dgKey = h => (DG_KEYS.find(([, re]) => re.test(h)) || [''])[0];
 const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
 
@@ -3248,7 +3411,7 @@ Object.assign(Digest, {
         block('elem', lists.map(l => (l.h || l.lead ? `${[l.h && `**${l.h}**`, mdSafe(l.lead)].filter(Boolean).join(' ')}${cite(l.from)}\n\n` : '') + l.p.map((t, i) => `${i + 1}. ${B(this.brief(t, 170) || clipTh(t, 170), name)}${l.h || l.lead ? '' : i ? '' : cite(l.from)}`).join('\n')).join('\n\n')),
         block('exc', exc.map(x => li(x, name)).join('\n')),
         block('time', tm.map(x => li(x, name)).join('\n')),
-        block('dika', cases.map(d => `- ฎีกา ${d.no}${d.big ? ' (ประชุมใหญ่)' : ''}: ${B(result(d), name)}${cite(d.from)}`).join('\n')),
+        block('dika', cases.map(d => { const i = heldAt(d.gist), f = i > 24 ? d.gist.slice(0, i).trim() : ''; return `- ฎีกา ${d.no}${d.big ? ' (ประชุมใหญ่)' : ''}: ${f && !/…/.test(f) && f.length < 170 ? mdSafe(f) + ' → ' : ''}${B(result(d), name)}${cite(d.from)}`; }).join('\n')),
         block('ans', ans),
         block('more', more.map(x => li(x, name)).join('\n'))].filter(Boolean).join('\n'));
     });
@@ -3802,6 +3965,7 @@ const AI = {
  * Router
  * ===================================================================== */
 function go(name, a, b) {
+  A4.close();
   if (name !== 'exam') EX.edit = '';
   if (name !== 'summary') { if (TTS.on) TTS.stop(); if (document.body.classList.contains('zen')) document.body.classList.remove('zen'); }
   if (name !== 'review') REV.active = false;
@@ -4913,12 +5077,102 @@ const Ink = {
   /** เขียนผลรวมลงเครื่อง และวาดใหม่ถ้ากำลังเปิดไฟล์นั้นอยู่ */
   async write(id, v) {
     if (Viewer.id === id && Viewer.ink) {
-      Object.assign(Viewer.ink, { pages: v.pages, bm: v.bm, updatedAt: v.updatedAt }); Viewer.undo = []; Viewer.redo = [];
+      const c = JSON.parse(J(v)); // ต้องเป็นสำเนา ไม่อย่างนั้นเส้นที่เขียนต่อจะไปแก้ "เงา" ของการซิงค์ด้วย แล้วไม่ถูกส่งขึ้น
+      Object.assign(Viewer.ink, { pages: c.pages || {}, bm: c.bm || [], updatedAt: c.updatedAt }); Viewer.undo = []; Viewer.redo = [];
       Viewer.pages.forEach(pg => Viewer.drawInk(pg)); Viewer.paintBookmarks(); Viewer.updateBar(true); Viewer.renderSide(true);
     }
     await FileDB.put('ink', id, Object.assign({ v: 1 }, v));
   }
 };
+
+/* ---------- สรุปลงกระดาษ A4 ---------- */
+/**
+ * จัดสรุปลงหน้า A4 สองคอลัมน์เป็นหน้าจริงบนจอ แล้วพิมพ์ตามที่เห็นได้ทุกเบราว์เซอร์
+ * วางทีละก้อนแล้ววัดความสูง ก้อนที่ไม่พอที่จะย้ายไปคอลัมน์ถัดไปทั้งก้อน แบ่งเฉพาะก้อนที่สูงเกินครึ่งคอลัมน์
+ */
+const A4 = {
+  el: null, level: '', big: false,
+  async open() {
+    const src = $('#sumBody'); if (!src || !src.querySelector('.sm-sec')) return;
+    if (!this.el) {
+      this.level = SR.level; this.big = false; const d = this.el = document.createElement('div'); d.id = 'a4View'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'หน้า A4');
+      d.innerHTML = `<div class="a4-bar"><button class="btn sm" data-act="a4-close">${ic('x')} ปิด</button><div class="seg">${Object.keys(SR_LEVELS).map(k => `<button data-act="a4-level" data-a="${k}">${SR_LEVELS[k][0]}</button>`).join('')}</div><span class="a4-n" aria-live="polite"></span><button class="btn sm" data-act="a4-zoom"></button><button class="btn sm primary" data-act="print">${ic('printer')} พิมพ์ / บันทึก PDF</button></div><div class="a4-pages"></div>`;
+      const st = document.createElement('style'); st.textContent = '@page{size:A4 portrait;margin:0}'; d.append(st);
+      document.body.append(d); document.body.classList.add('a4-on');
+    }
+    await Promise.race([Promise.all(['400', '600', '700'].map(w => document.fonts.load(w + " 14px 'Mali'", 'กขA1'))).catch(() => {}), sleep(4000)]); // วัดความสูงหลังฟอนต์มาแล้ว
+    if (this.el) this.build();
+  },
+  close() { if (!this.el) return; this.el.remove(); this.el = null; document.body.classList.remove('a4-on'); },
+  /** ย่อให้พอดีจอ หรือขนาดจริง */
+  fit() {
+    if (!this.el) return; const box = this.el.querySelector('.a4-pages'), s = this.big ? 1 : Math.min(1, (box.clientWidth - 24) / 794);
+    this.el.style.setProperty('--a4s', s); this.el.querySelector('[data-act="a4-zoom"]').textContent = this.big ? 'พอดีจอ' : 'ขยาย'; this.el.querySelector('[data-act="a4-zoom"]').classList.toggle('hidden', !this.big && s === 1);
+  },
+  /** คัดเนื้อหาตามระดับที่เลือก และเอาส่วนที่มีไว้กดออก */
+  source() {
+    const src = $('#sumBody'), ks = (SR_LEVELS[this.level] || SR_LEVELS.full)[1], c = src.cloneNode(true);
+    c.querySelectorAll('.sec-ed,.n-key,.no-print,button').forEach(x => x.remove()); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.querySelectorAll('.hidden').forEach(x => x.classList.remove('hidden')); // ส่วนที่ซ่อนอยู่บนจอเพราะเลือกอีกระดับ
+    if (this.level !== 'full') c.querySelectorAll('.tp-b[data-t="more"]').forEach(x => x.remove());
+    c.querySelectorAll('details').forEach(x => { x.open = true; });
+    const T = [['#f7a8b8', '#fbc4cf'], ['#9fd8b4', '#c1e8ce'], ['#bba8ee', '#d5c8f7'], ['#93c5f3', '#b9dbf8'], ['#f3cf5e', '#f9e08f']];
+    c.querySelectorAll('.sm-sec').forEach(s => [...s.querySelectorAll(':scope > .tp')].forEach((t, i) => { t.style.setProperty('--c', `var(--c${i % 5 + 1})`); t.style.setProperty('--tape', T[i % 5][0]); t.style.setProperty('--tape2', T[i % 5][1]); }));
+    const all = [...c.querySelectorAll('.sm-sec')], l = all.filter(x => !ks || ks.includes(x.dataset.k)); return l.length ? l : all;
+  },
+  build() {
+    const el = this.el; if (!el) return; const pages = el.querySelector('.a4-pages'), s = S.summaries.find(x => x.id === S.route.a) || {}, sb = subj(s.subjectId) || {};
+    pages.innerHTML = ''; el.querySelectorAll('[data-act="a4-level"]').forEach(b => b.classList.toggle('active', b.dataset.a === this.level));
+    let col = null, chain = [], H = 0;
+    const newCol = () => {
+      const last = pages.lastElementChild, n = last && last.querySelector('.a4-col:empty'); if (n) return n;
+      const w = document.createElement('div'); w.className = 'a4-wrap'; w.innerHTML = `<div class="a4-page note-paper"><div class="a4-hd"><b>${esc(sb.name || s.title || 'สรุป')}</b><span>${esc(SR_LEVELS[this.level][0])}</span><i></i></div>${last ? '' : '<div class="md note a4-key"><div class="n-key"><mark class="y" data-t="คำสำคัญ"></mark><mark class="g" data-t="⇒ ผลทางกฎหมาย"></mark><mark class="p" data-t="✗ ข้อยกเว้น / ระวัง"></mark><span class="c" data-t="↳ เงื่อนไข"></span></div></div>'}<div class="a4-cols"><div class="a4-col md note"></div><div class="a4-col md note"></div></div></div>`;
+      pages.append(w); return w.querySelector('.a4-col');
+    };
+    const fits = () => col.scrollHeight <= col.clientHeight + 1, isHead = n => n && n.nodeType === 1 && n.matches('h1,h2,h3,h4,summary,thead,.tp-h,.sheet-h,.n-map,.ent-g');
+    const parent = () => chain[chain.length - 1] || col, filled = n => [...n.childNodes].some(x => x.nodeType === 1 || x.textContent.trim());
+    // ขึ้นคอลัมน์ใหม่: ยกหัวข้อที่ค้างอยู่ท้ายคอลัมน์ไปด้วย และสร้างกรอบเดิมต่อ
+    const breakCol = () => {
+      const lv = [col, ...chain], carry = lv.map(() => []), moved = lv.map(() => false);
+      for (let i = lv.length - 1; i >= 0; i--) {
+        while (isHead(lv[i].lastElementChild) && !(lv[i].lastChild.nodeType === 3 && lv[i].lastChild.textContent.trim())) { const x = lv[i].lastElementChild; x.remove(); carry[i].unshift(x); }
+        if (i && !filled(lv[i])) { lv[i].remove(); moved[i] = true; } else break;
+      }
+      const was = col; col = newCol(); if (col === was) return; let at = col; const nc = [];
+      for (let i = 0; i < lv.length; i++) {
+        if (i) {
+          let sh = lv[i];
+          if (!moved[i]) {
+            const o = lv[i]; sh = o.cloneNode(false); sh.classList.add('cont');
+            if (o.tagName === 'OL') { const n = (Number(o.dataset.n) || 0) + [...o.children].filter(x => !x.classList.contains('cont')).length; sh.dataset.n = n; sh.start = n + 1; sh.style.counterReset = `m ${n} e ${n}`; }
+            if (o.tagName === 'DETAILS') { const h = o.querySelector(':scope > summary') || o._h; if (h) { const k = h.cloneNode(true), t = k.querySelector('h3') || k; t.append(' (ต่อ)'); if (o.classList.contains('cont')) t.lastChild.remove(); sh.append(k); } }
+          }
+          at.append(sh); nc.push(sh); at = sh;
+        }
+        at.append(...carry[i]);
+      }
+      chain = nc;
+    };
+    const can = n => n.nodeType === 1 && /^(?:SECTION|DETAILS|DIV|UL|OL|LI|TABLE|TBODY|BLOCKQUOTE)$/.test(n.tagName) && n.children.length > 0 && !(n.tagName === 'LI' && ![...n.children].some(x => /^(?:UL|OL|P|DIV)$/.test(x.tagName)));
+    const free = n => n.matches('section,.tp,.tp-in,.sm-sec > ol,.sm-sec > ul,.ents'); // กรอบใหญ่ที่แบ่งข้ามคอลัมน์ได้เสมอ
+    const flow = n => {
+      if (n.nodeType !== 1) { if (n.textContent.trim()) parent().append(n); return; }
+      parent().append(n); if (fits()) return;
+      const h = n.offsetHeight, split = can(n) && (free(n) || h > H * .5); n.remove();
+      if (!split) {
+        const had = filled(col); if (had) breakCol(); parent().append(n); if (fits()) return;
+        if (!can(n)) { const pg = col.closest('.a4-page'); if (col.scrollHeight > H + 1) pg.classList.add('free'); return; } // ก้อนเดียวยาวเกินหน้า: ให้หน้านั้นยืดแทนการตัดข้อความ
+        n.remove();
+      }
+      const kids = [...n.childNodes], sh = n.cloneNode(false); parent().append(sh); chain.push(sh); kids.forEach(flow); chain.pop();
+    };
+    col = newCol(); H = col.clientHeight; this.source().forEach(flow);
+    pages.querySelectorAll('.a4-col').forEach(c => { [...c.querySelectorAll('ul,ol,.tp,.tp-in,.tp-b')].reverse().forEach(x => { if (!filled(x)) x.remove(); }); });
+    const l = [...pages.querySelectorAll('.a4-page')]; l.forEach((p, i) => { p.querySelector('.a4-hd i').textContent = `${i + 1}/${l.length}`; });
+    el.querySelector('.a4-n').textContent = `${l.length} หน้า`; this.fit();
+  }
+};
+addEventListener('hashchange', () => A4.close());
+addEventListener('resize', () => A4.fit());
 
 /* ---------- สำรองข้อมูลการเรียนไว้ในเครื่อง ---------- */
 const Backup = {
@@ -6425,7 +6679,7 @@ async function digestTexts(files, prog) {
   return got.map(({ f, text, short }) => ({ id: f.id, title: f.title || f.fileName, lectureNo: Number(f.lectureNo) || 0, pages: hasPages(f) ? Number(f.pages) : 0, text, short }));
 }
 // คำสั่งย่อสำหรับ Code.gs รุ่นเก่าที่ยังไม่มีคำสั่งสรุปเนื้อหา (รับได้ไม่เกิน 2,000 ตัวอักษร)
-const smartExtra = s => `จัดเป็น "สรุปเนื้อหาเพื่อสอบเนติบัณฑิต" ฉบับเดียวสำหรับคนมีเวลาน้อย อ่านเอกสารแนบทุกไฟล์ให้ครบ ใช้หัวข้อระดับ ## ตามนี้เท่านั้นและเรียงตามนี้: "${[DG_H.must, DG_H.topic, DG_H.time, DG_H.qa, DG_H.dika, DG_H.sec, DG_H.rank, DG_H.gap].join('", "')}" · "อ่านแค่นี้ก่อนสอบ" ไม่เกิน 7 เรื่อง เรื่องละ 2-3 บรรทัดสั้น · "หลักกฎหมายแยกตามเรื่อง" ใช้ "### ชื่อเรื่อง · ม.เลข ★★★" เรียงจากเรื่องสำคัญก่อน แต่ละเรื่องเรียง **${Object.values(TP_H).slice(0, 6).join('** / **')}** เขียนกระชับด้วยถ้อยคำใหม่ ไม่ยกประโยคยาว · มาตรา ฎีกา ระยะเวลา และเรื่องที่ควรเน้น ทำเป็นตาราง · ฝึกตอบข้อสอบใช้ "### ข้อ 1" ตามด้วย **โจทย์** และ **ธงคำตอบ** 3-5 ข้อ · แนวเขียนตอบและธงคำตอบเขียนเป็น "1. **หลักกฎหมาย**" "2. **วินิจฉัย**" "3. **สรุป**" · หัวข้อหลักของวิชานี้: ${topicsOf(s).map(t => t.name).join(', ')}`.slice(0, 1990);
+const smartExtra = s => `จัดเป็น "สรุปเนื้อหาเพื่อสอบเนติบัณฑิต" ฉบับเดียวสำหรับคนมีเวลาน้อย อ่านเอกสารแนบทุกไฟล์ให้ครบ ใช้หัวข้อระดับ ## ตามนี้เท่านั้นและเรียงตามนี้: "${[DG_H.must, DG_H.topic, DG_H.time, DG_H.qa, DG_H.dika, DG_H.sec, DG_H.rank, DG_H.gap].join('", "')}" · "อ่านแค่นี้ก่อนสอบ" ไม่เกิน 7 เรื่อง เรื่องละ 2-3 บรรทัดสั้น · "หลักกฎหมายแยกตามเรื่อง" ใช้ "### ชื่อเรื่อง · ม.เลข ★★★" เรียงจากเรื่องสำคัญก่อน แต่ละเรื่องเรียง **${Object.values(TP_H).slice(0, 7).join('** / **')}** เขียนแบบเลกเชอร์นักศึกษา สั้น เป็นกันเอง ไม่ใช่สารานุกรม (**${TP_H.gist}** = ภาษาพูด 1-2 ประโยคพร้อมตัวอย่าง ถ้าแต่งเองกำกับว่า (ตัวอย่างสมมติ)) · มาตรา ฎีกา ระยะเวลา และเรื่องที่ควรเน้น ทำเป็นตาราง · ฝึกตอบข้อสอบใช้ "### ข้อ 1" ตามด้วย **โจทย์** และ **ธงคำตอบ** 3-5 ข้อ · แนวเขียนตอบและธงคำตอบเขียนเป็น "1. **หลักกฎหมาย**" "2. **วินิจฉัย**" "3. **สรุป**" · หัวข้อหลักของวิชานี้: ${topicsOf(s).map(t => t.name).join(', ')}`.slice(0, 1990);
 /** เรียงหัวข้อ ## ที่ AI เขียนแยกกันให้เป็นลำดับมาตรฐาน */
 function orderSections(md) {
   const keys = DG_KEYS.map(k => k[0]), parts = md.split(/^(?=##\s)/m).map(x => x.trim()).filter(Boolean);
@@ -6439,7 +6693,7 @@ const ClaudeApp = {
   st: null,
   prompt: s => `ไฟล์แนบคือคำบรรยายวิชา ${s.name} ของเนติบัณฑิต แต่ละเอกสารขึ้นต้นด้วยรหัส F1, F2, … และมีป้าย [หน้า n] บอกเลขหน้า อ่านให้ครบทุกหน้าก่อนเขียน
 
-เขียนสรุปสำหรับคนมีเวลาน้อย อ่านแล้วเข้าใจและเขียนตอบข้อสอบได้เลย
+เขียนสรุปแบบสมุดเลกเชอร์ของนักศึกษาที่เรียนเก่ง จดสั้น เป็นกันเอง เข้าใจง่าย แต่หลักกฎหมายต้องแม่นและเขียนตอบข้อสอบได้เลย ไม่เขียนแบบสารานุกรม
 - เรียบเรียงใหม่ด้วยภาษาที่กระชับและเข้าใจง่าย ไม่ยกประโยคยาวจากไฟล์มาเรียงต่อกัน แต่คงถ้อยคำตามตัวบทที่ต้องใช้ตอบ
 - ใช้เฉพาะเนื้อหาในไฟล์ ห้ามแต่งเลขมาตรา เลขฎีกา หรือเลขหน้า ถ้าไฟล์อ่านไม่ชัดให้บอกว่าไม่ชัด
 - ท้ายทุกหลัก มาตรา ฎีกา และระยะเวลา ใส่ที่มาในรูป [F1:12] คือรหัสเอกสาร:เลขหน้า ถ้าเอกสารไม่มีป้ายหน้าให้ใส่ [F1]
@@ -6453,7 +6707,8 @@ const ClaudeApp = {
 
 ## ${DG_H.topic}
 เรื่องละหนึ่งหัวข้อ "### ชื่อเรื่อง · ม.เลข ★★★" (ดาว 1-5 ตามน้ำหนักในไฟล์ ไม่ใช่การทำนายข้อสอบ) เรียงจากดาวมากไปน้อย แต่ละเรื่องมีหัวข้อย่อยตัวหนาแยกบรรทัดตามลำดับนี้ ข้ามส่วนที่ไฟล์ไม่มี
-**${TP_H.rule}** 1-3 ประโยค
+**${TP_H.gist}** 1-2 ประโยคภาษาพูดแบบเพื่อนติวให้เพื่อน บอกว่าเรื่องนี้คืออะไรและใช้ตอนไหน มีตัวอย่างใกล้ตัวหรือคำช่วยจำได้ ถ้าตัวอย่างไม่ได้มาจากไฟล์ให้กำกับว่า (ตัวอย่างสมมติ)
+**${TP_H.rule}** 1-3 ประโยคตามตัวบท ตัดคำที่ไม่จำเป็น
 **${TP_H.elem}** ลำดับเลข ข้อละสั้น ๆ
 **${TP_H.exc}** บูลเล็ต บอกด้วยว่าพลาดเพราะอะไร
 **${TP_H.time}** บูลเล็ต
@@ -6745,7 +7000,10 @@ const resumeDigest = () => { if (DG.run && !DG.busy) runDigest(DG.run.ids.slice(
 /* =====================================================================
  * ตัวอ่านสรุปเนื้อหา: เลือกระดับการอ่าน โหมดท่องจำ และแตะเลขมาตรา/ฎีกาเพื่อดูที่เกี่ยวข้อง
  * ===================================================================== */
-const SR = Object.assign({ level: 'full', sort: 'star' }, LS.get('nati.sr', {}) || {}, { recall: false, refs: {} });
+const SR = Object.assign({ level: 'review', sort: 'star', look: 'note' }, LS.get('nati.sr', {}) || {}, { recall: false, refs: {} });
+if (!(LS.get('nati.sr', {}) || {}).look) SR.level = 'review'; // สมุดโน้ตเริ่มที่ "อ่านสอบ" ตารางค้นมาตรา/ฎีกาทั้งหมดอยู่ใน "ทั้งหมด"
+const saveSR = () => LS.set('nati.sr', { level: SR.level, sort: SR.sort, look: SR.look });
+const NOTE_H = { gist: '💡 จำง่าย ๆ', rule: '📖 หลักคือ', elem: '✅ เช็กทีละข้อ', exc: '⚠️ ระวัง! จุดที่มักพลาด', time: '⏰ จำตัวเลข', dika: '⚖️ ฎีกาเล่าให้ฟัง', ans: '✍️ เขียนตอบแบบนี้', more: 'อ่านเพิ่ม' };
 const SR_LEVELS = { fast: ['ก่อนเข้าห้องสอบ', ['must', 'time']], review: ['อ่านสอบ', ['must', 'topic', 'time', 'trap']], full: ['ทั้งหมด', null] };
 const readMin = n => Math.max(1, Math.round(n / 900)); // อ่านภาษาไทยราว 900 ตัวอักษรต่อนาที
 const Smart = {
@@ -6771,6 +7029,7 @@ const Smart = {
     }
     if (isSmart(s)) this.layout(el);
     this.sheets(el);
+    if (isSmart(s)) this.note(el);
     this.bar(el, isSmart(s) ? s : null);
     this.apply(el);
   },
@@ -6786,7 +7045,7 @@ const Smart = {
     let card = null, box = null, blk = null;
     const block = (k, label) => {
       blk = document.createElement(k === 'more' ? 'details' : 'div'); blk.className = 'tp-b'; blk.dataset.t = k;
-      const h = document.createElement(k === 'more' ? 'summary' : 'div'); h.className = 'tp-h'; h.textContent = label; blk.append(h); box.append(blk);
+      const h = document.createElement(k === 'more' ? 'summary' : 'div'); h.className = 'tp-h'; h.textContent = label; h.dataset.n = NOTE_H[k] || label; blk.append(h); box.append(blk);
     };
     [...sec.childNodes].forEach(n => {
       if (n.nodeName === 'H2') return;
@@ -6813,6 +7072,44 @@ const Smart = {
     });
     const order = Object.keys(TP_H);
     sec.querySelectorAll('.tp-in').forEach(x => [...x.children].map((b, i) => [b, i, b.dataset.t ? order.indexOf(b.dataset.t) : -1]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).forEach(([b]) => x.append(b)));
+  },
+  /**
+   * เตรียมหน้าสมุดโน้ต: แตกประโยคยาวตรงคำที่เปลี่ยนความ (เงื่อนไข / ผล / ข้อยกเว้น) และติดคลาสไว้ป้ายสี
+   * ไม่เพิ่ม ลบ หรือสลับถ้อยคำ เครื่องหมายทั้งหมดอยู่ใน CSS ไฮไลต์และการค้นข้อความจึงตรงเหมือนเดิม
+   */
+  note(el) {
+    // ป้ายสีเฉพาะคำที่ความหมายชัด ("จึง" "แต่" ใช้ได้ทั้งข้อเท็จจริงและผล จึงไม่ป้าย) ฎีกาป้ายเฉพาะส่วนหลัง → ซึ่งเป็นผลวินิจฉัย
+    const K = [['x', /^(?:หรือ)?(?:เว้นแต่|ยกเว้น)/], ['c', /^(?:แต่)?(?:ถ้า|หาก|ในกรณี)/], ['r', /^(?:ให้(?:ถือ|ศาล|ลงโทษ|เสนอ)|ต้องระวางโทษ|ย่อม|ศาล(?:จะลงโทษ|มีอำนาจ|จะ[^\s]*ก็ได้)|ผู้นั้น(?:ไม่)?(?:มีความผิด|ต้อง|พยายาม)|การกระทำนั้น(?:ไม่)?เป็น|ห้ามมิให้)/], ['p', /^และ(?:เป็น|ต้อง)/], ['n', /^\([\d๐-๙]{1,2}\)\s*[ก-ฮเ-ไ]/]];
+    const kindAt = (s, dika) => { if (dika) return /^→/.test(s) ? 'r' : null; const k = K.find(x => x[1].test(s)); return k && k[0]; };
+    const split = box => {
+      const dika = !!box.closest('.tp-b[data-t="dika"]'), all = box.textContent.length; if (all < 60) return;
+      let run = 0, done = 0;
+      [...box.childNodes].forEach(n => {
+        if (n.nodeType !== 3) { run += n.textContent.length; done += n.textContent.length; return; }
+        let t = n;
+        for (let from = 0; ;) {
+          const v = t.nodeValue, i = v.slice(from).search(/\s+\S/); if (i < 0) { run += v.length; done += v.length; break; }
+          const sp = from + i, at = sp + v.slice(sp).match(/^\s+/)[0].length, prev = (v.slice(0, sp).trim() || (t.previousSibling || {}).textContent || '').trim();
+          let k = kindAt(v.slice(at), dika); if (k === 'n' && /(?:[\d๐-๙)]|และ|หรือ|ตาม|ทวิ|ตรี|จัตวา)$/.test(prev)) k = null; // "มาตรา 57 (2)" ไม่ใช่ข้อใหม่
+          if (!k || run + sp < 14 || all - done - at < 8) { from = at; continue; }
+          done += at; const rest = t.splitText(at), m = document.createElement('i'); m.className = 'nk'; m.dataset.k = k; rest.before(m); t = rest; from = 0; run = 0;
+        }
+      });
+      // ครอบช่วงที่เป็นผลหรือข้อยกเว้นเพื่อป้ายสี
+      box.querySelectorAll(':scope > .nk[data-k="r"], :scope > .nk[data-k="x"]').forEach(m => { const w = document.createElement('span'); w.className = 'nm'; w.dataset.k = m.dataset.k; let n = m.nextSibling; m.after(w); while (n && !(n.nodeType === 1 && (n.matches('.nk, .cite, ul, ol, br')))) { const x = n.nextSibling; w.append(n); n = x; }
+        const t = w.firstChild; if (t && t.nodeType === 3 && /^→\s*/.test(t.nodeValue)) { const r = t.splitText(t.nodeValue.match(/^→\s*/)[0].length), i = document.createElement('i'); i.className = 'na'; r.before(i); i.append(t); } });
+    };
+    el.querySelectorAll('.tp-b:not([data-t="gist"]):not([data-t="elem"]) li, .sheet-b, .sm-sec[data-k="must"] li li, .ent-b, .ent-r > span').forEach(x => { const ps = [...x.children].filter(c => c.tagName === 'P'); (ps.length ? ps : [x]).forEach(split); });
+    el.querySelectorAll('.tp-b li > strong:first-child, .tp-b p > strong:first-child').forEach(b => { if (/^(?:ป\.\S+\s*)?(?:ม\.|มาตรา)\s*\d/.test(b.textContent.trim())) b.classList.add('no'); });
+    el.querySelectorAll('.sm-sec[data-k="must"] li li > strong:first-child').forEach(b => { if (/^ระวัง/.test(b.textContent)) b.parentElement.classList.add('warn'); });
+    // แผนที่ย่อท้ายหัวเรื่อง: มาตรา → คำสำคัญที่ทำตัวหนาไว้ในหลัก (อยู่ใน data-* จึงไม่ปนกับเนื้อหา)
+    el.querySelectorAll('.tp').forEach(tp => {
+      const it = [...tp.querySelectorAll('.tp-b[data-t="rule"] li')].map(li => { const no = li.querySelector('strong.no'); return no && [no.textContent.trim(), [...new Set([...li.querySelectorAll('strong:not(.no)')].map(x => x.textContent.trim()).filter(x => x.length < 26 && !/^(?:มาตรา|ม\.)/.test(x)))].slice(0, 3).join(' / ')]; }).filter(x => x && x[1]);
+      if (it.length < 2) return;
+      const m = document.createElement('div'); m.className = 'n-map'; m.setAttribute('aria-hidden', 'true'); it.slice(0, 6).forEach(([a, b]) => { const i = document.createElement('i'); i.dataset.a = a; i.dataset.b = b; m.append(i); }); tp.querySelector('.tp-in').prepend(m);
+    });
+    const first = el.querySelector('.sm-sec'); if (!first) return;
+    const g = document.createElement('div'); g.className = 'n-key no-print'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = '<mark class="y" data-t="คำสำคัญ"></mark><mark class="g" data-t="⇒ ผลทางกฎหมาย"></mark><mark class="p" data-t="✗ ข้อยกเว้น / ระวัง"></mark><span class="c" data-t="↳ เงื่อนไข"></span>'; first.before(g);
   },
   /** หลักกฎหมาย → วินิจฉัย → สรุป แสดงเป็นกระดาษคำตอบ ใช้ทั้งแนวเขียนตอบและธงคำตอบ */
   sheets(root) {
@@ -6892,6 +7189,8 @@ const Smart = {
     d.innerHTML = (s ? `<div class="seg">${Object.keys(SR_LEVELS).map(k => `<button data-act="sr-level" data-a="${k}" class="${SR.level === k ? 'active' : ''}">${SR_LEVELS[k][0]}<small>${readMin(len(SR_LEVELS[k][1]))} นาที</small></button>`).join('')}</div>` : '') +
       `<button class="btn sm ${SR.recall ? 'on' : ''}" data-act="sr-recall" title="ซ่อนคำสำคัญ แตะเพื่อเฉลยทีละคำ">${ic('eye')} โหมดท่องจำ</button>` +
       (s ? `<a class="btn sm" href="${href('practice')}" data-act="px-subject" data-a="${s.subjectId}">${ic('edit')} ฝึกเขียนตอบ</a>` : '') +
+      (s ? `<button class="btn sm" data-act="sr-look" title="สลับหน้าตาสรุป">${ic('book')} <span id="srLook"></span></button>` : '') +
+      (s ? `<button class="btn sm" data-act="sr-a4" title="จัดลงกระดาษ A4 พิมพ์หรือบันทึกเป็น PDF">${ic('printer')} หน้า A4</button>` : '') +
       (el.querySelector('.tp') ? `<button class="btn sm" data-act="sr-sort" title="สลับลำดับเรื่อง">${ic('layers')} <span id="srSort"></span></button><button class="btn sm" data-act="sr-fold">${ic('chevronDown')} <span id="srFold">พับทุกเรื่อง</span></button>` : '') +
       (stale ? `<button class="btn sm primary" data-act="dg-run" data-a="${s.subjectId}">${ic('refresh')} ${inf.fresh.length || inf.gone ? 'มีไฟล์ใหม่ อัปเดตสรุป' : 'จัดเป็นรูปแบบใหม่ที่อ่านง่ายกว่า'}</button>` : '') +
       (s && /^สกัด/.test(s.model || '') && Backend.mode === 'http' ? `<button class="btn sm" data-act="dg-ai" data-a="${s.subjectId}">${ic('sparkles')} AI เรียบเรียง</button>` : '');
@@ -6904,6 +7203,8 @@ const Smart = {
     secs.forEach(x => x.classList.toggle('hidden', any && !!ks && !ks.includes(x.dataset.k)));
     el.classList.toggle('recall', SR.recall); el.classList.toggle('lv-review', SR.level === 'review');
     el.querySelectorAll('.sm-sec[data-k="topic"]').forEach(x => { const f = SR.sort === 'sec' ? (a, b) => a.dataset.sec - b.dataset.sec : (a, b) => b.dataset.star - a.dataset.star || a.dataset.sec - b.dataset.sec; [...x.querySelectorAll(':scope > .tp')].sort(f).forEach(c => x.append(c)); });
+    const smart = !!el.querySelector('.sm-sec'), nt = smart && SR.look !== 'plain'; el.classList.toggle('note', nt); const pp = el.closest('.paper'); if (pp) pp.classList.toggle('note-paper', nt);
+    const lk = $('#srLook'); if (lk) lk.textContent = nt ? 'แบบเรียบ' : 'สมุดโน้ต';
     const so = $('#srSort'); if (so) so.textContent = SR.sort === 'sec' ? 'เรียงตามมาตรา' : 'เรื่องสำคัญก่อน';
     if (!SR.recall) el.querySelectorAll('strong.shown').forEach(x => x.classList.remove('shown'));
     document.querySelectorAll('#smartBar [data-act="sr-level"]').forEach(b => b.classList.toggle('active', b.dataset.a === SR.level));
@@ -7794,8 +8095,13 @@ async function studyAct(act, a, b, el) {
       if (old.length && await ask(`ลบสรุปฉบับเก่า ${old.length} ฉบับ?`, `เก็บเฉพาะฉบับล่าสุดของ ${s.name}`, { danger: true, ok: 'ลบฉบับเก่า' })) { old.forEach(x => { Sync.queue('Summaries', { id: x.id, deleted: 1, updatedAt: Date.now() }); LS.del('nati.sum.' + x.id); }); paintDigest(); toast('ลบฉบับเก่าแล้ว'); }
       return;
     }
-    case 'sr-level': SR.level = a; LS.set('nati.sr', { level: SR.level, sort: SR.sort }); Smart.apply(); buildToc(); return;
-    case 'sr-sort': SR.sort = SR.sort === 'sec' ? 'star' : 'sec'; LS.set('nati.sr', { level: SR.level, sort: SR.sort }); Smart.apply(); buildToc(); return;
+    case 'sr-level': SR.level = a; saveSR(); Smart.apply(); buildToc(); return;
+    case 'sr-a4': A4.open(); return;
+    case 'a4-level': A4.level = a; A4.build(); return;
+    case 'a4-zoom': A4.big = !A4.big; A4.fit(); return;
+    case 'a4-close': A4.close(); return;
+    case 'sr-look': SR.look = SR.look === 'note' ? 'plain' : 'note'; saveSR(); Smart.apply(); return;
+    case 'sr-sort': SR.sort = SR.sort === 'sec' ? 'star' : 'sec'; saveSR(); Smart.apply(); buildToc(); return;
     case 'sr-fold': { const l = [...document.querySelectorAll('#sumBody .tp')], open = !l.some(x => x.open); l.forEach(x => { x.open = open; }); $('#srFold').textContent = open ? 'พับทุกเรื่อง' : 'เปิดทุกเรื่อง'; buildToc(); return; }
     case 'sr-recall': SR.recall = !SR.recall; Smart.apply(); if (SR.recall) toast('แตะช่องที่ซ่อนเพื่อเฉลยทีละคำ'); return;
     case 'ref': Smart.refDialog(a); return;
@@ -8943,9 +9249,10 @@ const Viewer = {
     const list = [].concat(s);
     if (a.noText && !this.noTextSaid) { this.noTextSaid = true; toast('หน้านี้ไม่มีชั้นตัวหนังสือ (ไฟล์สแกน/รูปภาพ) — ไฮไลท์เป็นเส้นตรงแนวนอนแทน'); }
     if (!list.length) return;
-    this.ink.pages[a.pg.i] = a.before.concat(list);
+    const now = this.strokes(a.pg.i).slice(); // ไม่ใช้ a.before เพราะระหว่างลากเส้นอาจมีเส้นจากอีกเครื่องซิงค์เข้ามา
+    this.ink.pages[a.pg.i] = now.concat(list);
     list.forEach(x => drawStroke(a.pg.ink.getContext('2d'), x, a.pg.ink.width));
-    this.pushUndo(a.pg.i, a.before);
+    this.pushUndo(a.pg.i, now);
   },
   makeStroke(a, e) {
     const tool = a.tool, k = VWC.penType, w = vwSize(tool) * (tool === 'pen' ? PEN_TYPES[k].m : 1) / REF_W, c = vwColor(tool);
@@ -10266,7 +10573,7 @@ document.addEventListener('click', async e => {
   }
   if (/^wk-/.test(act)) { e.preventDefault(); ({ 'wk-read': () => Weak.read(a, b), 'wk-px': () => Weak.practice(a, b), 'wk-gen': () => Weak.gen(a, b) })[act](); return; }
   if (/^ask-(?!ok$)/.test(act) && act !== 'ask-scope') { askAct(act, a); return; }
-  if (/^(?:dg-|ca-|sr-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
+  if (/^(?:dg-|ca-|sr-|a4-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
   switch (act) {
     case 'go': e.preventDefault(); go(el.dataset.r, a, b); break;
     case 'side-sec': SIDE.secs[a] = !SIDE.secs[a]; saveSide(); el.closest('.sgrp').classList.toggle('collapsed', !!SIDE.secs[a]); break;
@@ -10453,7 +10760,7 @@ document.addEventListener('click', async e => {
     case 'sum-read': { const on = Marks.toggle(id, 'read'); toast(on ? 'อ่านจบแล้ว เยี่ยมมาก! 🎉' : 'ยกเลิกเครื่องหมายอ่านแล้ว', on ? 'ok' : ''); if (on) confetti(70); refreshReaderBar(); break; }
     case 'font': readerSize = Math.max(14, Math.min(24, readerSize + Number(a))); LS.set('nati.readerSize', readerSize); applyReaderSize(); break;
     case 'toc': { const h = document.getElementById(a); if (h) { openUp(h); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break; }
-    case 'print': window.print(); break;
+    case 'print': if (S.route.name === 'summary' && !A4.el && document.querySelector('#sumBody .sm-sec')) A4.open(); else window.print(); break;
     case 'shortcuts': showShortcuts(); break;
     case 'exam-edit': go('settings'); setTimeout(() => { const d = $('#exDate'); if (d) { d.scrollIntoView({ block: 'center' }); d.focus(); } }, 50); break;
     case 'exam-save': {
@@ -10665,6 +10972,7 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); PAL.open ? closePalette() : openPalette(); return; }
+  if (e.key === 'Escape' && A4.el) { A4.close(); return; }
   if (e.key === 'Escape') {
     if (PAL.open) closePalette();
     else if ($('#selTb')) hideSelTb();
