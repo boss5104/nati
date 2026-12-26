@@ -1833,6 +1833,18 @@ body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transpa
 .px-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .px-grid.mt{margin-top:16px}
 .px-q .md{margin-top:6px}
+.qx-h{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);line-height:1.5}
+.qx-h b{flex:none;font-size:20px;color:var(--primary)}
+.qx-h span{font-weight:600;font-size:15px}
+.qx-h small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.qx{line-height:1.85}
+.qx p{margin:0 0 .85em;text-indent:2.2em;text-wrap:pretty}
+.qx-i{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.6em;margin:0 0 .85em}
+.qx-i>b{font-weight:600;color:var(--primary)}
+.qx-i p,.qx .qx-ask{text-indent:0}
+.qx-i p{margin:0}
+.qx .qx-ask{margin:1.1em 0 0;padding-top:1em;border-top:1px solid var(--border);font-weight:600}
+.qx .nw{white-space:nowrap}
 .px-a textarea{width:100%;min-height:46vh;resize:vertical;font-size:16px;line-height:1.85}
 .px-a .row{margin-top:10px}
 .px-clock{text-align:right}
@@ -2737,7 +2749,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อว่าง (Upd) · แก้เลขนี้พร้อมเพิ่มรายการใน RELEASES เมื่อมีของใหม่ให้ผู้ใช้เห็น
-const STATIC_VERSION = '4.5.0';
+const STATIC_VERSION = '4.5.1';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3529,6 +3541,9 @@ const Upd = {
 
 /** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
 const RELEASES = [
+  ['4.5.1', [
+    ['exam', 'สุ่มข้อสอบแบบตรงข้อ', 'จำลองสอบข้อ 1–10 โดยแต่ละข้อสุ่มจากข้อสอบเก่าที่ตรงข้อนั้น สมัยใดก็ได้ เลขข้อเป็น 1–10 เสมอ', 'practice'],
+    ['edit', 'โจทย์อ่านง่ายขึ้น', 'แยกข้อย่อย (ก) (ข) กับคำถามท้ายโจทย์ออกจากข้อเท็จจริง ชื่อคนและจำนวนเงินไม่ถูกตัดคนละบรรทัด', 'practice']]],
   ['4.5.0', [
     ['checklist', 'ตรวจคำตอบและคาดคะแนนให้', 'ส่งคำตอบแล้วบอกว่าเต็ม 10 น่าจะได้เท่าไร ถูกหักจุดละกี่คะแนน เพราะอะไร และครั้งหน้าควรเขียนอย่างไร ปรับคะแนนเองได้', 'practice'],
     ['exam', 'ตารางรวมคะแนนเมื่อทำครบชุด', 'เห็นคะแนนทุกข้อ คะแนนรวม และเกณฑ์ที่เสียคะแนนมากที่สุด เปิดดูผลชุดเก่าย้อนหลังได้', 'practice'],
@@ -8996,8 +9011,11 @@ const Exam = {
   keep(id, updatedAt, items) { const v = { updatedAt, items }; this.data.set(id, v); DataDB.put('kv', 'ex:' + id, v).catch(() => {}); },
   /** ข้อความธรรมดา → Markdown ที่แสดงผลตรงตามต้นฉบับ (กันเลขข้อและเครื่องหมายถูกแปลงเป็นรายการ) */
   md: t => String(t || '').split('\n').map(l => mdSafe(l).replace(/^(\d+)([.)])/, '$1\\$2').replace(/^([#>+-])/, '\\$1').replace(/^(หลักกฎหมาย|วินิจฉัย|สรุป|ข้อกฎหมาย)\s*:?$/, '**$1**')).filter(Boolean).join('\n\n'),
-  item(e, i) { return { id: i.id, kind: 'old', no: i.no, q: this.md(i.q), a: this.md(i.a), t: i.t || '', subjectId: i.s, leg: e.leg, sum: '', ex: e.id, from: `${this.local() ? '' : 'ดัดแปลงจาก'}ข้อสอบเก่า${e.term ? ' สมัยที่ ' + e.term : ''} ข้อ ${i.no}` }; },
-  items(e) { return ((this.data.get(e.id) || {}).items || []).map(i => this.item(e, i)); },
+  /** เลขข้อในชุดนี้คือเลขข้อในสนามสอบ (1–10 ไม่ซ้ำ) ไม่ใช่ลำดับในไฟล์รวมหลายสมัย */
+  real(e) { const l = (this.data.get(e.id) || {}).items || []; return l.every(i => i.no >= 1 && i.no <= EXAM_QUESTIONS) && new Set(l.map(i => i.no)).size === l.length; },
+  /** no = เลขข้อในไฟล์ · qn = เลขข้อในสนามสอบ รู้เฉพาะชุดที่ระบุสมัย */
+  item(e, i, real) { const qn = real && e.term ? i.no : 0; return { id: i.id, kind: 'old', no: i.no, qn, q: this.md(i.q), a: this.md(i.a), t: i.t || '', subjectId: i.s, leg: e.leg, sum: '', ex: e.id, from: `${this.local() ? '' : 'ดัดแปลงจาก'}ข้อสอบเก่า${e.term ? ' สมัยที่ ' + e.term : ''}${qn ? ' ข้อ ' + qn : ''}` }; },
+  items(e) { const r = this.real(e); return ((this.data.get(e.id) || {}).items || []).map(i => this.item(e, i, r)); },
   pool() { return this.list.flatMap(e => this.items(e)); },
 
   /* ---- อ่านไฟล์ ---- */
@@ -9271,7 +9289,7 @@ const Exam = {
     const e = this.get(id); if (!e) return `<div class="card">${emptyBox('exam', this.syncing || !this.at ? 'กำลังโหลดข้อสอบ' : 'ไม่พบข้อสอบชุดนี้ อาจถูกลบไปแล้ว', `<a class="btn" href="#practice" data-act="go" data-r="practice">กลับไปหน้าฝึกเขียนตอบ</a>`)}</div>`;
     const l = this.items(e), m = Math.min(l.length, 10) * MIN_PER_Q, low = l.filter(x => { const h = this.last(x.id); return !h || h.score < 5; });
     return `<div class="page-head"><div class="ph-main"><a class="small eo-back" href="#practice" data-act="go" data-r="practice">${ic('arrowLeft')} ฝึกเขียนตอบ</a><h1>${esc(this.name(e))}</h1><p class="sub-title">${[e.year ? 'ปีการศึกษา ' + e.year : '', e.n + ' ข้อ', e.withKey ? `มีธง ${e.withKey} ข้อ` : 'ไม่มีธงในไฟล์'].filter(Boolean).join(' · ')}${this.local() ? '' : '<br>โจทย์ดัดแปลงจากแนวข้อสอบเก่า ประเด็นกฎหมายเดิมแต่ข้อเท็จจริงแต่งใหม่'}</p></div>${this.can() ? `<div class="row"><button class="btn sm" data-act="eo-edit" data-a="${e.id}">${ic('edit')} แก้ไข</button><button class="btn sm ghost danger" data-act="eo-rm" data-a="${e.id}">${ic('trash')} ลบ</button></div>` : ''}</div>
-      ${l.length ? `<div class="card"><div class="row"><button class="btn primary" data-act="px-paper" data-a="${e.id}">${ic('timer')} ${l.length > 10 ? 'สุ่ม 10 ข้อจากชุดนี้' : `ทำทั้งชุดเหมือนวันสอบ`} · ${fmtMin(m)}</button>${low.length && low.length < l.length ? `<button class="btn" data-act="px-paper" data-a="${e.id}" data-b="low">ทำเฉพาะข้อที่ยังไม่ผ่าน ${low.length} ข้อ</button>` : ''}</div></div>
+      ${l.length ? `<div class="card"><div class="row"><button class="btn primary" data-act="px-paper" data-a="${e.id}">${ic('timer')} ${l.length > 10 ? 'สุ่มข้อ 1–10 จากชุดนี้' : `ทำทั้งชุดเหมือนวันสอบ`} · ${fmtMin(m)}</button>${low.length && low.length < l.length ? `<button class="btn" data-act="px-paper" data-a="${e.id}" data-b="low">${low.length > 10 ? `สุ่มจากข้อที่ยังไม่ผ่าน ${low.length} ข้อ` : `ทำเฉพาะข้อที่ยังไม่ผ่าน ${low.length} ข้อ`}</button>` : ''}</div>${l.length > 10 ? '<p class="small muted" style="margin:10px 0 0">ข้อ 1–10 สุ่มจากโจทย์วิชาที่ออกในข้อนั้นตามผังข้อสอบ เลขในรายการด้านล่างเป็นลำดับในไฟล์</p>' : ''}</div>
       <div class="card mt">${l.map(x => { const h = this.last(x.id), s = subj(x.subjectId); return `<div class="px-line"><span class="eo-no">${x.no}</span><div class="grow"><b>${esc(s ? s.name : '')}</b>${x.t ? ` <span class="muted small">${esc(x.t)}</span>` : ''}<div class="li-meta eo-c2">${esc(stripMd(x.q).replace(/\s+/g, ' ').slice(0, 260))}</div></div>${h ? `<span class="badge ${h.score >= 5 ? 'ok' : 'warn'}">${h.score}/10</span>` : ''}<button class="btn sm" data-act="px-item" data-a="${x.id}">${ic('edit')} ${h ? 'ทำอีกครั้ง' : 'ลองทำ'}</button></div>`; }).join('')}</div>` : `<div class="card"><span class="dg-spin">${ic('refresh')}</span> กำลังโหลดโจทย์</div>`}`;
   },
   /** ข้อที่ไม่มีธง: พาไปหน้าคำบรรยายที่เกี่ยวข้อง */
@@ -9453,7 +9471,9 @@ const Practice = {
   },
   /** ชุดที่ค้างมาจากก่อน 4.5.0: ข้อก่อนหน้าบันทึกคะแนนไปแล้ว ไม่บันทึกซ้ำ */
   fix() {
-    const st = this.st; if (!st || st.man) return; st.man = st.items.map(() => 0); st.ai = st.items.map((x, i) => { const r = (st.ai || [])[i]; return r ? Grade.from(r, x, st.ans[i]) : null; });
+    const st = this.st; if (!st) return;
+    if (st.items.some(x => x.no > EXAM_QUESTIONS)) { st.items.forEach((x, i) => { x.no = i + 1; if (x.from) x.from = x.from.replace(/ ข้อ \d+$/, ''); }); this.saveSt(); } // ก่อน 4.5.1 ใช้เลขข้อจากไฟล์รวม
+    if (st.man) return; st.man = st.items.map(() => 0); st.ai = st.items.map((x, i) => { const r = (st.ai || [])[i]; return r ? Grade.from(r, x, st.ans[i]) : null; });
     if (st.stage !== 'write') { st.skip = st.stage === 'done' ? st.items.length : st.i; st.end = Date.now(); st.view = st.items.length > 1 ? null : 0; st.items.forEach((x, i) => { if (st.ai[i] && !Grade.full(st.scores[i])) this.took(st, i, st.ai[i]); }); } this.saveSt();
   },
   submit() {
@@ -9481,6 +9501,7 @@ const Practice = {
   /** ผลสอบครบชุดที่เคยทำ ใหม่สุดก่อน */
   sets() {
     const m = new Map(); this.hist.forEach(h => { if (h.set) { if (!m.has(h.set)) m.set(h.set, []); m.get(h.set).push(h); } });
+    m.forEach((l, id) => { if (l.some(h => h.no > EXAM_QUESTIONS)) m.set(id, l.map(h => Object.assign({}, h, { no: h.at - id + 1 }))); }); // ก่อน 4.5.1 บันทึกเลขข้อจากไฟล์รวม
     return [...m].map(([id, l]) => ({ id, l: l.sort((a, b) => a.no - b.no), nq: l[0].nq || l.length, ti: l[0].ti || 'ฝึกทั้งชุด', sum: l.reduce((n, h) => n + h.score, 0) })).sort((a, b) => b.id - a.id);
   },
   setHist(l) {
@@ -9538,25 +9559,33 @@ const Practice = {
   srcKey() { return live(S.summaries).filter(s => isSmart(s) || s.style === 'qa').map(s => s.id).sort().join(); },
   inScope(x) { const s = subj(x.subjectId); return (!this.scope || x.subjectId === this.scope || (s ? s.leg : x.leg) === this.scope) && (!this.src || x.kind === this.src || !Exam.list.length); },
   /** เลือกให้ตรงกับคนฝึก: เรื่องที่อ่อนก่อน · ข้อสอบเก่าก่อนโจทย์แบบอื่น · ข้อที่เคยได้ต่ำกว่าครึ่งวนกลับมาหลัง 3 วัน · ที่เหลือข้อที่ฝึกน้อยก่อน แล้วสุ่มในกลุ่มนั้น */
-  choose(list, skip) {
+  order(list) {
     const n = {}, again = {}; this.hist.forEach(h => { n[h.id] = (n[h.id] || 0) + 1; again[h.id] = h.score < 5 && Date.now() - h.at > 3 * DAY; });
-    const c = list.filter(x => !skip || !skip.has(x.id)); if (!c.length) return null;
-    const weak = new Map(c.map(x => [x.id, Weak.isWeak(x.subjectId, Weak.itemTopic(x))])); // เรื่องที่อ่อนมาก่อน
-    const rank = x => (again[x.id] ? 1 : (n[x.id] || 0) * 10) + (x.kind === 'old' ? -2 : x.kind === 'q' ? 0 : x.kind === 'dika' ? 2 : 4) - Math.round(weak.get(x.id) * 6), min = Math.min(...c.map(rank)), best = c.filter(x => rank(x) === min);
-    return best[Math.floor(Math.random() * best.length)];
+    const rank = x => (again[x.id] ? 1 : (n[x.id] || 0) * 10) + (x.kind === 'old' ? -2 : x.kind === 'q' ? 0 : x.kind === 'dika' ? 2 : 4) - Math.round(Weak.isWeak(x.subjectId, Weak.itemTopic(x)) * 6); // เรื่องที่อ่อนมาก่อน
+    return list.map(x => [rank(x) + Math.random() * .9, x]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
+  },
+  choose(list, skip) { return this.order(list.filter(x => !skip || !skip.has(x.id)))[0] || null; },
+  ofLeg(leg) { return this.pool.filter(x => (x.leg || (subj(x.subjectId) || {}).leg) === leg); },
+  /** วางโจทย์ลงข้อ 1–10 ให้ตรงข้อและครบที่สุด: ข้อสอบที่รู้สมัยลงเลขข้อจริง นอกนั้นลงข้อที่วิชานั้นออกตามผังข้อสอบ · C เรียงตามลำดับที่ควรใช้ก่อน */
+  seat(C, leg) {
+    const bp = Blueprint.get(leg), can = bp.map(q => C.filter(x => x.qn ? x.qn === q.no : q.s.includes(x.subjectId))), own = new Map(), out = bp.map(() => null);
+    const put = (n, seen) => { const x = can[n].find(x => !own.has(x)) || can[n].find(x => !seen.has(x) && seen.add(x) && put(own.get(x), seen)); if (x) { own.set(x, n); out[n] = x; } return !!x; };
+    bp.forEach((q, n) => put(n, new Set())); return out;
+  },
+  /** ชุดข้อ 1–10: แต่ละข้อสุ่มจากโจทย์ที่ตรงข้อนั้น สมัยใดก็ได้ ข้อสอบเก่าก่อนโจทย์แบบอื่น · fill = ข้อที่ไม่มีโจทย์ตรงให้ใช้ข้อที่เหลือ → { items, miss: เลขข้อที่ไม่มีโจทย์ตรง } */
+  paper(list, leg, fill) {
+    const L = this.order(list), C = L.filter(x => x.kind === 'old').concat(L.filter(x => x.kind !== 'old')), seat = this.seat(C, leg), rest = fill ? C.filter(x => !seat.includes(x)) : [], miss = [], items = [];
+    seat.forEach((x, i) => { if (!x) { miss.push(i + 1); x = rest.shift(); } if (x) items.push(Object.assign({}, x, { no: i + 1 })); }); return { items, miss };
   },
   start(mode, arg) {
-    let items = [], title = '', skipped = 0;
+    let items = [], title = '', miss = [];
     if (mode === 'one') { const x = arg ? this.pool.find(p => p.id === arg) : this.choose(this.pool.filter(p => this.inScope(p))); if (x) items = [x]; title = 'ฝึกทีละข้อ'; }
     else if (mode === 'paper') items = arg.items, title = arg.title;
-    else {
-      const l = LEG[arg], used = new Set(); title = 'จำลองสอบ' + l.name;
-      Blueprint.get(l.id).forEach(q => { const x = this.choose(this.pool.filter(p => q.s.includes(p.subjectId)), used); if (x) { used.add(x.id); items.push(Object.assign({ no: q.no }, x)); } else skipped++; });
-    }
+    else { title = 'จำลองสอบ' + LEG[arg].name; ({ items, miss } = this.paper(this.ofLeg(arg), arg)); }
     if (!items.length) { toast(this.src ? 'ยังไม่มีข้อสอบเก่าในขอบเขตนี้' : 'ยังไม่มีโจทย์ในขอบเขตนี้ ลองสรุปเนื้อหาของวิชานั้นก่อน', 'err'); return; }
     this.st = { mode, title, items: items.map(x => Object.assign({}, x)), i: 0, ans: items.map(() => ''), scores: items.map(() => null), ai: items.map(() => null), man: items.map(() => 0), spent: items.map(() => 0), start: Date.now(), limit: items.length * MIN_PER_Q * 60, stage: 'write' };
     this.saveSt(); if (S.route.name === 'practice' && S.route.a) go('practice'); else render(); window.scrollTo(0, 0);
-    if (skipped) toast(`มีโจทย์ ${items.length} จาก 10 ข้อ อีก ${skipped} ข้อยังไม่มีสรุปของวิชานั้น`);
+    if (miss.length) toast(`มีโจทย์ ${items.length} จาก ${EXAM_QUESTIONS} ข้อ ยังไม่มีโจทย์ที่ตรงกับ${qList(miss)}`);
   },
   /** ถามก่อนทิ้งข้อที่ทำค้าง */
   async free() { return !this.st || this.st.stage === 'done' || ask('มีข้อที่ทำค้างอยู่', 'เริ่มข้อใหม่แล้วคำตอบที่ค้างจะหาย', { ok: 'เริ่มข้อใหม่', danger: true }); },
@@ -9573,6 +9602,41 @@ setInterval(() => {
   ask(`หมดเวลา ${fmtMin(st.limit / 60)}`, 'ในห้องสอบจริงต้องหยุดเขียนตรงนี้ ส่งคำตอบตอนนี้จะได้คะแนนที่ใกล้วันสอบจริงที่สุด', { ok: 'ส่งและตรวจ', no: 'เขียนต่อ', icon: 'timer' }).then(ok => { if (ok && Practice.st === st) Practice.submit(); });
 }, 1000);
 const pxMd = t => window.marked && window.DOMPurify ? renderMarkdown(t) : `<p>${esc(stripMd(t))}</p>`;
+/** จัดหน้าโจทย์: แยกข้อย่อยกับคำถามท้ายโจทย์ออกจากข้อเท็จจริง และไม่ตัดบรรทัดกลางชื่อหรือจำนวน · ถ้อยคำเดิมทุกตัว */
+const QForm = {
+  LAB: /^\s*(\(\s?(?:[ก-ฮ]|[๐-๙\d]{1,2})\s?\)|[๐-๙\d]{1,2}[.)]|[กขคง]\.)\s+(?=\S)/,
+  ASK: /(?:^|\s)((?:(?:กรณี)?ดังนี้\s+)?(?:(?:ให้|จง)(?:ท่าน)?(?:วินิจฉัย|อธิบาย)|อยากทราบว่า))/,
+  /** (ก) ที่พูดถึงข้อย่อยอื่น เช่น "ตาม (ก) และ (ข)" ไม่ใช่หัวข้อย่อย */
+  REF: /(?:ตาม|กับ|ใน|และ|หรือ|ข้อ|จาก|ของ|ถึง|แก่|คือ|กรณี|วรรค\S*|มาตรา\s*[๐-๙\d/]+|เฉพาะ|ทั้ง|ระหว่าง|เหมือน|นอกจาก)\s*$/,
+  KEEP: ['ค่าสินไหมทดแทน', 'ค่าเสียหาย', 'คำพิพากษา', 'คำให้การ', 'คำฟ้อง', 'คำร้อง', 'คำสั่ง', 'คำขอ', 'ดังกล่าว', 'หรือไม่', 'ผู้เสียหาย', 'ผู้ค้ำประกัน', 'พนักงานอัยการ', 'พนักงานสอบสวน', 'เจ้าพนักงาน', 'เจ้าหนี้', 'ลูกหนี้', 'ศาลชั้นต้น', 'ศาลอุทธรณ์', 'ศาลฎีกา'],
+  /** ขึ้นย่อหน้าใหม่ให้ข้อย่อยและคำถามที่พิมพ์ต่อกันมา */
+  split(t) {
+    t = String(t || '').trim(); const at = []; let k = 0;
+    for (const m of t.matchAll(/\(\s?([ก-ฉ])\s?\)/g)) { const pre = t.slice(0, m.index), nx = t.slice(m.index + m[0].length); if (m[1] === 'กขคงจฉ'[k] && (/(?:^|\n)\s*$/.test(pre) || (/\s$/.test(pre) && !this.REF.test(pre))) && !/^\s*(?:และ|หรือ|ถึง|ข้างต้น|ดังกล่าว|นั้น|[ก-ฮ]?$)/.test(nx)) { at.push(m.index); k++; } }
+    if (at.length > 1) t = at.map((p, i) => t.slice(p, at[i + 1]).trim()).reduce((o, p) => o + '\n\n' + p, t.slice(0, at[0]).trim()).trim();
+    const P = t.split(/\n{2,}/), z = P[P.length - 1], m = z.match(this.ASK), i = m ? m.index + m[0].length - m[1].length : -1;
+    // ข้อย่อยที่มีคำถามของตัวเองทุกข้อ: คำถามอยู่กับข้อย่อยนั้น
+    if (i > 30 && z.length - i < 600 && ExamText.ASK.test(z.slice(i)) && !/^\s*[|#>-]/.test(z) && !P.slice(0, -1).some(p => this.ASK.test(p))) P.splice(-1, 1, z.slice(0, i).trim(), z.slice(i));
+    return P.join('\n\n');
+  },
+  /** ชื่อคน จำนวนกับหน่วย และคำที่ต้องอยู่บรรทัดเดียวกัน */
+  keep(text) {
+    const q = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), names = Exam.names(text).map(([p, n]) => q(p) + '\\s?' + q(n)).filter(n => n.length < 34).sort((a, b) => b.length - a.length);
+    return new RegExp(names.concat('\\([ก-ฮ๐-๙\\d]{1,2}\\)', '(?:มาตรา|ร้อยละ|สมัยที่|จำเลยที่|โจทก์ที่)\\s?[๐-๙\\d][๐-๙\\d.,/]*(?:\\sต่อปี|\\sต่อเดือน)?', '[๐-๙\\d]{1,2}\\s(?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)(?:\\s[๐-๙\\d]{4})?', '[๐-๙\\d][๐-๙\\d,.]*\\s(?:ล้านบาท|บาท|ปี|เดือน|วัน|นาฬิกา|ชั่วโมง|นาที|คน|ครั้ง|ฉบับ|แปลง|คัน|ไร่|งาน|ตารางวา|ตารางเมตร|กิโลเมตร|เมตร|กรัม|เม็ด|หุ้น)', this.KEEP).join('|'), 'g');
+  },
+  html(q) {
+    const md = this.split(q), box = document.createElement('template'); box.innerHTML = window.marked && window.DOMPurify ? pxMd(md) : md.split(/\n{2,}/).map(p => `<p>${esc(stripMd(p).replace(/\\(?=[.)#>+-])/g, ''))}</p>`).join('');
+    const re = this.keep(box.content.textContent), walk = document.createTreeWalker(box.content, NodeFilter.SHOW_TEXT), T = []; while (walk.nextNode()) T.push(walk.currentNode);
+    const L = [...box.content.children], ps = L.filter(p => p.tagName === 'P'), isSub = p => this.LAB.test(p.textContent), end = ps[ps.length - 1], subs = ps.filter(isSub);
+    if (subs.length > 1) subs.forEach(p => {
+      const n = p.textContent.match(this.LAB), t = T.find(x => p.contains(x) && x.data.trim()); if (!t || !t.data.trimStart().startsWith(n[1])) return;
+      t.data = t.data.trimStart().slice(n[1].length).trimStart(); const row = document.createElement('div'), b = document.createElement('b'), d = document.createElement('div'); row.className = 'qx-i'; b.textContent = n[1]; p.replaceWith(row); d.append(p); row.append(b, ' ', d);
+    });
+    if (end && ps.length > 1 && !subs.includes(end) && end.textContent.length < 600 && (this.ASK.test(end.textContent.slice(0, 40)) || ExamText.ASK.test(end.textContent.slice(-60)))) end.className = 'qx-ask';
+    T.forEach(t => { let i = 0; const f = document.createDocumentFragment(); for (const m of t.data.matchAll(re)) { const s = document.createElement('span'); s.className = 'nw'; s.textContent = m[0]; f.append(t.data.slice(i, m.index), s); i = m.index + m[0].length; } if (i) { f.append(t.data.slice(i)); t.replaceWith(f); } });
+    return `<div class="md qx">${box.innerHTML}</div>`;
+  }
+};
 const pxMin = s => Math.max(1, Math.round((s || 0) / 60));
 /** รายการที่ถูกหัก · short = ในตาราง ไม่แสดงวิธีแก้ */
 const pxCut = (c, short) => `<li><b>${c.n ? '−' + c.n : '•'}</b><span>${c.p >= 0 ? `<em>${RUBRIC_S[c.p]}</em> ` : ''}${esc(short ? clip(c.t, 130) : c.t)}${!short && c.f ? `<small>ครั้งหน้า: ${esc(c.f)}</small>` : ''}</span></li>`;
@@ -9605,11 +9669,11 @@ function pxOne(st, i) {
   const P = Practice, x = st.items[i], s = subj(x.subjectId), a = st.ans[i], g = st.scores[i] || RUBRIC.map(() => null), r = st.ai[i], full = Grade.full(st.scores[i]), total = Grade.sum(g), many = st.items.length > 1, wait = P.queue.has(i);
   const key = thaiDigits(stripMd(stripCites(x.a))), ans = thaiDigits(a), secs = [...new Set(secRefs(key, '').map(z => z.no))].slice(0, 14), an = new Set(secRefs(ans, '').map(z => z.no)), kws = [...new Set(topicsOf(s || {}).flatMap(t => t.kw))].filter(k => k.length > 4 && key.includes(k)).slice(0, 12), chips = secs.map(n => [`ม.${n}`, an.has(n)]).concat(kws.map(k => [k, ans.includes(k)]));
   const lost = r ? Grade.sum(r.cuts.map(c => c.n)) : 0;
-  return pxHead(`${esc(st.title)}${many ? ` · ข้อ ${x.no || i + 1}` : ''}`, `${esc(s ? s.name : '')}${x.from ? ' · ' + esc(x.from) : ''} · ใช้เวลา ${pxMin(st.spent[i])} นาที`, many ? `<button class="btn" data-act="px-open" data-a="">${ic('checklist')} ตารางคะแนน</button>` : '') +
+  return pxHead(`${esc(st.title)}${many ? ` · ข้อ&nbsp;${x.no || i + 1}` : ''}`, `${esc(s ? s.name : '')}${x.from ? ' · ' + esc(x.from) : ''} · ใช้เวลา ${pxMin(st.spent[i])} นาที`, many ? `<button class="btn" data-act="px-open" data-a="">${ic('checklist')} ตารางคะแนน</button>` : '') +
     (wait ? `<div class="card px-wait"><i class="spin"></i><b>AI กำลังอ่านคำตอบและเทียบกับธง</b></div>` : full ? pxTotal(total, 10, `<p class="muted">${st.man[i] ? `ปรับคะแนนเอง${r && !r.none ? ` (ระบบให้ ${r.score})` : ''}` : r ? Grade.BY[r.by] : 'ให้คะแนนเอง'}</p>${r && r.comment && r.by !== 'est' ? `<p>${esc(r.comment)}</p>` : ''}<div class="px-chips">${RUBRIC.map(([, m], k) => `<span class="badge ${g[k] === m ? 'ok' : g[k] * 2 >= m ? '' : 'warn'}">${RUBRIC_S[k]} ${g[k]}/${m}</span>`).join('')}</div>`) : '') +
     (r ? `<div class="card mt"><h3>${lost ? `ถูกหัก ${lost} คะแนน เพราะ` : r.cuts.length ? 'จุดที่ขาดหรือคลาดเคลื่อน' : 'ไม่มีจุดที่ถูกหัก'}</h3>${r.cuts.length ? `<ul class="px-cuts big">${r.cuts.map(c => pxCut(c)).join('')}</ul>` : ''}${r.good.length ? `<h4 class="px-good">ตอบได้ดี</h4><ul class="px-cuts ok">${r.good.map(t => `<li>${ic('check')}<span>${esc(t)}</span></li>`).join('')}</ul>` : ''}${r.none ? '' : `<p class="small muted" style="margin:12px 0 0">${r.by === 'est' ? esc(r.comment) : 'คะแนนจาก AI เป็นค่าคาดการณ์ ให้ยึดธงคำตอบของสำนักอบรมฯ'}${r.by === 'ai' && r.cuts.length && !lost && isAdmin() ? ' · อัปเดต Code.gs เป็น 2.9.0 เพื่อให้บอกว่าหักจุดละกี่คะแนน' : ''}</p>`}</div>` : '') +
     (r && r.by === 'est' && !r.none && !wait && x.a ? pxBetter(1, 1, i) : '') +
-    `<div class="card px-q mt"><h3>โจทย์</h3><div class="md">${pxMd(x.q)}</div></div>
+    `<div class="card px-q mt"><h3>โจทย์</h3>${QForm.html(x.q)}</div>
     <div class="px-grid mt"><div class="card"><h3>คำตอบของคุณ</h3><div class="px-ans">${a.trim() ? esc(a) : '<span class="muted">ไม่ได้ตอบ</span>'}</div></div><div class="card"><h3>${x.ai ? 'แนวคำตอบ (AI ร่าง)' : 'ธงคำตอบ'}</h3>${x.a ? `<div class="md">${pxMd(x.a)}</div>` : `<p class="muted">ข้อนี้ไม่มีธง ระบบจึงให้คะแนนให้ไม่ได้ ตรวจเองจากหลักกฎหมาย แล้วให้คะแนนด้านล่าง</p>${Ask.ai() && gsNew('2.8.0') && Ask.files(x.subjectId).length ? `<button class="btn sm" data-act="px-key" ${P.grading ? 'disabled' : ''}>${ic('sparkles')} ${P.grading ? 'AI กำลังร่าง…' : 'ให้ AI ร่างแนวคำตอบจากคำบรรยาย แล้วตรวจให้'}</button>` : ''}<div id="pxRef" class="mt"></div>`}</div></div>
     ${chips.length ? `<div class="card mt"><h3>คำที่ธงใช้ เทียบกับคำตอบของคุณ</h3><div class="px-chips">${chips.map(([t, ok]) => `<span class="badge ${ok ? 'ok' : 'warn'}">${ic(ok ? 'check' : 'x')}${esc(t)}</span>`).join('')}</div></div>` : ''}
     <details class="card mt px-adj" ${P.adj || (!full && !wait) ? 'open' : ''}><summary>${full ? 'ไม่เห็นด้วยกับคะแนนนี้ ปรับเอง' : 'ให้คะแนนเอง'} <span class="px-total">${total}/10</span></summary>${RUBRIC.map(([t, max], ri) => `<div class="px-rub"><span>${t}</span><div class="seg">${Array.from({ length: max + 1 }, (_, v) => `<button class="${g[ri] === v ? 'active' : ''}" data-act="px-rate" data-a="${ri}" data-b="${v}">${v}</button>`).join('')}</div></div>`).join('')}</details>` +
@@ -9632,7 +9696,7 @@ VIEWS.practice = () => {
     const x = st.items[st.i], s = subj(x.subjectId), many = st.items.length > 1, keyed = st.items.filter(z => z.a);
     return head(esc(st.title), '', `<div class="px-clock"><span class="${P.left() < 300 ? 'late' : ''}" id="pxTime">${fmtLeft(P.left())}</span><small>เหลือจาก ${fmtMin(st.limit / 60)}</small></div>`) +
       (many ? `<div class="px-nav">${st.items.map((q, i) => `<button class="${i === st.i ? 'on' : ''} ${st.ans[i].trim() ? 'has' : ''}" data-act="px-go" data-a="${i}" title="${esc(stripMd(q.t))}">${q.no || i + 1}</button>`).join('')}</div>` : '') +
-      `<div class="px-grid"><div class="card px-q"><div class="li-meta">${esc(s ? s.name : '')}${x.kind === 'topic' ? ' · โจทย์อธิบายหลัก' : x.kind === 'dika' ? ' · โจทย์จากฎีกา' : x.from ? ' · ' + esc(x.from) : ''}</div><div class="md">${pxMd(x.q)}</div></div>
+      `<div class="px-grid"><div class="card px-q"><div class="qx-h">${many ? `<b>ข้อ ${x.no || st.i + 1}</b>` : ''}<span>${esc(s ? s.name : '')}<small>${x.kind === 'topic' ? 'โจทย์อธิบายหลัก' : x.kind === 'dika' ? 'โจทย์จากฎีกา' : esc(x.from || '')}</small></span></div>${QForm.html(x.q)}</div>
       <div class="card px-a"><textarea id="pxAns" placeholder="เขียนคำตอบ เริ่มจากหลักกฎหมาย แล้ววินิจฉัย และสรุปธง">${esc(st.ans[st.i])}</textarea>
         <div class="row"><button class="btn sm" data-act="px-frame">${ic('checklist')} ใส่โครงคำตอบ</button><span class="small muted" id="pxCount" style="flex:1">${st.ans[st.i].length.toLocaleString()} ตัวอักษร</span>
         ${many && st.i < st.items.length - 1 ? `<button class="btn" data-act="px-go" data-a="${st.i + 1}">ข้อถัดไป</button>` : ''}<button class="btn primary" data-act="px-finish">${many ? 'ส่งทุกข้อและตรวจ' : 'ส่งและตรวจ'}</button></div>
@@ -9649,7 +9713,7 @@ VIEWS.practice = () => {
       <select data-act="px-scope" style="width:100%;margin:6px 0 10px"><option value="">ทั้งหมด</option>${LEGS.map(l => `<optgroup label="${l.name}"><option value="${l.id}" ${P.scope === l.id ? 'selected' : ''}>ทั้ง${l.name}</option>${subjects(l.id).filter(s => P.pool.some(x => x.subjectId === s.id)).map(s => `<option value="${s.id}" ${P.scope === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       <p class="small muted">มีโจทย์ ${list.length} ข้อ${no ? ` · ข้อสอบเก่า ${no} ข้อ` : ''}${list.length && !P.src ? ` ${nq ? `· มีธงคำตอบจากเอกสาร ${nq} ข้อ` : ''}${list.length > nq + no ? ' ที่เหลือสร้างจากฎีกาและหัวข้อในสรุป' : ''}` : ''}</p>
       <button class="btn primary" data-act="px-one" ${list.length ? '' : 'disabled'}>${ic('edit')} เลือกโจทย์ให้</button><p class="small muted" style="margin:8px 0 0">เลือกเรื่องที่ยังอ่อนและข้อที่ยังไม่ได้ทำก่อน</p></div>
-    <div class="card"><h3>จำลองสอบ 10 ข้อ · 4 ชั่วโมง</h3><div class="px-legs">${LEGS.map(l => { const used = new Set(), n = Blueprint.get(l.id).filter(q => { const x = P.pool.find(p => !used.has(p) && q.s.includes(p.subjectId)); if (x) used.add(x); return !!x; }).length; return `<button class="btn" data-act="px-mock" data-a="${l.id}" ${n ? '' : 'disabled'}><span class="leg-dot" style="background:${l.color}"></span>${l.name}<small>${n}/10 ข้อ</small></button>`; }).join('')}</div></div></div>`) +
+    <div class="card"><h3>จำลองสอบ 10 ข้อ · 4 ชั่วโมง</h3><div class="px-legs">${LEGS.map(l => { const n = P.seat(P.ofLeg(l.id), l.id).filter(Boolean).length; return `<button class="btn" data-act="px-mock" data-a="${l.id}" ${n ? '' : 'disabled'}><span class="leg-dot" style="background:${l.color}"></span>${l.name}<small>${n}/10 ข้อ</small></button>`; }).join('')}</div>${Exam.list.length ? '<p class="small muted" style="margin:10px 0 0">ข้อ 1–10 สุ่มจากข้อสอบเก่าที่ตรงข้อนั้น สมัยใดก็ได้</p>' : ''}</div></div>`) +
     (P.loaded && P.pool.length ? Exam.card() : '') + Weak.card(5, P.scope, 'เรื่องที่อ่อน') +
     `<div class="card mt"><h3>โครงเขียนตอบที่ใช้ได้ทุกข้อ</h3><ol class="px-how"><li><b>หลักกฎหมาย</b> ยกเฉพาะมาตราที่ใช้ตัดสินข้อนี้ เขียนให้ครบองค์ประกอบ จำเลขมาตราไม่ได้ให้เขียนหลักโดยไม่ใส่เลข ดีกว่าใส่เลขผิด</li><li><b>วินิจฉัย</b> แยกทีละประเด็น หยิบข้อเท็จจริงในโจทย์มาจับกับองค์ประกอบทีละข้อ แล้วบอกผลของประเด็นนั้น</li><li><b>สรุป</b> ตอบให้ตรงและครบทุกคำถามที่โจทย์ถาม</li></ol><p class="small muted">แบ่งเวลา: อ่านโจทย์และวางโครง 5 นาที · เขียน 16 นาที · ตรวจ 3 นาที ถ้าเกินเวลาให้ข้ามไปข้ออื่นก่อน</p></div>
     ${sets.length ? `<div class="card mt"><h3>ผลสอบครบชุด</h3>${sets.map(z => `<a class="eo-set" href="${href('practice', 'set-' + z.id)}" data-act="go" data-r="practice" data-a="set-${z.id}"><span class="badge ${z.sum * 2 >= z.nq * 10 ? 'ok' : 'warn'}">${z.sum}/${z.nq * 10}</span><span class="grow"><b>${esc(z.ti)}</b><small>${z.nq} ข้อ · ${fmtTime(z.id)}</small></span>${ic('chevron')}</a>`).join('')}</div>` : ''}
@@ -10603,8 +10667,9 @@ async function studyAct(act, a, b, el) {
     case 'px-item': { const e = Exam.pool().find(x => x.id === a); if (e && await P.free()) P.start('paper', { items: [e], title: 'ฝึกทีละข้อ' }); return; }
     case 'px-paper': {
       const e = Exam.get(a); if (!e) return; let l = Exam.items(e); if (b === 'low') l = l.filter(x => { const h = Exam.last(x.id); return !h || h.score < 5; });
-      if (l.length > 10) { const pick = [], used = new Set(); while (pick.length < 10) { const x = P.choose(l, used); if (!x) break; used.add(x.id); pick.push(x); } l = pick; }
-      if (l.length && await P.free()) P.start('paper', { items: l, title: Exam.name(e) }); return;
+      if (!l.length || !await P.free()) return; let miss = []; const n = l.length;
+      if (Exam.real(e)) l.sort((x, y) => x.no - y.no); else ({ items: l, miss } = P.paper(l, e.leg, true));
+      P.start('paper', { items: l, title: Exam.name(e) }); if (n >= EXAM_QUESTIONS && miss.length) toast(`ชุดนี้ยังไม่มีโจทย์ที่ตรงกับ${qList(miss)} ใช้ข้ออื่นในชุดแทน`); return;
     }
     case 'px-like': {
       const sc = st.scores.map(Grade.sum), x = st.items[sc.indexOf(Math.min(...sc))], y = P.like(x); if (y) { P.start('paper', { items: [y], title: 'ข้อแนวเดียวกัน' }); return; }
