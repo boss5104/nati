@@ -7,10 +7,8 @@ GitHub Actions เรียกให้เองตอน deploy
 - ไอคอนมุมโค้ง พื้นหลังนอกมุมโปร่งใส (แบบปัจจุบัน): iPhone/iPad และ Android ตัดมุมให้เอง
   จึงต้องส่งรูปเต็มสี่เหลี่ยม สคริปต์จะไล่สีพื้นต่อออกไปให้เต็มมุม ไม่มีขอบขาวหรือขอบดำ
 - ตราหรือโลโก้บนพื้นขาว/โปร่งใส: วางกลางพื้นขาว
-
-ถ้ามี icons/source-full.* (โลโก้เดียวกันแบบพื้นเต็มสี่เหลี่ยม เผื่อขอบรอบตราไว้แล้ว) จะใช้รูปนั้นกับไอคอนที่ต้องเต็มสี่เหลี่ยมแทนการต่อพื้นเอง
 """
-import glob, os, sys
+import os, sys
 from PIL import Image, ImageFilter
 
 src, out = sys.argv[1], sys.argv[2]
@@ -79,15 +77,6 @@ else:
 
     def tile(size):
         return full(size, 1)
-
-wide = sorted(glob.glob(os.path.join(os.path.dirname(src) or '.', 'source-full.*')))
-if wide:
-    big = Image.open(wide[0]).convert('RGB')
-
-    def full(size, scale):
-        # scale 1 = ตัดขอบเผื่อออกให้ตราเต็มพอดี (iPhone) · 0.80 = ใช้ทั้งรูป (Android ตัดเป็นวงกลมได้)
-        n = round(big.width * (0.8 / scale)); o = (big.width - n) // 2
-        return big.crop((o, o, o + n, o + n)).resize((size, size), Image.LANCZOS)
 
 
 def save(img, name, **kw):
