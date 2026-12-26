@@ -2236,6 +2236,12 @@ body:has(#modal:not(.hidden)) .job{left:16px}
 .nt-m a{color:var(--text);font-weight:600;text-decoration:none}.nt-tb tr:hover .nt-m a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .nt-m small,.nt-x small{display:block;margin-top:3px;color:var(--muted);font-size:13px}
 .nt-x dl{margin:0;display:grid;gap:3px}.nt-x dl div{display:grid;grid-template-columns:minmax(74px,auto) minmax(0,1fr);gap:10px;font-size:14px}.nt-x dt{color:var(--muted)}.nt-x dd{margin:0;overflow-wrap:anywhere}
+.nt-p{display:table!important;width:100%}.nt-p div{display:table-row!important}.nt-p dt,.nt-p dd{display:table-cell;padding:2px 0;vertical-align:top}.nt-p dt{width:122px;padding-right:12px;color:var(--text)!important;font-weight:500}.nt-p i,.nt-pk i{font-style:normal;font-size:12.5px;font-weight:600;white-space:nowrap}.nt-p i{margin-left:5px}
+.nt-p .next i,.nt-pl .next i{color:var(--primary)}.nt-p .now i,.nt-pl .now i{color:var(--warn)}.nt-p .past,.nt-p .past dt{color:var(--muted)!important}.nt-p .past i,.nt-pl .past i{color:var(--muted);font-weight:500}
+.nt-pl{list-style:none;margin:0;padding:0}.nt-pl li{padding:10px 0;border-top:1px solid var(--border)}.nt-pl li:last-child{padding-bottom:0}.nt-pk{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.nt-pk b{font-weight:600}.nt-pv{display:block;font-size:14.5px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.nt-pv small{font-size:inherit}.nt-pl .past b{font-weight:500;color:var(--muted)}.nt-ft th{background:none!important}.nt-pb{margin:10px 0 0}.nt-diff{margin:12px 0 0}#ntPlan:empty,#ntSeen:empty{display:none}
+.nt-eye{border:1px solid var(--border-strong)!important;color:var(--text)!important;cursor:pointer;font-family:inherit}.nt-eye:hover{background:var(--surface-3)}
+.sn-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.sn-l{list-style:none;margin:0;padding:0}.sn-l li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border)}.sn-l .who{min-width:0}.sn-l .wh-n{overflow-wrap:anywhere}.sn-t{display:grid;justify-items:end;text-align:right;flex:none;font-size:13px;line-height:1.5}.sn-t small{font-size:13px}.sn-m{width:100%;margin-top:10px}.sn-l.all{max-height:min(60vh,560px);overflow:auto;padding-right:4px}.ch-off{color:var(--muted);font-size:13px}
+.rc-l{display:grid;gap:10px;max-height:min(62vh,640px);overflow:auto}.rc{display:flex!important;gap:12px;padding:14px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-weight:400!important}.rc > input{width:20px;height:20px;flex:none;margin-top:2px}.rc > span{flex:1;min-width:0}.rc em{display:block;font-style:normal;font-size:13px;color:var(--warn)}.rc-d{display:block;font-size:14px}.rc-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;font-size:14px}.rc-g small{color:var(--muted)}.rc-g ul{margin:2px 0 0;padding:0;list-style:none}.rc-g p{margin:2px 0 0}@media (max-width:640px){.rc-g{grid-template-columns:1fr;gap:8px}}
 .nt-last{font-style:normal;color:var(--ok);font-weight:600}.nt-last svg.ic{display:inline;width:14px;height:14px;vertical-align:-2px;margin-right:3px}
 @media (max-width:860px){.nt-tb thead{display:none}.nt-tb,.nt-tb tbody{display:block}.nt-tb tr{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:14px;border-top:1px solid var(--border)}.nt-tb tr:first-child{border-top:0}.nt-tb td{padding:0;border:0}.nt-d{grid-column:1;color:var(--muted);font-size:13.5px}.nt-k{grid-column:2;grid-row:1}.nt-m,.nt-x{grid-column:1/3}.nt-x:has(> .muted){display:none}.nt-x{padding-top:3px!important}}
 .nt-top{margin-bottom:16px}.nt-top h1{margin:0 0 9px;font-size:23px;line-height:1.5}.nt-top .notice{margin-top:12px}
@@ -2248,7 +2254,7 @@ body:has(#modal:not(.hidden)) .job{left:16px}
 .nt-z{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .nt-files figcaption{border:0!important;border-top:1px solid var(--border)!important}
 .nt-own .nt-by{padding-top:0;border-top:0}
-@media (max-width:980px){.nt-doc{grid-template-columns:minmax(0,1fr)}.nt-side{position:static}.nt-top h1{font-size:20px}}
+@media (max-width:980px){.nt-doc{grid-template-columns:minmax(0,1fr)}.nt-side{display:contents}.nt-files{order:1}.nt-side > *{order:2}#ntPlan{order:0!important}.nt-top h1{font-size:20px}}
 .nt-read{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:14px;color:var(--muted)}.nt-read:empty{display:none}.nt-read.ok{color:var(--ok)}.nt-read.warn{color:var(--warn)}.nt-read svg.ic{width:17px;height:17px;flex:none}
 .fm input.auto-in,.fm textarea.auto-in,.fm select.auto-in{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,var(--surface))}
 .fm label .link-btn{float:right;font-weight:500}.fm label .link-btn svg.ic{display:inline;width:14px;height:14px;vertical-align:-2px}
@@ -2388,7 +2394,7 @@ body[data-view=chat] .legbar,body[data-view=admin] .legbar,body[data-view=accoun
 .ad-u button{display:flex;align-items:center;gap:13px;width:100%;padding:12px 18px;border:0;border-top:1px solid var(--border);background:none;color:var(--text);text-align:left;cursor:pointer}
 .ad-u button:first-child{border-top:0}.ad-u button:hover{background:var(--surface-2)}.ad-u button > svg.ic{color:var(--faint)}
 .ad-n{flex:1;min-width:0}.ad-n b{display:block;font-weight:600;overflow-wrap:anywhere}.ad-n small,.ad-t small{display:block;color:var(--muted);font-size:13px}
-.ad-t{text-align:right;font-size:13.5px}.ad-t b{font-weight:500}
+.ad-g > div{display:flex;align-items:center;gap:13px;padding:12px 18px;border-top:1px solid var(--border)}.ad-g > div:first-child{border-top:0}.ad-t{text-align:right;font-size:13.5px}.ad-t b{font-weight:500}
 @media (max-width:560px){.ad-share{flex-wrap:wrap}.ad-share .btn{width:100%}.ad-u button{padding:12px 13px;gap:10px}}
 .ad-m{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ad-m h3,.ad-m p{margin:0}
 .ad-x{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
@@ -3387,7 +3393,7 @@ async function readDocument(file, onPage) {
         let t = '';
         try {
           const pg = await pdf.getPage(i), tc = await pg.getTextContent();
-          t = fixThai(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join('').replace(/[\u0000-\u0009\u000B-\u001F]/g, c => c === '\t' || c === '\f' || c === '\r' ? ' ' : ''));
+          t = fixThai(lostMarks(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join('')).replace(/[\u0000-\u0009\u000B-\u001F]/g, c => c === '\t' || c === '\f' || c === '\r' ? ' ' : ''));
           pg.cleanup();
         } catch (e) { err.push(i); console.warn('อ่านหน้า ' + i + ' ไม่ได้', e); }
         if (pageUnreadable(t)) bad.push(i);
@@ -3721,6 +3727,22 @@ function joinSplit(t) {
     return m;
   });
 }
+/** PDF บางไฟล์ไม่บอกรหัสของวรรณยุกต์/สระบนที่ถูกขยับหลบตัวหางยาวหรือสระ ตัวอ่านจึงได้ \0 ตรงที่หล่น
+ *  รู้ตำแหน่งแน่นอนแล้ว จึงเติมคืนตามคำที่เป็นไปได้ (คำเฉพาะก่อน แล้วค่อยเป็นแบบที่พบบ่อยที่สุดของรูปสระนั้น) */
+const LOST = [
+  // ตัวหางยาว ป ฝ ฟ ฬ: สระบนหรือวรรณยุกต์หล่น
+  ['นา0ิกา', 'นาฬิกา'], ['ฬ0(?=กา)', 'ฬิ'], ['กะป0', 'กะปิ'], ['เป0น', 'เป็น'], ['เป0ด', 'เปิด'], ['เป00([ยอ])', (m, a) => a === 'ย' ? 'เปี่ย' : 'เปื้อ'], ['ป00น', 'ปั้น'], ['ป0ด', 'ปิด'],
+  ['ป0(?=จจ|จฉิ|จเจ|ญ|ก[ษห]|ตต|ส|ม|่น|้น)', 'ปั'], ['ป0(?=อ[งน]|าย)', 'ป้'], ['ป0(?=วย|า(?:[ไช\\s]|$))', 'ป่'], ['ป0(?=โตร|ยะ)', 'ปิ'], ['ป0น(?![ีิ])', 'ปืน'], ['ป0', 'ปี'],
+  ['ฝ00ง', 'ฝั่ง'], ['ฝ0(?=ก)', 'ฝึ'], ['ฝ0(?=า)', 'ฝ่'], ['ฝ0(?=น)', 'ฝื'], ['ฝ0(?=[มป])', 'ฝี'], ['ฟ00(?=[นอ])', 'ฟื้'], ['ฟ0(?=อง|า)', 'ฟ้'], ['ฟ0(?=[งน])', 'ฟั'],
+  // สระอำที่มีวรรณยุกต์: ค่ำ น้ำ ซ้ำ ต่ำ
+  ['ค0+[าำ]ประกัน', 'ค้ำประกัน'], ['([คตถ])00?า', '$1่ำ'], ['([คตถ])0+ำ', '$1่ำ'], ['([นซยลข])0+[าำ]', '$1้ำ'],
+  // วรรณยุกต์บนสระ
+  ['(สิทธิ|ศักดิ|บริสุทธิ|พันธุ|วงศ)0', '$1์'], ['(น|ส)ั0ง', '$1ั่ง'], ['(ฝ|หล|คล|พล|มั)ั0ง', '$1ั่ง'], ['หนี0(?!ง)', 'หนี้'], ['([^ก-ฮ]|ว|ดัง|ปี|ณ|ผู้|ล่าว|นี่|ๆ|^)นี0', '$1นี้'], ['นี0(?!ย)', 'นี้'], ['เรื0อรัง', 'เรื้อรัง'], ['([^เก-ฮ]|^)รื0อ', '$1รื้อ'], ['ซื0อ(?!สัต)', 'ซื้อ'], ['ซื0อ', 'ซื่อ'], ['เนื0อง', 'เนื่อง'], ['เนื0อ', 'เนื้อ'], ['เบื0อง', 'เบื้อง'], ['เกื0อ', 'เกื้อ'], ['เอื0อ', 'เอื้อ'], ['เสื0อ(?!ม)', 'เสื้อ'], ['เปื0อน', 'เปื้อน'],
+  ['(พ|ร|ฟ)ื0น', '$1ื้น'], ['ชี0', 'ชี้'], ['(เล|เส)ี0ยง(?=[ดบ]|บุตร|ชี|ดู|อั)', '$1ี้ยง'], ['เลี0ยง', 'เลี้ยง'], ['เบี0ย', 'เบี้ย'], ['เตี0ย', 'เตี้ย'], ['สี0', 'สี่'], ['คลี0', 'คลี่'], ['ลี0ภัย', 'ลี้ภัย'], ['([ลท])ิ0ง', '$1ิ้ง'], ['ตลิ้ง', 'ตลิ่ง'], ['นิ0ว', 'นิ้ว'], ['(ก|ล|ว)ิ0ว', '$1ิ้ว'], ['(ทั|รั|ชั|พั|มั|ยั|ถั)0ว', '$1่ว'], ['(ลั|มั)0น', '$1่น'], ['สุ0ม', 'สุ่ม'], ['(กลุ|ลุ|หนุ|พุ|นุ)0ม', '$1่ม'], ['(หุ|ต้?นทุ|กระตุ)0น', '$1้น'], ['คุ0ม', 'คุ้ม'], ['(ทุ|มุ|ยุ)0ง', '$1่ง'], ['(ผู|รู|กู|ตู|สู)0', '$1้'], ['(อยู|คู|หมู)0', '$1่'],
+  // ที่เหลือใช้แบบที่พบบ่อยของรูปสระนั้น
+  ['ั0([นงวม])', 'ั้$1'], ['ึ0น', 'ึ้น'], ['ึ0ง', 'ึ่ง'], ['ิ0([นว])', 'ิ้$1'], ['ิ0([งม])', 'ิ่$1'], ['ี0', 'ี่'], ['ื0', 'ื่']
+].map(([re, w]) => [new RegExp(re.replace(/0/g, '\\u0000'), 'g'), w]);
+const lostMarks = t => { if (!t.includes('\u0000')) return t; LOST.forEach(([re, w]) => { t = t.replace(re, w); }); return t; };
 function fixThai(t) {
   t = String(t || '');
   if (/[ก-ฮ]/.test(t)) t = t.replace(/ÿ/g, 'ส'); // PDF จาก Word บางรุ่นเก็บ "ส" ไว้ที่รหัสของ ÿ
@@ -12904,15 +12926,15 @@ const Ocr = {
       for (let d = 0; d < 10; d++) { x.fillStyle = '#fff'; x.fillRect(0, 0, N, N); x.fillStyle = '#000'; x.font = `${wt} 72px "${f}"`; x.fillText(String.fromCharCode(0xE50 + d), 25, 85); const p = x.getImageData(0, 0, N, N).data, b = new Uint8Array(N * N); for (let i = 0; i < b.length; i++) b[i] = p[i * 4] < 128 ? 1 : 0; const L = this.comps(b, N, 0, 0, N, N); T.push(Object.assign(this.norm(L.id, N, L.list.sort((a, b) => b.n - a.n)[0]), { d })); } }
     this.T = T;
   },
-  digit(id, w, c) { const n = this.norm(id, w, c), best = new Array(10).fill(-9); for (const t of this.T) { let s = 0; for (let i = 0; i < t.v.length; i++) s += t.v[i] * n.v[i]; s -= Math.abs(t.r - n.r) * .5; if (s > best[t.d]) best[t.d] = s; } const o = best.map((s, d) => [s, d]).sort((a, b) => b[0] - a[0]); return { d: o[0][1], s: o[0][0], m: o[0][0] - o[1][0] }; },
+  digit(id, w, c) { const n = this.norm(id, w, c), best = new Array(10).fill(-9); for (const t of this.T) { let s = 0; for (let i = 0; i < t.v.length; i++) s += t.v[i] * n.v[i]; s -= Math.abs(t.r - n.r) * .5; if (s > best[t.d]) best[t.d] = s; } const o = best.map((s, d) => [s, d]).sort((a, b) => b[0] - a[0]); return { d: o[0][1], s: o[0][0], m: o[0][0] - o[1][0], b: best }; },
   /** แก้ตัวเลขไทยทีละบรรทัด: ตัวที่ไม่มั่นใจแทนด้วย □ ใน strict เพื่อไม่ให้ถูกนำไปกรอกเป็นวันที่ */
   line(l, B) {
-    const S = [], TH = /[๐-๙]/, full = l.text || ''; let text = '', strict = '', at = 0;
+    const S = [], TH = /[๐-๙]/, full = l.text || ''; const alt = []; let text = '', strict = '', at = 0;
     l.words.forEach(w => { const p = full.indexOf(w.text, at); if (S.length && (p < 0 || /\s/.test(full.slice(at, p)))) S.push({ text: ' ', sp: 1 }); if (p >= 0) at = p + w.text.length; S.push(...w.symbols); });
     // ความสูงและแนวฐานของตัวอักษรวัดจากภาพจริง เพราะกรอบที่ Tesseract ให้มาเพี้ยนได้
     const X0 = Math.max(0, l.bbox.x0 - 8), Y0 = Math.max(0, l.bbox.y0 - 6), W = Math.min(B.w, l.bbox.x1 + 60) - X0, H = Math.min(B.h, l.bbox.y1 + 6) - Y0, mid = a => a.sort((p, q) => p - q)[a.length >> 1] || 0;
     const C = S.some(s => TH.test(s.text)) ? this.comps(B.b, B.w, X0, Y0, W, H) : { list: [] }, tall = C.list.filter(c => c.n > 12 && c.y1 - c.y0 > 7), hh = mid(tall.map(c => c.y1 - c.y0 + 1)), big = tall.filter(c => { const k = c.y1 - c.y0 + 1; return k > hh * .8 && k < hh * 1.2; });
-    S.forEach((x, i) => { if (/^[«»]$/.test(x.text) && [S[i - 1], S[i + 1]].some(y => y && TH.test(y.text))) x.text = '๗'; }); // เครื่องหมายที่ Tesseract อ่านแทน ๗ ให้เทียบรูปร่างใหม่
+    S.forEach((x, i) => { if (/^[«»ฯซ]$/.test(x.text) && [S[i - 1], S[i + 1]].some(y => y && TH.test(y.text))) x.text = '๗'; }); // ตัวที่ Tesseract อ่านแทน ๗ ให้เทียบรูปร่างใหม่ (ฯ และ ซ ไม่เคยติดกับตัวเลข)
     for (let i = 0; i < S.length;) {
       if (!TH.test(S[i].text)) { text += S[i].text; strict += S[i].text; i++; continue; }
       let j = i; while (j + 1 < S.length && (TH.test(S[j + 1].text) || (/[.,:/]/.test(S[j + 1].text) && S[j + 2] && TH.test(S[j + 2].text)))) j++;
@@ -12920,21 +12942,31 @@ const Ocr = {
       let a = i - 1, z = j + 1; while (a >= 0 && S[a].sp) a--; while (z < S.length && S[z].sp) z++;
       const L = (a >= 0 ? (S[a].bbox.x1 + x0) / 2 : x0 - hh) - X0, R = (z < S.length ? (x1 + S[z].bbox.x0) / 2 : x1 + hh) - X0, near = big.filter(c => c.x1 > L - 9 * hh && c.x0 < R + 9 * hh), base = mid(near.map(c => c.y1));
       const like = C.list.filter(c => { const k = c.y1 - c.y0 + 1; return k > hh * .55 && k < hh * 1.35 && Math.abs(c.y1 - base) < hh * .3; }), inn = like.filter(c => { const m = (c.x0 + c.x1) / 2; return m > L && m < R; }).sort((p, q) => p.x0 - q.x0);
-      // มีตัวเลขชิดอยู่นอกช่วงที่อ่านได้ = เลขขาดหาย ถือว่าไม่มั่นใจทั้งกลุ่ม
-      const cutOff = inn.length && like.some(c => { const gap = Math.max(inn[0].x0 - c.x1, c.x0 - inn[inn.length - 1].x1); if (inn.includes(c) || gap < 0 || gap > hh * .32) return false; const g = this.digit(C.id, W, c); return g.s > .86 && g.m > .1; });
+      // กรอบของ Tesseract มักตัดเลขตัวแรกหรือตัวท้ายหล่น: เลขที่ชิดกันและรูปร่างชัดนับรวมเข้ากลุ่ม ถ้าชิดแต่ไม่ชัดถือว่าไม่มั่นใจทั้งกลุ่ม
+      let cutOff = false; for (let more = inn.length > 0; more;) { more = false; for (const c of like) { const F = inn[0], E = inn[inn.length - 1], gap = Math.max(F.x0 - c.x1, c.x0 - E.x1); if (inn.includes(c) || gap < 0 || gap > hh * .32) continue; const g = this.digit(C.id, W, c); if (g.s > .84 && g.m > .08) { if (c.x1 < F.x0) inn.unshift(c); else inn.push(c); more = true; break; } } }
       const G = inn.flatMap(c => this.split(C, W, c)).map(c => this.digit(C.id, W, c)), sure = g => !cutOff && g.s > .74 && g.m > .04;
       const chr = d => String.fromCharCode(0xE50 + d);
-      if (G.length === D.length) { let k = 0; for (const s of run) { if (!TH.test(s.text)) { text += s.text; strict += s.text; continue; } const g = G[k++]; text += chr(g.d); strict += sure(g) ? chr(g.d) : '□'; } }
+      if (G.length === D.length) { let k = 0; for (const s of run) { if (!TH.test(s.text)) { text += s.text; strict += s.text; continue; } const g = G[k++], ok = sure(g) || (!cutOff && chr(g.d) === s.text && g.s > .66 && g.m > .015); text += chr(g.d); strict += ok ? chr(g.d) : '□'; if (!ok) alt.push(g.b); } }
       else if (G.length > 1 && G.every(sure) && raw.length === D.length) { const t = G.map(g => chr(g.d)).join(''); text += t; strict += t; }
-      else { text += raw; strict += raw.replace(/[๐-๙]/g, '□'); }
+      else { text += raw; strict += raw.replace(/[๐-๙]/g, () => { alt.push(null); return '□'; }); }
       i = j + 1;
     }
-    return { text, strict, conf: l.confidence };
+    return { text, strict, alt, conf: l.confidence };
+  },
+  /** เลขที่ไม่มั่นใจแต่พิมพ์ชื่อวันกำกับไว้: เลือกวันที่ที่ตรงกับชื่อวันและรูปร่างตัวเลขใกล้ที่สุด ถ้าสูสีกันปล่อยไว้ไม่เดา */
+  settle(t, alt) {
+    const S = '[ \\n]*', now = new Date().getFullYear() + 543, D = '๐๑๒๓๔๕๖๗๘๙'; let n = 0; const no = []; for (let i = 0; i < t.length; i++) if (t[i] === '□') no[i] = n++;
+    return t.replace(new RegExp(`(${NX.W}${S}ท[ีิ]?่?${S})([๐-๙□]{1,2})(${S}(${MON_RE})${S}(?:พ\\.?\\s?ศ\\.?\\s?)?)([๐-๙□]{4})`, 'g'), (m, a, w, d, b, mo, y, at) => {
+      if (!(d + y).includes('□')) return m; const dw = NX.DOW.findIndex(x => x.startsWith(w)), pd = at + a.length, py = pd + d.length + b.length, L = [];
+      const fit = (p, v, o) => { let s = 0; if (p.length !== v.length) return -9; for (let i = 0; i < p.length; i++) { if (p[i] !== '□') { if (D.indexOf(p[i]) !== Number(v[i])) return -9; continue; } const b = alt[no[o + i]]; if (!b) return -9; s += b[v[i]] - Math.max(...b); } return s; };
+      for (let yy = now - 1; yy <= now + 1; yy++) { const sy = fit(y, String(yy), py); if (sy < -1) continue; for (let dd = 1; dd <= 31; dd++) { const sd = fit(d, String(dd), pd), iso = sd > -1 && isoOf(yy, monOf(mo), dd); if (iso && new Date(iso).getUTCDay() === dw) L.push([sy + sd, dd, yy]); } }
+      L.sort((p, q) => q[0] - p[0]); if (!L.length || L[0][0] < -.35 || (L[1] && L[0][0] - L[1][0] < .06)) return m; const th = v => String(v).replace(/\d/g, x => D[x]); return a + th(L[0][1]) + b + th(L[0][2]);
+    });
   },
   /** อ่านหนึ่งภาพ (canvas) คืน { text, strict } */
   async read(c) {
     const w = await this.worker(), B = this.clean(c), r = (await w.recognize(c)).data, ls = r.lines.map(l => this.line(l, B)).filter(l => l.conf > 45 && (l.text.match(/[ก-ฮA-Za-z๐-๙0-9]/g) || []).length > 2);
-    return { text: ls.map(l => l.text.trim()).join('\n'), strict: ls.map(l => l.strict.trim()).join('\n') };
+    return { text: ls.map(l => l.text.trim()).join('\n'), strict: this.settle(ls.map(l => l.strict.trim()).join('\n'), ls.flatMap(l => l.alt)) };
   }
 };
 
@@ -12966,11 +12998,13 @@ const sureNum = t => thaiDigits(t).replace(/[\d.,:/]*□[\d□.,:/]*/g, '□').r
 const AM_WORDS = ['สานัก', 'กาหนด', 'กาลัง', 'กากับ', 'คาร้อง', 'คาขอ', 'คาสั่ง', 'คาตอบ', 'คาถาม', 'คาแนะนา', 'คาว่า', 'คานวณ', 'คานึง', 'ถ้อยคา', 'ชาระ', 'ชารุด', 'ทาการ', 'ทาให้', 'ทาบัตร', 'ทาหนังสือ', 'จัดทา', 'กระทา', 'นามา', 'นาส่ง', 'นาไป', 'นาหลักฐาน', 'นาบัตร', 'แนะนา', 'จานวน', 'จาเป็น', 'จากัด', 'ประจา(?!น)', 'จาหน่าย', 'สาเนา', 'สาเร็จ', 'สาหรับ', 'สาคัญ', 'สารอง(?!ค์|ง)', 'สารวจ', 'ดาเนิน', 'ลาดับ', 'อานาจ', 'อานวย', 'อาเภอ', 'ตาบล', 'ตาแหน่ง', 'ตารา(?!ง)', 'รามคาแหง', 'เวียงคา', 'บารุง', 'บาเหน็จ', 'ภาคค่า(?!ธรรม|ใช้|บ|ส)', 'ต่ากว่า', 'ซ้า(?!ย)', 'น้าท่วม'].map(w => [new RegExp((/^[คช]า/.test(w) ? '(รา|วิ)?' : '()') + w, 'g'), w.replace(/\(.*$/, '')]);
 const AM_LAST = { แนะนา: 'แนะนำ', คาแนะนา: 'คำแนะนำ', รามคาแหง: 'รามคำแหง', เวียงคา: 'เวียงคำ', ถ้อยคา: 'ถ้อยคำ', จัดทา: 'จัดทำ', กระทา: 'กระทำ', ประจา: 'ประจำ', ภาคค่า: 'ภาคค่ำ' };
 const MON_FIX = [[/มก?รา?คม/g, 'มกราคม'], [/กุ?มภ[าำ]พั?นธ์?ุ?์?/g, 'กุมภาพันธ์'], [/ม[ีิ]?นาคม/g, 'มีนาคม'], [/เม[ษศย]ายน/g, 'เมษายน'], [/พฤ[ษศ]ภาคม/g, 'พฤษภาคม'], [/ม[ิี]?ถุ?นายน/g, 'มิถุนายน'], [/กรก[ฎฏภ]าคม/g, 'กรกฎาคม'], [/ส[ิี]?งหาคม/g, 'สิงหาคม'], [/กั?นยายน/g, 'กันยายน'], [/ตุ?ลาคม/g, 'ตุลาคม'], [/พฤ[ศษ]จ[ิี]?กายน/g, 'พฤศจิกายน'], [/ธั?นวาคม/g, 'ธันวาคม']];
+/** หน้าที่ไม่มีข้อความให้เทียบ (เป็นภาพล้วน) */
+const scanOnly = t => String(t || '').replace(/\s/g, '').length < 40;
 /** ข้อความดิบจาก PDF หรือตัวอ่านภาพ → ข้อความที่สะกดถูก (PDF ของสำนักอบรมฯ มักเก็บสระอำ/สระอาสลับกัน) */
 function noticeText(t) {
   t = String(t || '').replace(/\r\n?/g, '\n').replace(/([\u0E48-\u0E4C])([\u0E31\u0E34-\u0E39\u0E47\u0E4D])/g, '$2$1');
   if ((t.match(/ประกำศ|ศึกษำ|กฎหมำย|บัณฑิตยสภำ|เวลำ|นำฬิกำ|ภำค|สถำน|รำย|กำร[ก-ฮเแโ]|[ก-ฮ]ำคม/g) || []).length > 2) t = t.replace(/ำ/g, 'า');
-  t = ocrThai(t); AM_WORDS.forEach(([re, w]) => { t = t.replace(re, (m, no) => no ? m : AM_LAST[w] || w.replace('า', 'ำ')); }); MON_FIX.forEach(([re, w]) => { t = t.replace(re, w); });
+  t = ocrThai(t).replace(/ภาคค[่้ํ]*[าำ](?![ก-ฮ])/g, 'ภาคค่ำ').replace(/(^|[^ก-๙])งค(?=(?:การ)?บรรยาย)/g, '$1งด').replace(/^ตามที(?=[ก-ฮเแโใไ\s])/gm, 'ตามที่'); AM_WORDS.forEach(([re, w]) => { t = t.replace(re, (m, no) => no ? m : AM_LAST[w] || w.replace('า', 'ำ')); }); MON_FIX.forEach(([re, w]) => { t = t.replace(re, w); });
   return t;
 }
 const NX = {
@@ -12979,6 +13013,8 @@ const NX = {
   /** เลขไทย→อารบิก ช่องว่างเหลือหนึ่ง แต่คงการขึ้นบรรทัดไว้ (ใช้แยกช่องของตาราง) · เลขที่อ่านไม่ชัด (□) เติมให้เมื่อวันในสัปดาห์ชี้ได้วันเดียว */
   prep(text) {
     let t = thaiDigits(text).replace(/[ \t\u00a0\f]+/g, ' ').replace(/ *\n[ \n]*/g, '\n').trim(); const now = new Date().getFullYear() + 543;
+    // ประโยคที่ถูกตัดขึ้นบรรทัดใหม่ก่อนวันที่ ต่อกลับเป็นบรรทัดเดียว
+    t = t.replace(/((?:ภายใน|ไม่เกิน|ตั้งแต่|ระหว่าง|จนถึง|ถึง|ก่อน|เป็น|และ|กำหนด|สอบใน|ใน|ณ|วันที่|เวลา))\n(?=วัน|ที่|\d)/g, '$1 ').replace(new RegExp(`([^\\n]{64,}[ก-๙])\\n(?=${this.W}${this.S}ที่|วันที่\\s?\\d)`, 'g'), '$1 ');
     if (t.includes('□')) {
       t = t.replace(new RegExp(`${this.W}(${this.S}ที่${this.S})([\\d□]{1,2})(${this.S})(${MON_RE})(${this.S}(?:พ\\.?\\s?ศ\\.?\\s?)?)([\\d□]{4})`, 'g'), (m, w, a, d, b, mo, c, y) => {
         if (!(d + y).includes('□')) return m; const like = (p, v) => p.length === v.length && [...p].every((x, i) => x === '□' || x === v[i]), dw = this.DOW.findIndex(x => x.startsWith(w)), hit = [];
@@ -13053,15 +13089,16 @@ const NX = {
     const told = [...t.matchAll(/(?:ตามที่|ตามประกาศ|อ้างถึง)[^]{0,600}?(?:แล้วนั้น|ไปแล้ว|แจ้งแล้ว|ดังกล่าวแล้ว|\sนั้น)/g)].map(m => [m.index, m.index + m[0].length]);
     const items = []; D.forEach((x, i) => {
       const L0 = i ? D[i - 1].end : 0, R1 = D[i + 1] ? D[i + 1].pre : t.length, ctx = t.slice(Math.max(L0, x.pre - 220), x.pre), [la, lb] = line(x.pre), alone = th(t.slice(la, x.pre) + t.slice(x.end, lb)) < 2, first = x.segs[0][0];
-      if (/(?:^|[^ก-๙])ณ\s*$/.test(ctx) || /(?:ลง|เมื่อ|ฉบับ|อนุมัติ|มีมติ|ประชุม|ข้อมูล\s*ณ|ปรับปรุง|พิมพ์|เผยแพร่|โพสต์)\s*$/.test(ctx) || (alone && first === date && x.segs.flat().length === 1 && !x.time)) return;
+      if (/(?:^|[^ก-๙])ณ\s*$|(?:^|\n)ประกาศ[^\n]{0,6}$/.test(ctx) || /(?:ลง|เมื่อ|ฉบับ|อนุมัติ|มีมติ|ประชุม|ข้อมูล\s*ณ|ปรับปรุง|พิมพ์|เผยแพร่|โพสต์)\s*$/.test(ctx) || (alone && first === date && x.segs.flat().length === 1 && !x.time)) return;
       const gapR = t.slice(x.end, R1);
       if (/\(?\s*เดิม(?:กำหนด)?(?:ไว้)?\s*(?:ใน|คือ|เป็น)?\s*$/.test(ctx) && prev && !/^\s*[ก-๙]{0,8}เป็น/.test(gapR)) { prev.old = this.fmt(x.segs); return; }
       if (D[i + 1] && /^\s*(?:ไป|เปลี่ยน|เลื่อน|แก้ไข|ให้)*\s*(?:ไป)?เป็น(?:ใน)?\s*$/.test(gapR)) { D[i + 1].from = x; return; } // วันเดิมที่ถูกเลื่อน
+      if (/เดิม[^\n]{0,24}$/.test(ctx) && /^[^]{0,24}?เป็น[^]{0,24}?□/.test(gapR)) return; // วันใหม่อ่านไม่ออก ไม่เอาวันเดิมมาแทน
       const o = x.from, C = o ? o.ctx0 !== undefined ? o.ctx0 : t.slice(Math.max(i > 1 ? D[i - 2].end : 0, o.pre - 220), o.pre) : ctx; x.ctx0 = C;
       const pre = o ? C.slice(C.lastIndexOf('\n') + 1) : t.slice(Math.max(la, L0), x.pre), pk = this.keys(pre), pline = bare(pre), post = t.slice(x.end, Math.min(R1, x.end + 200)), same = post.slice(0, (post + '\n').indexOf('\n')), nearA = after >= 0 && fill(pline);
       const lineA = th(same) > 2 ? same : post.slice(0, post.search(/\n[^\n]*$/) > 0 && after <= 0 ? post.search(/\n[^\n]*$/) : undefined), ak = this.keys(lineA), near = s => s.length ? s[s.length - 1].k : '';
       let k = '', zone = '';
-      if (pk.length && !(after > 0 && la >= x.pre)) { k = near(pk); zone = pre; }
+      if (pk.length && !(after > 0 && la >= x.pre)) { k = near(pk); if (/^รับสมัคร/.test(k) && pk.some(q => q.k === 'สมัครภายหลังกำหนด')) k = 'สมัครภายหลังกำหนด'; zone = pre; }
       else if (nearA && (ak.length || this.subs(lineA).length)) { k = ak.length ? ak[0].k : tk.length ? near(tk.filter(z => /สอบ/.test(z.k))) || near(tk) : 'สอบ'; zone = lineA; }
       else if (this.subs(pre).length) { const wide = near(this.keys(C)) || (prev && prev.ln === la ? prev.k0 : ''); k = /^สอบ/.test(wide) ? wide : near(tk.filter(z => /^สอบ/.test(z.k))) || wide || 'สอบ'; zone = pre; }
       else { const ck = this.keys(C); k = near(ck); zone = C; if (!k && ak.length && (fill(pline) || th(same) > 2) && after >= 0) { k = ak[0].k; zone = lineA; } if (!k && prev && prev.ln === la) { k = prev.k0; zone = pre; } if (!k) { const s = bare(pline).replace(/^(?:และ|โดย|ให้|จะ|ทั้งนี้)+\s*|(?:กำหนด|จะมีขึ้น|จัดขึ้น|มีขึ้น|ระหว่าง|ตั้งแต่|ภายใน|จัด|ใน|เป็น|[:\s])+$/g, ''); if (th(s) > 3 && s.length < 48) k = clip(s, 38); } if (!k && tk.length) { k = near(tk); zone = title; } if (!k) k = 'กำหนดการ'; }
@@ -13092,16 +13129,16 @@ const NX = {
 /** หาวันที่ประกาศ: "ประกาศ/สั่ง ณ วันที่" มาก่อน แล้วจึงบรรทัดที่มีแต่วันที่ (หัวหนังสือ/ท้ายประกาศ) · ไม่เดาจากวันสอบหรือวันที่อ้างอิง */
 function findNoticeDate(text) {
   const t = NX.prep(text), all = NX.dates(t).filter(x => x.segs.flat().length === 1 && !x.guess), of = l => l.length ? l[l.length - 1].segs[0][0] : '';
-  const sign = all.filter(x => /(?:^|[^ก-๙])ณ\s*$/.test(t.slice(Math.max(0, x.pre - 6), x.pre)) && !/ข้อมูล\s*ณ\s*$/.test(t.slice(Math.max(0, x.pre - 14), x.pre))); if (sign.length) return of(sign);
+  const sign = all.filter(x => (/(?:^|[^ก-๙])ณ\s*$/.test(t.slice(Math.max(0, x.pre - 6), x.pre)) || /(?:^|\n)ประกาศ[^\n]{0,6}$/.test(t.slice(Math.max(0, x.pre - 14), x.pre))) && !/ข้อมูล\s*ณ\s*$/.test(t.slice(Math.max(0, x.pre - 14), x.pre))); if (sign.length) return of(sign);
   if (/ณ\s*วันที่\s*(?:□|\d{1,2}[^\d□]{3,24}□)/.test(t)) return ''; // มีลายเซ็นวันที่แต่อ่านเลขไม่ชัด
   return of(all.filter(x => { const a = t.lastIndexOf('\n', x.pre - 1) + 1, b = (t + '\n').indexOf('\n', x.b); return x.segs[0][0] <= dayKey() && !/[ก-ฮ]{2}/.test(t.slice(a, x.pre).replace(/ประกาศ|วันที่/g, '') + t.slice(x.b, b)); })) || (all.length === 1 && t.length < 260 && all[0].segs[0][0] <= dayKey() && !/สอบ|บรรยาย/.test(t) ? of(all) : '');
 }
-const TITLE_BODY = /^(?:[-–_—=*.~]{3,}|ด้วย|ตามที่|ตามประกาศ|ตามความ|เพื่อให้|เพื่อ(?:อนุวัติ|ประโยชน์)|อาศัย|เนื่อง|โดยที่|จึง|บัดนี้|ทั้งนี้|ประกาศ|ณ\s|ณ$|เรียน|อ้างถึง|สิ่งที่ส่งมา|สำนักอบรม|คณะกรรมการ|เนติบัณฑิตยสภา|ให้(?:ผู้|นักศึกษา)|ขอ(?:ให้|แจ้ง|เชิญ)|นักศึกษา[ก-๙]*(?:ที่|ซึ่ง|ผู้)|วัน\s?เดือน|วัน(?:ที่|สอบ|จันทร์|อังคาร|พุธ|พฤหัส|ศุกร์|เสาร์|อาทิตย์)|ลำดับ|รายการ|[□\d]+[.)]|[□\d]{1,2}\s*(?:-|–|ถึง|[ก-ฮ]))/;
+const TITLE_BODY = /^(?:[-–_—=*.~]{3,}|ด้วย|ตามที่?|ตามประกาศ|ตามความ|เพื่อให้|เพื่อ(?:อนุวัติ|ประโยชน์)|อาศัย|เนื่อง|โดยที่|จึง|บัดนี้|ทั้งนี้|ประกาศ|ณ\s|ณ$|เรียน|อ้างถึง|สิ่งที่ส่งมา|สำนักอบรม|คณะกรรมการ|เนติบัณฑิตยสภา|ให้(?:ผู้|นักศึกษา)|ขอ(?:ให้|แจ้ง|เชิญ)|นักศึกษา[ก-๙]*(?:ที่|ซึ่ง|ผู้)|วัน\s?เดือน|วัน(?:ที่|สอบ|จันทร์|อังคาร|พุธ|พฤหัส|ศุกร์|เสาร์|อาทิตย์)|ลำดับ|รายการ|[□\d]+[.)]|[□\d]{1,2}\s*(?:-|–|ถึง|[ก-ฮ]))/;
 /* บรรทัดถัดไปที่ยังเป็นชื่อเรื่อง: ขึ้นต้นด้วยคำขยาย หรือบรรทัดแรกยาวจนต้องตัดขึ้นบรรทัดใหม่ */
 const TITLE_MORE = /^(?:ภาค|สมัย|ปีการศึกษา|ประจำปี|ครั้งที่|ฉบับที่|\((?:ฉบับ|แก้ไข|เพิ่มเติม|ภาค|ครั้ง|รอบ|ใหม่)|ของ|และ|สำหรับ|แก่|ในการ|กลุ่มวิชา|ความรู้ชั้น|หลักสูตร|เพื่อ|พ\.ศ\.|ใน(?!วัน))/, TITLE_DATE = new RegExp(`\\d{1,2}\\s*(?:${MON_RE})\\s*\\d|\\d+/\\d+/\\d|เวลา|ตั้งแต่|บาท`);
 const TITLE_KEY = /กำหนด|ตาราง|ผล(?:การ)?สอบ|รายชื่อ|รับสมัคร|สมัคร|เลื่อน|เปลี่ยน|แก้ไข|งด|หยุด|ปฐมนิเทศ|พิธี|ลงทะเบียน|ชำระ|ค่าธรรมเนียม|บรรยาย|สถานที่|โครงการ|อบรม|ทุนการศึกษา|แจ้ง/;
 function findNoticeTitle(text) {
-  const L = thaiDigits(text).slice(0, 5000).split('\n').map(x => x.replace(/[ \t\u00a0]+/g, ' ').trim()), tidy = s => s.replace(/[-–_—=*.~]{3,}.*$/, '').replace(/\s+/g, ' ').replace(/^[:：\s"“]+|["”\s]+$/g, '').trim().slice(0, 220);
+  const L = thaiDigits(text).slice(0, 5000).split('\n').map(x => x.replace(/[ \t\u00a0]+/g, ' ').trim()), tidy = s => s.replace(/[-–_—=*.~]{3,}.*$/, '').replace(/\s+/g, ' ').replace(/^[:：\s"“]+|["”\s]+$/g, '').replace(/((?:สมัย|ครั้ง|ฉบับ)ที่)\s+[ก-ฮ]{1,3}(?=\s|$)/g, '$1 …').trim().slice(0, 220);
   const take = (i, s) => { for (let j = i + 1, n = 0; j < L.length && n < 3 && s.length < 200; j++) { const l = L[j]; if (!l) { if (s) break; continue; } if (/[-–_—=*.~]{3,}$/.test(s) || (s && TITLE_BODY.test(l)) || (/^\(/.test(l) && !/^\((?:ฉบับ|แก้ไข|เพิ่มเติม|ภาค|ครั้ง|รอบ|ใหม่)/.test(l)) || l.length > 130 || !(TITLE_MORE.test(l) || (s.length >= 45 && !TITLE_DATE.test(l)) || !s)) break; s += (s ? ' ' : '') + l; n++; } return tidy(s); };
   for (let i = 0; i < L.length; i++) { const m = L[i].match(/^(.{0,90}?)(?:^|\s)เรื่อง\s*[:：]?\s*(.*)$/) || L[i].match(/^()เรื่อง\s*[:：]?\s*(.*)$/); if (!m || (/[ก-ฮ]{3}/.test(m[1]) && !/ประกาศ|สำนักอบรม|เนติบัณฑิต|คำสั่ง|ฉบับ/.test(m[1]))) continue; const s = take(i, m[2]); if ((s.match(/[ก-ฮ]/g) || []).length > 5) return s; }
   // โปสเตอร์หรือใบแจ้งที่ไม่มีคำว่า "เรื่อง": ใช้หัวข้อบรรทัดแรก ๆ
@@ -13119,8 +13156,31 @@ function noticeFacts(text) { const r = NX.read(text); return r.plan.map(p => [p.
 function noteParts(note) {
   const facts = [], rest = []; String(note || '').split('\n').forEach(l => { const m = l.match(/^\s*([^:：\n]{2,40}?)\s*[:：]\s+(\S.*)$/); if (m && !/https?$/.test(m[1])) facts.push([m[1], m[2].trim()]); else rest.push(l); }); return { facts, rest: rest.join('\n').trim() };
 }
+/** ช่องรายละเอียด → { plan: กำหนดการที่มีวันที่ เรียงตามวัน, more: รายละเอียดอื่น, rest: ข้อความอิสระ } */
+function notePlan(note, base) {
+  const p = noteParts(note), plan = [], more = [], y = Number(String(base || '').slice(0, 4)) + 543 || 0;
+  p.facts.forEach(([k, v]) => {
+    const t = NX.prep(v.replace(/\(เดิม[^)]*\)/g, '')), D = /สถานที่|ค่าธรรมเนียม|เว็บไซต์|โทร|ฉบับ/.test(k) ? [] : NX.dates(t, y), segs = D.flatMap(x => x.segs), h = D.length ? t.slice(0, D[0].pre) : '', one = segs.length === 1 && !segs[0][1];
+    if (!segs.length) { more.push([k, v]); return; }
+    plan.push({ k, v, segs, time: D[0].time || '', start: segs[0][0], end: segs[segs.length - 1].slice(-1)[0], kind: one && /(?:ภายใน|ไม่เกิน|ก่อน|ถึง)\s*$/.test(h) ? (/ก่อน\s*$/.test(h) ? 'before' : 'by') : one && /ตั้งแต่\s*$|เริ่ม\s*$/.test(h) || one && /^\s*เป็นต้นไป/.test(t.slice(D[0].end)) ? 'from' : 'on' });
+  });
+  return { plan: plan.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end)), more, rest: p.rest };
+}
+const dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY), shiftDay = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
+/** กำหนดการนี้อยู่ช่วงไหนของวันนี้ { c: next | now | past, t: ข้อความสั้น, at: วันที่ใช้เรียง } */
+function planWhen(p, today = dayKey()) {
+  const left = d => { const n = dayGap(today, d); return n === 0 ? 'วันสุดท้าย' : `เหลือ ${n} วัน`; }, until = d => { const n = dayGap(today, d); return n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : `อีก ${n} วัน`; };
+  if (p.kind === 'by' || p.kind === 'before') { const d = p.kind === 'before' ? shiftDay(p.end, -1) : p.end; return d >= today ? { c: 'now', t: left(d), at: d } : { c: 'past', t: 'ผ่านแล้ว', at: d }; }
+  if (p.kind === 'from') return p.start > today ? { c: 'next', t: until(p.start), at: p.start } : { c: 'past', t: 'เริ่มแล้ว', at: p.start };
+  const g = p.segs.find(x => (x[1] || x[0]) >= today); if (!g) return { c: 'past', t: 'ผ่านแล้ว', at: p.end };
+  return g[0] > today ? { c: 'next', t: until(g[0]), at: g[0] } : g[1] ? { c: 'now', t: left(g[1]), at: g[1] } : { c: 'now', t: 'วันนี้', at: g[0] };
+}
+/** วันในสัปดาห์ของกำหนดการที่เป็นวันเดียวหรือสองวัน */
+const planDow = p => p.segs.length < 3 && p.segs.every(x => !x[1]) ? p.segs.map(x => 'วัน' + NX.DOW[new Date(x[0]).getUTCDay()]).join(' และ') : '';
+const planKey = l => l.map(p => p.segs.map(x => x.join('~')).join() + (p.time || '')).sort().join('|');
+
 /** คำที่ตัวอ่านภาพมักทำวรรณยุกต์หรือสระบนหล่น แก้เฉพาะคำที่พบในประกาศและไม่กำกวม */
-const OCR_FIX = 'เรื่อง ครั้งที่ ฉบับที่ สมัยที่ วันที่ ภาคที่ กลุ่มที่ ปีการศึกษา ความรู้ชั้นเนติบัณฑิต เนติบัณฑิตยสภา สถานที่สอบ สำนักอบรม กำหนดวัน กำหนดการ ข้อเขียน ปากเปล่า บรรยาย กลุ่มวิชา แพ่งและพาณิชย์ วิธีพิจารณาความ เพิ่มเติม แก้ไข เลื่อน ตั้งแต่ ภาคหนึ่ง ทั่วกัน เมื่อวันที่ ยื่นคำร้อง ผู้ประสงค์'.split(' ').map(w => [new RegExp(w.replace(/ที่$/, '').replace(/[ิ-ฺ็-๎ั]/g, '$&?').replace(/ /g, '\\s?') + (/ที่$/.test(w) ? 'ท(?:ี่?|่|(?=\\s*[\\d๐-๙□]))' : ''), 'g'), w]);
+const OCR_FIX = 'เรื่อง ครั้งที่ ฉบับที่ สมัยที่ วันที่ ภาคที่ กลุ่มที่ ปีการศึกษา ความรู้ชั้นเนติบัณฑิต เนติบัณฑิตยสภา สถานที่สอบ สำนักอบรม กำหนดวัน กำหนดการ ข้อเขียน ปากเปล่า บรรยาย กลุ่มวิชา แพ่งและพาณิชย์ วิธีพิจารณาความ เพิ่มเติม แก้ไข เลื่อน ตั้งแต่ ภาคหนึ่ง ทั่วกัน เมื่อวันที่ ยื่นคำร้อง ผู้ประสงค์ รายชื่อ เริ่มการ เริ่มบรรยาย เริ่มสอบ กลุ่มวิชา ภาคหนึ่ง เปลี่ยนแปลง ชั้นเนติบัณฑิต ที่นั่งสอบ ทั้งนี้'.split(' ').map(w => [new RegExp(w.replace(/ที่$/, '').replace(/[ิ-ฺ็-๎ั]/g, '$&?').replace(/ /g, '\\s?') + (/ที่$/.test(w) ? 'ท(?:ี่?|่|(?=\\s*[\\d๐-๙□]))' : ''), 'g'), w]);
 const ocrThai = t => OCR_FIX.reduce((x, [re, w]) => x.replace(re, w), fixThai(t)).replace(/ณ\s*ว+(?=วันที่)/g, 'ณ ').replace(/(วันที่|สมัยที่|ครั้งที่|ฉบับที่|ภาคที่)(?=[\d๐-๙□])/g, '$1 ');
 /** ภาพถ่ายไม่มีข้อความให้อ่าน จึงใช้ชื่อไฟล์ช่วยเดา (ชื่อจากกล้องหรือแอป เช่น IMG_1234 จะไม่ใช้) */
 function noticeFromName(name) {
@@ -13210,7 +13270,7 @@ const CM = {
   touch(args) {
     if (!this.on() || forcing) return Promise.resolve(); if (this.t && !args) return this.t; this.last = Date.now();
     const p = Backend.acct('acctTouch', Object.assign({ since: LS.get('nati.usersSeen', 0) || SESSION.at || 0 }, SESSION.account && SESSION.account.role === 'admin' && /\.github\.io$/.test(location.hostname) ? { web: Site.url() } : {}, args)).then(r => {
-      SESSION.account = r.account; saveSession(); if (LS.get('nati.myPhoto', '')) Photo.send(); this.cfg = { open: r.open, maint: r.maint, notice: r.notice, ai: r.ai }; Credit.took(r.credit);
+      SESSION.account = r.account; saveSession(); this.app = r.app || ''; if (LS.get('nati.myPhoto', '')) Photo.send(); this.cfg = { open: r.open, maint: r.maint, notice: r.notice, ai: r.ai }; Credit.took(r.credit);
       const old = this.fresh().map(u => u.uid); if (r.users) this.users = r.users;
       this.fresh().filter(u => !old.includes(u.uid) && this.told !== undefined).forEach(u => { toast(`มีผู้สมัครใหม่: ${u.name} (${u.login})`, 'ok'); if (S.route.name === 'admin') Admin.load().catch(() => {}); }); this.told = 1;
       if (r.storage) { this.storage = r.storage; LS.set('nati.stor', r.storage); }
@@ -13252,7 +13312,7 @@ const CM = {
   /** เรียกหลังวาดหน้าใหม่ */
   enter() {
     const r = S.route; if (!this.on()) return; this.react = '';
-    if (r.name === 'notices' || r.name === 'notice') this.load('notices').then(() => this.seen()); if (r.name === 'home') this.refresh();
+    if (r.name === 'notices' || r.name === 'notice') this.load('notices').then(() => this.seen()); if (r.name === 'notice') this.loadSeen(r.a); if (r.name === 'home') this.refresh();
     if (/^(?:board|post|boardsum)$/.test(r.name)) this.load('posts');
     if (r.name === 'chat') { this.load('rooms'); if (r.a) this.loadDm(r.a); } if (r.name === 'ideas') this.load('ideas');
     if (r.name === 'post' || r.name === 'ideas') this.seen();
@@ -13304,8 +13364,8 @@ const CM = {
 
   /* ---- กระดิ่ง ---- */
   bell() {
-    const icn = { notice: 'megaphone', reply: 'chat', also: 'chat', best: 'star', react: 'heart', dm: 'mail', report: 'flag', idea: 'bulb', ideaReply: 'bulb', ideaDone: 'checkCircle', ideaOk: 'checkCircle', ideaNo: 'alert' }, say = x => ({ notice: 'ประกาศใหม่', reply: `<b>${esc(x.who)}</b> ตอบคำถามของคุณ`, also: `<b>${esc(x.who)}</b> ตอบในกระทู้ที่คุณร่วมตอบ`, best: 'คำตอบของคุณถูกเลือกเป็นคำตอบที่ดีที่สุด', react: `<b>${esc(x.who)}</b> แสดงความรู้สึกต่อข้อความของคุณ`, dm: `ข้อความจาก <b>${esc(x.who)}</b>`, report: `<b>${esc(x.who)}</b> รายงานเนื้อหา`, idea: `<b>${esc(x.who)}</b> ส่งข้อเสนอแนะ`, ideaReply: 'ผู้ดูแลตอบข้อเสนอแนะของคุณ', ideaDone: 'ข้อเสนอของคุณดำเนินการแล้ว โอเคไหม', ideaOk: `<b>${esc(x.who)}</b> ตอบว่าโอเค`, ideaNo: `<b>${esc(x.who)}</b> ตอบว่ายังไม่โอเค` }[x.kind] || '');
-    const to = x => x.kind === 'notice' || (x.kind === 'report' && /^a/.test(x.ref)) ? ['notice', x.ref] : x.kind === 'dm' ? ['chat', x.ref] : /^idea/.test(x.kind) ? ['ideas', ''] : ['post', x.ref];
+    const icn = { notice: 'megaphone', reply: 'chat', also: 'chat', best: 'star', react: 'heart', dm: 'mail', closed: 'user', report: 'flag', idea: 'bulb', ideaReply: 'bulb', ideaDone: 'checkCircle', ideaOk: 'checkCircle', ideaNo: 'alert' }, say = x => ({ notice: 'ประกาศใหม่', reply: `<b>${esc(x.who)}</b> ตอบคำถามของคุณ`, also: `<b>${esc(x.who)}</b> ตอบในกระทู้ที่คุณร่วมตอบ`, best: 'คำตอบของคุณถูกเลือกเป็นคำตอบที่ดีที่สุด', react: `<b>${esc(x.who)}</b> แสดงความรู้สึกต่อข้อความของคุณ`, dm: `ข้อความจาก <b>${esc(x.who)}</b>`, report: `<b>${esc(x.who)}</b> รายงานเนื้อหา`, closed: `<b>${esc(x.who)}</b> ลบบัญชีแล้ว`, idea: `<b>${esc(x.who)}</b> ส่งข้อเสนอแนะ`, ideaReply: 'ผู้ดูแลตอบข้อเสนอแนะของคุณ', ideaDone: 'ข้อเสนอของคุณดำเนินการแล้ว โอเคไหม', ideaOk: `<b>${esc(x.who)}</b> ตอบว่าโอเค`, ideaNo: `<b>${esc(x.who)}</b> ตอบว่ายังไม่โอเค` }[x.kind] || '');
+    const to = x => x.kind === 'notice' || (x.kind === 'report' && /^a/.test(x.ref)) ? ['notice', x.ref] : x.kind === 'closed' ? ['admin', 'users'] : x.kind === 'dm' ? ['chat', x.ref] : /^idea/.test(x.kind) ? ['ideas', ''] : ['post', x.ref];
     const row = (i, t, s, at, r, a, isNew) => `<a class="bl-i ${isNew ? 'new' : ''}" href="${href(r, a)}" data-act="go" data-r="${r}" data-a="${esc(a || '')}"><span class="bl-ic">${ic(i)}</span><span class="bl-t"><span>${t}</span><small class="ellipsis">${esc(s)}</small></span><time>${at ? ago(at) : ''}</time></a>`;
     const p = this.pulse, st = this.storage, lv = this.storageLevel(); let h = '';
     if (lv) h += row('database', st.down && !st.level ? 'พื้นที่เสริมไม่ตอบ' : ['', 'พื้นที่ใกล้เต็ม', 'ควรเพิ่มพื้นที่เก็บข้อมูล', 'พื้นที่กำลังจะเต็ม'][st.level], `ใช้ไป ${fmtGB(st.used)} จาก ${fmtGB(st.limit)} (${st.pct}%)`, 0, 'admin', 'store', 1);
@@ -13331,28 +13391,63 @@ const CM = {
     const seen = this.seenN || (this.seenN = Number(LS.get('nati.ntSeen', 0)) || Date.now() - 3 * DAY); LS.set('nati.ntSeen', Date.now());
     const n = {}; all.forEach(t => { n[t.last.cat] = (n[t.last.cat] || 0) + 1; }); const go = l => `href="${href('notice', l.id)}" data-act="go" data-r="notice" data-a="${l.id}"`;
     el.innerHTML = `<div class="cm-bar"><div class="pills nt-c"><button class="pill ${F.cat ? '' : 'active'}" data-cm="nt-cat" data-a="">ทั้งหมด ${all.length}</button>${Object.keys(NT_CATS).filter(k => n[k]).map(k => `<button class="pill ${F.cat === k ? 'active' : ''}" data-cm="nt-cat" data-a="${k}">${NT_CATS[k]} ${n[k]}</button>`).join('')}</div></div>
-      ${hit.length ? `<div class="card flush nt-t"><table class="nt-tb"><thead><tr><th>วันที่ประกาศ</th><th>เรื่อง</th><th>กำหนดการสำคัญ</th><th>หมวด</th></tr></thead><tbody>${hit.map(t => { const l = t.last, p = noteParts(l.note), more = p.facts.length - 3; return `<tr data-act="go" data-r="notice" data-a="${l.id}">
+      ${hit.length ? `<div class="card flush nt-t"><table class="nt-tb"><thead><tr><th>วันที่ประกาศ</th><th>เรื่อง</th><th>กำหนดการสำคัญ</th><th>หมวด</th></tr></thead><tbody>${hit.map(t => { const l = t.last, p = notePlan(l.note, l.date); return `<tr data-act="go" data-r="notice" data-a="${l.id}">
         <td class="nt-d">${thDate(l.date, 1)}</td>
         <td class="nt-m"><a ${go(l)}>${Math.max(l.createdAt, l.updatedAt) > seen && !l.mine ? '<i class="new-dot">ใหม่</i>' : ''}${esc(l.title)}</a>${t.items.length > 1 ? `<small><em class="nt-last">${ic('check')}ฉบับล่าสุด</em> จาก ${t.items.length} ฉบับ</small>` : ''}</td>
-        <td class="nt-x">${p.facts.length ? `<dl>${p.facts.slice(0, 3).map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>${more > 0 ? `<small>และอีก ${more} รายการ</small>` : ''}` : p.rest ? `<span>${esc(clip(p.rest, 110))}</span>` : '<span class="muted">-</span>'}</td>
+        <td class="nt-x">${this.planShort(p)}</td>
         <td class="nt-k"><span class="badge outline">${NT_CATS[l.cat]}</span></td></tr>`; }).join('')}</tbody></table></div>`
       : `<div class="card">${emptyBox('megaphone', all.length ? 'ไม่พบประกาศที่ตรงกับที่ค้นหา' : 'ยังไม่มีประกาศ', all.length ? '' : `<button class="btn primary" data-cm="nt-new">${ic('upload')} เพิ่มประกาศ</button>`)}</div>`}`;
   },
+  /** ช่องกำหนดการสำคัญ: ที่ยังไม่ถึงมาก่อน ไม่เกิน 3 รายการ */
+  planShort(p) {
+    const l = p.plan.map(x => Object.assign({ w: planWhen(x) }, x)), rank = { now: 0, next: 0, past: 1 }; l.sort((a, b) => rank[a.w.c] - rank[b.w.c] || a.w.at.localeCompare(b.w.at)); const top = l.slice(0, 3), n = l.length - top.length;
+    if (!l.length) return p.more.length ? `<dl class="nt-p">${p.more.slice(0, 2).map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(clip(f[1], 90))}</dd></div>`).join('')}</dl>` : p.rest ? `<span>${esc(clip(p.rest, 110))}</span>` : '<span class="muted">-</span>';
+    return `<dl class="nt-p">${top.map(x => `<div class="${x.w.c}"><dt>${esc(x.k)}</dt><dd>${esc(x.v).replace(/ น\./g, '&nbsp;น.')} <i>${x.w.t}</i></dd></div>`).join('')}</dl>${n > 0 ? `<small>และอีก ${n} รายการ</small>` : ''}`;
+  },
+  planCard(l, by) {
+    return `<div class="card nt-info"><h3 class="nt-h3">กำหนดการสำคัญ</h3><ol class="nt-pl">${l.map(x => { const w = planWhen(x), d = planDow(x); return `<li class="${w.c}"><span class="nt-pk"><b>${esc(x.k)}</b><i>${w.t}</i></span><span class="nt-pv">${d && !/^(?:ภายใน|ก่อน|ถึง|ตั้งแต่|วัน)/.test(x.v) ? `<small>${d}ที่ </small>` : ''}${esc(x.v).replace(/ น\./g, '&nbsp;น.')}${d && /^(?:ภายใน|ก่อน|ถึง|ตั้งแต่)/.test(x.v) ? ` <small>(${d})</small>` : ''}</span></li>`; }).join('')}</ol>${by ? `<p class="small muted nt-pb">${by}</p>` : ''}</div>`;
+  },
+  moreCard: p => p.more.length || p.rest ? `<div class="card nt-info">${p.more.length ? `<table class="nt-ft"><caption>รายละเอียด</caption><tbody>${p.more.map(f => `<tr><th scope="row">${esc(f[0])}</th><td>${rich(f[1])}</td></tr>`).join('')}</tbody></table>` : ''}${p.rest ? `<p class="nt-note">${rich(p.rest)}</p>` : ''}</div>` : '',
   pNotice(el) {
     const D = this.d.notices, id = S.route.a; if (!D) { el.innerHTML = this.wait('notices'); return; }
     const t = noticeTopics(D.items).find(x => x.items.some(n => n.id === id)), n = t && t.items.find(x => x.id === id);
     if (!n) { el.innerHTML = `<div class="card">${emptyBox('megaphone', 'ไม่พบประกาศนี้ อาจถูกลบไปแล้ว')}</div>`; return; }
     const sig = id + ':' + n.updatedAt + ':' + t.items.map(x => x.id + x.date).join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    const last = t.last.id === n.id, many = t.items.length > 1, p = noteParts(n.note);
-    el.innerHTML = `<div class="nt-top"><h1>${esc(n.title)}</h1><div class="row"><span class="badge info">${ic(NT_ICON[n.cat])}${NT_CATS[n.cat]}</span><span class="nt-date">${ic('calendar')} ประกาศ <b>${thDate(n.date)}</b></span>${many && last ? `<span class="badge ok">${ic('check')}ฉบับล่าสุดของเรื่องนี้</span>` : ''}</div>
+    const last = t.last.id === n.id, many = t.items.length > 1, p = notePlan(n.note, n.date);
+    el.innerHTML = `<div class="nt-top"><h1>${esc(n.title)}</h1><div class="row"><span class="badge info">${ic(NT_ICON[n.cat])}${NT_CATS[n.cat]}</span><span class="nt-date">${ic('calendar')} ประกาศ <b>${thDate(n.date)}</b></span>${many && last ? `<span class="badge ok">${ic('check')}ฉบับล่าสุดของเรื่องนี้</span>` : ''}<span id="ntEye"></span></div>
       ${many && !last ? `<div class="notice">${ic('alert')}<div class="n-body">มีฉบับใหม่กว่า ประกาศ ${thDate(t.last.date)} <a href="${href('notice', t.last.id)}" data-act="go" data-r="notice" data-a="${t.last.id}">เปิดฉบับล่าสุด</a></div></div>` : ''}</div>
       <div class="nt-doc"><div class="nt-files">${n.files.map(f => `<figure data-nf="${f.id}" data-mime="${esc(f.mime)}"><div class="nt-pg"><div class="skeleton"><i></i><i style="width:80%"></i><i style="width:65%"></i></div></div><figcaption><span class="ellipsis">${ic('doc')} ${esc(f.name)}</span><button class="btn sm" data-cm="nt-dl" data-a="${f.id}">${ic('download')} ดาวน์โหลด</button></figcaption></figure>`).join('')}</div>
-      <div class="nt-side">${p.facts.length || p.rest ? `<div class="card nt-info">${p.facts.length ? `<table class="nt-ft"><caption>สรุปรายละเอียด</caption><tbody>${p.facts.map(f => `<tr><th scope="row">${esc(f[0])}</th><td>${rich(f[1])}</td></tr>`).join('')}</tbody></table>` : ''}${p.rest ? `<p class="nt-note">${rich(p.rest)}</p>` : ''}</div>` : ''}
+      <div class="nt-side"><div id="ntPlan">${p.plan.length ? this.planCard(p.plan) : ''}</div>${this.moreCard(p)}
+      <div id="ntSeen"></div>
       ${many ? `<div class="card"><h3 class="nt-h3">ทุกฉบับของเรื่องนี้</h3><div class="nt-tl">${t.items.map((x, i) => `<a href="${href('notice', x.id)}" data-act="go" data-r="notice" data-a="${x.id}" class="${x.id === n.id ? 'on' : ''}"><b>${thDate(x.date, 1)}</b><span class="ellipsis">${esc(x.title)}</span>${i ? '' : '<em>ล่าสุด</em>'}</a>`).join('')}</div></div>` : ''}
       <div class="card nt-own"><div class="nt-by">${who(n.by, 'sm')}<span class="small muted">อัปโหลด ${ago(n.createdAt)}</span></div>
       <div class="row nt-act">${n.mine || isAdmin() ? `<button class="btn sm" data-cm="nt-edit" data-a="${n.id}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-cm="nt-del" data-a="${n.id}">${ic('trash')} ลบ</button>` : `<button class="btn sm ghost" data-cm="report" data-a="${n.id}">${ic('flag')} แจ้งไม่ถูกต้อง</button>`}</div></div></div></div>`;
-    n.files.forEach(f => this.showFile(f, el.querySelector(`[data-nf="${f.id}"] .nt-pg`)));
+    n.files.forEach(f => this.showFile(f, el.querySelector(`[data-nf="${f.id}"] .nt-pg`))); this.paintSeen(); this.checkPlan(n, p).catch(e => console.warn('ตรวจกำหนดการจากไฟล์ไม่ได้', e));
   },
+  /** ประกาศที่เป็นข้อความ PDF: อ่านกำหนดการจากไฟล์ที่เปิดอยู่แล้ว ถ้ายังไม่มีในรายละเอียดก็แสดงให้เลย ถ้าต่างจากที่บันทึกไว้บอกคนที่แก้ได้ */
+  async checkPlan(n, p) {
+    const pdf = n.files.filter(f => /pdf/.test(f.mime)); if (!pdf.length) return; const f = await this.asFiles(pdf), o = await this.openScan(f, 1), live = () => S.route.name === 'notice' && S.route.a === n.id && $('#ntPlan'); if (!o.text || !live()) return;
+    const got = notePlan(noticeFacts(o.text).map(x => x.join(': ')).join('\n'), n.date).plan; if (!got.length || planKey(got) === planKey(p.plan)) return;
+    if (!p.plan.length) $('#ntPlan').innerHTML = this.planCard(got, 'อ่านจากไฟล์โดยอัตโนมัติ กรุณาเทียบกับประกาศตัวจริง');
+    if (n.mine || isAdmin()) $('#ntPlan').insertAdjacentHTML('beforeend', `<div class="notice nt-diff">${ic('alert')}<div class="n-body"><b>${p.plan.length ? 'กำหนดการในไฟล์ไม่ตรงกับที่บันทึกไว้' : 'ยังไม่ได้บันทึกกำหนดการ'}</b> <button type="button" class="link-btn" data-cm="nt-fix" data-a="${n.id}">ดูและบันทึกจากไฟล์</button></div></div>`);
+  },
+  asFiles(l) { return Promise.all(l.slice(0, 6).map(f => this.file(f.id).then(x => new File([x.blob], f.name, { type: x.mime })))); },
+
+  /* ---- ใครเห็นประกาศนี้แล้ว ---- */
+  sv: {},
+  async loadSeen(id) {
+    if (this.noSeen || this.svB || !id) return; this.svB = 1; this.svAt = Date.now();
+    try { this.sv[id] = await Backend.acct('commNoticeSeen', { id }); } catch (e) { if (/ไม่รู้จักคำสั่ง/.test(e.message || '')) this.noSeen = 1; } this.svB = 0; this.paintSeen();
+  },
+  seenRow(x) { const at = x.at * 6e4; return `<li>${x.gone ? `<span class="who">${avatar('?')}<span class="wh-n">${esc(x.name)}</span></span>` : who(x)}<span class="sn-t"><small title="${fmtTime(at)}">เห็น${ago(at).replace(/^(?!เมื่อ)/, ' ')}</small>${x.gone ? '<small class="muted">ลบบัญชีแล้ว</small>' : presence(x.on, x.last * 6e4)}</span></li>`; },
+  paintSeen() {
+    const id = S.route.a, el = $('#ntSeen'), eye = $('#ntEye'); if (S.route.name !== 'notice' || !el) return; const d = this.sv[id];
+    if (!d) { if (this.noSeen && isAdmin()) el.innerHTML = `<div class="card"><h3 class="nt-h3">ใครเห็นแล้วบ้าง</h3><p class="small muted" style="margin:0">จะเริ่มนับเมื่ออัปเดต Code.gs เป็น 2.8.0 <a href="#admin/guide" data-act="go" data-r="admin" data-a="guide">ดูวิธีอัปเดต</a></p></div>`; return; }
+    eye.innerHTML = `<button type="button" class="badge nt-eye" data-cm="nt-seen">${ic('eye')}เห็นแล้ว ${d.total.toLocaleString()} คน</button>`;
+    el.innerHTML = `<div class="card"><div class="sn-h"><h3 class="nt-h3">เห็นแล้ว ${d.total.toLocaleString()} คน</h3>${d.on ? `<em class="ch-on">ใช้งานอยู่ ${d.on} คน</em>` : ''}</div>${d.list.length ? `<ul class="sn-l">${d.list.slice(0, 5).map(x => this.seenRow(x)).join('')}</ul>${d.total > 5 ? `<button type="button" class="btn sm sn-m" data-cm="nt-seen">ดูทั้งหมด ${d.total.toLocaleString()} คน</button>` : ''}` : '<p class="small muted" style="margin:0">ยังไม่มีคนอื่นเปิดดู</p>'}</div>`;
+    const m = $('#snAll'); if (m && m.dataset.id === id) m.innerHTML = d.list.map(x => this.seenRow(x)).join('');
+  },
+  seenAll() { const id = S.route.a, d = this.sv[id]; if (!d) return; openModal(`<h3>เห็นแล้ว ${d.total.toLocaleString()} คน</h3>${d.list.length ? `<ul class="sn-l all" id="snAll" data-id="${id}">${d.list.map(x => this.seenRow(x)).join('')}</ul>${d.total > d.list.length ? `<p class="small muted">แสดง ${d.list.length} คนล่าสุด</p>` : ''}` : emptyBox('eye', 'ยังไม่มีคนอื่นเปิดดู')}<div class="modal-actions"><button class="btn primary" data-act="modal-close">ปิด</button></div>`); },
   async showFile(f, box) {
     try {
       const x = await this.file(f.id); if (!box.isConnected) return;
@@ -13395,45 +13490,92 @@ const CM = {
   },
   typed(el) { if (this.form) { this.form.mine[el.id] = !!el.value; el.classList.remove('auto-in'); } },
   formRead(html, cls) { const el = $('#ntRead'); if (el) { el.className = 'nt-read ' + (cls || ''); el.innerHTML = html || ''; } },
-  /** อ่านรายละเอียดจากไฟล์ทั้งชุด: ข้อความใน PDF ก่อน แล้วให้ AI ตรวจ ถ้าไม่มี AI จึงอ่านภาพในเครื่องนี้ */
+  /** เปิดไฟล์ประกาศ: ข้อความใน PDF + ภาพของหน้าที่ต้องอ่านจากรูป (รวมไม่เกิน 4 หน้า) · textOnly = เอาเฉพาะข้อความ */
+  async openScan(files, textOnly) {
+    const o = { text: '', sheets: [], pics: [] };
+    for (const f of files.slice(0, 6)) {
+      try {
+        if (isPdf(f)) {
+          await loadLib('pdf'); const pdf = await openPdf(await f.arrayBuffer());
+          try {
+            for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) {
+              const pg = await pdf.getPage(i), raw = lostMarks(this.flow((await pg.getTextContent()).items)), t = noticeText(raw.replace(/\u0000/g, '')), good = !pageUnreadable(t); if (good) o.text += t + '\n\n';
+              if (textOnly || (good && !raw.includes('\u0000')) || o.pics.length + o.sheets.length >= 4) continue; // ฟอนต์ที่วรรณยุกต์หล่น: ส่งภาพหน้านั้นให้ AI ดูประกอบด้วย
+              const v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2300 / Math.max(v.width, v.height) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: vp }).promise; (good ? o.pics : o.sheets).push(c);
+            }
+          } finally { pdf.destroy(); }
+        } else if (!textOnly && o.sheets.length < 4) { const b = await Img.open(f); o.sheets.push(Img.canvas(b, 2300, 1.6)); if (b.close) b.close(); }
+      } catch (e) { console.warn('เปิดไฟล์ประกาศเพื่ออ่านไม่ได้', f.name, e); }
+    }
+    return o;
+  },
+  /** ข้อความใน PDF ตามลำดับที่ตาเห็น: ก้อนที่วาดทีหลังแต่อยู่สูงกว่า (หัวเรื่อง กล่องข้อความ) ย้ายกลับไปก่อน */
+  flow(items) {
+    const parts = [{ y: 1e9, t: '' }]; let last = null, lo = 1e9, hi = -1e9; items.forEach(x => { const y = x.transform ? x.transform[5] : 0; if (y) { lo = Math.min(lo, y); hi = Math.max(hi, y); } });
+    items.forEach(x => { const y = x.transform && (x.str || '').trim() ? x.transform[5] : last; if (last !== null && y - last > (hi - lo) * .3) parts.push({ y, t: '' }); const p = parts[parts.length - 1]; if (p.y === 1e9 && y !== null) p.y = y; p.t += (x.str || '') + (x.hasEOL ? '\n' : ''); if (y !== null) last = y; });
+    return parts.sort((a, b) => b.y - a.y).map(p => p.t).join('\n');
+  },
+  /** อ่านไฟล์ประกาศทั้งชุด คืน { title, date, cat, facts, text, doubt } · ข้อความใน PDF ก่อน แล้วให้ AI ตรวจ ถ้าไม่มี AI จึงอ่านภาพในเครื่องนี้ */
+  async readNotice(files, o = {}) {
+    const live = o.live || (() => true), scan = await this.openScan(files); let text = scan.text, strict = text, doubt = 0;
+    const own = () => { const r = NX.read(strict), plan = scan.sheets.length ? r.plan.filter(p => !p.bad) : r.plan; doubt = r.plan.some(p => p.bad) || (scan.sheets.length && new RegExp(`□[□\\d๐-๙]*\\s*(?:${MON_RE})`).test(strict)) ? 1 : 0; return { title: findNoticeTitle(strict).replace(/□+/g, '…'), date: r.date, cat: noticeCat(findNoticeTitle(text) || o.name || '', text), facts: plan.map(p => [p.k, p.v]).concat(r.more) }; };
+    let out = text ? own() : null; if (out && o.early) o.early(out);
+    const ai = o.ai !== false && live() && await this.readAi(text, scan.sheets.concat(scan.pics)); if (ai) { out = this.mixAi(ai, text, out); doubt = out.doubt; }
+    else if (scan.sheets.length && live()) {
+      const m = Math.min(scan.sheets.length, 3); for (let i = 0; i < m && live(); i++) { if (o.say) o.say(m > 1 ? `กำลังอ่านภาพประกาศ ${i + 1}/${m}` : 'กำลังอ่านภาพประกาศ'); const r = await Ocr.read(scan.sheets[i]); text += '\n\n' + noticeText(r.text); strict += '\n\n' + noticeText(r.strict); }
+      out = own(); if (out.date && Date.parse(out.date) < Date.now() - 3 * 365 * DAY) out.date = '';
+    }
+    return Object.assign({ title: '', date: '', cat: '', facts: [] }, out, { doubt, text: scan.text, scan: scan.sheets.length });
+  },
+  /** รวมผลของ AI กับที่อ่านได้จากข้อความ: วันที่ที่ไม่มีในเอกสารจริง หรือไม่ตรงกับชื่อวันที่พิมพ์ไว้ จะไม่ถูกใช้ */
+  mixAi(r, text, mine) {
+    const seen = new Set(text ? NX.dates(NX.prep(text)).flatMap(x => x.segs.flat()) : []), own = text ? NX.read(text) : null, plain = s => thaiDigits(s).replace(/\s+/g, ''), list = []; let doubt = 0;
+    (r.plan || []).forEach(p => {
+      const q = NX.dates(NX.prep(p.quote || '')), segs = q.length && !q.some(x => x.guess) ? q.flatMap(x => x.segs) : p.end && p.end > p.start ? [[p.start, p.end]] : [[p.start]], all = segs.flat(), h = String(p.time || '').match(/(\d{1,2})[.:](\d{2})(?:\D+(\d{1,2})[.:](\d{2}))?/);
+      if (q.some(x => x.bad) || !all.includes(p.start) || (seen.size && !all.every(d => seen.has(d)))) { doubt = 1; return; }
+      const v = (p.kind === 'by' ? 'ภายใน ' : p.kind === 'from' ? 'ตั้งแต่ ' : '') + NX.fmt(segs, '', h ? NX.clock(h[1], h[2]) + (h[3] ? '–' + NX.clock(h[3], h[4]) : '') : ''); if (!list.some(x => x.k === p.what && x.v === v)) list.push({ k: p.what, v, start: all[0], days: all });
+    });
+    if (own && !scanOnly(text)) own.plan.forEach(p => { if (!p.start || !list.some(x => x.days.includes(p.start))) list.push({ k: p.k, v: p.v, start: p.start || '9', days: [p.start, p.end] }); });
+    const old = (r.facts || []).filter(f => !seen.size || NX.dates(NX.prep(f[1])).every(x => x.guess || x.segs.flat().every(d => seen.has(d)))); if (old.length < (r.facts || []).length) doubt = 1;
+    const more = r.plan ? r.more.length ? r.more : own ? own.more : [] : old, same = r.title && text && plain(text).includes(plain(r.title));
+    return { title: same || !mine || !mine.title ? r.title : mine.title, date: mine && mine.date || r.date, cat: r.cat, facts: list.sort((a, b) => a.start.localeCompare(b.start)).map(x => [x.k, x.v]).concat(more), doubt };
+  },
   async formScan(files) {
     const F = this.form, nm = files.map(f => noticeFromName(f.name)).reduce((a, b) => ({ title: a.title || b.title, date: a.date || b.date }), {}), live = () => this.form === F && $('#ntTitle'); F.reading++;
-    const job = Job.start('กำลังอ่านรายละเอียดจากไฟล์ประกาศ'); this.formRead(`<i class="spin"></i> กำลังอ่านรายละเอียดจากไฟล์`);
-    let text = '', strict = '', sheets = [], pics = [], ok = false;
-    try {
-      for (const f of files.slice(0, 6)) { // เก็บข้อความจาก PDF และภาพหน้าที่ต้องอ่านจากรูป (ไม่เกิน 4 หน้า)
-        try {
-          if (isPdf(f)) {
-            await loadLib('pdf'); const pdf = await openPdf(await f.arrayBuffer());
-            try {
-              for (let i = 1; i <= Math.min(pdf.numPages, 4); i++) {
-                const pg = await pdf.getPage(i), raw = (await pg.getTextContent()).items.map(x => (x.str || '') + (x.hasEOL ? '\n' : '')).join(''), t = ocrThai(raw.replace(/\u0000/g, '')), good = !pageUnreadable(t); if (good) text += t + '\n\n';
-                if ((good && !raw.includes('\u0000')) || pics.length + sheets.length >= 4) continue; // ฟอนต์ที่วรรณยุกต์หล่น: ส่งภาพหน้านั้นให้ AI ดูประกอบด้วย
-                const v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v.width, v.height) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: vp }).promise; (good ? pics : sheets).push(c);
-              }
-            } finally { pdf.destroy(); }
-          } else if (sheets.length < 4) { const b = await Img.open(f); sheets.push(Img.canvas(b, 2300, 1.6)); if (b.close) b.close(); }
-        } catch (e) { console.warn('เปิดไฟล์ประกาศเพื่ออ่านไม่ได้', f.name, e); }
-      }
-      strict = text; const own = () => ({ title: findNoticeTitle(strict).replace(/□+/g, '…'), date: findNoticeDate(strict), facts: noticeFacts(strict), cat: noticeCat(findNoticeTitle(text) || nm.title, text) });
-      if (text) ok = !!(this.formFill(F, own()) || []).length;
-      const ai = live() && await this.readAi(text, sheets.concat(pics)); if (ai) ok = !!(this.formFill(F, ai) || []).length || ok;
-      else if (sheets.length && live()) {
-        for (let i = 0; i < Math.min(sheets.length, 3) && live(); i++) { job.set(sheets.length > 1 ? `กำลังอ่านภาพประกาศ ${i + 1}/${Math.min(sheets.length, 3)}` : 'กำลังอ่านภาพประกาศ'); const r = await Ocr.read(sheets[i]); text += '\n\n' + ocrThai(r.text); strict += '\n\n' + ocrThai(r.strict); }
-        const o = own(); if (o.date && Date.parse(o.date) < Date.now() - 3 * 365 * DAY) o.date = ''; ok = !!(this.formFill(F, o) || []).length || ok;
-      }
-    } catch (e) { console.warn('อ่านประกาศไม่สำเร็จ', e); }
+    const job = Job.start('กำลังอ่านรายละเอียดจากไฟล์ประกาศ'); this.formRead(`<i class="spin"></i> กำลังอ่านรายละเอียดจากไฟล์`); let ok = false, r = {}; const fill = x => { ok = !!(this.formFill(F, x) || []).length || ok; };
+    try { r = await this.readNotice(files, { live, name: nm.title, say: t => job.set(t), early: fill }); fill(r); } catch (e) { console.warn('อ่านประกาศไม่สำเร็จ', e); }
     const by = this.formFill(F, Object.assign({ cat: noticeCat(nm.title, '') }, nm), 1) || []; F.reading--; job.end(); if (!live()) return; if (F.reading) return;
-    const miss = [['ntTitle', 'ชื่อเรื่อง'], ['ntDate', 'วันที่ประกาศ']].filter(x => !$('#' + x[0]).value || (x[0] === 'ntTitle' && !F.mine.ntTitle && /…/.test($('#ntTitle').value))).map(x => x[1]);
-    this.formRead(ok || by.length ? `${ic(miss.length ? 'alert' : 'checkCircle')} ${miss.length ? `อ่าน${miss.join('และ')}ไม่ชัด กรุณาตรวจและกรอกเอง` : 'กรอกจากไฟล์แล้ว กรุณาตรวจก่อนเผยแพร่'}` : `${ic('alert')} อ่านรายละเอียดจากไฟล์นี้ไม่ได้ กรุณากรอกเอง`, miss.length || !(ok || by.length) ? 'warn' : 'ok');
+    const miss = [['ntTitle', 'ชื่อเรื่อง'], ['ntDate', 'วันที่ประกาศ']].filter(x => !$('#' + x[0]).value || (x[0] === 'ntTitle' && !F.mine.ntTitle && /…/.test($('#ntTitle').value))).map(x => x[1]), any = ok || by.length;
+    this.formRead(any ? `${ic(miss.length || r.doubt ? 'alert' : 'checkCircle')} ${miss.length ? `อ่าน${miss.join('และ')}ไม่ชัด กรุณาตรวจและกรอกเอง` : r.doubt ? 'มีวันที่ที่อ่านไม่ชัด จึงไม่ได้กรอกให้ กรุณาเทียบกับไฟล์แล้วเติมเอง' : 'กรอกจากไฟล์แล้ว กรุณาตรวจก่อนเผยแพร่'}` : `${ic('alert')} อ่านรายละเอียดจากไฟล์นี้ไม่ได้ กรุณากรอกเอง`, miss.length || r.doubt || !any ? 'warn' : 'ok');
   },
   /** ให้ AI ของศูนย์กลางอ่าน คืน null ถ้าผู้ดูแลไม่ได้เปิดไว้ หรือ Code.gs ยังเป็นรุ่นเก่า */
   async readAi(text, sheets) {
     if (this.noAi || (!text && !sheets.length)) return null;
     try {
-      const images = []; for (const c of sheets.slice(0, 3)) images.push(await Img.b64(c, 'ai'));
-      const r = await Backend.acct('commNoticeRead', { text: text.slice(0, 12000), images }); return { title: r.title, date: r.date, cat: r.cat, facts: (r.facts || []).map(f => [f.label, f.text]) };
+      const images = []; for (const c of sheets.slice(0, 3)) images.push(await Img.b64(c, 'ai')); const pair = f => [f.label, f.text];
+      const r = await Backend.acct('commNoticeRead', { text: text.slice(0, 12000), images }); return { title: r.title, date: r.date, cat: r.cat, plan: r.plan, more: (r.more || []).map(pair), facts: (r.facts || []).map(pair) };
     } catch (e) { if (/^(?:NO_KEY|FORBIDDEN|AI_LIMIT)$/.test(e.code || '') || /ไม่รู้จักคำสั่ง/.test(e.message || '')) this.noAi = 1; return null; }
+  },
+  /** ผู้ดูแล: อ่านไฟล์ของประกาศเดิมทั้งหมดใหม่ แล้วเลือกบันทึกเฉพาะที่ต่างจากเดิม โดยไม่แจ้งเตือนใคร */
+  async recheck() {
+    const all = ((this.d.notices || {}).items || []).filter(n => n.files.length), run = this.rc = { stop: 0, out: [] }, on = () => this.rc === run && !run.stop && $('#rcBody');
+    openModal(`<h3>ตรวจกำหนดการจากไฟล์</h3><div id="rcBody"><p id="rcSay" role="status">กำลังเตรียมไฟล์</p><div class="progress"><i id="rcBar" style="width:0"></i></div></div><div class="modal-actions" id="rcAct"><button class="btn" data-act="modal-close">หยุด</button></div>`, { keep: true, wide: true }); let bad = 0;
+    for (let i = 0; i < all.length; i++) {
+      if (!on()) return; const n = all[i]; $('#rcSay').textContent = `กำลังอ่าน ${i + 1}/${all.length}: ${n.title}`; $('#rcBar').style.width = Math.round(i / all.length * 100) + '%';
+      try {
+        const files = await this.asFiles(n.files), scan = await this.openScan(files, 1), r = scan.text ? { facts: noticeFacts(scan.text), date: findNoticeDate(scan.text) } : await this.readNotice(files, { live: on }), was = notePlan(n.note, n.date), got = notePlan(r.facts.map(f => f.join(': ')).join('\n'), r.date || n.date);
+        const date = scan.text && r.date && r.date !== n.date ? r.date : ''; if ((!got.plan.length || planKey(got.plan) === planKey(was.plan)) && !date) continue;
+        const plan = got.plan.length ? got.plan : was.plan, more = was.more.length ? was.more : got.more; run.out.push({ n, was: was.plan, plan, date, note: plan.map(p => p.k + ': ' + p.v).concat(more.map(f => f.join(': ')), was.rest || []).join('\n').slice(0, 1000), sure: !!scan.text });
+      } catch (e) { bad++; console.warn('ตรวจประกาศไม่ได้', n.title, e); }
+    }
+    if (!on()) return; const li = l => l.length ? `<ul>${l.map(p => `<li><b>${esc(p.k)}</b> ${esc(p.v)}</li>`).join('')}</ul>` : '<p class="muted">ไม่มี</p>', O = run.out;
+    $('#rcBody').innerHTML = (O.length ? `<p class="muted" style="margin-top:0">พบ ${O.length} ฉบับที่ไม่ตรงกับไฟล์ เลือกฉบับที่จะแก้ ผู้ใช้คนอื่นจะไม่ได้รับแจ้งเตือน</p><div class="rc-l">${O.map((x, i) => `<label class="rc"><input type="checkbox" data-rc="${i}" ${x.sure ? 'checked' : ''}><span><b>${esc(x.n.title)}</b>${x.sure ? '' : '<em>อ่านจากภาพ กรุณาเทียบกับไฟล์</em>'}${x.date ? `<span class="rc-d">วันที่ประกาศ <s>${thDate(x.n.date, 1)}</s> → <b>${thDate(x.date, 1)}</b></span>` : ''}<span class="rc-g"><span><small>ที่บันทึกไว้</small>${li(x.was)}</span><span><small>จากไฟล์</small>${li(x.plan)}</span></span></span></label>`).join('')}</div>` : emptyBox('checkCircle', `กำหนดการของประกาศทั้ง ${all.length} ฉบับตรงกับไฟล์แล้ว`)) + (bad ? `<p class="small warn-t">เปิดไฟล์ไม่ได้ ${bad} ฉบับ</p>` : '');
+    $('#rcAct').innerHTML = `<button class="btn" data-act="modal-close">ปิด</button>${O.length ? `<button class="btn primary" data-cm="rc-save">${ic('save')} บันทึกที่เลือก</button>` : ''}`; LS.set('nati.ntRe', 1);
+  },
+  async recheckSave() {
+    const pick = [...document.querySelectorAll('[data-rc]:checked')].map(x => this.rc.out[Number(x.dataset.rc)]); if (!pick.length) { toast('ยังไม่ได้เลือกประกาศ', 'err'); return; } let r = null, n = 0;
+    for (const x of pick) { const a = await this.act('commNoticeSave', { id: x.n.id, quiet: 1, title: x.n.title, date: x.date || x.n.date, cat: x.n.cat, note: x.note, files: x.n.files.map(f => f.id) }); if (!a) break; r = a; n++; }
+    if (r) { this.put('notices', r); closeModal(); this.paint(); toast(`แก้กำหนดการแล้ว ${n} ฉบับ`, 'ok'); }
   },
   async formFiles(files) {
     const F = this.form, ok = files.filter(f => isPdf(f) || Img.ok(f)).slice(0, 20 - F.files.length); if (ok.length < files.length) toast('แนบได้เฉพาะภาพหรือ PDF ไม่เกิน 20 ไฟล์', 'err'); if (!ok.length) return;
@@ -13530,7 +13672,7 @@ const CM = {
     const rm = $('#chRoom'); if (!uid) { rm.innerHTML = `<div class="ch-0">${emptyBox('mail', 'เลือกบทสนทนา หรือค้นหาผู้ใช้เพื่อเริ่มคุย')}</div>`; rm.dataset.u = ''; return; }
     const D = this.d['dm:' + uid]; if (!D) { rm.innerHTML = this.err['dm:' + uid] ? `<p class="ch-e">${esc(this.err['dm:' + uid])}</p>` : '<div class="skeleton" style="padding:24px"><i style="width:50%"></i><i style="width:35%"></i><i style="width:60%"></i></div>'; rm.dataset.u = ''; return; }
     if (rm.dataset.u !== uid) { rm.dataset.u = uid; rm.innerHTML = `<div class="ch-h"><a class="btn sm icon ghost ch-back" href="#chat" data-act="go" data-r="chat" aria-label="กลับ">${ic('arrowLeft')}</a><span id="chWho"></span></div><div class="ch-l" id="chList"></div><div class="ch-c">${this.composer('dm:' + uid, 'พิมพ์ข้อความ…', 'ส่ง')}</div>`; }
-    $('#chWho').innerHTML = (D.with.gone ? `<span class="who">${avatar('?')}<span class="wh-n">${esc(D.with.name)}</span></span>` : who(D.with)) + (D.active ? '<small class="ch-on">ใช้งานอยู่</small>' : '');
+    $('#chWho').innerHTML = (D.with.gone ? `<span class="who">${avatar('?')}<span class="wh-n">${esc(D.with.name)}</span></span>` : who(D.with)) + `<small>${presence(D.active, D.lastSeen)}</small>`;
     const L = $('#chList'), end = L.scrollHeight - L.scrollTop - L.clientHeight < 80 || !L.dataset.n; let day = '';
     L.innerHTML = D.items.length ? D.items.map((m, i) => { const k = new Date(m.createdAt).toLocaleDateString('th-TH', { dateStyle: 'long' }), head = k !== day ? `<div class="ch-d">${(day = k)}</div>` : '', lastMine = m.mine && !D.items.slice(i + 1).some(x => x.mine); return `${head}<div class="ch-b ${m.mine ? 'me' : ''}"><div class="ch-w">${m.sticker ? stk(m.sticker) : ''}${m.body ? `<div class="ch-x">${rich(m.body)}</div>` : ''}${this.imgs(m.images)}${this.reacts(m, 1)}</div><small>${new Date(m.createdAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}${lastMine && m.readAt ? ' · อ่านแล้ว' : ''}${m.mine ? ` <button type="button" class="link-btn" data-cm="dm-del" data-a="${m.id}">ลบ</button>` : ''}</small></div>`; }).join('') : `<div class="ch-0"><p class="muted">เริ่มทักทาย ${esc(D.with.name)} ได้เลย</p></div>`;
     if (end || L.dataset.n !== String(D.items.length)) L.scrollTop = L.scrollHeight; L.dataset.n = D.items.length;
@@ -13538,7 +13680,7 @@ const CM = {
   async search() { const q = this.ch.q.trim(), F = this.ch; if (!q) { F.found = null; this.paint(); return; } const r = await this.act('commUsers', { q }); if (F.q.trim() !== q) return; F.found = r || []; this.paint(); },
   async profile(uid) {
     if (!uid) return; const r = await this.act('commUser', { uid }); if (!r) return; const st = (n, t) => `<div><b>${n}</b><small>${t}</small></div>`;
-    openModal(`<div class="pf">${avatar(r.name, 'xl', r.photo)}<h3>${esc(r.name)}${r.role === 'admin' ? '<em class="wh-ad">ผู้ดูแล</em>' : ''}</h3><p class="muted">@${esc(r.login)}${r.active ? ' · <span class="ch-on">ใช้งานอยู่</span>' : ''}</p>${r.bio ? `<p class="pf-b">${esc(r.bio)}</p>` : ''}<div class="pf-s">${st(r.asks, 'คำถาม')}${st(r.answers, 'คำตอบ')}${st(r.best, 'ถูกเลือก')}${st(r.notices, 'ประกาศ')}</div><p class="small muted">เป็นสมาชิกตั้งแต่ ${new Date(r.createdAt).toLocaleDateString('th-TH', { dateStyle: 'long' })}</p></div>
+    openModal(`<div class="pf">${avatar(r.name, 'xl', r.photo)}<h3>${esc(r.name)}${r.role === 'admin' ? '<em class="wh-ad">ผู้ดูแล</em>' : ''}</h3><p class="muted">@${esc(r.login)}${r.active || r.lastSeen ? ' · ' + presence(r.active, r.lastSeen) : ''}</p>${r.bio ? `<p class="pf-b">${esc(r.bio)}</p>` : ''}<div class="pf-s">${st(r.asks, 'คำถาม')}${st(r.answers, 'คำตอบ')}${st(r.best, 'ถูกเลือก')}${st(r.notices, 'ประกาศ')}</div><p class="small muted">เป็นสมาชิกตั้งแต่ ${new Date(r.createdAt).toLocaleDateString('th-TH', { dateStyle: 'long' })}</p></div>
       <div class="modal-actions">${r.me ? `<button class="btn primary" data-act="go" data-r="account">${ic('edit')} แก้ไขข้อมูลของฉัน</button>` : `<button class="btn ghost" data-cm="block" data-a="${r.uid}">${r.blocked ? 'เลิกบล็อก' : 'บล็อก'}</button><button class="btn primary" data-cm="chat" data-a="${r.uid}" ${r.dmOff ? 'disabled title="ปิดรับข้อความ"' : ''}>${ic('mail')} ${r.dmOff ? 'ปิดรับข้อความ' : 'ส่งข้อความ'}</button>`}</div>`);
   },
 
@@ -13555,10 +13697,15 @@ const CM = {
       <div class="card"><div class="card-head"><span class="card-ic">${ic('chat')}</span><h3>ถาม-ตอบล่าสุด</h3><a class="hint" href="#board" data-act="go" data-r="board">ไปที่กระดาน →</a></div>${p.length ? p.map(x => `<a class="hm-r" href="${href('post', x.id)}" data-act="go" data-r="post" data-a="${x.id}"><i class="bd-c" style="--c:${bdColor(x.cat)}">${BD_CATS[x.cat] || 'ทั่วไป'}</i><span class="ellipsis">${esc(x.title)}</span><small>${x.replies.length} ตอบ</small></a>`).join('') : '<p class="muted small" style="margin:0">ยังไม่มีคำถาม</p>'}</div></div>`;
   }
 };
+/** เซิร์ฟเวอร์เป็นรุ่นนี้ขึ้นไปไหม (รุ่นเก่ากว่า 2.8.0 ไม่ได้บอกรุ่นมากับ acctTouch) */
+const GS_WANT = '2.8.0'; // รุ่นของ Code.gs ที่มากับหน้าเว็บนี้
+const gsNew = (v, app = CM.app) => { const a = String(app || '').split('.').map(Number), b = v.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
+/** สถานะของผู้ใช้: ใช้งานอยู่ตอนนี้ หรือใช้ล่าสุดเมื่อไร */
+const presence = (on, last) => on ? '<em class="ch-on">ใช้งานอยู่</em>' : last ? `<span class="ch-off" title="${fmtTime(last)}">ใช้ล่าสุด ${ago(last)}</span>` : '';
 const fmtGB = b => { b = Number(b) || 0; return b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 1 : 2) + ' GB' : fmtSize(b); };
 const searchBox = (id, v, ph) => `<label class="cm-q">${ic('search')}<input type="search" id="${id}" value="${esc(v)}" placeholder="${ph}" autocomplete="off"></label>`;
 
-VIEWS.notices = () => !CM.on() ? CM.need('อัปเดตประกาศ', 'ประกาศของเนติบัณฑิตยสภาที่ผู้ใช้ช่วยกันแบ่งปัน') : CM.head('อัปเดตประกาศ', '', `<button class="btn primary" data-cm="nt-new">${ic('upload')} เพิ่มประกาศ</button>`) + searchBox('ntQ', CM.nt.q, 'ค้นหาประกาศ เช่น วันสอบ ภาค 1') + '<div id="cmBody"></div>';
+VIEWS.notices = () => !CM.on() ? CM.need('อัปเดตประกาศ', 'ประกาศของเนติบัณฑิตยสภาที่ผู้ใช้ช่วยกันแบ่งปัน') : CM.head('อัปเดตประกาศ', '', `${isAdmin() && gsNew('2.8.0') ? `<button class="btn" data-cm="nt-recheck">${ic('sparkles')} ตรวจกำหนดการจากไฟล์</button>` : ''}<button class="btn primary" data-cm="nt-new">${ic('upload')} เพิ่มประกาศ</button>`) + searchBox('ntQ', CM.nt.q, 'ค้นหาประกาศ เช่น วันสอบ ภาค 1') + '<div id="cmBody"></div>';
 VIEWS.notice = () => !CM.on() ? CM.need('ประกาศ', '') : `<a class="btn sm ghost cm-back" href="#notices" data-act="go" data-r="notices">${ic('arrowLeft')} ประกาศทั้งหมด</a><div id="cmBody"></div>`;
 VIEWS.board = () => !CM.on() ? CM.need('กระดานถาม-ตอบ', 'ถามและช่วยกันตอบกับผู้เรียนคนอื่น') : CM.head('กระดานถาม-ตอบ', '', `<a class="btn" href="#boardsum" data-act="go" data-r="boardsum">${ic('sparkles')} สรุปถาม-ตอบ</a><button class="btn primary" data-cm="bd-new">${ic('edit')} ตั้งคำถาม</button>`) + searchBox('bdQ', CM.bd.q, 'ค้นหาคำถามหรือคำตอบ') + '<div id="cmBody"></div>';
 VIEWS.post = () => !CM.on() ? CM.need('กระทู้', '') : `<div class="pt"><a class="btn sm ghost cm-back" href="#board" data-act="go" data-r="board">${ic('arrowLeft')} กระดานถาม-ตอบ</a><div id="cmBody"></div><div id="cmComp"></div></div>`;
@@ -13586,7 +13733,9 @@ document.addEventListener('click', async e => {
     // ประกาศ
     case 'nt-cat': CM.nt.cat = a; CM.paint(); break; case 'nt-new': CM.noticeForm(); break;
     case 'nt-edit': CM.noticeForm(CM.d.notices.items.find(n => n.id === a)); break;
-    case 'nt-reread': { const F = CM.form; el.disabled = true; try { const l = await Promise.all(F.files.filter(f => f.id).slice(0, 6).map(f => CM.file(f.id).then(x => new File([x.blob], f.name, { type: x.mime })))); F.mine.ntNote = false; await CM.formScan(l); } catch (x) { toast(x.message || 'เปิดไฟล์ไม่ได้', 'err'); } el.disabled = false; break; }
+    case 'nt-reread': { const F = CM.form; el.disabled = true; try { const l = await CM.asFiles(F.files.filter(f => f.id)); F.mine.ntNote = false; await CM.formScan(l); } catch (x) { toast(x.message || 'เปิดไฟล์ไม่ได้', 'err'); } el.disabled = false; break; }
+    case 'nt-seen': CM.seenAll(); break; case 'nt-recheck': CM.recheck(); break; case 'rc-save': el.disabled = true; await CM.recheckSave(); el.disabled = false; break;
+    case 'nt-fix': CM.noticeForm(CM.d.notices.items.find(n => n.id === a)); { const b = document.querySelector('[data-cm="nt-reread"]'); if (b) b.click(); } break;
     case 'nt-rm': CM.form.files.splice(Number(a), 1); CM.formList(); break;
     case 'nt-del': if (await ask('ลบประกาศนี้?', 'ทุกบัญชีจะไม่เห็นประกาศและไฟล์นี้อีก', { danger: true, ok: 'ลบประกาศ' })) { const r = await CM.act('commNoticeDelete', { id: a }, 'ลบประกาศแล้ว'); if (r) { CM.put('notices', r); go('notices'); } } break;
     case 'nt-save': {
@@ -13650,7 +13799,7 @@ document.addEventListener('input', e => {
 document.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).files || []]; if (!f.length) return; const d = dropTarget(e.target); if (d) { e.preventDefault(); d.go(f); } });
 document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.cp'); if (c && e.key === 'Enter' && !e.isComposing && (e.ctrlKey || e.metaKey || (/^dm:/.test(c.dataset.cp) && !e.shiftKey && matchMedia('(pointer:fine)').matches))) { e.preventDefault(); c.querySelector('[data-cm="cp-send"]').click(); } });
 // ถามของใหม่ถี่เฉพาะหน้าที่กำลังคุย หน้าอื่นนาน ๆ ครั้ง เพื่อไม่ให้เซิร์ฟเวอร์ทำงานเกินจำเป็น
-setInterval(() => { if (!CM.on() || document.hidden || navigator.onLine === false) return; const n = S.route.name, gap = n === 'chat' && S.route.a ? 7000 * Pace.x(3) : (/^(?:post|board|notices|ideas)$/.test(n) ? 20000 : 60000) * Pace.x(); if (Date.now() - CM.last > gap) CM.touch().catch(() => {}); }, 2000);
+setInterval(() => { if (!CM.on() || document.hidden || navigator.onLine === false) return; const n = S.route.name, gap = n === 'chat' && S.route.a ? 7000 * Pace.x(3) : (/^(?:post|board|notices|ideas)$/.test(n) ? 20000 : 60000) * Pace.x(); if (Date.now() - CM.last > gap) CM.touch().catch(() => {}); if (n === 'notice' && Date.now() - (CM.svAt || 0) > 20000 * Pace.x()) CM.loadSeen(S.route.a); if (n === 'admin' && Admin.d && (!S.route.a || S.route.a === 'users') && Date.now() - (Admin.lvAt || 0) > 15000 * Pace.x()) Admin.live(); }, 2000);
 
 /* =====================================================================
  * บัญชีของฉัน
@@ -13693,7 +13842,7 @@ const Account = {
     this.took(await Backend.acct('acctChange', Object.assign({ auth: Kit.hex(await k('auth')), recover: await Kit.seal(x.rk, pw), vault: await Kit.seal(await k('vault'), J({ rk: Kit.hex(x.rk) })) }, x.q))); toast('บันทึกคำถามกู้รหัสแล้ว', 'ok');
   },
   close() {
-    openModal(`<div class="dlg-icon danger">${ic('trash')}</div><h3>ลบบัญชี ${esc(SESSION.account.login)}?</h3><p class="muted" style="margin:0 0 14px">ไฟล์คำบรรยาย สรุป การ์ด และโน้ตทั้งหมดจะถูกลบ กระทู้และประกาศที่เคยโพสต์ยังอยู่</p><form class="fm" data-ad-form="close">${fld('acDel', 'ใส่รหัสผ่านเพื่อยืนยัน', 'type="password" autocomplete="current-password"')}
+    openModal(`<div class="dlg-icon danger">${ic('trash')}</div><h3>ลบบัญชี ${esc(SESSION.account.login)}?</h3><p class="muted" style="margin:0 0 14px">ไฟล์คำบรรยาย สรุป การ์ด และโน้ตทั้งหมดจะถูกลบ กระทู้และประกาศที่เคยโพสต์ยังอยู่ ผู้ดูแลจะเห็นว่าบัญชีนี้ถูกลบแล้ว</p><form class="fm" data-ad-form="close">${fld('acDel', 'ใส่รหัสผ่านเพื่อยืนยัน', 'type="password" autocomplete="current-password"')}
       <div class="modal-actions"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn danger-solid" type="submit">ลบบัญชีถาวร</button></div></form>`, { keep: true });
   },
   async closeGo() {
@@ -13730,27 +13879,44 @@ const Admin = {
     this.paint(); if (tab === 'store') this.loadStore(); else if (tab !== 'guide') this.load();
     if (!tab || tab === 'users') { if (CM.fresh().length) { this.isNew = new Set(CM.fresh().map(u => u.uid)); CM.users.fresh = []; LS.set('nati.usersSeen', Date.now()); CM.badges(); } }
   },
-  async op(op, args, ok) { const r = await CM.act('acctAdmin', Object.assign({ op }, args), ok); if (r) { if (/^store/.test(op)) { this.st = CM.storage = r; LS.set('nati.stor', r); CM.badges(); } else this.d = r; this.paint(); } return r; },
-  async load() { try { this.d = await Backend.acct('acctAdmin', { op: 'list' }); this.err = ''; } catch (e) { this.err = e.message; } this.paint(); },
+  /** เวลาของเซิร์ฟเวอร์ตอนนี้ และผู้ใช้คนนี้ใช้งานอยู่ไหม */
+  now() { return this.d.serverTime + Date.now() - (this.at || Date.now()); },
+  on(u) { return u.lastSeen > this.now() - (this.d.onFor || 15 * 60000); },
+  /** ถามสถานะสดเป็นระยะขณะเปิดหน้าผู้ใช้: ใครเข้ามา ใครออกไป มีคนสมัครหรือลบบัญชีก็ดึงรายชื่อใหม่ */
+  async live() {
+    if (this.lvB || this.noLive || !this.d) return; this.lvB = 1; this.lvAt = Date.now();
+    try {
+      const r = await Backend.acct('acctAdmin', { op: 'live' }), by = new Map(this.d.users.map(u => [u.uid, u])), was = this.d.users.map(u => this.on(u) ? 1 : 0).join('');
+      if (!r.live) { this.noLive = 1; return; } if (r.n !== this.d.users.length || Object.keys(r.live).some(u => !by.has(u) && r.n > by.size)) { await this.load(); return; }
+      this.d.serverTime = r.serverTime; this.at = Date.now(); this.d.onFor = r.onFor; let ch = 0; Object.keys(r.live).forEach(u => { const x = by.get(u), t = r.live[u] * 60000; if (x && t > x.lastSeen) { x.lastSeen = t; ch = 1; } });
+      if (ch || was !== this.d.users.map(u => this.on(u) ? 1 : 0).join('') || Date.now() - (this.ptAt || 0) > 60000) this.paint();
+    } catch (e) { if (/ไม่รู้จักคำสั่ง|ไม่พบบัญชีนี้/.test(e.message || '')) this.noLive = 1; } finally { this.lvB = 0; }
+  },
+  async op(op, args, ok) { const r = await CM.act('acctAdmin', Object.assign({ op }, args), ok); if (r) { if (/^store/.test(op)) { this.st = CM.storage = r; LS.set('nati.stor', r); CM.badges(); } else { this.d = r; this.at = Date.now(); } this.paint(); } return r; },
+  async load() { try { this.d = await Backend.acct('acctAdmin', { op: 'list' }); this.at = this.lvAt = Date.now(); this.err = ''; } catch (e) { this.err = e.message; } this.paint(); },
   async loadStore() { try { this.st = CM.storage = await Backend.acct('acctAdmin', { op: 'storeList' }); this.err = ''; LS.set('nati.stor', this.st); CM.badges(); } catch (e) { this.err = e.message; } this.paint(); },
-  paint() { const el = $('#adBody'); if (!el || S.route.name !== 'admin') return; const t = SESSION.mode === 'owner' ? 'setup' : AD_TABS[S.route.a] ? S.route.a : 'users'; const keep = document.activeElement && document.activeElement.id === 'adQ' ? document.activeElement.selectionStart : -1; el.innerHTML = this[t](); if (keep >= 0 && $('#adQ')) { $('#adQ').focus(); $('#adQ').setSelectionRange(keep, keep); } },
+  paint() { const el = $('#adBody'); if (!el || S.route.name !== 'admin') return; this.ptAt = Date.now(); const t = SESSION.mode === 'owner' ? 'setup' : AD_TABS[S.route.a] ? S.route.a : 'users'; const keep = document.activeElement && document.activeElement.id === 'adQ' ? document.activeElement.selectionStart : -1; el.innerHTML = this[t](); if (keep >= 0 && $('#adQ')) { $('#adQ').focus(); $('#adQ').setSelectionRange(keep, keep); } },
   wait() { return this.err ? `<div class="notice err">${ic('alert')}<div class="n-body">โหลดไม่สำเร็จ: ${esc(this.err)} <button class="link-btn" data-ad="reload" style="text-decoration:underline">ลองใหม่</button></div></div>` : `<div class="card"><div class="skeleton"><i style="width:55%"></i><i></i><i style="width:75%"></i></div></div>`; },
   share: () => Site.url() + ((window.NATI_CONFIG || {}).accountApi ? '' : '#join?api=' + encodeURIComponent(CENTER_URL)),
 
   /* ---- ผู้ใช้ ---- */
   users() {
-    if (!this.d) return this.wait(); const all = this.d.users.filter(u => u.role !== 'admin'), now = this.d.serverTime, wk = now - 7 * DAY, q = this.q.trim().toLowerCase(), isNew = u => (this.isNew && this.isNew.has(u.uid)) || u.createdAt > now - DAY;
-    const l = all.filter(u => (!q || (u.name + ' ' + u.login + ' ' + (u.note || '')).toLowerCase().includes(q)) && (!this.f || (this.f === 'new' ? u.createdAt > wk : this.f === 'off' ? u.status === 'suspended' : u.lastSeen > now - 15 * 60000))).sort((a, b) => b.lastSeen - a.lastSeen);
-    const n = { on: all.filter(u => u.lastSeen > now - 15 * 60000).length, new: all.filter(u => u.createdAt > wk).length, off: all.filter(u => u.status === 'suspended').length }, st = (i, t, v) => `<div class="stat"><div class="stat-ic">${ic(i)}</div><div><div class="stat-label">${t}</div><div class="stat-value">${v}</div></div></div>`;
-    return `<div class="stats">${st('users', 'ผู้ใช้ทั้งหมด', all.length)}${st('zap', 'ใช้งานอยู่ตอนนี้', n.on)}${st('plus', 'สมัครใน 7 วัน', n.new)}${st('database', 'ไฟล์ของผู้ใช้', `<span style="font-size:19px">${fmtGB(all.reduce((t, u) => t + (Number(u.used) || 0), 0))}</span>`)}</div>
+    if (!this.d) return this.wait(); const all = this.d.users.filter(u => u.role !== 'admin'), now = this.now(), closed = this.d.closed || [], wk = now - 7 * DAY, q = this.q.trim().toLowerCase(), isNew = u => (this.isNew && this.isNew.has(u.uid)) || u.createdAt > now - DAY;
+    const l = all.filter(u => (!q || (u.name + ' ' + u.login + ' ' + (u.note || '')).toLowerCase().includes(q)) && (!this.f || (this.f === 'new' ? u.createdAt > wk : this.f === 'off' ? u.status === 'suspended' : this.on(u)))).sort((a, b) => b.lastSeen - a.lastSeen), gone = closed.filter(u => !q || (u.name + ' ' + u.login).toLowerCase().includes(q));
+    const n = { on: all.filter(u => this.on(u)).length, new: all.filter(u => u.createdAt > wk).length, off: all.filter(u => u.status === 'suspended').length }, st = (i, t, v) => `<div class="stat"><div class="stat-ic">${ic(i)}</div><div><div class="stat-label">${t}</div><div class="stat-value">${v}</div></div></div>`;
+    return `${this.oldGs()}<div class="stats">${st('users', 'ผู้ใช้ทั้งหมด', all.length)}${st('zap', 'ใช้งานอยู่ตอนนี้', n.on)}${st('plus', 'สมัครใน 7 วัน', n.new)}${st('database', 'ไฟล์ของผู้ใช้', `<span style="font-size:19px">${fmtGB(all.reduce((t, u) => t + (Number(u.used) || 0), 0))}</span>`)}</div>
       <div class="card ad-share"><span class="card-ic">${ic('link')}</span><div><b>ลิงก์สำหรับให้คนอื่นสมัคร</b><small>${esc(this.share())}</small></div><button class="btn primary" data-ad="share">${ic('copy')} คัดลอก</button></div>
-      <div class="cm-bar"><label class="cm-q">${ic('search')}<input type="search" id="adQ" value="${esc(this.q)}" placeholder="ค้นหาชื่อ ไอดี หรือบันทึก" autocomplete="off"></label><div class="seg">${[['', 'ทั้งหมด'], ['on', 'ใช้งานอยู่ ' + n.on], ['new', 'ใหม่ ' + n.new], ['off', 'ระงับ ' + n.off]].map(x => `<button class="${this.f === x[0] ? 'active' : ''}" data-ad="uf" data-a="${x[0]}">${x[1]}</button>`).join('')}</div></div>
-      ${l.length ? `<div class="card flush ad-u">${l.slice(0, this.max || 100).map(u => `<button type="button" data-ad="user" data-a="${u.uid}">${avatar(u.name, '', u.photo)}<span class="ad-n"><b>${esc(u.name)}${isNew(u) ? '<i class="new-dot">ใหม่</i>' : ''}</b><small>@${esc(u.login)}${u.note ? ' · ' + esc(u.note) : ''}</small></span><span class="ad-s">${u.status === 'suspended' ? '<span class="badge err">ระงับ</span>' : u.mustChange ? '<span class="badge warn">รหัสชั่วคราว</span>' : ''}</span><span class="ad-t"><b>${u.lastSeen > now - 15 * 60000 ? '<em class="ch-on">ใช้งานอยู่</em>' : ago(u.lastSeen)}</b><small>${fmtGB(u.used)}</small></span>${ic('chevron')}</button>`).join('')}</div>${l.length > (this.max || 100) ? `<div class="cm-more"><button class="btn" data-ad="more">แสดงเพิ่ม (เหลือ ${(l.length - (this.max || 100)).toLocaleString()} บัญชี)</button></div>` : ''}` : `<div class="card">${emptyBox('users', all.length ? 'ไม่พบผู้ใช้ที่ตรงกับเงื่อนไข' : 'ยังไม่มีผู้สมัคร ส่งลิงก์ด้านบนให้คนที่อยากใช้ได้เลย')}</div>`}`;
+      <div class="cm-bar"><label class="cm-q">${ic('search')}<input type="search" id="adQ" value="${esc(this.q)}" placeholder="ค้นหาชื่อ ไอดี หรือบันทึก" autocomplete="off"></label><div class="seg">${[['', 'ทั้งหมด'], ['on', 'ใช้งานอยู่ ' + n.on], ['new', 'ใหม่ ' + n.new], ['off', 'ระงับ ' + n.off], ...(this.d.closed ? [['gone', 'ลบบัญชี ' + closed.length]] : [])].map(x => `<button class="${this.f === x[0] ? 'active' : ''}" data-ad="uf" data-a="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+      ${this.f === 'gone' ? this.goneList(gone) : l.length ? `<div class="card flush ad-u">${l.slice(0, this.max || 100).map(u => `<button type="button" data-ad="user" data-a="${u.uid}">${avatar(u.name, '', u.photo)}<span class="ad-n"><b>${esc(u.name)}${isNew(u) ? '<i class="new-dot">ใหม่</i>' : ''}</b><small>@${esc(u.login)}${u.note ? ' · ' + esc(u.note) : ''}</small></span><span class="ad-s">${u.status === 'suspended' ? '<span class="badge err">ระงับ</span>' : u.mustChange ? '<span class="badge warn">รหัสชั่วคราว</span>' : ''}</span><span class="ad-t"><b title="${fmtTime(u.lastSeen)}">${this.on(u) ? '<em class="ch-on">ใช้งานอยู่</em>' : 'ใช้ล่าสุด ' + ago(u.lastSeen)}</b><small>${fmtGB(u.used)}</small></span>${ic('chevron')}</button>`).join('')}</div>${l.length > (this.max || 100) ? `<div class="cm-more"><button class="btn" data-ad="more">แสดงเพิ่ม (เหลือ ${(l.length - (this.max || 100)).toLocaleString()} บัญชี)</button></div>` : ''}` : `<div class="card">${emptyBox('users', all.length ? 'ไม่พบผู้ใช้ที่ตรงกับเงื่อนไข' : 'ยังไม่มีผู้สมัคร ส่งลิงก์ด้านบนให้คนที่อยากใช้ได้เลย')}</div>`}`;
   },
+  goneList(l) {
+    return l.length ? `<div class="card flush ad-u ad-g">${l.map(u => `<div>${avatar(u.name)}<span class="ad-n"><b>${esc(u.name)}</b><small>@${esc(u.login)} · สมัคร ${fmtTime(u.createdAt)}</small></span><span class="ad-t"><b title="${fmtTime(u.closedAt)}">${u.by === 'admin' ? 'ผู้ดูแลลบ' : 'ลบเอง'} ${ago(u.closedAt)}</b><small>${u.lastSeen ? 'ใช้ล่าสุด ' + ago(u.lastSeen) : ''}</small></span></div>`).join('')}</div>` : `<div class="card">${emptyBox('users', 'ยังไม่มีใครลบบัญชี (เริ่มจดตั้งแต่ Code.gs 2.8.0)')}</div>`;
+  },
+  oldGs() { const v = this.d && this.d.config.app; return gsNew(GS_WANT, v || '0') ? '' : `<div class="notice gold">${ic('info')}<div class="n-body"><b>โค้ดในชีตเป็นรุ่นเก่า${v ? ` (${esc(v)})` : ''}</b> อัปเดตเป็น ${GS_WANT} แล้วจะเห็นว่าใครเปิดดูประกาศแล้ว ใครใช้งานอยู่ ใครลบบัญชี และ AI จะอ่านกำหนดการในประกาศได้แม่นขึ้น <button class="link-btn" data-ad="gd" data-a="update" style="text-decoration:underline">ดูวิธีอัปเดต</button></div></div>`; },
   user(uid) {
     const u = this.d.users.find(x => x.uid === uid); if (!u) return; const off = u.status === 'suspended', row = (a, i, t, s, cls) => `<button type="button" class="m-item ${cls || ''}" data-ad="${a}" data-a="${uid}"><span class="ic-box">${ic(i)}</span><span>${t}<small>${s}</small></span></button>`;
     openModal(`<div class="ad-m">${avatar(u.name, 'lg', u.photo)}<div><h3>${esc(u.name)}</h3><p class="muted">@${esc(u.login)} ${off ? '<span class="badge err">ระงับอยู่</span>' : ''}</p></div></div>
-      <div class="rr-list"><div class="rr"><span>สมัครเมื่อ</span><b>${fmtTime(u.createdAt)}</b></div><div class="rr"><span>ใช้ล่าสุด</span><b>${fmtTime(u.lastSeen)}</b></div><div class="rr"><span>อุปกรณ์ล่าสุด</span><b>${esc(u.device || '-')}</b></div><div class="rr"><span>เข้าสู่ระบบ</span><b>${u.logins || 0} ครั้ง · ค้างไว้ ${u.sessions} เครื่อง</b></div><div class="rr"><span>พื้นที่ไฟล์</span><b>${fmtGB(u.used)}</b></div></div>
+      <div class="rr-list"><div class="rr"><span>สมัครเมื่อ</span><b>${fmtTime(u.createdAt)}</b></div><div class="rr"><span>ใช้ล่าสุด</span><b>${this.on(u) ? '<em class="ch-on">ใช้งานอยู่</em>' : `${fmtTime(u.lastSeen)} (${ago(u.lastSeen)})`}</b></div><div class="rr"><span>อุปกรณ์ล่าสุด</span><b>${esc(u.device || '-')}</b></div><div class="rr"><span>เข้าสู่ระบบ</span><b>${u.logins || 0} ครั้ง · ค้างไว้ ${u.sessions} เครื่อง</b></div><div class="rr"><span>พื้นที่ไฟล์</span><b>${fmtGB(u.used)}</b></div></div>
       <div class="acts">${row('u-pw', 'key', 'ตั้งรหัสผ่านใหม่', 'สร้างรหัสชั่วคราวส่งให้ผู้ใช้')}${u.sheetUrl ? `<a class="m-item" href="${esc(u.sheetUrl)}" target="_blank" rel="noopener"><span class="ic-box">${ic('sheet')}</span><span>เปิด Google Sheet ของบัญชีนี้<small>เห็นข้อมูลทั้งหมดของผู้ใช้</small></span></a>` : ''}${row('u-dm', 'mail', 'ส่งข้อความ', 'คุยส่วนตัวกับผู้ใช้คนนี้')}${row('u-kick', 'logout', 'ให้ออกจากระบบทุกเครื่อง', 'ผู้ใช้ต้องใส่รหัสใหม่')}${row('u-off', off ? 'check' : 'lock', off ? 'เปิดใช้งานบัญชีอีกครั้ง' : 'ระงับบัญชี', off ? 'ผู้ใช้เข้าสู่ระบบได้ตามปกติ' : 'เข้าใช้ไม่ได้ ข้อมูลยังอยู่')}${row('u-del', 'trash', 'ลบบัญชี', 'ไฟล์ไปอยู่ถังขยะ Drive กู้คืนได้ 30 วัน', 'del')}</div>
       <div class="fm ad-x"><div class="fm-2"><div class="fm-r"><label for="uAi">ใช้ AI</label><select id="uAi" data-a="${uid}"><option value="" ${u.ai === '' ? 'selected' : ''}>ตามค่าของระบบ</option><option value="1" ${String(u.ai) === '1' ? 'selected' : ''}>อนุญาต</option><option value="0" ${String(u.ai) === '0' ? 'selected' : ''}>ไม่อนุญาต</option></select></div>${fld('uNote', 'บันทึกของผู้ดูแล', `type="text" maxlength="200" data-a="${uid}" value="${esc(u.note || '')}" placeholder="เห็นเฉพาะคุณ"`)}</div></div>
       <div class="modal-actions"><button class="btn" data-act="modal-close">ปิด</button></div>`);
@@ -13785,7 +13951,7 @@ const Admin = {
   /* ---- ตั้งค่าระบบ ---- */
   system() {
     if (!this.d) return this.wait(); const c = this.d.config, old = c.app === undefined, sw = (k, t, s, on) => `<label class="sw-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="sw" data-ad-sw="${k}" ${on ? 'checked' : ''}></label>`;
-    return `${old ? `<div class="notice gold">${ic('info')}<div class="n-body"><b>โค้ดในชีตเป็นรุ่นเก่า</b> อัปเดตเป็น 2.7.0 แล้วจะรองรับคนใช้พร้อมกันได้มากขึ้น ใช้รูปโปรไฟล์ได้ และแจ้งผู้เสนอแนะได้เมื่อดำเนินการแล้ว <button class="link-btn" data-ad="gd" data-a="update" style="text-decoration:underline">ดูวิธีอัปเดต</button></div></div>` : ''}<div class="grid c2"><div class="card"><div class="card-head"><span class="card-ic">${ic('users')}</span><h3>การเข้าใช้</h3></div>${sw('open', 'เปิดรับสมัครบัญชีใหม่', 'ปิดแล้วคนที่มีบัญชีอยู่ยังใช้ได้', c.open)}${sw('maint', 'ปิดปรับปรุงชั่วคราว', 'ผู้ใช้ทุกคนเข้าไม่ได้ ยกเว้นคุณ', c.maint)}
+    return `${this.oldGs()}<div class="grid c2"><div class="card"><div class="card-head"><span class="card-ic">${ic('users')}</span><h3>การเข้าใช้</h3></div>${sw('open', 'เปิดรับสมัครบัญชีใหม่', 'ปิดแล้วคนที่มีบัญชีอยู่ยังใช้ได้', c.open)}${sw('maint', 'ปิดปรับปรุงชั่วคราว', 'ผู้ใช้ทุกคนเข้าไม่ได้ ยกเว้นคุณ', c.maint)}
         <div class="fm-r" style="margin-top:14px"><label for="cfNote">ข้อความถึงผู้ใช้ทุกคน</label><textarea id="cfNote" rows="2" maxlength="500" placeholder="แสดงที่หน้าเข้าสู่ระบบและหน้าแรก">${esc(c.notice || '')}</textarea></div><button class="btn primary" data-ad="cf-note" style="margin-top:10px">${ic('save')} บันทึกข้อความ</button></div>
       <div class="card"><div class="card-head"><span class="card-ic">${ic('edit')}</span><h3>เครดิตท้ายหน้า</h3></div><div class="fm-r"><label for="cfCredit">สร้างโดย</label><input type="text" id="cfCredit" maxlength="60" value="${esc(Credit.name())}" placeholder="${esc(CREDIT)}"><small>แสดงท้ายทุกหน้าและหน้าเข้าสู่ระบบ เว้นว่างเพื่อใช้ชื่อเดิม</small></div><button class="btn primary" data-ad="cf-credit" style="margin-top:10px">${ic('save')} บันทึกชื่อ</button></div>
       <div class="card"><div class="card-head"><span class="card-ic">${ic('sparkles')}</span><h3>AI</h3>${c.hasKey ? '' : '<span class="badge">ยังไม่ได้ใส่ API key</span>'}</div>${c.hasKey ? '' : '<p class="small muted" style="margin-top:0">ใส่ ANTHROPIC_API_KEY ในคุณสมบัติสคริปต์ก่อนจึงจะเปิดใช้ได้</p>'}${sw('userAi', 'ให้ผู้ใช้ทุกคนใช้ AI', 'คิดเงินจาก API key ของคุณ ตั้งรายบุคคลได้ในหน้าผู้ใช้', c.userAi)}
