@@ -42,7 +42,7 @@ jobs:
           SRC=$(ls icons/source.png icons/source.jpg icons/source.jpeg icons/source.webp 2>/dev/null | head -1)
           if [ -n "$SRC" ]; then
             pip install --quiet pillow
-            python3 tools/make_icons.py "$SRC" _site/icons _site
+            python3 tools/make_icons.py "$SRC" _site/icons
           else
             echo "ไม่มี icons/source.* ใช้ไอคอนเดิม"
           fi

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e112e">
 <meta name="description" content="คลังคำบรรยายและสรุปเนติบัณฑิต 4 ขา พร้อมการ์ดทบทวน จับเวลาอ่าน และส่งออกไป GoodNotes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,8 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="สรุปเนติ">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon-48.png?v=2" sizes="48x48" type="image/png">
+<link rel="icon" href="icons/icon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.natiInstall=e;});</script>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("nati.theme"));if(t==="light"||t==="dark"||t==="sepia"||t==="slate")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>สรุปเนติบัณฑิต</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,7 +193,7 @@ kbd,.kbd{display:inline-flex;align-items:center;gap:2px;font-family:var(--font);
 .side-foot button:hover{color:var(--side-strong);border-color:var(--side-thumb)}
 
 /* ---------- sidebar v2: กลุ่มเมนู + ขาที่ย่อ/ขยายได้ ---------- */
-.logo-img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.45),0 0 0 2px color-mix(in srgb,var(--side-accent) 55%,transparent)}
+.logo-img{width:44px;height:44px;flex:none;border-radius:23%;object-fit:cover;box-shadow:0 6px 16px -6px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--side-accent) 38%,transparent)}
 .logo-img.sm{width:32px;height:32px;box-shadow:0 2px 8px -3px rgba(0,0,0,.35)}
 .side-brand-txt{min-width:0;flex:1}
 .side-brand-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1917,7 +1919,7 @@ body.guest .app,body.guest .bottom-nav,body.guest .to-top{display:none!important
 .au-bg .gd{inset:0;border-radius:0;filter:none;opacity:.07;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 30% 40%,#000,transparent 70%)}
 .au-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:72px;align-items:center;max-width:1120px;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);margin:0 auto;padding:40px 32px 24px}
 .au-brand{display:flex;align-items:center;gap:14px;margin-bottom:44px}
-.au-brand img{border-radius:50%;background:#fff;box-shadow:0 8px 24px -8px rgba(0,0,0,.6),0 0 0 2px rgba(240,207,140,.6)}
+.au-brand img{border-radius:23%;box-shadow:0 8px 24px -8px rgba(0,0,0,.6),0 0 0 1px rgba(240,207,140,.42)}
 .au-brand b{display:block;font:700 21px/1.3 var(--font-display);color:#fff}
 .au-brand small{color:#a3abd6;font-size:13px}
 .au-side h1{margin:0 0 16px;color:#fff;font:700 46px/1.25 var(--font-display);letter-spacing:-.015em}
@@ -2266,8 +2268,99 @@ body[data-view=chat] .legbar,body[data-view=admin] .legbar,body[data-view=accoun
 .sh-f{padding:4px 10px;border:1px solid #cfd5e4;border-radius:7px;color:#667;min-width:190px;text-align:left}.sh-f.mono{font-family:ui-monospace,Menlo,Consolas,monospace;padding:12px 10px}
 .sh-dl{display:grid;gap:5px;align-content:center;justify-items:start;height:100%;padding:6px 16px}.sh-dl p{margin:0}.sh-dl label{color:#778;font-size:11px}.sh-r{display:flex;width:100%;justify-content:flex-end;gap:8px;align-items:center}.sh-dl .sh-f{min-width:0;width:100%}
 
+/* =====================================================================
+ * ทุกระบบ: รอยบาก แถบสถานะ และขีดโฮมของ iPhone/iPad · จอเต็มของ Android · Safari ที่แถบเครื่องมือย่อ/ขยายได้
+ * (หน้าเว็บขึ้นถึงขอบจอด้วย viewport-fit=cover จึงต้องเว้นระยะเอง ค่าเหล่านี้เป็น 0 บนจอธรรมดา)
+ * ===================================================================== */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+body{padding:var(--sat) var(--sar) 0 var(--sal)}
+/* แอปบน iPhone/iPad แสดงเวลาและแบตเตอรี่เป็นสีขาวเสมอ จึงรองพื้นเข้มไว้ให้อ่านออกทุกโหมดสี */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);background:#0e112e;z-index:89;pointer-events:none}
+body.guest{padding:0}body.guest::before{display:none}
+.app{min-height:calc(100vh - var(--sat));min-height:calc(100dvh - var(--sat))}
+.sidebar{top:var(--sat);height:calc(100vh - var(--sat));height:calc(100dvh - var(--sat))}
+.side-foot{padding-bottom:calc(14px + var(--sab))}
+.topbar,.topline,.read-prog{top:var(--sat)}
+.reader-bar{top:calc(65px + var(--sat))}
+body.zen .reader-bar,body.zen .vw-bar{top:var(--sat)}
+.toc,.reader-side{top:calc(130px + var(--sat))}
+.reader-side .toc{top:auto}
+.nt-info{top:calc(86px + var(--sat))}
+.modal{padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+.vw-cal{padding:calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal))}
+.modal .box{max-height:90vh;max-height:min(90vh,calc(100dvh - 32px - var(--sat) - var(--sab)))}
+.palette{padding:calc(12vh + var(--sat)) calc(16px + var(--sar)) 16px calc(16px + var(--sal))}
+.to-top{right:calc(24px + var(--sar));bottom:calc(24px + var(--sab))}
+#a4View{padding:var(--sat) var(--sar) 0 var(--sal);box-shadow:inset 0 var(--sat) 0 #0e112e}
+.au-wrap{padding-top:calc(40px + var(--sat));padding-left:calc(32px + var(--sal));padding-right:calc(32px + var(--sar))}
+.au-foot{padding-bottom:calc(18px + var(--sab))}
+.credit{padding:0 20px calc(26px + var(--sab));text-align:center;font-size:12.5px;color:var(--faint)}
+.credit b{font-weight:600;color:var(--muted)}
+main:has(+ .credit){padding-bottom:44px}
+body[data-view=chat] .credit,body[data-view=file] .credit,body.vw-mode .credit{display:none}
+body[data-view=file] main{padding-bottom:calc(110px + var(--sab))}
+@media (max-width:960px){.au-wrap{padding-top:calc(26px + var(--sat));padding-left:calc(16px + var(--sal));padding-right:calc(16px + var(--sar))}}
+@media (max-width:860px){
+  .sidebar{top:0;bottom:0;height:auto;width:calc(290px + var(--sal));padding:var(--sat) 0 0 var(--sal)}
+  .sidebar:not(.open){box-shadow:none}
+  .topbar{top:calc(var(--sat) - 48px);margin:0 calc(0px - var(--sar)) 0 calc(0px - var(--sal));padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}
+  .reader-bar{top:calc(58px + var(--sat))}
+  .bottom-nav{left:calc(10px + var(--sal));right:calc(10px + var(--sar))}
+  .tm-panel{top:calc(64px + var(--sat))!important}
+  #bellMenu{top:calc(62px + var(--sat))}
+  .to-top{right:calc(16px + var(--sar));bottom:calc(92px + var(--sab))}
+  .credit{padding-bottom:calc(104px + var(--sab))}
+  main:has(+ .credit){padding-bottom:28px}
+  body[data-view=chat] main{padding-bottom:0}
+  .ch{height:calc(100dvh - 190px - var(--sat) - var(--sab))}
+}
+/* มือถือแนวนอน: จอเตี้ย ห้องแชตใช้พื้นที่แถบล่างด้วย ช่องพิมพ์จะได้ไม่ถูกบัง */
+@media (max-width:960px) and (max-height:560px){body[data-view=chat] .bottom-nav{display:none}.ch{min-height:0;height:calc(100dvh - 76px - var(--sat) - var(--sab))}}
+/* iPhone/iPad ซูมหน้าเองเมื่อแตะช่องกรอกที่ตัวหนังสือเล็กกว่า 16px */
+@supports (-webkit-touch-callout:none){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea:not(.vw-text-edit){font-size:16px!important}
+}
+button,a,label,select,input,.dropzone{touch-action:manipulation}
+/* จอสัมผัส: ขยายพื้นที่แตะของปุ่มเล็กโดยไม่ทำให้ปุ่มดูใหญ่ขึ้น */
+@media (pointer:coarse){
+  .au-link{padding:9px 6px;margin:-9px -6px}
+  .rd-tag,.sec-ed,button.vw-chip{position:relative}
+  .rd-tag::after,.sec-ed::after,button.vw-chip::after{content:"";position:absolute;inset:-9px -5px}
+  .vw-sw{gap:9px}.vw-sw button:not(.cc){position:relative;width:28px;height:28px}.vw-sw button:not(.cc)::after,.vw-sz button::after{content:"";position:absolute;inset:-6px -5px}
+  .vw-sz button{position:relative}
+}
+@media (max-width:350px){.topbar{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}.pills{margin-right:-12px}.chips .pill,.step-body .pill{flex:0 1 auto;max-width:100%;white-space:normal;text-align:left}}
+
+/* ---------- ติดตั้งแอป ---------- */
+.ins{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+.ins img,.ins-h img,.ins-ok img{flex:none;border-radius:23%}
+.ins > div{flex:1;min-width:0}.ins b{display:block;font-weight:600;line-height:1.4}.ins small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.ins .x{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-right:-6px;border:0;border-radius:10px;background:none;color:var(--faint);cursor:pointer}.ins .x:hover{background:var(--surface-2);color:var(--text)}
+@media (max-width:480px){.ins{gap:11px;padding:11px 10px 11px 12px}}
+.au-ins{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:14px;padding:12px 16px;border:1px solid rgba(240,207,140,.38);border-radius:16px;background:rgba(255,255,255,.07);color:#fbe7bd;font-weight:600;cursor:pointer}
+.au-ins:hover{background:rgba(255,255,255,.12)}
+.ins-h{display:flex;align-items:center;gap:14px;margin-bottom:18px}.ins-h h3{margin:0}.ins-h p{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+.ins-l{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.ins-l > li{display:grid;gap:10px}.ins-l .gd-x p{font-size:13.5px}
+.ins-l svg.ic{display:inline;width:17px;height:17px;vertical-align:-3px}
+.ins-ok{display:grid;justify-items:center;gap:6px;padding:8px 0 4px;text-align:center}.ins-ok h3{margin:14px 0 0}.ins-ok p{margin:0;color:var(--muted);line-height:1.65}
+.ins-ok .bar{width:min(240px,80%);height:5px;margin-top:14px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--primary),transparent) 0/45% 100% no-repeat,var(--surface-3);animation:insGo 1.1s linear infinite}
+@keyframes insGo{from{background-position:-80% 0}to{background-position:180% 0}}
+.ins-n{display:flex;align-items:center;gap:12px;margin-top:20px;padding:12px 14px;border-radius:14px;background:var(--surface-2);font-size:13.5px;line-height:1.6;color:var(--muted)}.ins-n b{color:var(--text)}
+.ph{max-width:none;background:#eef1f7}
+.ph-b{position:relative;height:122px;overflow:hidden}.ph-b.s{height:96px}.ph-b.h{height:146px}
+.ph-w{position:absolute;inset:0;padding:12px 14px;display:grid;gap:7px;align-content:start}.ph-w i{height:7px;border-radius:9px;background:#d7dcea}
+.ph-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fff;border-top:1px solid #dfe4ee}.ph-bar.t{top:0;bottom:auto;border-top:0;border-bottom:1px solid #dfe4ee}.ph-bar.k{justify-content:space-between;padding:9px 20px}
+.ph-bar > i{flex:none;color:#7a8196;font-style:normal;font-size:16px;line-height:1}
+.ph-u{flex:1;min-width:0;padding:5px 10px;border-radius:99px;background:#eceff6;color:#4a5165;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .sh-hit{padding:5px 10px;line-height:1.3}.ph .sh-d{background:#fff}
+.ph-s{position:absolute;left:10px;right:10px;bottom:0;top:10px;padding:8px 10px;border-radius:14px 14px 0 0;background:#fff;box-shadow:0 -8px 24px -12px rgba(20,26,60,.35);display:grid;gap:5px;align-content:start}
+.ph-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 9px;border-radius:9px;background:#f3f5fa}.ph-r.a{display:block;padding:0;background:none}.ph-r.a .sh-hit{display:flex;justify-content:space-between;align-items:center}
+.ph-a{display:flex;align-items:center;gap:10px;font-weight:600}.ph-a img{width:34px;height:34px;border-radius:23%}
+.ph-sw{width:30px;height:18px;border-radius:99px;background:#34c759;position:relative;flex:none}.ph-sw::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+
 @media (prefers-reduced-motion:reduce){.au-bg i,.au-card,#btnBell.ring svg{animation:none}}
-@media print{.auth,.cm-bar,.cm-q,.cm-back{display:none!important}}
+@media print{:root{--sat:0px;--sar:0px;--sab:0px;--sal:0px}.auth,.cm-bar,.cm-q,.cm-back,.credit,.ins{display:none!important}body::before{display:none}}
 
 @media print{
   .sidebar,.topbar,.legbar,.no-print,#toast,.toc,.reader-bar,.to-top,.read-prog,.topline,.palette,.reader-side,.bottom-nav,.sel-tb,#confetti{display:none!important}
@@ -2297,7 +2390,7 @@ body[data-view=chat] .legbar,body[data-view=admin] .legbar,body[data-view=accoun
   <aside class="sidebar" id="sidebar" aria-label="เมนูหลัก">
     <div class="side-top">
       <a class="side-brand" href="#home" data-act="go" data-r="home" title="สรุปเนติบัณฑิต">
-        <img class="logo-img" src="icons/logo-256.webp" alt="" width="44" height="44">
+        <img class="logo-img" src="icons/logo-256.webp?v=2" alt="" width="44" height="44">
         <span class="side-brand-txt"><span class="name">สรุปเนติบัณฑิต</span><small>คลังคำบรรยาย · 4 ขา</small></span>
       </a>
       <button class="side-mini-btn only-desktop" data-act="side-mini" title="ย่อ/ขยายแถบด้านข้าง ([)" aria-label="ย่อ/ขยายแถบด้านข้าง" data-ic="panelLeft"></button>
@@ -2309,7 +2402,7 @@ body[data-view=chat] .legbar,body[data-view=admin] .legbar,body[data-view=accoun
   <div class="shell">
     <header class="topbar">
       <button class="icon-btn only-mobile" id="btnMenu" aria-label="เมนู" data-ic="menu"></button>
-      <a class="mobile-brand only-mobile" href="#home" data-act="go" data-r="home"><img class="logo-img sm" src="icons/logo-256.webp" alt="" width="32" height="32"><span class="t">สรุปเนติบัณฑิต</span></a>
+      <a class="mobile-brand only-mobile" href="#home" data-act="go" data-r="home"><img class="logo-img sm" src="icons/logo-256.webp?v=2" alt="" width="32" height="32"><span class="t">สรุปเนติบัณฑิต</span></a>
       <button class="search-btn" id="btnSearch" aria-label="ค้นหา" title="ค้นหา (Ctrl+K)">
         <span data-ic="search"></span><span class="ph">ค้นหาวิชา ไฟล์ หรือสรุป…</span><kbd>Ctrl K</kbd>
       </button>
@@ -2355,6 +2448,7 @@ body[data-view=chat] .legbar,body[data-view=admin] .legbar,body[data-view=accoun
 
     <nav class="legbar" id="legbar" aria-label="4 ขา"></nav>
     <main id="view"></main>
+    <footer class="credit no-print" id="credit"></footer>
   </div>
 </div>
 
@@ -2378,7 +2472,7 @@ body[data-view=chat] .legbar,body[data-view=admin] .legbar,body[data-view=accoun
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '4.0.0';
+const STATIC_VERSION = '4.1.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -2533,7 +2627,7 @@ const termOfYear = y => Number(y) - 2490; // ปีการศึกษา 2569
 
 /* ข้อมูลในเครื่องแยกตามบัญชี: ทั้งแอปเรียกชื่อ nati.xxx เหมือนเดิม แต่ของจริงเก็บเป็น nati.u.<รหัสบัญชี>.xxx
  * ns ว่าง = พื้นที่เดิมก่อนมีระบบบัญชี (เป็นของบัญชีที่ nati.claim ระบุ) · คีย์ของทั้งเครื่องไม่แยก */
-const DEVICE_KEYS = /^nati\.(?:theme|auth|accts|center|owner|claim|temp|reloadedFor)$/;
+const DEVICE_KEYS = /^nati\.(?:theme|auth|accts|center|owner|claim|temp|reloadedFor|inst|credit)$/;
 const LS = {
   ns: '', ro: false, onSet: null,
   key(k) { return this.ns && !DEVICE_KEYS.test(k) && k.startsWith('nati.') ? 'nati.u.' + this.ns + '.' + k.slice(5) : k; },
@@ -6034,10 +6128,126 @@ function importStudyData(file) {
 /* =====================================================================
  * ติดตั้งเป็นแอป (PWA) — ใช้คู่กับ GoodNotes แบบ Split View บน iPad ได้
  * ===================================================================== */
-let installPrompt = null;
 addEventListener('beforeprint', () => document.querySelectorAll('#sumBody details').forEach(d => { d.open = true; }));
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (S.route.name === 'settings') render(); });
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+/** ติดตั้งแอป: ปุ่มเดียวทุกเครื่อง
+ *  Chrome / Edge / Samsung Internet → เรียกหน้าต่างติดตั้งของระบบทันที กดยืนยันครั้งเดียวไอคอนขึ้นหน้าจอเอง
+ *  iPhone / iPad / Safari บน Mac → Apple ไม่เปิดให้เว็บสั่งติดตั้งเอง จึงแสดงภาพขั้นตอนตามเครื่องและเบราว์เซอร์ที่ใช้อยู่
+ *  เปิดจากในแอปอื่น เช่น LINE → พาไปเปิดในเบราว์เซอร์ของเครื่องก่อน */
+const Inst = {
+  p: (() => {
+    const u = navigator.userAgent, ipad = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), os = ipad ? 'ipad' : /iPhone|iPod/.test(u) ? 'iphone' : /Android/.test(u) ? 'android' : /Macintosh/.test(u) ? 'mac' : /Windows/.test(u) ? 'windows' : 'other';
+    const app = /\bLine\//i.test(u) ? 'LINE' : /FBAN|FBAV|FB_IAB|FBIOS/.test(u) ? 'Facebook' : /Instagram/.test(u) ? 'Instagram' : /musical_ly|BytedanceWebview|TikTok/i.test(u) ? 'TikTok' : os === 'android' && /; wv\)/.test(u) ? 'แอปนี้' : '';
+    const br = /EdgiOS|EdgA?\//.test(u) ? 'edge' : /FxiOS|Firefox\//.test(u) ? 'firefox' : /SamsungBrowser/.test(u) ? 'samsung' : /CriOS|Chrome\//.test(u) ? 'chrome' : /Safari\//.test(u) ? 'safari' : 'other';
+    return { os, app, br, ios: ipad || os === 'iphone', ver: Number((u.match(/Version\/(\d+)/) || [])[1]) || 0 };
+  })(),
+  busy: false,
+  mem: () => LS.get('nati.inst', null) || {},
+  /** ควรชวนติดตั้งไหม (ปุ่มในหน้าตั้งค่าแสดงเสมอถ้ายังไม่ได้เปิดแบบแอป) */
+  can() { return !isStandalone() && !this.mem().done; },
+  got(e) { this.ev = e; window.natiInstall = e; if (this.mem().done) { LS.set('nati.inst', {}); if (S.ready) renderSidebar(); } if (this.wake) this.wake(true); }, // ระบบชวนติดตั้งได้อีก = เคยลบแอปออกแล้ว
+  hide() { document.querySelectorAll('[data-ins]').forEach(x => x.remove()); },
+  banner() {
+    const no = this.mem().no; if (!this.can() || (no && Date.now() - no < 30 * DAY)) return '';
+    return `<div class="ins no-print" data-ins><img src="icons/logo-256.webp?v=2" alt="" width="46" height="46"><div><b>ติดตั้งแอป</b><small>เปิดจากไอคอนบนหน้าจอ แสดงเต็มจอ</small></div><button class="btn primary" data-act="install">${ic('download')} ติดตั้ง</button><button class="x" data-act="install-no" aria-label="ซ่อน" title="ซ่อน">${ic('x')}</button></div>`;
+  },
+  card() {
+    return isStandalone() ? `<span class="badge ok">${ic('check')}เปิดแบบแอปอยู่</span>` : `<button class="btn primary" data-act="install">${ic('download')} ติดตั้งแอป</button><p class="small muted" style="margin:10px 0 0">${this.p.ios || this.p.os === 'mac' && this.p.br === 'safari' ? 'บนเครื่อง Apple จะแสดงภาพขั้นตอนให้ทำตาม' : 'กดแล้วยืนยันครั้งเดียว ไอคอนจะขึ้นที่หน้าจอให้เอง'}</p>`;
+  },
+  async go() {
+    if (isStandalone()) return toast('กำลังใช้งานแบบแอปอยู่แล้ว', 'ok');
+    if (this.busy) return; const p = this.p;
+    if (this.ev) return this.prompt();
+    if (p.app) return this.outside();
+    if (p.ios || p.br === 'safari' || p.br === 'firefox') return this.guide();
+    // เพิ่งเปิดหน้า เบราว์เซอร์อาจยังตรวจแอปไม่เสร็จ รอสั้น ๆ ก่อน (ต้องไม่เกินราว 5 วินาทีหลังแตะ ระบบจึงยอมให้เปิดหน้าต่างติดตั้ง)
+    this.busy = true; setActivity('กำลังเตรียมติดตั้ง…');
+    const ok = await Promise.race([new Promise(r => { this.wake = r; }), sleep(2500)]); this.wake = null; const has = !ok && await this.installed();
+    this.busy = false; setActivity('');
+    if (ok) return this.prompt(); if (has) return this.done(true); this.guide();
+  },
+  async installed() { try { return (await navigator.getInstalledRelatedApps()).length > 0; } catch (e) { return false; } },
+  async prompt() {
+    const e = this.ev; this.ev = window.natiInstall = null; let r;
+    this.busy = true;
+    const fin = new Promise(x => { this.fin = x; });
+    try { const q = e.prompt(); r = await e.userChoice; await q; } catch (x) { console.warn('เปิดหน้าต่างติดตั้งไม่ได้', x); this.busy = false; return this.guide(); }
+    if (r.outcome !== 'accepted') { this.busy = false; return toast('ยังไม่ได้ติดตั้ง กดปุ่มติดตั้งได้อีกเมื่อพร้อม'); }
+    openModal(`<div class="ins-ok"><img src="icons/logo-256.webp?v=2" alt="" width="84" height="84"><h3>กำลังติดตั้ง…</h3><p>รอสักครู่ ไอคอนกำลังขึ้นที่หน้าจอ</p><div class="bar"></div></div>`, { keep: true });
+    await Promise.race([fin, sleep(30000)]); this.busy = false; this.done();
+  },
+  /** ระบบแจ้งว่าติดตั้งเสร็จ (จากปุ่มนี้หรือจากเมนูของเบราว์เซอร์เอง) */
+  finished() { LS.set('nati.inst', { done: Date.now() }); this.ev = window.natiInstall = null; this.hide(); if (this.fin) { this.fin(); this.fin = null; } else this.done(); },
+  done(had) {
+    LS.set('nati.inst', { done: Date.now() }); this.hide(); const m = /^(?:android|iphone|ipad)$/.test(this.p.os);
+    openModal(`<div class="ins-ok"><img src="icons/logo-256.webp?v=2" alt="" width="84" height="84"><h3>${had ? 'ติดตั้งไว้ในเครื่องนี้แล้ว' : 'ติดตั้งแล้ว'}</h3><p>${m ? 'เปิดจากไอคอน <b>สรุปเนติ</b> ที่หน้าจอโฮมหรือรายการแอปได้เลย' : 'เปิดจากไอคอน <b>สรุปเนติ</b> บนเดสก์ท็อปหรือเมนูเริ่มได้เลย'}</p></div><div class="modal-actions"><button class="btn primary" data-act="modal-close">เข้าใจแล้ว</button></div>`);
+  },
+  /** ลิงก์หน้านี้สำหรับเปิดในเบราว์เซอร์ของเครื่อง แล้วชวนติดตั้งต่อทันที */
+  url(x) { return location.origin + location.pathname + '?install=1' + (x || ''); },
+  outside() {
+    const p = this.p, u = this.url('&openExternalBrowser=1'), to = p.app === 'LINE' ? u : p.os === 'android' ? `intent://${this.url().replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(this.url())};end` : '', b = p.ios ? 'Safari' : 'Chrome';
+    openModal(`${this.head('เปิดในเบราว์เซอร์ก่อนติดตั้ง', `ตอนนี้เปิดอยู่ใน ${p.app} ซึ่งติดตั้งแอปไม่ได้`)}${to ? '' : `<ol class="ins-l">${this.li(1, `แตะ ⋯ แล้วเลือก “เปิดใน ${b}”`, 'หรือคัดลอกลิงก์ไปวางใน ' + b, 'app')}</ol>`}<div class="modal-actions"><button class="btn" data-act="install-copy">${ic('copy')} คัดลอกลิงก์</button>${to ? `<a class="btn primary" href="${esc(to)}">${ic('external')} เปิดใน ${b}</a>` : ''}</div>`);
+  },
+  head: (t, s) => `<div class="ins-h"><img src="icons/logo-256.webp?v=2" alt="" width="56" height="56"><div><h3>${t}</h3><p>${s}</p></div></div>`,
+  li(n, t, s, pic) { return `<li><div class="gd-x"><span class="gd-n">${n}</span><div><b>${t}</b>${s ? `<p>${s}</p>` : ''}</div></div>${this.pic(pic)}</li>`; },
+  guide() {
+    const p = this.p, sh = ic('share'), apple = p.ios || (p.os === 'mac' && p.br === 'safari'); let t = 'ติดตั้งแอปบน' + ({ iphone: ' iPhone', ipad: ' iPad', mac: ' Mac', android: ' Android' }[p.os] || 'คอมพิวเตอร์'), l, note = '';
+    const add = [['เลื่อนลง แล้วแตะ “เพิ่มไปยังหน้าจอโฮม”', 'ภาษาอังกฤษคือ Add to Home Screen ถ้ายังไม่เห็น ให้แตะ “ดูเพิ่มเติม”', 'sheet'], ['แตะ “เพิ่ม” ที่มุมขวาบน', 'ถ้ามีสวิตช์ “เปิดเป็นเว็บแอป” ให้เปิดไว้', 'add']];
+    if (p.ios) {
+      l = [p.br === 'safari' ? p.os === 'ipad' ? [`แตะปุ่มแชร์ ${sh} ที่มุมขวาบน`, 'อยู่ข้างแถบที่อยู่เว็บของ Safari', 'ipad'] : p.ver >= 26 ? ['แตะ ⋯ ที่มุมขวาล่าง แล้วแตะ “แชร์”', `ถ้าเห็นปุ่ม ${sh} อยู่แล้ว แตะปุ่มนั้นได้เลย`, 'ios26'] : [`แตะปุ่มแชร์ ${sh} ที่แถบล่าง`, 'ถ้าไม่เห็นแถบล่าง ให้เลื่อนหน้าขึ้นเล็กน้อย', 'ios']
+        : p.br === 'chrome' ? [`แตะปุ่มแชร์ ${sh} ในแถบที่อยู่เว็บ`, 'อยู่ด้านขวาของที่อยู่เว็บใน Chrome', 'crios'] : [`แตะปุ่มแชร์ ${sh} ของเบราว์เซอร์`, 'บางเบราว์เซอร์อยู่ในเมนู ⋯ หรือ ≡ ถ้าไม่พบ ให้เปิดหน้านี้ใน Safari', 'crios']].concat(add);
+      note = `<b>เปิดแอปครั้งแรกให้เข้าสู่ระบบอีกครั้ง</b> เพราะ ${p.os === 'ipad' ? 'iPad' : 'iPhone'} แยกข้อมูลของแอปออกจากเบราว์เซอร์ ข้อมูลในบัญชีของคุณอยู่ครบ`;
+    } else if (apple) {
+      l = [['กดเมนู “ไฟล์” แล้วเลือก “เพิ่มไปยัง Dock”', 'ภาษาอังกฤษคือ File แล้วเลือก Add to Dock ใช้ได้ตั้งแต่ macOS Sonoma', 'mac'], ['กด “เพิ่ม”', 'ไอคอนจะขึ้นที่ Dock ทันที', 'dock']];
+      note = '<b>เปิดแอปครั้งแรกให้เข้าสู่ระบบอีกครั้ง</b> ถ้าไม่มีเมนูนี้ เปิดหน้าเว็บใน Chrome หรือ Edge แล้วกดปุ่มติดตั้งได้เลย';
+    } else if (p.br === 'firefox' && p.os !== 'android') {
+      l = [['คัดลอกลิงก์ด้านล่าง', 'Firefox บนคอมพิวเตอร์ติดตั้งจากปุ่มนี้ไม่ได้', ''], ['วางใน Chrome หรือ Edge แล้วกดติดตั้ง', '', 'dlg']];
+    } else if (p.os === 'android') l = [['แตะเมนู ⋮ ของเบราว์เซอร์', '', 'and1'], ['แตะ “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”', 'แล้วกดยืนยัน “ติดตั้ง”', 'and2']];
+    else l = [['กดไอคอนติดตั้งที่ขวาสุดของแถบที่อยู่เว็บ', 'หรือเปิดเมนู ⋮ แล้วเลือกติดตั้งหน้าเว็บเป็นแอป', 'omni'], ['กด “ติดตั้ง”', 'ถ้าไม่มีไอคอนนี้ อาจติดตั้งไว้แล้ว ลองค้นหา “สรุปเนติ” ในเครื่อง', 'dlg']];
+    openModal(`${this.head(t, apple ? `Apple ให้ผู้ใช้เพิ่มแอปเอง ทำตามภาพ ${l.length} ขั้น ไม่ถึงครึ่งนาที` : `ทำตามภาพ ${l.length} ขั้น`)}<ol class="ins-l">${l.map((x, i) => this.li(i + 1, ...x)).join('')}</ol>${note ? `<div class="ins-n">${ic('info')}<span>${note}</span></div>` : ''}
+      <div class="modal-actions">${apple && p.br === 'safari' ? '' : `<button class="btn" data-act="install-copy">${ic('copy')} คัดลอกลิงก์</button>`}<button class="btn primary" data-act="modal-close">เข้าใจแล้ว</button></div>`);
+  },
+  /** ภาพจำลองหน้าจอ วงสีทองคือจุดที่ต้องแตะ */
+  pic(k) {
+    const H = Shot.hit, sh = ic('share'), u = '<span class="ph-u">' + esc(location.host) + '</span>', W = '<div class="ph-w"><i style="width:46%"></i><i style="width:82%"></i><i style="width:68%"></i><i style="width:74%"></i></div>', app = '<span class="ph-a"><img src="icons/logo-256.webp?v=2" alt="">สรุปเนติ</span>', box = (b, c) => `<div class="sh ph" aria-hidden="true"><div class="ph-b ${c || ''}">${b}</div></div>`;
+    switch (k) {
+      case 'ios26': return box(`${W}<div class="sh-d" style="right:12px;bottom:50px;min-width:150px"><span>เพิ่มบุ๊กมาร์ก</span><span>${H(sh + ' แชร์', 2)}</span></div><div class="ph-bar"><i>‹</i>${u}${H('⋯', 1)}</div>`, 'h');
+      case 'ios': return box(`${W}<div class="ph-bar k"><i>‹</i><i>›</i>${H(sh)}<i>${ic('book')}</i><i>${ic('layers')}</i></div>`, 's');
+      case 'ipad': return box(`<div class="ph-bar t"><i>‹</i><i>›</i>${u}${H(sh)}<i>＋</i><i>${ic('layers')}</i></div><div style="position:absolute;inset:44px 0 0">${W}</div>`, 's');
+      case 'crios': return box(`<div class="ph-bar t">${u}${H(sh)}<i>⋯</i></div><div style="position:absolute;inset:44px 0 0">${W}</div>`, 's');
+      case 'sheet': return box(`<div class="ph-s"><div class="ph-r"><span>คัดลอก</span>${ic('copy')}</div><div class="ph-r"><span>เพิ่มไปยังรายการอ่าน</span>${ic('book')}</div><div class="ph-r a">${H(`<span>เพิ่มไปยังหน้าจอโฮม</span>${ic('plus')}`)}</div></div>`);
+      case 'add': return box(`<div class="ph-s"><div class="sh-r" style="justify-content:space-between"><span style="color:#7a8196">ยกเลิก</span><b>เพิ่มไปยังหน้าจอโฮม</b>${H('เพิ่ม')}</div><div class="ph-r" style="margin-top:4px">${app}</div><div class="ph-r"><span>เปิดเป็นเว็บแอป</span><span class="ph-sw"></span></div></div>`, 'h');
+      case 'mac': return box(`<div class="ph-bar t"><i></i><b>Safari</b>${H('ไฟล์', 1)}<span>แก้ไข</span><span>มุมมอง</span></div><div class="sh-d" style="left:74px;top:44px"><span>หน้าต่างใหม่</span><span>${H('เพิ่มไปยัง Dock…', 2)}</span></div>`);
+      case 'dock': return box(`<div class="ph-s">${app}<div class="sh-r" style="margin-top:8px"><span class="sh-f" style="min-width:0">ยกเลิก</span>${H('เพิ่ม')}</div></div>`, 's');
+      case 'and1': return box(`<div class="ph-bar t">${u}<i>${ic('layers')}</i>${H('⋮')}</div><div style="position:absolute;inset:44px 0 0">${W}</div>`, 's');
+      case 'and2': return box(`${W}<div class="sh-d" style="right:10px;top:8px;min-width:190px"><span>แท็บใหม่</span><span>ดาวน์โหลด</span><span>${H('ติดตั้งแอป')}</span></div>`);
+      case 'omni': return box(`<div class="ph-bar t"><i>‹</i><i>›</i>${u}${H(ic('monitor'))}<i>⋮</i></div><div style="position:absolute;inset:44px 0 0">${W}</div>`, 's');
+      case 'dlg': return box(`<div class="ph-s"><b>ติดตั้งแอปไหม</b>${app}<div class="sh-r"><span class="sh-f" style="min-width:0">ยกเลิก</span>${H('ติดตั้ง')}</div></div>`);
+      case 'app': return box(`<div class="ph-bar t"><i>✕</i>${u}${H('⋯', 1)}</div><div class="sh-d" style="right:12px;top:46px"><span>${H('เปิดในเบราว์เซอร์', 2)}</span></div>`);
+    } return '';
+  },
+  /** มาจากปุ่ม “เปิดใน Safari/Chrome” ของแอปอื่น: ชวนติดตั้งต่อทันที */
+  boot() {
+    if (window.natiInstall) this.got(window.natiInstall);
+    const q = new URLSearchParams(location.search); if (!q.has('install')) return; q.delete('install'); q.delete('openExternalBrowser');
+    try { history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); } catch (e) { /* ignore */ }
+    if (this.can() && !this.p.app) setTimeout(() => openModal(`<div class="ins-ok"><img src="icons/logo-256.webp?v=2" alt="" width="84" height="84"><h3>ติดตั้งสรุปเนติลงเครื่องนี้</h3><p>เปิดจากไอคอนบนหน้าจอได้เหมือนแอปทั่วไป</p></div><div class="modal-actions"><button class="btn" data-act="modal-close">ไว้ทีหลัง</button><button class="btn primary" data-act="install">${ic('download')} ติดตั้ง</button></div>`), 600);
+  }
+};
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); Inst.got(e); });
+addEventListener('appinstalled', () => Inst.finished());
+matchMedia('(display-mode: standalone)').addEventListener('change', () => { if (isStandalone()) Inst.hide(); });
+
+/** เครดิตท้ายหน้า: ผู้ดูแลแก้ชื่อได้ใน จัดการระบบ → ตั้งค่าระบบ */
+const CREDIT = "boss'54";
+const Credit = {
+  name: () => LS.get('nati.credit', '') || CREDIT,
+  html() { return `สร้างโดย <b>${esc(this.name())}</b>`; },
+  /** v มาจากเซิร์ฟเวอร์ (undefined = Code.gs รุ่นก่อน 2.6.0) */
+  took(v) { if (v !== undefined && (v || '') !== LS.get('nati.credit', '')) LS.set('nati.credit', v || ''); this.paint(); },
+  paint() { document.querySelectorAll('#credit,.au-cr').forEach(el => { el.innerHTML = this.html(); }); }
+};
 
 const TIPS = [
   'อ่านทีละน้อยแต่ทุกวัน ดีกว่าอ่านรวดเดียวก่อนสอบ ความต่อเนื่องคือกุญแจ',
@@ -6151,7 +6361,8 @@ function renderSidebar() {
     nav('digest', 'sparkles', 'สรุปเนื้อหา', dgN ? 'ค้าง ' + dgN : null, 'warn') +
     nav('ask', 'search', 'ถามจากคำบรรยาย') +
     nav('summaries', 'library', 'คลังสรุป', summariesOf().length) +
-    nav('review', 'cards', 'ทบทวนการ์ด', dueCount() || null, 'warn'));
+    nav('review', 'cards', 'ทบทวนการ์ด', dueCount() || null, 'warn') +
+    (Inst.can() ? `<button class="nav-item" data-act="install" data-ins title="ติดตั้งแอป">${ic('download')}<span>ติดตั้งแอป</span></button>` : ''));
   const P = CM.pulse, bd = (P.items || []).filter(i => !i.read && /^(?:reply|also|best|react)$/.test(i.kind)).length, idN = (P.items || []).filter(i => !i.read && /^idea/.test(i.kind)).length;
   html += grp('comm', 'ชุมชน',
     nav('notices', 'megaphone', 'อัปเดตประกาศ', P.notices || null, 'warn') +
@@ -6229,7 +6440,7 @@ VIEWS.home = () => {
   const todayMin = Study.minutes(), goal = Number(Study.d.goal) || 60, streak = Study.streak(), due = dueCount();
   const heroTitle = ex && ex.days > 0 ? `อีก <span class="hl-text">${ex.days} วัน</span> ถึง${esc(ex.label)}` : ex && ex.days === 0 ? `วันนี้<span class="hl-text">${esc(ex.label)}</span> สู้ ๆ!` : `พร้อมลุย<span class="hl-text">เนติฯ</span>วันนี้ไหม?`;
   const tip = TIPS[Math.floor(startOfDay() / DAY) % TIPS.length];
-  return `${notice}
+  return `${notice}${Inst.banner()}
   <section class="hero">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid-bg"></span>
     <div class="hero-main">
@@ -9064,7 +9275,12 @@ VIEWS.settings = () => {
     <div class="card">
       <div class="card-head"><span class="card-ic">${ic('tablet')}</span><h3>GoodNotes และแอปอื่น</h3></div>
       <p class="small muted" style="margin:0 0 10px">ในหน้าอ่านสรุป กดปุ่ม <b>GoodNotes</b> เพื่อสร้าง PDF ที่มีช่องจดโน้ตด้านขวา หน้าเส้นท้ายเล่ม และคำถามทบทวน แล้วส่งเข้า GoodNotes ได้ทันที (iPad/iPhone ผ่านเมนูแชร์)</p>
-      ${isStandalone() ? `<span class="badge ok">${ic('check')}เปิดแบบแอปอยู่</span>` : installPrompt ? `<button class="btn primary" data-act="install">${ic('download')} ติดตั้งเป็นแอป</button>` : `<p class="small muted" style="margin:0"><b>ติดตั้งเป็นแอปบน iPad:</b> เปิดใน Safari → ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดคู่กับ GoodNotes แบบ Split View ได้</p>`}
+      <p class="small muted" style="margin:0">ติดตั้งเป็นแอปแล้วเปิดคู่กับ GoodNotes แบบ Split View บน iPad ได้</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-ic">${ic('download')}</span><h3>ติดตั้งแอป</h3></div>
+      <p class="small muted" style="margin:0 0 12px">เปิดจากไอคอนบนหน้าจอ เต็มจอ และอ่านไฟล์ที่เคยเปิดได้แม้ไม่มีเน็ต</p>
+      ${Inst.card()}
     </div>
   </div>
   <div class="section-head"><h2>ข้อมูลการเรียนทุกเครื่อง</h2></div>
@@ -11551,7 +11767,9 @@ document.addEventListener('click', async e => {
     case 'gn-share': if (gnResult) { try { await navigator.share({ files: [gnResult.file], title: gnResult.file.name }); } catch (err) { if (err.name !== 'AbortError') toast('แชร์ไม่สำเร็จ ลองดาวน์โหลดแทน', 'err'); } } break;
     case 'goal-save': { const v = Math.max(5, Math.min(600, Number(($('#goalMin') || {}).value) || 60)); Study.d.goal = v; Study.save(); toast(`ตั้งเป้าวันละ ${v} นาทีแล้ว`, 'ok'); render(); break; }
     case 'notif': if (window.Notification) { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'เปิดการแจ้งเตือนแล้ว' : 'ไม่ได้รับอนุญาตให้แจ้งเตือน', r === 'granted' ? 'ok' : 'err'); render(); } break;
-    case 'install': if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice; installPrompt = null; if (r.outcome === 'accepted') toast('ติดตั้งแอปแล้ว', 'ok'); render(); } break;
+    case 'install': closeSidebar(); Inst.go(); break;
+    case 'install-no': LS.set('nati.inst', Object.assign(Inst.mem(), { no: Date.now() })); { const x = el.closest('[data-ins]'); if (x) x.remove(); } break;
+    case 'install-copy': copyText(Inst.url()); break;
     case 'study-export': exportStudyData(); break;
     case 'upload-for': UP.preset = a; UP.presetLecture = Number(b) || 0; go('upload'); break;
     case 'clear-preset': UP.preset = null; UP.presetLecture = 0; render(); break;
@@ -11979,7 +12197,7 @@ const Auth = {
     this.f.login = ADMIN_LOGIN; this.paint(false);
   },
   check() {
-    return (this.infoP = Backend.post(CENTER_URL, { action: 'acctInfo', args: {} }).then(i => { this.info = i; this.infoErr = false; }, e => { if (e.rpc && /ACCESS_KEY/.test(e.code)) this.info = { on: false }; else this.infoErr = true; }).then(() => { const n = $('#auNote'); if (n) n.innerHTML = this.note(); }));
+    return (this.infoP = Backend.post(CENTER_URL, { action: 'acctInfo', args: {} }).then(i => { this.info = i; this.infoErr = false; Credit.took(i.credit); }, e => { if (e.rpc && /ACCESS_KEY/.test(e.code)) this.info = { on: false }; else this.infoErr = true; }).then(() => { const n = $('#auNote'); if (n) n.innerHTML = this.note(); }));
   },
   note() {
     const i = this.info;
@@ -12036,11 +12254,11 @@ const Auth = {
   paint(focus) {
     const feat = [['library', 'คลังคำบรรยายครบ 4 ขา', 'แยกวิชาให้เอง เช็กได้ว่าขาดครั้งไหน'], ['sparkles', 'สรุปและการ์ดทบทวน', 'ฟัง อ่าน จด และฝึกเขียนตอบในที่เดียว'], ['chat', 'ถาม-ตอบกับเพื่อนร่วมสมัย', 'กระดานคำถาม ประกาศล่าสุด และข้อความส่วนตัว']];
     $('#auth').innerHTML = `<div class="au-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="gd"></i></div>
-      <div class="au-wrap"><section class="au-side"><div class="au-brand"><img src="icons/logo-256.webp" alt="" width="52" height="52"><div><b>สรุปเนติบัณฑิต</b><small>คลังคำบรรยาย · 4 ขา</small></div></div>
+      <div class="au-wrap"><section class="au-side"><div class="au-brand"><img src="icons/logo-256.webp?v=2" alt="" width="52" height="52"><div><b>สรุปเนติบัณฑิต</b><small>คลังคำบรรยาย · 4 ขา</small></div></div>
         <h1>เตรียมสอบเนติฯ<br>อย่างเป็น<em>ระบบ</em></h1><p class="au-lead">พื้นที่อ่านหนังสือส่วนตัวของคุณ ทุกไฟล์ ทุกโน้ต ทุกความคืบหน้า อยู่ครบไม่ว่าจะเปิดจากเครื่องไหน</p>
         <ul class="au-feat">${feat.map(x => `<li><span>${ic(x[0])}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></li>`).join('')}</ul></section>
-      <section class="au-card v-${this.v}">${this.card()}</section></div>
-      <footer class="au-foot"><button type="button" class="au-link" data-au="line">ติดต่อผู้ดูแล LINE: ${ADMIN_LINE}</button><span>v${esc(CLIENT_VERSION)}</span></footer>`;
+      <section><div class="au-card v-${this.v}">${this.card()}</div>${Inst.can() ? `<button type="button" class="au-ins" data-act="install" data-ins>${ic('download')} ติดตั้งแอปลงเครื่องนี้</button>` : ''}</section></div>
+      <footer class="au-foot"><button type="button" class="au-link" data-au="line">ติดต่อผู้ดูแล LINE: ${ADMIN_LINE}</button><span>v${esc(CLIENT_VERSION)}</span><span class="au-cr">${Credit.html()}</span></footer>`;
     if (focus !== false) { const i = [...document.querySelectorAll('.au-card input:not([type=checkbox])')].find(x => !x.value && x.offsetParent); if (i && matchMedia('(pointer:fine)').matches) i.focus(); }
   },
   read() { document.querySelectorAll('.au-card input,.au-card select').forEach(i => { this.f[i.id] = i.type === 'checkbox' ? i.checked : i.value; }); this.f.login = String(this.f.login || '').trim().toLowerCase(); },
@@ -12261,7 +12479,7 @@ const CM = {
   touch(args) {
     if (!this.on() || forcing) return Promise.resolve(); if (this.t && !args) return this.t; this.last = Date.now();
     const p = Backend.acct('acctTouch', Object.assign({ since: LS.get('nati.usersSeen', 0) || SESSION.at || 0 }, args)).then(r => {
-      SESSION.account = r.account; saveSession(); this.cfg = { open: r.open, maint: r.maint, notice: r.notice, ai: r.ai };
+      SESSION.account = r.account; saveSession(); this.cfg = { open: r.open, maint: r.maint, notice: r.notice, ai: r.ai }; Credit.took(r.credit);
       const old = this.fresh().map(u => u.uid); if (r.users) this.users = r.users;
       this.fresh().filter(u => !old.includes(u.uid) && this.told !== undefined).forEach(u => { toast(`มีผู้สมัครใหม่: ${u.name} (${u.login})`, 'ok'); if (S.route.name === 'admin') Admin.load().catch(() => {}); }); this.told = 1;
       if (r.storage) { this.storage = r.storage; LS.set('nati.stor', r.storage); }
@@ -12807,12 +13025,13 @@ const Admin = {
 
   /* ---- ตั้งค่าระบบ ---- */
   system() {
-    if (!this.d) return this.wait(); const c = this.d.config, sw = (k, t, s, on) => `<label class="sw-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="sw" data-ad-sw="${k}" ${on ? 'checked' : ''}></label>`;
-    return `<div class="grid c2"><div class="card"><div class="card-head"><span class="card-ic">${ic('users')}</span><h3>การเข้าใช้</h3></div>${sw('open', 'เปิดรับสมัครบัญชีใหม่', 'ปิดแล้วคนที่มีบัญชีอยู่ยังใช้ได้', c.open)}${sw('maint', 'ปิดปรับปรุงชั่วคราว', 'ผู้ใช้ทุกคนเข้าไม่ได้ ยกเว้นคุณ', c.maint)}
+    if (!this.d) return this.wait(); const c = this.d.config, old = c.credit === undefined, sw = (k, t, s, on) => `<label class="sw-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="sw" data-ad-sw="${k}" ${on ? 'checked' : ''}></label>`;
+    return `${old ? `<div class="notice gold">${ic('info')}<div class="n-body"><b>โค้ดในชีตเป็นรุ่นเก่า</b> อัปเดตเป็น 2.6.0 แล้วจะแก้ชื่อเครดิตได้ และเก็บข้อมูลผู้ใช้ในโฟลเดอร์ nati <button class="link-btn" data-ad="gd" data-a="update" style="text-decoration:underline">ดูวิธีอัปเดต</button></div></div>` : ''}<div class="grid c2"><div class="card"><div class="card-head"><span class="card-ic">${ic('users')}</span><h3>การเข้าใช้</h3></div>${sw('open', 'เปิดรับสมัครบัญชีใหม่', 'ปิดแล้วคนที่มีบัญชีอยู่ยังใช้ได้', c.open)}${sw('maint', 'ปิดปรับปรุงชั่วคราว', 'ผู้ใช้ทุกคนเข้าไม่ได้ ยกเว้นคุณ', c.maint)}
         <div class="fm-r" style="margin-top:14px"><label for="cfNote">ข้อความถึงผู้ใช้ทุกคน</label><textarea id="cfNote" rows="2" maxlength="500" placeholder="แสดงที่หน้าเข้าสู่ระบบและหน้าแรก">${esc(c.notice || '')}</textarea></div><button class="btn primary" data-ad="cf-note" style="margin-top:10px">${ic('save')} บันทึกข้อความ</button></div>
+      <div class="card"><div class="card-head"><span class="card-ic">${ic('edit')}</span><h3>เครดิตท้ายหน้า</h3></div><div class="fm-r"><label for="cfCredit">สร้างโดย</label><input type="text" id="cfCredit" maxlength="60" value="${esc(Credit.name())}" placeholder="${esc(CREDIT)}"><small>แสดงท้ายทุกหน้าและหน้าเข้าสู่ระบบ เว้นว่างเพื่อใช้ชื่อเดิม</small></div><button class="btn primary" data-ad="cf-credit" style="margin-top:10px">${ic('save')} บันทึกชื่อ</button></div>
       <div class="card"><div class="card-head"><span class="card-ic">${ic('sparkles')}</span><h3>AI</h3>${c.hasKey ? '' : '<span class="badge">ยังไม่ได้ใส่ API key</span>'}</div>${c.hasKey ? '' : '<p class="small muted" style="margin-top:0">ใส่ ANTHROPIC_API_KEY ในคุณสมบัติสคริปต์ก่อนจึงจะเปิดใช้ได้</p>'}${sw('userAi', 'ให้ผู้ใช้ทุกคนใช้ AI', 'คิดเงินจาก API key ของคุณ ตั้งรายบุคคลได้ในหน้าผู้ใช้', c.userAi)}
         <div class="fm-r" style="margin:10px 0"><label for="cfDaily">จำนวนครั้งต่อวันต่อบัญชี</label><input type="number" id="cfDaily" min="1" max="1000" value="${c.aiDaily}" data-ad-num="aiDaily"></div>${sw('ai', 'AI สรุปกระดานถาม-ตอบ', 'ทุกบัญชีเห็นบทสรุปเดียวกัน', c.ai)}</div>
-      <div class="card"><div class="card-head"><span class="card-ic">${ic('database')}</span><h3>พื้นที่ต่อบัญชี</h3></div><div class="fm-r"><label for="cfQuota">จำกัดไฟล์ของแต่ละบัญชี (MB)</label><input type="number" id="cfQuota" min="0" max="100000" step="100" value="${c.quota}" data-ad-num="quota"><small>0 = ไม่จำกัด</small></div></div>
+      <div class="card"><div class="card-head"><span class="card-ic">${ic('database')}</span><h3>พื้นที่ต่อบัญชี</h3></div><div class="fm-r"><label for="cfQuota">จำกัดไฟล์ของแต่ละบัญชี (MB)</label><input type="number" id="cfQuota" min="0" max="100000" step="100" value="${c.quota}" data-ad-num="quota"><small>0 = ไม่จำกัด</small></div>${old ? '' : '<p class="small muted" style="margin:14px 0 0">ข้อมูลของผู้ใช้เก็บใน Google Drive ของคุณ โฟลเดอร์ <b>nati</b> แยกโฟลเดอร์ละหนึ่งบัญชี</p>'}${c.folderUrl ? `<a class="btn" style="margin-top:10px" href="${esc(c.folderUrl)}" target="_blank" rel="noopener">${ic('external')} เปิดโฟลเดอร์ nati</a>` : ''}</div>
       <div class="card"><div class="card-head"><span class="card-ic">${ic('refresh')}</span><h3>รีเฟรชทุกเครื่อง</h3></div><p class="small muted" style="margin-top:0">ทุกเครื่องที่เปิดเว็บอยู่จะบันทึกงานแล้วโหลดหน้าใหม่ภายใน 1 นาที</p><button class="btn" data-ad="cf-refresh">${ic('refresh')} สั่งรีเฟรช</button></div></div>`;
   },
   guide() {
@@ -12854,7 +13073,7 @@ document.addEventListener('click', async e => {
     case 'ac-close': Account.close(); break;
     case 'reload': A.err = ''; A.paint(); A.enter(S.route.a); break;
     case 'share': copyText(A.share()); break; case 'copy-msg': copyText(A.msg); break; case 'copy-code': copyCode(); break; case 'copy-cfg': copyText(CENTER_URL); break;
-    case 'uf': A.f = a; A.paint(); break; case 'user': A.user(a); break; case 'gd': A.g = a; A.paint(); break; case 'probe': A.pr = null; A.paint(); A.probe(); break;
+    case 'uf': A.f = a; A.paint(); break; case 'user': A.user(a); break; case 'gd': A.g = a; if (SESSION.mode !== 'owner' && S.route.a !== 'guide') go('admin', 'guide'); else A.paint(); break; case 'probe': A.pr = null; A.paint(); A.probe(); break;
     case 'u-pw': A.pwDialog(a); break; case 'u-dm': closeModal(); go('chat', a); break;
     case 'u-kick': if (await ask('ให้ออกจากระบบทุกเครื่อง?', U().name + ' ต้องใส่รหัสผ่านใหม่ทุกเครื่อง', { ok: 'ออกจากระบบ', icon: 'logout' })) await A.op('kick', { uid: a }, 'สั่งออกจากระบบแล้ว'); break;
     case 'u-off': { const off = U().status !== 'suspended'; if (await ask(off ? 'ระงับบัญชีนี้?' : 'เปิดใช้งานบัญชีนี้?', off ? U().name + ' จะเข้าใช้ไม่ได้ทันที ข้อมูลยังอยู่ครบ' : '', { danger: off, ok: off ? 'ระงับบัญชี' : 'เปิดใช้งาน', icon: off ? 'lock' : 'check' })) await A.op('status', { uid: a, status: off ? 'suspended' : 'active' }, off ? 'ระงับแล้ว' : 'เปิดใช้งานแล้ว'); break; }
@@ -12862,6 +13081,7 @@ document.addEventListener('click', async e => {
     case 'st-off': A.op('storeToggle', { id: a }, 'บันทึกแล้ว'); break;
     case 'st-name': { const s = A.st.list.find(x => x.id === a); openModal(`<h3>เปลี่ยนชื่อพื้นที่</h3><form class="fm" data-ad-form="stname" data-a="${a}">${fld('stNm', 'ชื่อเรียก', `type="text" maxlength="40" value="${esc(s.name)}"`)}<div class="modal-actions"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" type="submit">บันทึก</button></div></form>`); break; }
     case 'cf-note': A.op('config', { notice: $('#cfNote').value.trim() }, 'บันทึกข้อความแล้ว'); break;
+    case 'cf-credit': { const v = $('#cfCredit').value.trim(), r = await A.op('config', { credit: v === CREDIT ? '' : v }); if (!r) break; if (r.config.credit === undefined) { toast('ต้องอัปเดต Code.gs เป็นรุ่น 2.6.0 ก่อนจึงจะบันทึกชื่อได้ ดูแท็บคู่มือแบบภาพ', 'err'); break; } Credit.took(r.config.credit); A.paint(); toast('บันทึกชื่อแล้ว', 'ok'); break; }
     case 'cf-refresh': if (await ask('สั่งรีเฟรชทุกเครื่อง?', 'งานที่ค้างของผู้ใช้จะถูกบันทึกก่อน', { ok: 'สั่งรีเฟรช', icon: 'refresh' })) await A.op('config', { refresh: 1 }, 'สั่งแล้ว ทุกเครื่องจะรีเฟรชภายใน 1 นาที'); break;
     case 'relogin': LS.del('nati.auth'); try { sessionStorage.removeItem('nati.auth'); } catch (x) { /* ignore */ } location.reload(); break;
   }
@@ -12887,7 +13107,7 @@ document.addEventListener('input', e => { if (e.target.id === 'adQ') { Admin.q =
  * Boot
  * ===================================================================== */
 (async function boot() {
-  fillIcons();
+  fillIcons(); Credit.paint(); Inst.boot();
   if (!SESSION) { Auth.start(); return; }
   Auth.sweep();
   // แท็บของบัญชีที่ไม่ได้ให้จดจำ: ถือ lock ไว้ตลอดที่เปิดอยู่ ปิดทุกแท็บแล้วครั้งหน้าจึงล้างสำเนาข้อมูล
