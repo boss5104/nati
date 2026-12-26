@@ -11979,7 +11979,7 @@ const Auth = {
     this.f.login = ADMIN_LOGIN; this.paint(false);
   },
   check() {
-    return (this.infoP = Backend.post(CENTER_URL, { action: 'acctInfo', args: {} }).then(i => { this.info = i; this.infoErr = false; }, () => { this.infoErr = true; }).then(() => { const n = $('#auNote'); if (n) n.innerHTML = this.note(); }));
+    return (this.infoP = Backend.post(CENTER_URL, { action: 'acctInfo', args: {} }).then(i => { this.info = i; this.infoErr = false; }, e => { if (e.rpc && /ACCESS_KEY/.test(e.code)) this.info = { on: false }; else this.infoErr = true; }).then(() => { const n = $('#auNote'); if (n) n.innerHTML = this.note(); }));
   },
   note() {
     const i = this.info;
@@ -12263,7 +12263,7 @@ const CM = {
     const p = Backend.acct('acctTouch', Object.assign({ since: LS.get('nati.usersSeen', 0) || SESSION.at || 0 }, args)).then(r => {
       SESSION.account = r.account; saveSession(); this.cfg = { open: r.open, maint: r.maint, notice: r.notice, ai: r.ai };
       const old = this.fresh().map(u => u.uid); if (r.users) this.users = r.users;
-      this.fresh().filter(u => !old.includes(u.uid) && this.told !== undefined).forEach(u => toast(`มีผู้สมัครใหม่: ${u.name} (${u.login})`, 'ok')); this.told = 1;
+      this.fresh().filter(u => !old.includes(u.uid) && this.told !== undefined).forEach(u => { toast(`มีผู้สมัครใหม่: ${u.name} (${u.login})`, 'ok'); if (S.route.name === 'admin') Admin.load().catch(() => {}); }); this.told = 1;
       if (r.storage) { this.storage = r.storage; LS.set('nati.stor', r.storage); }
       if (r.forceToken) checkVersion({ forceToken: r.forceToken, apiVersion: REQUIRED_API });
       this.setPulse(r.comm); const sig = J([this.cfg.notice, this.storageLevel(), this.fresh().map(u => u.uid), r.account.mustChange]); if (sig !== this.sig) { this.sig = sig; if (S.route.name === 'home' && S.ready) render({ soft: true }); } return r;
