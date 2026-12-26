@@ -4,7 +4,7 @@
  * - config.js: เครือข่ายก่อน ออฟไลน์จึงใช้สำเนา (version.json ไม่เก็บสำเนา)
  * - คำขอไปยัง Apps Script (Google Sheet) ไม่ผ่านแคช
  * - เปลี่ยนชื่อลิงก์เป็น /natibyboss/ แล้ว: เครื่องที่ติดตั้งหรือเคยเปิดลิงก์เดิมจะได้ไฟล์จากที่ใหม่แทนหน้า 404 จึงใช้ต่อได้เหมือนเดิม */
-const CACHE = 'nati-v16';
+const CACHE = 'nati-v17';
 const HERE = new URL('./', location).pathname, MOVED = '/natibyboss/';
 const get = async req => {
   const res = await fetch(req); if (res.status !== 404 || HERE === MOVED) return res;
@@ -15,7 +15,9 @@ const CDN = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstati
 
 self.addEventListener('install', e => {
   // cache: 'reload' = ไม่เอาของเก่าจากแคชเบราว์เซอร์ ไอคอนที่เปลี่ยนใหม่จึงไม่ค้างเป็นรูปเดิม · ไฟล์ไหนโหลดไม่ได้ไม่ทำให้ไฟล์อื่นหาย
-  const files = ['./', 'config.js', 'manifest.webmanifest', 'icons/favicon-48.png?v=2', 'icons/icon-192.png?v=2', 'icons/logo-256.webp?v=2'];
+  const files = ['./', 'config.js', 'manifest.webmanifest', 'icons/favicon-48.png?v=3', 'icons/icon-192.png?v=3', 'icons/logo-256.webp?v=3',
+    // ภาพ 3 มิติของฉากและหัวหน้าแต่ละหน้า (รวมราว 300 KB) เก็บไว้ตั้งแต่ครั้งแรก เปลี่ยนหน้าแล้วภาพขึ้นทันทีและใช้ออฟไลน์ได้ · เปลี่ยนรูปเมื่อไรให้เพิ่มเลข CACHE
+    ...'ball beam bolt bookf bulb calendar cards chart chat check cuffs doc gavel gear horn house lock openf pan pen phones ring shield stack stand target trophy upload user w-blue w-green w-red w-violet'.split(' ').map(n => `icons/3d/${n}.webp`)];
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(files.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))));
   self.skipWaiting();
 });
@@ -48,7 +50,10 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin === location.origin && /\/icons\//.test(url.pathname)) {
-    e.respondWith(caches.match(req).then(hit => hit || get(req)));
+    e.respondWith(caches.match(req).then(hit => hit || get(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    })));
     return;
   }
   if (url.origin === location.origin && url.pathname.startsWith(HERE)) e.respondWith(get(req));
