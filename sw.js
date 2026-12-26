@@ -1,12 +1,13 @@
 /* Service Worker ของสรุปเนติบัณฑิต
  * - หน้าเว็บ: ดึงจากเครือข่ายก่อนเสมอ (ได้เวอร์ชันล่าสุดทันที) ถ้าออฟไลน์จึงใช้สำเนาล่าสุด
  * - ไลบรารี/ฟอนต์จาก CDN: ใช้สำเนาในเครื่องก่อน (URL มีเลขเวอร์ชันอยู่แล้ว) → เปิดเร็วขึ้นมาก
+ * - config.js: เครือข่ายก่อน ออฟไลน์จึงใช้สำเนา (version.json ไม่เก็บสำเนา)
  * - คำขอไปยัง Apps Script (Google Sheet) ไม่ผ่านแคช */
-const CACHE = 'nati-v13';
+const CACHE = 'nati-v14';
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icons/favicon-48.png', 'icons/icon-192.png', 'icons/logo-256.webp'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'config.js', 'manifest.webmanifest', 'icons/favicon-48.png', 'icons/icon-192.png', 'icons/logo-256.webp'])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
@@ -21,6 +22,13 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
       return res;
     }).catch(() => caches.match('./').then(r => r || Response.error())));
+    return;
+  }
+  if (url.origin === location.origin && /\/config\.js$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('config.js', copy)); }
+      return res;
+    }).catch(() => caches.match('config.js').then(r => r || Response.error())));
     return;
   }
   if (CDN.test(req.url)) {

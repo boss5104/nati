@@ -30,7 +30,12 @@ jobs:
           SHORT_SHA="${GITHUB_SHA::7}"
           sed "s/const STATIC_VERSION = '\([^'+]*\)[^']*';/const STATIC_VERSION = '\1+${SHORT_SHA}';/" index.html > _site/index.html
           grep -q "const STATIC_VERSION = '[^']*+${SHORT_SHA}';" _site/index.html
-          cp -r sw.js manifest.webmanifest icons _site/
+          # ไฟล์เล็ก ๆ ให้เครื่องที่เปิดค้างไว้ใช้เช็กเวอร์ชันใหม่ แทนการโหลดหน้าเว็บทั้งหน้า
+          sed -n "s/^const STATIC_VERSION = '\([^']*\)'.*/{\"v\":\"\1\"}/p" _site/index.html > _site/version.json
+          grep -q "+${SHORT_SHA}\"}" _site/version.json
+          cp -r sw.js config.js manifest.webmanifest icons _site/
+          # ปุ่ม "คัดลอกโค้ด" ในคู่มือของผู้ดูแลอ่านจากไฟล์นี้
+          cp apps-script/Code.gs _site/Code.gs
           touch _site/.nojekyll
       - name: Build app icons from icons/source.*
         run: |
