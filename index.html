@@ -1502,6 +1502,17 @@ button.style-opt{font:inherit;color:inherit;text-align:left;align-items:flex-sta
 .tp-b > p{margin:.15em 0 .5em}
 .tp-b li{line-height:1.75;margin:.3em 0}
 .tp-b[data-t="ans"] > p{padding:10px 14px;border-radius:12px;background:var(--ok-soft);line-height:1.75}
+.sheet{margin:.4em 0 1em;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.sheet-r{--k:var(--primary);--kb:var(--primary-soft);padding:12px 16px 14px;border-left:4px solid var(--k)}
+.sheet-r + .sheet-r{border-top:1px solid var(--border)}
+.sheet-r[data-s="fact"]{--k:var(--warn);--kb:var(--warn-soft)}
+.sheet-r[data-s="end"]{--k:var(--ok);--kb:var(--ok-soft);background:var(--ok-soft)}
+.sheet-h{display:flex;align-items:center;gap:8px;color:var(--k);font-size:14px;margin-bottom:4px}
+.sheet-h i{font-style:normal;font-weight:700;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--kb);font-size:12.5px;line-height:1}
+.sheet-r[data-s="end"] .sheet-h i{background:var(--surface)}
+.sheet-b{line-height:1.85;padding-left:30px}
+.sheet-b > p{margin:.2em 0}
+@media (max-width:700px){.sheet-r{padding:10px 12px 12px}.sheet-b{padding-left:0}}
 .tp-b[data-t="more"]{display:block}
 .tp-b[data-t="more"] > .tp-h{padding:4px 0;cursor:pointer;color:var(--muted)}
 .lv-review .tp-b[data-t="more"]{display:none}
@@ -1748,7 +1759,7 @@ button.card.pl-leg{display:flex;align-items:center;gap:14px;text-align:left;curs
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเห็นว่ามีเวอร์ชันใหม่แล้วรีเฟรชเอง จึงไม่ต้องแก้เลขนี้ทุกครั้ง
-const STATIC_VERSION = '3.1.0';
+const STATIC_VERSION = '3.2.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3132,7 +3143,7 @@ const DG_KEYS = [['must', /^⚡|จำให้ได้|อ่านแค่�
 const TP_H = { rule: 'หลัก', elem: 'องค์ประกอบ', exc: 'ข้อยกเว้น / จุดที่มักพลาด', time: 'ระยะเวลา', dika: 'ฎีกา', ans: 'แนวเขียนตอบ', more: 'รายละเอียดเพิ่ม' };
 const TP_KEYS = [['more', /^รายละเอียดเพิ่ม|^อ่านเพิ่ม/], ['ans', /^แนว(?:การ)?เขียนตอบ|^แนวตอบ/], ['elem', /^องค์ประกอบ|^หลักเกณฑ์/], ['exc', /^ข้อยกเว้น|^จุดที่มัก|^จุดหลอก|^ข้อสังเกต|^ข้อควรระวัง/], ['time', /^ระยะเวลา|^อายุความ|^กำหนดเวลา/], ['dika', /^ฎีกา|^แนวฎีกา/], ['rule', /^หลัก/]];
 const tpKey = h => (TP_KEYS.find(([, re]) => re.test(h)) || [''])[0];
-const LOCAL_MODEL = 'สกัดอัตโนมัติ (ไม่ใช้ AI)', LOCAL_V = LOCAL_MODEL + ' · รูปแบบ 2';
+const LOCAL_MODEL = 'สกัดอัตโนมัติ (ไม่ใช้ AI)', LOCAL_V = LOCAL_MODEL + ' · รูปแบบ 3';
 const dgKey = h => (DG_KEYS.find(([, re]) => re.test(h)) || [''])[0];
 const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
 
@@ -3221,7 +3232,16 @@ Object.assign(Digest, {
       const shown = new Set([].concat(rule, exc, tm).flatMap(x => (x.secs || []).map(y => y.no)).concat(lists.map(l => l.h.replace(/^.*ม\./, '')), rule.flatMap(x => x.t ? secRefs(x.t, dft).map(y => y.no) : [])));
       const cs = [...R.secs.values()].filter(x => inTopic(e, x.no) && (!dft || x.code === dft) && (shown.has(x.no) || R.sections.has(x.code + '|' + x.no))).sort((a, b) => (shown.has(b.no) ? 9 : 0) + b.n - (shown.has(a.no) ? 9 : 0) - a.n).slice(0, 3).sort((a, b) => secNum(a.no) - secNum(b.no));
       const kws = e.t.kw.filter(k => k.length > 3 && main.some(u => u.t.includes(k))).slice(0, 3);
-      const ans = [cs.length ? `อ้าง ${mdSafe(cs[0].code)} ${cs.map(x => 'ม.' + x.no).join(', ')} แล้ววางหลักข้างต้น` : 'วางหลักข้างต้น', `ปรับข้อเท็จจริง${lists.length ? 'ทีละองค์ประกอบ' : kws.length ? 'กับคำว่า ' + kws.map(k => `“${mdSafe(k)}”`).join(' ') : 'กับหลัก'}`, exc.length ? 'เช็กข้อยกเว้น' : '', cases.length ? `เทียบแนวฎีกา ${cases[0].no}` : '', 'สรุปธงให้ตรงคำถาม'].filter(Boolean).join(' → ');
+      // แนวเขียนตอบ 3 ส่วนแบบกระดาษคำตอบ: ใช้ฎีกาในไฟล์เป็นตัวอย่างการวินิจฉัย ส่วนที่ไฟล์ไม่มีเว้นช่องให้เติม ไม่แต่งเอง
+      const law = rule.filter(x => x.no).sort((a, b) => (R.secs.get(dft + '|' + b.no) || { n: 0 }).n - (R.secs.get(dft + '|' + a.no) || { n: 0 }).n);
+      const exm = cases.map(d => { const i = heldAt(d.gist), f = i > 0 ? d.gist.slice(0, i).trim() : ''; return { d, f: f.length >= 25 && !/…/.test(f) ? this.brief(f, 200) || clipTh(f, 200) : '', r: result(d), no: secRefs(d.gist, dft).map(y => y.no).find(no => law.some(x => x.no === no) || lists.some(l => l.h.endsWith('ม.' + no))) }; }).filter(x => x.f && x.no)[0]; // ใช้เป็นตัวอย่างเฉพาะฎีกาที่อ้างมาตราเดียวกับหลัก ไม่จับคู่ข้ามเรื่อง
+      const l0 = exm ? lists.find(l => l.h.endsWith('ม.' + exm.no)) : law[0] || rule[0] ? null : lists[0], r0 = l0 ? null : exm ? law.find(x => x.no === exm.no) : law[0] || rule[0], code = dft ? mdSafe(dft) + ' ' : '';
+      const end = exm ? this.phrases(exm.r).pop() || '' : '', done = /^(?:จำเลย|โจทก์|ผู้ร้อง|ผู้ตาย|ศาล|สัญญา|นิติกรรม)/.test(end) && end.length < 110 && end !== exm.r;
+      const ans = !r0 && !lists.length ? '' : [
+        `1. **หลักกฎหมาย** ${r0 ? `${r0.no ? `${code}มาตรา ${r0.no} วางหลักว่า ` : ''}${B(r0.t, name)}${cite(r0.from)}` : `${l0.h ? `${mdSafe(l0.h.replace('ม.', 'มาตรา '))} วางหลักว่า` : 'ต้องครบองค์ประกอบ'} ${l0.p.map((t, i) => `(${i + 1}) ${mdSafe(this.brief(t, 90) || clipTh(t, 90))}`).join(' ')}${cite(l0.from)}`}`,
+        exm ? `2. **วินิจฉัย** ${mdSafe(exm.f)} กรณีนี้${mdSafe(done ? exm.r.slice(0, exm.r.lastIndexOf(end)).trim() : exm.r)} (ตัวอย่างจากฎีกา ${exm.d.no})${cite(exm.d.from)}`
+          : `2. **วินิจฉัย** ตามปัญหา การที่ …… (ข้อเท็จจริงจากโจทย์) ${lists.length ? 'เข้าองค์ประกอบข้อ …… เพราะ ……' : 'ต้องด้วยหลักข้างต้น เพราะ ……'}${exc.length ? ' และไม่เข้าข้อยกเว้น เพราะ ……' : ''}`,
+        `3. **สรุป** ดังนั้น ${done ? mdSafe(end.replace('จึง', '')) : '…… (ตอบให้ตรงคำถาม)'}`].join('\n');
       cards.push({ e, rule, exc, tm, lists });
       parts.push(`### ${mdSafe(name)}${e.t.sec ? ` · ม.${e.t.sec}` : ''} ${'★'.repeat(e.star)}\n\n` + [
         block('rule', rule.map(x => `- ${x.no ? `**ม.${x.no}** ` : ''}${B(x.t, name)}${cite(x.from)}`).join('\n')),
@@ -3445,7 +3465,7 @@ const Verify = {
   fill(md, idx) {
     const L = String(md || '').split('\n'), one = idx.length === 1, seen = new Map();
     this.walk(md, (line, c) => {
-      if (citesIn(line).length || c.k === 'qa' || /^\s*>/.test(line) || /^อ้าง .*→/.test(line)) return;
+      if (citesIn(line).length || c.k === 'qa' || /^\s*>/.test(line) || /^อ้าง .*→/.test(line) || /……/.test(line)) return;
       const n = new Map();
       this.refs(line, c.cols).forEach(r => { if (!seen.has(r.r)) seen.set(r.r, this.find(idx, r)); seen.get(r.r).forEach(([x, p]) => { const k = x.f.id + '/' + p, e = n.get(k) || { x, p, n: 0 }; e.n += r.sec ? 1 : 3; n.set(k, e); }); });
       const best = [...n.values()].sort((a, b) => b.n - a.n)[0]; if (!best) return;
@@ -4543,7 +4563,7 @@ function thaiWordBreaks(root) {
 function splitBlock(b, main) {
   const tag = b.tagName;
   let items, mk;
-  if (tag === 'UL' || tag === 'OL' || b.classList.contains('ents')) { items = [...b.children]; mk = () => b.cloneNode(false); }
+  if (tag === 'UL' || tag === 'OL' || b.classList.contains('ents') || b.classList.contains('sheet')) { items = [...b.children]; mk = () => b.cloneNode(false); }
   else if (tag === 'TABLE' && b.tBodies[0]) {
     items = [...b.tBodies[0].rows];
     mk = () => { const c = b.cloneNode(false); if (b.tHead) c.appendChild(b.tHead.cloneNode(true)); c.appendChild(document.createElement('tbody')); return c; };
@@ -4590,6 +4610,7 @@ async function buildGoodNotesPdf(id) {
     stage.appendChild(src);
     if (GN.notes) applyHighlights(id, src);
     // ตารางช่องแคบอ่านยากบนกระดาษที่แบ่งช่องจด ใช้รายการแบบเดียวกับหน้าอ่าน
+    Smart.sheets(src);
     if (isSmart(s)) { let k = ''; [...src.children].forEach(x => { if (x.tagName === 'H2') k = dgKey(x.textContent); else if (/^(?:sec|dika|time|rank)$/.test(k)) { const t = x.tagName === 'TABLE' ? x : x.querySelector('table'); if (t) Smart.entries(t, k); } }); }
     const firstH1 = src.querySelector('h1'); if (firstH1 && src.firstElementChild === firstH1) firstH1.remove();
     const title = document.createElement('div'); title.className = 'gn-title-block';
@@ -6328,7 +6349,7 @@ function digestInfo(s) {
   const have = new Set(cur ? String(cur.fileIds || '').split(',').filter(Boolean) : []);
   const fresh = files.filter(f => !have.has(f.id));
   const gone = [...have].filter(id => { const f = S.files.find(x => x.id === id); return f && (Number(f.deleted) || f.subjectId !== s.id); }).length;
-  const restyle = !!cur && cur.model === LOCAL_MODEL && files.length > 0; // สรุปแบบสกัดรุ่นก่อน ทำใหม่ได้ฟรีและอ่านง่ายกว่า
+  const restyle = !!cur && String(cur.model || '').startsWith(LOCAL_MODEL) && cur.model !== LOCAL_V && files.length > 0; // สรุปแบบสกัดรุ่นก่อน ทำใหม่ได้ฟรีและอ่านง่ายกว่า
   return { files, cur, old: all.slice(1), fresh, gone, restyle, noText: files.filter(f => !Number(f.textChars)).length, state: !cur ? (files.length ? 'none' : 'empty') : fresh.length || gone || restyle ? 'stale' : 'ok' };
 }
 const digestTodo = () => subjects().filter(s => { const d = digestInfo(s); return d.files.length && (d.state === 'none' || d.state === 'stale'); });
@@ -6361,7 +6382,7 @@ VIEWS.digest = () => {
       <label class="check small"><input type="checkbox" data-act="dg-terms" ${DG.allTerms ? 'checked' : ''}> รวมไฟล์จากทุกสมัย</label>
       <span class="spacer" style="flex:1"></span>
       <div class="seg" title="${ai ? '' : 'ใช้ AI ได้เมื่อตั้งค่า ANTHROPIC_API_KEY ใน Apps Script'}">
-        <button class="${eng === 'ai' ? 'active' : ''}" data-act="dg-engine" data-a="ai" ${ai ? '' : 'disabled'}>${ic('sparkles')} AI เรียบเรียง</button>
+        <button class="${eng === 'ai' ? 'active' : ''}" data-act="${ai ? 'dg-engine' : 'dg-ai'}" data-a="${ai ? 'ai' : ''}">${ic('sparkles')} AI เรียบเรียง</button>
         <button class="${eng === 'local' ? 'active' : ''}" data-act="dg-engine" data-a="local">${ic('zap')} สกัดอัตโนมัติ</button></div>
     </div>
     <div class="small muted">${eng === 'ai' ? 'AI อ่านทีละไฟล์จนครบแล้วเรียบเรียงใหม่ อ่าน PDF ที่เป็นภาพสแกนได้ มีค่าใช้จ่ายตามการใช้ API' + (aiV3() ? '' : ' · <b>วาง Code.gs เวอร์ชัน 1.5.0 ใน Apps Script</b> เพื่อให้ AI อ่านทีละไฟล์และตรวจคำตอบได้ ตอนนี้อ่านรวมครั้งเดียว ถ้าไฟล์เยอะอาจไม่สำเร็จ') : 'คัดประโยคสำคัญจากไฟล์ตรง ๆ ในเครื่องนี้ ฟรีและไม่แต่งเนื้อหาเพิ่ม แต่อ่านไฟล์ที่เป็นภาพสแกนไม่ได้'}</div>
@@ -6387,7 +6408,7 @@ function paintDigest() {
       <div class="grow"><div class="dg-name">${esc(s.name)}</div><div class="li-meta">${qs.length ? qList(qs) + ' · ' : ''}${d.files.length} ไฟล์${d.noText ? ` · <span style="color:var(--warn)">ไม่มีข้อความ ${d.noText} ไฟล์${dgEngine() === 'ai' ? '' : ' (สแกน?)'}</span>` : ''}${d.cur ? ` · สรุปเมื่อ ${fmtTime(d.cur.createdAt)}` : ''}${d.old.length ? ` · <a href="#" data-act="dg-clean" data-a="${s.id}">ลบฉบับเก่า ${d.old.length}</a>` : ''}</div></div>
       ${st}
       <div class="dg-btns">${d.cur ? `<a class="btn sm ${d.state === 'ok' ? 'primary' : ''}" href="${href('summary', d.cur.id)}" data-act="go" data-r="summary" data-a="${d.cur.id}">${ic('book')} อ่าน</a>` : ''}
-      ${d.files.length ? `<button class="btn sm ${d.state === 'ok' ? '' : 'primary'}" data-act="dg-run" data-a="${s.id}" ${dis}>${d.state === 'none' ? 'สรุป' : d.state === 'stale' ? 'อัปเดต' : 'สรุปใหม่'}</button>${dgEngine() === 'local' ? `<button class="btn sm" data-act="ca-open" data-a="${s.id}" title="ใช้บัญชี Claude ที่มีอยู่ ไม่ต้องตั้ง API key" ${dis}>${ic('sparkles')} แอป Claude</button>` : ''}` : `<button class="btn sm" data-act="dg-pick" data-a="${s.id}">${ic('upload')} เพิ่มไฟล์</button>`}</div></div>`;
+      ${d.files.length ? `<button class="btn sm ${d.state === 'ok' ? '' : 'primary'}" data-act="dg-run" data-a="${s.id}" ${dis}>${d.state === 'none' ? 'สรุป' : d.state === 'stale' ? 'อัปเดต' : 'สรุปใหม่'}</button>${dgEngine() === 'local' ? `<button class="btn sm" data-act="dg-ai" data-a="${s.id}" title="ให้ AI อ่านแล้วเขียนสรุปใหม่ เสร็จแล้วเปิดให้อ่านเลย" ${dis}>${ic('sparkles')} AI เรียบเรียง</button>` : ''}` : `<button class="btn sm" data-act="dg-pick" data-a="${s.id}">${ic('upload')} เพิ่มไฟล์</button>`}</div></div>`;
   };
   list.innerHTML = `<div class="section-head"><h2>3. สรุปรายวิชา</h2><span class="spacer" style="flex:1"></span>${todo.length ? `<button class="btn primary sm" data-act="dg-all" ${DG.busy ? 'disabled' : ''}>${ic('sparkles')} สรุปที่ค้างทั้งหมด ${todo.length} วิชา</button>` : ''}</div>
     <div class="toolbar"><div class="seg"><button class="${!DG.leg ? 'active' : ''}" data-act="dg-leg" data-a="">ทุกขา</button>${LEGS.map(l => `<button class="${DG.leg === l.id ? 'active' : ''}" data-act="dg-leg" data-a="${l.id}"><span class="leg-dot" style="background:${l.color}"></span>${l.name}</button>`).join('')}</div></div>
@@ -6404,7 +6425,7 @@ async function digestTexts(files, prog) {
   return got.map(({ f, text, short }) => ({ id: f.id, title: f.title || f.fileName, lectureNo: Number(f.lectureNo) || 0, pages: hasPages(f) ? Number(f.pages) : 0, text, short }));
 }
 // คำสั่งย่อสำหรับ Code.gs รุ่นเก่าที่ยังไม่มีคำสั่งสรุปเนื้อหา (รับได้ไม่เกิน 2,000 ตัวอักษร)
-const smartExtra = s => `จัดเป็น "สรุปเนื้อหาเพื่อสอบเนติบัณฑิต" ฉบับเดียวสำหรับคนมีเวลาน้อย อ่านเอกสารแนบทุกไฟล์ให้ครบ ใช้หัวข้อระดับ ## ตามนี้เท่านั้นและเรียงตามนี้: "${[DG_H.must, DG_H.topic, DG_H.time, DG_H.qa, DG_H.dika, DG_H.sec, DG_H.rank, DG_H.gap].join('", "')}" · "อ่านแค่นี้ก่อนสอบ" ไม่เกิน 7 เรื่อง เรื่องละ 2-3 บรรทัดสั้น · "หลักกฎหมายแยกตามเรื่อง" ใช้ "### ชื่อเรื่อง · ม.เลข ★★★" เรียงจากเรื่องสำคัญก่อน แต่ละเรื่องเรียง **${Object.values(TP_H).slice(0, 6).join('** / **')}** เขียนกระชับด้วยถ้อยคำใหม่ ไม่ยกประโยคยาว · มาตรา ฎีกา ระยะเวลา และเรื่องที่ควรเน้น ทำเป็นตาราง · ฝึกตอบข้อสอบใช้ "### ข้อ 1" ตามด้วย **โจทย์** และ **ธงคำตอบ** 3-5 ข้อ · หัวข้อหลักของวิชานี้: ${topicsOf(s).map(t => t.name).join(', ')}`.slice(0, 1990);
+const smartExtra = s => `จัดเป็น "สรุปเนื้อหาเพื่อสอบเนติบัณฑิต" ฉบับเดียวสำหรับคนมีเวลาน้อย อ่านเอกสารแนบทุกไฟล์ให้ครบ ใช้หัวข้อระดับ ## ตามนี้เท่านั้นและเรียงตามนี้: "${[DG_H.must, DG_H.topic, DG_H.time, DG_H.qa, DG_H.dika, DG_H.sec, DG_H.rank, DG_H.gap].join('", "')}" · "อ่านแค่นี้ก่อนสอบ" ไม่เกิน 7 เรื่อง เรื่องละ 2-3 บรรทัดสั้น · "หลักกฎหมายแยกตามเรื่อง" ใช้ "### ชื่อเรื่อง · ม.เลข ★★★" เรียงจากเรื่องสำคัญก่อน แต่ละเรื่องเรียง **${Object.values(TP_H).slice(0, 6).join('** / **')}** เขียนกระชับด้วยถ้อยคำใหม่ ไม่ยกประโยคยาว · มาตรา ฎีกา ระยะเวลา และเรื่องที่ควรเน้น ทำเป็นตาราง · ฝึกตอบข้อสอบใช้ "### ข้อ 1" ตามด้วย **โจทย์** และ **ธงคำตอบ** 3-5 ข้อ · แนวเขียนตอบและธงคำตอบเขียนเป็น "1. **หลักกฎหมาย**" "2. **วินิจฉัย**" "3. **สรุป**" · หัวข้อหลักของวิชานี้: ${topicsOf(s).map(t => t.name).join(', ')}`.slice(0, 1990);
 /** เรียงหัวข้อ ## ที่ AI เขียนแยกกันให้เป็นลำดับมาตรฐาน */
 function orderSections(md) {
   const keys = DG_KEYS.map(k => k[0]), parts = md.split(/^(?=##\s)/m).map(x => x.trim()).filter(Boolean);
@@ -6437,13 +6458,13 @@ const ClaudeApp = {
 **${TP_H.exc}** บูลเล็ต บอกด้วยว่าพลาดเพราะอะไร
 **${TP_H.time}** บูลเล็ต
 **${TP_H.dika}** บูลเล็ต "ฎีกา เลข/ปี: ข้อเท็จจริงสั้น → ผล"
-**${TP_H.ans}** ย่อหน้าเดียว 2-4 ประโยคที่เขียนลงกระดาษคำตอบได้ทันที
+**${TP_H.ans}** รายการลำดับเลข 3 ข้อ "1. **หลักกฎหมาย** …" "2. **วินิจฉัย** …" "3. **สรุป** ดังนั้น …" เขียนเป็นตัวอย่างคำตอบจริงโดยใช้ข้อเท็จจริงสั้น ๆ จากฎีกาหรือตัวอย่างในไฟล์
 
 ## ${DG_H.time}
 ตาราง ประเด็น | ระยะเวลา | มาตรา
 
 ## ${DG_H.qa}
-3-5 ข้อ ใช้ข้อสอบในไฟล์ก่อน ถ้าแต่งเองให้เขียนกำกับว่า (โจทย์แต่งขึ้น) แต่ละข้อขึ้นต้น "### ข้อ 1 · ชื่อเรื่อง" บรรทัด **โจทย์** แล้วข้อเท็จจริง บรรทัด **ธงคำตอบ** แล้วหลักกฎหมาย วินิจฉัย สรุป
+3-5 ข้อ ใช้ข้อสอบในไฟล์ก่อน ถ้าแต่งเองให้เขียนกำกับว่า (โจทย์แต่งขึ้น) แต่ละข้อขึ้นต้น "### ข้อ 1 · ชื่อเรื่อง" บรรทัด **โจทย์** แล้วข้อเท็จจริง บรรทัด **ธงคำตอบ** แล้วรายการลำดับเลข "1. **หลักกฎหมาย** …" "2. **วินิจฉัย** …" "3. **สรุป** …"
 
 ## ${DG_H.dika}
 ตาราง ฎีกา | หลักที่วางไว้ | เรื่อง ช่องกลางเขียนข้อเท็จจริงย่อ แล้วตามด้วย "ศาลฎีกาวินิจฉัยว่า" และผล
@@ -6470,7 +6491,7 @@ const ClaudeApp = {
         <li>เปิด <a href="https://claude.ai/new" target="_blank" rel="noopener">แอป Claude</a> แนบไฟล์เนื้อหา วางคำสั่ง แล้วส่ง</li>
         <li>คัดลอกคำตอบทั้งหมดมาวางที่นี่ ถ้า Claude ตอบหลายข้อความ ให้วางต่อกัน<textarea id="caOut" rows="7" placeholder="วางคำตอบจาก Claude"></textarea></li>
       </ol>${body.length > 500000 ? `<p class="small" style="color:var(--warn)">เนื้อหายาวมาก แอป Claude อาจรับไม่หมดในครั้งเดียว</p>` : ''}
-      <div class="modal-actions"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" data-act="ca-save">${ic('save')} บันทึกเป็นสรุป</button></div>`, { locked: true });
+      <div class="modal-actions"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn primary" data-act="ca-save">${ic('save')} บันทึกเป็นสรุป</button></div>`, { keep: true });
   },
   async save() {
     const st = this.st, s = st && subj(st.sid), out = ($('#caOut') || {}).value || '';
@@ -6664,6 +6685,29 @@ async function confirmDigest(ids) {
   const edited = ids.some(id => { const c = digestInfo(subj(id)).cur; return c && Number(c.edited); });
   return AI.confirm(rows, edited ? 'ส่วนที่คุณแก้ในสรุปเดิมจะไม่ถูกทับ' : '');
 }
+/** ปุ่มเดียวจบ: ให้ AI อ่านและเรียบเรียงวิชานี้ แล้วเปิดสรุปในเว็บ ถ้ายังไม่มี key บอกวิธีตั้งครั้งเดียว */
+function aiOne(sid) {
+  if (!aiReady()) { aiSetup(sid); return; }
+  if (DG.busy) { toast('มีสรุปที่กำลังทำอยู่ รอให้เสร็จก่อน', 'err'); return; }
+  DG.engine = 'ai'; saveDG();
+  if (S.route.name !== 'digest') go('digest'); else render();
+  if (sid) runDigest([sid]);
+}
+function aiSetup(sid) {
+  if (Backend.mode !== 'http') { toast('ต้องเชื่อม Google Sheet ก่อนจึงใช้ AI ได้', 'err'); return; }
+  const s = sid && subj(sid), files = s ? digestFiles(s).filter(f => Number(f.textChars)) : [];
+  const usdOne = files.length ? AI.estimate(files.map(f => ({ parts: [{ mode: 'text', chars: Number(f.textChars) }] })), 'digest').usd : 0;
+  openModal(`<div class="dlg-icon">${ic('sparkles')}</div><h3>เปิดใช้ AI เรียบเรียง (ตั้งครั้งเดียว)</h3>
+    <p class="muted" style="margin:0">ตั้งแล้วกดปุ่มเดียว AI จะอ่าน เขียนสรุป และเปิดให้อ่านในเว็บนี้เลย</p>
+    <ol class="ca-steps">
+      <li>สร้าง API key ที่ <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a> และเติมเครดิต (คนละส่วนกับค่าสมาชิกแอป Claude)</li>
+      <li>เปิด Apps Script → การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตีของสคริปต์ → เพิ่มชื่อ <b>ANTHROPIC_API_KEY</b> วาง key เป็นค่า แล้วบันทึก</li>
+      <li>กลับมากดปุ่มด้านล่าง</li>
+    </ol>
+    ${usdOne ? `<p class="small muted">${esc(s.name)} ${files.length} ไฟล์ ใช้ประมาณ ${usd(usdOne * .6)}–${usd(usdOne * 1.5)} ต่อครั้ง เว็บให้ยืนยันก่อนเริ่มทุกครั้ง</p>` : ''}
+    <p class="small muted">อย่าส่ง key ให้ใคร และไม่ต้องใส่ key ในหน้าเว็บนี้${s ? ` · ไม่อยากตั้ง key <a href="#" data-act="ca-open" data-a="${s.id}">คัดลอกไปทำในแอป Claude เอง</a>` : ''}</p>
+    <div class="modal-actions"><button class="btn" data-act="modal-close">ปิด</button><button class="btn primary" data-act="dg-ai-check" data-a="${s ? s.id : ''}">${ic('check')} ตั้งเสร็จแล้ว ${s ? 'เริ่มเลย' : 'ตรวจ'}</button></div>`);
+}
 async function runDigest(ids, resume) {
   if (DG.busy) return;
   ids = ids.filter(id => { const s = subj(id); return s && digestFiles(s).length; });
@@ -6726,6 +6770,7 @@ const Smart = {
       });
     }
     if (isSmart(s)) this.layout(el);
+    this.sheets(el);
     this.bar(el, isSmart(s) ? s : null);
     this.apply(el);
   },
@@ -6768,6 +6813,30 @@ const Smart = {
     });
     const order = Object.keys(TP_H);
     sec.querySelectorAll('.tp-in').forEach(x => [...x.children].map((b, i) => [b, i, b.dataset.t ? order.indexOf(b.dataset.t) : -1]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).forEach(([b]) => x.append(b)));
+  },
+  /** หลักกฎหมาย → วินิจฉัย → สรุป แสดงเป็นกระดาษคำตอบ ใช้ทั้งแนวเขียนตอบและธงคำตอบ */
+  sheets(root) {
+    const K = [[/^(?:\d[.)]\s*)?หลัก(?:กฎหมาย)?$/, 'law', 'หลักกฎหมาย'], [/^(?:\d[.)]\s*)?(?:การ)?(?:วินิจฉัย|ปรับบท)/, 'fact', 'วินิจฉัย'], [/^(?:\d[.)]\s*)?(?:สรุป|ธงคำตอบ)/, 'end', 'สรุป']];
+    const kind = n => { const b = n.firstElementChild; if (!b || b.tagName !== 'STRONG' || n.textContent.trim().indexOf(b.textContent.trim())) return null; const t = b.textContent.replace(/[\s:：]+$/, '').trim(); return t.length < 40 && K.find(k => k[0].test(t)) || null; };
+    const build = (at, groups) => {
+      const box = document.createElement('div'); box.className = 'sheet'; at.before(box);
+      groups.forEach(({ k, nodes }, i) => {
+        const row = document.createElement('div'); row.className = 'sheet-r'; row.dataset.s = k[1];
+        const h = document.createElement('div'); h.className = 'sheet-h'; h.innerHTML = `<i>${i + 1}</i><b>${k[2]}</b>`;
+        const c = document.createElement('div'); c.className = 'sheet-b'; const f = nodes[0]; f.firstElementChild.remove();
+        const t = f.firstChild; if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/^\s*[:：—–-]?\s*/, '');
+        if (f.tagName === 'LI') c.append(...f.childNodes); else nodes.forEach((n, j) => { if (j || n.textContent.trim()) c.append(n); else n.remove(); });
+        row.append(h, c); box.append(row);
+      });
+    };
+    root.querySelectorAll('ol,ul').forEach(l => { const li = [...l.children], ks = li.map(kind); if (li.length > 1 && li.length < 5 && ks.every(Boolean) && ks[0][1] === 'law') { build(l, li.map((n, i) => ({ k: ks[i], nodes: [n] }))); l.remove(); } });
+    // แบบย่อหน้า: **หลักกฎหมาย** … **วินิจฉัย** … **สรุป** …
+    root.querySelectorAll('p').forEach(p => {
+      if (!p.isConnected || p.closest('.sheet')) return; const k0 = kind(p); if (!k0 || k0[1] !== 'law') return;
+      const g = [{ k: k0, nodes: [p] }]; if (p.textContent.trim() === p.firstElementChild.textContent.trim() && p.closest('.tp') && !p.closest('[data-t="ans"]')) return;
+      for (let n = p.nextElementSibling; n && !/^(?:H[1-6]|HR|SECTION|DETAILS)$/.test(n.tagName); n = n.nextElementSibling) { const k = n.tagName === 'P' ? kind(n) : null; if (k && k[1] === 'law') break; if (k) g.push({ k, nodes: [n] }); else if (g[g.length - 1].k[1] === 'end') break; else g[g.length - 1].nodes.push(n); }
+      if (g.length > 1 && g.length < 5) build(p, g);
+    });
   },
   /** ตารางมาตรา ฎีกา ระยะเวลา → รายการ: หัวรายการคือเลขที่ต้องจำ เนื้อหาเต็มความกว้างอยู่ข้างใต้ */
   entries(t, k) {
@@ -6825,7 +6894,7 @@ const Smart = {
       (s ? `<a class="btn sm" href="${href('practice')}" data-act="px-subject" data-a="${s.subjectId}">${ic('edit')} ฝึกเขียนตอบ</a>` : '') +
       (el.querySelector('.tp') ? `<button class="btn sm" data-act="sr-sort" title="สลับลำดับเรื่อง">${ic('layers')} <span id="srSort"></span></button><button class="btn sm" data-act="sr-fold">${ic('chevronDown')} <span id="srFold">พับทุกเรื่อง</span></button>` : '') +
       (stale ? `<button class="btn sm primary" data-act="dg-run" data-a="${s.subjectId}">${ic('refresh')} ${inf.fresh.length || inf.gone ? 'มีไฟล์ใหม่ อัปเดตสรุป' : 'จัดเป็นรูปแบบใหม่ที่อ่านง่ายกว่า'}</button>` : '') +
-      (s && /^สกัด/.test(s.model || '') && Backend.mode === 'http' ? `<button class="btn sm" data-act="ca-open" data-a="${s.subjectId}">${ic('sparkles')} ให้แอป Claude เรียบเรียง</button>` : '');
+      (s && /^สกัด/.test(s.model || '') && Backend.mode === 'http' ? `<button class="btn sm" data-act="dg-ai" data-a="${s.subjectId}">${ic('sparkles')} AI เรียบเรียง</button>` : '');
     el.before(d);
   },
   apply(el) {
@@ -7699,6 +7768,14 @@ async function studyAct(act, a, b, el) {
     case 'dg-resume': resumeDigest(); return;
     case 'dg-drop': DG.run = null; saveRun(); paintDigest(); return;
     case 'dg-stop': DG.stop = true; paintDigest(); return;
+    case 'dg-ai': aiOne(a); return;
+    case 'dg-ai-check': {
+      el.disabled = true;
+      try { applySnapshot(await Backend.call('sync', { changes: [] })); } catch (e) { el.disabled = false; toast('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: ' + (e.message || e), 'err'); return; }
+      el.disabled = false;
+      if (!aiReady()) { toast('ยังไม่พบ ANTHROPIC_API_KEY ตรวจชื่อให้ตรงและกดบันทึกใน Apps Script ก่อน', 'err'); return; }
+      closeModal(); aiOne(a); return;
+    }
     case 'ca-open': ClaudeApp.open(a); return;
     case 'ca-file': { const st = ClaudeApp.st; if (st) downloadFile(`คำบรรยาย ${subj(st.sid).name}.txt`.replace(/[\\/:*?"<>|]/g, '-'), st.body, 'text/plain;charset=utf-8'); return; }
     case 'ca-copy': if (ClaudeApp.st) copyText(ClaudeApp.prompt(subj(ClaudeApp.st.sid))); return;
