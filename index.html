@@ -1566,6 +1566,7 @@ body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transpa
 .note .nk::before{white-space:pre-wrap;content:"\A↳ ";color:var(--n-blue)}
 .note .nk[data-k="r"]::before{content:"\A⇒ ";color:var(--n-green)}
 .note .nk[data-k="x"]::before{content:"\A✗ ";color:var(--n-red)}
+.note .nk[data-k="n"]::before{content:"\A"}.note br + .nk[data-k="n"]::before{content:none}
 .note .nk[data-k="p"]::before{content:"\A+ ";color:var(--n-mut)}
 .note .nm{box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px 9px 5px 8px;padding:1px 4px;background:var(--hg)}
 .note .nm[data-k="x"]{background:var(--hp)}
@@ -1649,7 +1650,11 @@ body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transpa
 .a4-hd b{font-size:16px}.a4-hd span{color:var(--n-mut)}.a4-hd i{margin-left:auto;font-style:normal;color:var(--n-mut)}
 .a4-cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .a4-col{min-height:0;overflow:hidden;padding:8px 5px 0 2px;line-height:1.62}
+#a4View .a4-page .md{font-size:calc(var(--reader-size)*.98)} /* ชนะขนาดอักษรของโหมดพิมพ์ทั่วไป หน้าที่พิมพ์จึงตรงกับที่วัดไว้ */
 .a4-page.free .a4-col{overflow:visible}
+.a4-page .note strong{background:var(--hy);border-radius:3px;padding:0 1px}
+.a4-page .note strong.no{background:var(--n-bg)}
+.a4-page .note .nm strong,.a4-page .note .sm-sec[data-k="must"] strong,.a4-page .note .tp-b[data-t="gist"] strong,.a4-page .note .tp-b[data-t="exc"] strong,.a4-page .note .ent-h strong{background:none}
 .a4-page .a4-key .n-key{margin:0 0 4px}
 .a4-page .sm-sec > h2{font-size:1.35em;margin:.7em 0 .3em}
 .a4-page .sm-sec:first-child > h2:first-child{margin-top:.1em}
@@ -1665,7 +1670,7 @@ body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transpa
 .a4-page .tp > summary{padding:9px 12px 6px;gap:3px 8px}
 .a4-page .tp > summary::after,.a4-page .cont.tp::before,.a4-page .cont.sm-sec::before{display:none!important}
 .md .a4-page .tp > summary h3,.a4-page .note .tp > summary h3{font-size:1.2em;line-height:1.4;margin:0}
-.a4-page .cont.tp > summary{padding:4px 12px;font-size:.85em}
+.a4-page .cont.tp > summary{padding:7px 12px 5px;font-size:.85em}
 .a4-page .tp-in{padding:2px 12px 9px}
 .a4-page .tp-b{padding:7px 0 0}
 .a4-page .tp-b > ul,.a4-page .tp-b > ol{margin:0 0 .2em}
@@ -1683,11 +1688,11 @@ body.zen .paper.note-paper{background:radial-gradient(var(--n-dot) 1.1px,transpa
 .a4-page .sheet-h{margin:0;gap:6px}.a4-page .sheet-h i{width:16px;height:16px;font-size:10px}
 .a4-page .sheet-b{line-height:1.6;padding-left:22px}
 .a4-page .sm-key{margin:.4em 0;padding:6px 10px}
-.a4-page .ent{padding:6px 0}.a4-page .ent-b{line-height:1.6}.a4-page .ent-f,.a4-page .ent-r{display:block}
+.a4-page .ent{padding:6px 0}.a4-page .ent-b{line-height:1.6}.a4-page .ent-f,.a4-page .ent-r{display:block}.a4-page .ent-f > i,.a4-page .ent-r > i{margin-right:7px}
 .a4-page table{font-size:.92em}.a4-page th,.a4-page td{padding:4px 6px}
 .a4-page .ref{cursor:auto;text-decoration:none}
 .a4-page li.cont{counter-increment:none!important;list-style:none}.a4-page li.cont::before{visibility:hidden}
-@media (max-width:700px){.a4-bar{padding-left:10px;padding-right:10px}.a4-bar .seg{order:5;width:100%}.a4-bar .seg button{flex:1}}
+@media (max-width:700px){.a4-bar{padding-left:10px;padding-right:10px}.a4-bar .seg{order:5;width:100%}.a4-bar .seg button{flex:1;text-align:center;justify-content:center}}
 @media print{
   body.a4-on > *:not(#a4View){display:none!important}
   #a4View{position:static;display:block;background:none}
@@ -3960,6 +3965,7 @@ const AI = {
  * Router
  * ===================================================================== */
 function go(name, a, b) {
+  A4.close();
   if (name !== 'exam') EX.edit = '';
   if (name !== 'summary') { if (TTS.on) TTS.stop(); if (document.body.classList.contains('zen')) document.body.classList.remove('zen'); }
   if (name !== 'review') REV.active = false;
@@ -5101,12 +5107,12 @@ const A4 = {
   /** ย่อให้พอดีจอ หรือขนาดจริง */
   fit() {
     if (!this.el) return; const box = this.el.querySelector('.a4-pages'), s = this.big ? 1 : Math.min(1, (box.clientWidth - 24) / 794);
-    this.el.style.setProperty('--a4s', s); this.el.querySelector('[data-act="a4-zoom"]').textContent = this.big ? 'พอดีจอ' : 'ขยาย'; this.el.querySelector('[data-act="a4-zoom"]').hidden = !this.big && s === 1;
+    this.el.style.setProperty('--a4s', s); this.el.querySelector('[data-act="a4-zoom"]').textContent = this.big ? 'พอดีจอ' : 'ขยาย'; this.el.querySelector('[data-act="a4-zoom"]').classList.toggle('hidden', !this.big && s === 1);
   },
   /** คัดเนื้อหาตามระดับที่เลือก และเอาส่วนที่มีไว้กดออก */
   source() {
     const src = $('#sumBody'), ks = (SR_LEVELS[this.level] || SR_LEVELS.full)[1], c = src.cloneNode(true);
-    c.querySelectorAll('.sec-ed,.n-key,.no-print,button').forEach(x => x.remove()); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    c.querySelectorAll('.sec-ed,.n-key,.no-print,button').forEach(x => x.remove()); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.querySelectorAll('.hidden').forEach(x => x.classList.remove('hidden')); // ส่วนที่ซ่อนอยู่บนจอเพราะเลือกอีกระดับ
     if (this.level !== 'full') c.querySelectorAll('.tp-b[data-t="more"]').forEach(x => x.remove());
     c.querySelectorAll('details').forEach(x => { x.open = true; });
     const T = [['#f7a8b8', '#fbc4cf'], ['#9fd8b4', '#c1e8ce'], ['#bba8ee', '#d5c8f7'], ['#93c5f3', '#b9dbf8'], ['#f3cf5e', '#f9e08f']];
@@ -5122,7 +5128,7 @@ const A4 = {
       const w = document.createElement('div'); w.className = 'a4-wrap'; w.innerHTML = `<div class="a4-page note-paper"><div class="a4-hd"><b>${esc(sb.name || s.title || 'สรุป')}</b><span>${esc(SR_LEVELS[this.level][0])}</span><i></i></div>${last ? '' : '<div class="md note a4-key"><div class="n-key"><mark class="y" data-t="คำสำคัญ"></mark><mark class="g" data-t="⇒ ผลทางกฎหมาย"></mark><mark class="p" data-t="✗ ข้อยกเว้น / ระวัง"></mark><span class="c" data-t="↳ เงื่อนไข"></span></div></div>'}<div class="a4-cols"><div class="a4-col md note"></div><div class="a4-col md note"></div></div></div>`;
       pages.append(w); return w.querySelector('.a4-col');
     };
-    const fits = () => col.scrollHeight <= col.clientHeight + 1, isHead = n => n && n.nodeType === 1 && n.matches('h1,h2,h3,h4,summary,thead,.tp-h,.sheet-h,.n-map');
+    const fits = () => col.scrollHeight <= col.clientHeight + 1, isHead = n => n && n.nodeType === 1 && n.matches('h1,h2,h3,h4,summary,thead,.tp-h,.sheet-h,.n-map,.ent-g');
     const parent = () => chain[chain.length - 1] || col, filled = n => [...n.childNodes].some(x => x.nodeType === 1 || x.textContent.trim());
     // ขึ้นคอลัมน์ใหม่: ยกหัวข้อที่ค้างอยู่ท้ายคอลัมน์ไปด้วย และสร้างกรอบเดิมต่อ
     const breakCol = () => {
@@ -7073,7 +7079,7 @@ const Smart = {
    */
   note(el) {
     // ป้ายสีเฉพาะคำที่ความหมายชัด ("จึง" "แต่" ใช้ได้ทั้งข้อเท็จจริงและผล จึงไม่ป้าย) ฎีกาป้ายเฉพาะส่วนหลัง → ซึ่งเป็นผลวินิจฉัย
-    const K = [['x', /^(?:หรือ)?(?:เว้นแต่|ยกเว้น)/], ['c', /^(?:แต่)?(?:ถ้า|หาก|ในกรณี)/], ['r', /^(?:ให้(?:ถือ|ศาล|ลงโทษ|เสนอ)|ต้องระวางโทษ|ย่อม|ศาล(?:จะลงโทษ|มีอำนาจ|จะ[^\s]*ก็ได้)|ผู้นั้น(?:ไม่)?(?:มีความผิด|ต้อง|พยายาม)|การกระทำนั้น(?:ไม่)?เป็น|ห้ามมิให้)/], ['p', /^และ(?:เป็น|ต้อง)/]];
+    const K = [['x', /^(?:หรือ)?(?:เว้นแต่|ยกเว้น)/], ['c', /^(?:แต่)?(?:ถ้า|หาก|ในกรณี)/], ['r', /^(?:ให้(?:ถือ|ศาล|ลงโทษ|เสนอ)|ต้องระวางโทษ|ย่อม|ศาล(?:จะลงโทษ|มีอำนาจ|จะ[^\s]*ก็ได้)|ผู้นั้น(?:ไม่)?(?:มีความผิด|ต้อง|พยายาม)|การกระทำนั้น(?:ไม่)?เป็น|ห้ามมิให้)/], ['p', /^และ(?:เป็น|ต้อง)/], ['n', /^\([\d๐-๙]{1,2}\)\s*[ก-ฮเ-ไ]/]];
     const kindAt = (s, dika) => { if (dika) return /^→/.test(s) ? 'r' : null; const k = K.find(x => x[1].test(s)); return k && k[0]; };
     const split = box => {
       const dika = !!box.closest('.tp-b[data-t="dika"]'), all = box.textContent.length; if (all < 60) return;
@@ -7083,13 +7089,14 @@ const Smart = {
         let t = n;
         for (let from = 0; ;) {
           const v = t.nodeValue, i = v.slice(from).search(/\s+\S/); if (i < 0) { run += v.length; done += v.length; break; }
-          const sp = from + i, at = sp + v.slice(sp).match(/^\s+/)[0].length, k = kindAt(v.slice(at), dika);
+          const sp = from + i, at = sp + v.slice(sp).match(/^\s+/)[0].length, prev = (v.slice(0, sp).trim() || (t.previousSibling || {}).textContent || '').trim();
+          let k = kindAt(v.slice(at), dika); if (k === 'n' && /(?:[\d๐-๙)]|และ|หรือ|ตาม|ทวิ|ตรี|จัตวา)$/.test(prev)) k = null; // "มาตรา 57 (2)" ไม่ใช่ข้อใหม่
           if (!k || run + sp < 14 || all - done - at < 8) { from = at; continue; }
           done += at; const rest = t.splitText(at), m = document.createElement('i'); m.className = 'nk'; m.dataset.k = k; rest.before(m); t = rest; from = 0; run = 0;
         }
       });
       // ครอบช่วงที่เป็นผลหรือข้อยกเว้นเพื่อป้ายสี
-      box.querySelectorAll(':scope > .nk[data-k="r"], :scope > .nk[data-k="x"]').forEach(m => { const w = document.createElement('span'); w.className = 'nm'; w.dataset.k = m.dataset.k; let n = m.nextSibling; m.after(w); while (n && !(n.nodeType === 1 && (n.matches('.nk, .cite, ul, ol')))) { const x = n.nextSibling; w.append(n); n = x; }
+      box.querySelectorAll(':scope > .nk[data-k="r"], :scope > .nk[data-k="x"]').forEach(m => { const w = document.createElement('span'); w.className = 'nm'; w.dataset.k = m.dataset.k; let n = m.nextSibling; m.after(w); while (n && !(n.nodeType === 1 && (n.matches('.nk, .cite, ul, ol, br')))) { const x = n.nextSibling; w.append(n); n = x; }
         const t = w.firstChild; if (t && t.nodeType === 3 && /^→\s*/.test(t.nodeValue)) { const r = t.splitText(t.nodeValue.match(/^→\s*/)[0].length), i = document.createElement('i'); i.className = 'na'; r.before(i); i.append(t); } });
     };
     el.querySelectorAll('.tp-b:not([data-t="gist"]):not([data-t="elem"]) li, .sheet-b, .sm-sec[data-k="must"] li li, .ent-b, .ent-r > span').forEach(x => { const ps = [...x.children].filter(c => c.tagName === 'P'); (ps.length ? ps : [x]).forEach(split); });
@@ -10566,7 +10573,7 @@ document.addEventListener('click', async e => {
   }
   if (/^wk-/.test(act)) { e.preventDefault(); ({ 'wk-read': () => Weak.read(a, b), 'wk-px': () => Weak.practice(a, b), 'wk-gen': () => Weak.gen(a, b) })[act](); return; }
   if (/^ask-(?!ok$)/.test(act) && act !== 'ask-scope') { askAct(act, a); return; }
-  if (/^(?:dg-|ca-|sr-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
+  if (/^(?:dg-|ca-|sr-|a4-|px-|pl-|crim-|qk-|ref$|ref-go$)/.test(act)) { studyAct(act, a, b, el); return; }
   switch (act) {
     case 'go': e.preventDefault(); go(el.dataset.r, a, b); break;
     case 'side-sec': SIDE.secs[a] = !SIDE.secs[a]; saveSide(); el.closest('.sgrp').classList.toggle('collapsed', !!SIDE.secs[a]); break;
