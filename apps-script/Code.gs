@@ -12,7 +12,7 @@
  * (ตั้งง่ายที่สุด: เปิด Google Sheet → เมนู สรุปเนติบัณฑิต → ตั้งรหัสเข้าใช้ (ACCESS_KEY))
  */
 
-const APP_VERSION = '2.5.0';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
+const APP_VERSION = '2.6.0';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
 // 2 = เพิ่ม getFile และ news · 3 = เพิ่ม extractFile, digest (สรุปเนื้อหา) และ gradeAnswer (ตรวจคำตอบ)
 // 4 = บังคับ ACCESS_KEY, เลขหน้าในข้อความ, อ่านไฟล์สแกนเป็นช่วงหน้า, อ้างอิงหน้า, ประวัติฉบับ, ซิงค์ข้อมูลการเรียน, ถามจากคำบรรยาย
 const API_VERSION = 4;
@@ -522,7 +522,7 @@ function folder_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('DRIVE_FOLDER_ID');
   if (id) {
-    try { return DriveApp.getFolderById(id); } catch (e) { /* โฟลเดอร์ถูกลบ สร้างใหม่ */ }
+    try { const old = DriveApp.getFolderById(id); if (!old.isTrashed()) return old; } catch (e) { /* โฟลเดอร์ถูกลบ สร้างใหม่ */ }
   }
   const f = DriveApp.createFolder('สรุปเนติบัณฑิต - ไฟล์คำบรรยาย');
   props.setProperty('DRIVE_FOLDER_ID', f.getId());
@@ -684,9 +684,10 @@ const STYLE_PROMPTS = {
     '## ⚠️ ข้อยกเว้นและจุดหลอก\nตาราง คู่ที่สับสน | จุดตัดสิน | จำยังไง — ฎีกาที่ข้อเท็จจริงคล้ายกันแต่ผลต่างกัน ช่องกลางบอกข้อเท็จจริงที่ทำให้ผลต่าง'
 };
 
-function apiKey_() {
+/** คืน API key · เรียกต้นงานเพื่อตรวจสิทธิ์ก่อนอ่านไฟล์ (ไม่นับครั้ง) ส่วน callClaude_ ส่ง spend = true จึงนับเมื่อเรียก AI จริงเท่านั้น */
+function apiKey_(spend) {
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
-  if (CTX && key) spendAi_();
+  if (CTX && key) spendAi_(spend);
   if (!key) {
     throw coded_('NO_KEY', 'ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY ใน Script Properties');
   }
@@ -699,7 +700,7 @@ function apiKey_() {
  */
 function callClaude_(content, opts) {
   const props = PropertiesService.getScriptProperties();
-  const apiKey = apiKey_();
+  const apiKey = apiKey_(true);
   const model = props.getProperty('CLAUDE_MODEL') || DEFAULT_MODEL;
   const output = { effort: props.getProperty('CLAUDE_EFFORT') || 'medium' };
   if (opts.schema) output.format = { type: 'json_schema', schema: opts.schema };
@@ -1748,17 +1749,37 @@ function enter_(token) {
   CTX = { uid: a.id, sheetId: a.sheetId, folderId: a.folderId, ai: a.ai === '1' || (a.ai !== '0' && getConfig_('acctAi') === '1') ? 1 : 0, aiMax: Number(getConfig_('acctAiDaily')) || 30, quota: Number(getConfig_('acctQuota')) || 0 };
   c.put(key, JSON.stringify(CTX), 600);
 }
-/** สร้างโฟลเดอร์และไฟล์ Google Sheet ของบัญชี: Drive ผู้ดูแล / สรุปเนติบัณฑิต - บัญชีผู้ใช้ / <ไอดี> */
+/** โฟลเดอร์รวมของทุกบัญชีใน Drive ผู้ดูแล จำด้วยรหัสโฟลเดอร์ จึงย้ายที่หรือเปลี่ยนชื่อเองได้
+ *  (รุ่นก่อน 2.6.0 ใช้ชื่ออื่น: เปลี่ยนชื่อโฟลเดอร์เดิมให้ ข้อมูลข้างในอยู่ครบ) */
+const USERS_FOLDER = 'nati', USERS_FOLDER_OLD = 'สรุปเนติบัณฑิต - บัญชีผู้ใช้';
+function usersRoot_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('USERS_FOLDER_ID'); let root = null;
+  if (id) { try { root = DriveApp.getFolderById(id); if (root.isTrashed()) root = null; } catch (e) { root = null; } }
+  if (!root) { root = DriveApp.createFolder(USERS_FOLDER); props.setProperty('USERS_FOLDER_ID', root.getId()); }
+  else if (root.getName() === USERS_FOLDER_OLD) root.setName(USERS_FOLDER);
+  props.setProperty('USERS_FOLDER_OK', '1');
+  return root;
+}
+/** ให้มีโฟลเดอร์ nati ตั้งแต่ก่อนมีผู้สมัคร และเปลี่ยนชื่อโฟลเดอร์ของรุ่นเก่า (ทำครั้งเดียว ถ้าไม่สำเร็จจะลองใหม่ครั้งหน้า) */
+function readyUsersFolder_() {
+  try { if (!PropertiesService.getScriptProperties().getProperty('USERS_FOLDER_OK')) withLock_(usersRoot_); } catch (e) { console.warn('เตรียมโฟลเดอร์ nati ไม่ได้', e.message); }
+}
+function usersFolderUrl_() { const id = PropertiesService.getScriptProperties().getProperty('USERS_FOLDER_ID'); return id ? 'https://drive.google.com/drive/folders/' + id : ''; }
+/** สร้างที่เก็บของบัญชี: Drive ผู้ดูแล / nati / <ไอดี> / "สรุปเนติ - <ไอดี>" (Google Sheet) และไฟล์ที่ผู้ใช้อัปโหลด */
 function provision_(a) {
-  const props = PropertiesService.getScriptProperties(); let root = null;
-  try { const id = props.getProperty('USERS_FOLDER_ID'); if (id) { root = DriveApp.getFolderById(id); if (root.isTrashed()) root = null; } } catch (e) { root = null; }
-  if (!root) { root = DriveApp.createFolder('สรุปเนติบัณฑิต - บัญชีผู้ใช้'); props.setProperty('USERS_FOLDER_ID', root.getId()); }
-  if (!a.folderId) a.folderId = root.createFolder(a.login).getId();
+  if (!a.folderId) { a.folderId = usersRoot_().createFolder(a.login).getId(); saveAccount_(a); } // จำไว้ก่อน ถ้าขั้นถัดไปล้มเหลวจะไม่สร้างโฟลเดอร์ซ้ำ
   if (!a.sheetId) {
-    const book = SpreadsheetApp.create('สรุปเนติ - ' + a.login);
-    DriveApp.getFileById(book.getId()).moveTo(DriveApp.getFolderById(a.folderId));
-    a.sheetId = book.getId();
+    const file = DriveApp.getFileById(SpreadsheetApp.create('สรุปเนติ - ' + a.login).getId());
+    try { file.moveTo(DriveApp.getFolderById(a.folderId)); } catch (e) { try { file.setTrashed(true); } catch (e2) { /* เหลือไฟล์ว่าง */ } throw e; }
+    a.sheetId = file.getId();
   }
+}
+/** เปลี่ยนไอดีแล้วเปลี่ยนชื่อโฟลเดอร์และ Sheet ตาม ผู้ดูแลจะได้หาเจอ (ระบบอ้างด้วยรหัสไฟล์ ถ้าเปลี่ยนชื่อไม่ได้ก็ยังใช้งานได้) */
+function renameStore_(a) {
+  try {
+    if (a.folderId) DriveApp.getFolderById(a.folderId).setName(a.login);
+    if (a.sheetId) DriveApp.getFileById(a.sheetId).setName('สรุปเนติ - ' + a.login);
+  } catch (e) { console.warn('เปลี่ยนชื่อโฟลเดอร์ของบัญชีไม่ได้', a.id, e.message); }
 }
 /** เลขเวอร์ชันของข้อมูลต้องเพิ่มเสมอ แม้มีสองเหตุการณ์ในมิลลิวินาทีเดียวกัน ไม่เช่นนั้นจะได้แคชเก่า */
 function bumpProp_(k) { const p = PropertiesService.getScriptProperties(); p.setProperty(k, String(Math.max(Date.now(), (Number(p.getProperty(k)) || 0) + 1))); }
@@ -1775,11 +1796,12 @@ function checkQuota_(bytes) {
   if (a && (Number(a.used) || 0) + bytes > CTX.quota * 1048576) throw coded_('QUOTA', 'พื้นที่ของบัญชีนี้เต็มแล้ว (' + CTX.quota + ' MB) กรุณาติดต่อผู้ดูแล');
 }
 /** AI ใช้ API key ของผู้ดูแล: ผู้ใช้อื่นใช้ได้เมื่อผู้ดูแลเปิดให้ และไม่เกินจำนวนครั้งต่อวัน */
-function spendAi_() {
+function spendAi_(spend) {
   if (!CTX.ai) throw coded_('NO_KEY', 'ผู้ดูแลยังไม่เปิดให้บัญชีนี้ใช้ AI');
-  const c = CacheService.getScriptCache(), k = 'acct:ai:' + CTX.uid + ':' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd'), n = Number(c.get(k)) || 0;
+  // เก็บใน Script Properties เพราะแคชอยู่ได้ไม่เกิน 6 ชั่วโมง ตัวนับจะกลับเป็น 0 กลางวัน
+  const p = PropertiesService.getScriptProperties(), k = 'AI_DAY_' + CTX.uid, day = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd'), was = String(p.getProperty(k) || '').split(':'), n = was[0] === day ? Number(was[1]) || 0 : 0;
   if (n >= CTX.aiMax) throw coded_('AI_LIMIT', 'ใช้ AI ครบ ' + CTX.aiMax + ' ครั้งของวันนี้แล้ว พรุ่งนี้ใช้ได้อีก');
-  c.put(k, String(n + 1), 21600);
+  if (spend) p.setProperty(k, day + ':' + (n + 1));
 }
 
 /** เพิ่ม session ใหม่ลงในแถว คืน token (Sheet เก็บเฉพาะค่าแฮชของ token) */
@@ -1801,7 +1823,7 @@ function self_(a) {
   return { uid: a.id, login: a.login, name: a.name, role: a.role, status: a.status, vault: a.vault, recover: a.recover ? 1 : 0, question: a.question,
     createdAt: a.createdAt, mustChange: a.mustChange, bio: a.bio, prefs: json_(a.prefs, {}), sessions: json_(a.sessions, []).length };
 }
-function acctConfig_() { return { open: getConfig_('acctOpen') !== '0', maint: getConfig_('acctMaint') === '1', notice: getConfig_('acctNotice'), ai: getConfig_('commAi') === '1' }; }
+function acctConfig_() { return { open: getConfig_('acctOpen') !== '0', maint: getConfig_('acctMaint') === '1', notice: getConfig_('acctNotice'), ai: getConfig_('commAi') === '1', credit: getConfig_('acctCredit') }; }
 function checkMaint_(a) { if (a.role !== 'admin' && getConfig_('acctMaint') === '1') throw coded_('MAINT', 'ปิดปรับปรุงระบบชั่วคราว กรุณาลองใหม่ภายหลัง'); }
 
 function acctInfo_() { return accountsOn_() ? Object.assign({ on: true, app: APP_VERSION }, acctConfig_()) : { on: false, app: APP_VERSION }; }
@@ -1911,8 +1933,8 @@ function acctReset_(x) {
 
 /** เจ้าของบัญชีเปลี่ยนรหัสผ่าน ไอดี หรือคำถามกู้รหัส (ต้องยืนยันรหัสปัจจุบัน) */
 function acctChange_(x) {
-  needAccounts_();
-  return withLock_(function () {
+  needAccounts_(); let moved = null;
+  const out = withLock_(function () {
     const rows = accounts_(), a = bySession_(rows, x.token);
     const lim = limit_('acct:chg:' + a.id, 8, 600, 'ใส่รหัสผ่านผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่');
     if (sha_(a.salt + ':' + x.auth) !== a.hash) { lim.hit(); throw coded_('BAD_PASSWORD', 'รหัสผ่านปัจจุบันไม่ถูกต้อง'); }
@@ -1923,7 +1945,7 @@ function acctChange_(x) {
       if (!ACCT_LOGIN.test(login) || ACCT_RESERVED.test(login)) throw coded_('BAD_LOGIN', 'ไอดีนี้ใช้ไม่ได้');
       if (byLogin_(rows, login)) throw coded_('TAKEN', 'มีผู้ใช้ไอดีนี้แล้ว กรุณาตั้งไอดีอื่น');
       checkName_(rows, login, a); if (a.name === a.login) a.name = login;
-      a.login = login;
+      a.login = login; moved = a;
     }
     if (x.hash) {
       const h = sha_(x.token);
@@ -1933,6 +1955,8 @@ function acctChange_(x) {
     saveAccount_(a); bumpAcct_();
     return { account: self_(a) };
   });
+  if (moved) renameStore_(moved);
+  return out;
 }
 
 /** เจ้าของบัญชีลบบัญชีตัวเอง */
@@ -1948,6 +1972,7 @@ function acctClose_(x) {
 /** ลบบัญชี: ไฟล์ทั้งโฟลเดอร์ของบัญชีไปอยู่ถังขยะของ Drive (กู้คืนได้ 30 วัน) */
 function removeAccount_(a) {
   if (a.folderId) { try { DriveApp.getFolderById(a.folderId).setTrashed(true); } catch (e) { console.warn('ย้ายโฟลเดอร์ของบัญชีไปถังขยะไม่ได้', a.id); } }
+  PropertiesService.getScriptProperties().deleteProperty('AI_DAY_' + a.id);
   dropRows_('Accounts', [a.id]); bumpAcct_();
 }
 
@@ -1956,7 +1981,7 @@ function acctAdmin_(x) {
   needAccounts_();
   const boss = function (rows) { const a = bySession_(rows, x.token); if (a.role !== 'admin') throw coded_('FORBIDDEN', 'เฉพาะผู้ดูแลระบบเท่านั้น'); return a; };
   const listOut = function (rows) {
-    return { config: Object.assign(acctConfig_(), { userAi: getConfig_('acctAi') === '1', aiDaily: Number(getConfig_('acctAiDaily')) || 30, quota: Number(getConfig_('acctQuota')) || 0, hasKey: !!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY') }), serverTime: Date.now(), users: rows.map(function (a) {
+    return { config: Object.assign(acctConfig_(), { userAi: getConfig_('acctAi') === '1', aiDaily: Number(getConfig_('acctAiDaily')) || 30, quota: Number(getConfig_('acctQuota')) || 0, hasKey: !!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY'), folderUrl: usersFolderUrl_() }), serverTime: Date.now(), users: rows.map(function (a) {
       return { uid: a.id, login: a.login, name: a.name, role: a.role, status: a.status, used: a.used, ai: a.ai, sheetUrl: a.sheetId ? 'https://docs.google.com/spreadsheets/d/' + a.sheetId + '/edit' : '', createdAt: a.createdAt, lastSeen: a.lastSeen, logins: a.logins,
         sessions: json_(a.sessions, []).length, device: a.device, note: a.note, mustChange: a.mustChange, hasQuestion: a.question ? 1 : 0 };
     }) };
@@ -1968,13 +1993,14 @@ function acctAdmin_(x) {
     else if (x.op === 'storeName') { const l = stores_(); l.forEach(function (s) { if (s.id === x.id) s.name = str_(x.name, 40).trim() || s.name; }); saveStores_(l); }
     return storeStatus_(true);
   }
-  if (x.op === 'list') { const rows = accounts_(); boss(rows); return listOut(rows); }
+  if (x.op === 'list') { const rows = accounts_(); boss(rows); readyUsersFolder_(); return listOut(rows); }
   return withLock_(function () {
     const rows = accounts_(), me = boss(rows); bumpAcct_();
     if (x.op === 'config') {
       if (x.open !== undefined) setConfig_('acctOpen', x.open ? '1' : '0');
       if (x.maint !== undefined) setConfig_('acctMaint', x.maint ? '1' : '0');
       if (x.notice !== undefined) setConfig_('acctNotice', str_(x.notice, 500));
+      if (x.credit !== undefined) setConfig_('acctCredit', str_(x.credit, 60).trim());
       if (x.ai !== undefined) setConfig_('commAi', x.ai ? '1' : '0');
       if (x.userAi !== undefined) setConfig_('acctAi', x.userAi ? '1' : '0');
       if (x.aiDaily !== undefined) setConfig_('acctAiDaily', String(Math.max(1, Math.min(1000, Number(x.aiDaily) || 30))));

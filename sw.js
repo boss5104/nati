@@ -3,11 +3,13 @@
  * - ไลบรารี/ฟอนต์จาก CDN: ใช้สำเนาในเครื่องก่อน (URL มีเลขเวอร์ชันอยู่แล้ว) → เปิดเร็วขึ้นมาก
  * - config.js: เครือข่ายก่อน ออฟไลน์จึงใช้สำเนา (version.json ไม่เก็บสำเนา)
  * - คำขอไปยัง Apps Script (Google Sheet) ไม่ผ่านแคช */
-const CACHE = 'nati-v14';
+const CACHE = 'nati-v15';
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'config.js', 'manifest.webmanifest', 'icons/favicon-48.png', 'icons/icon-192.png', 'icons/logo-256.webp'])).catch(() => {}));
+  // cache: 'reload' = ไม่เอาของเก่าจากแคชเบราว์เซอร์ ไอคอนที่เปลี่ยนใหม่จึงไม่ค้างเป็นรูปเดิม · ไฟล์ไหนโหลดไม่ได้ไม่ทำให้ไฟล์อื่นหาย
+  const files = ['./', 'config.js', 'manifest.webmanifest', 'icons/favicon-48.png?v=2', 'icons/icon-192.png?v=2', 'icons/logo-256.webp?v=2'];
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(files.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
